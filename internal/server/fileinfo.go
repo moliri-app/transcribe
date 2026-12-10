@@ -34,7 +34,11 @@ func (s *Server) fileInfo(w http.ResponseWriter, r *http.Request) {
 	if b := birth(st); !b.IsZero() {
 		out["created"] = b.Unix()
 	}
-	if info, err := media.Probe(path); err == nil {
+	if media.IsImage(name) {
+		if size, err := imageSize(path); err == nil {
+			out["image"] = size
+		}
+	} else if info, err := media.Probe(path); err == nil {
 		out["media"] = info
 	}
 	writeJSON(w, 200, out)

@@ -82,7 +82,7 @@ func (s *Server) buildIndex() []map[string]any {
 	})
 	for _, e := range entries {
 		name := e.Name()
-		if e.IsDir() || !media.IsMedia(name) {
+		if e.IsDir() || !media.InLibrary(name) {
 			continue
 		}
 		item := s.indexItem(name, filepath.Join(s.audioDir(), name), shelved)
@@ -91,11 +91,14 @@ func (s *Server) buildIndex() []map[string]any {
 	}
 	write := !prefs.Load(s.cfg.DataDir).SidecarOff
 	for _, l := range media.LinkedIn(s.cfg.DataDir) {
-		sidecar.Sync(s.cfg.DataDir, media.Stem(l.Name), l.Path, write)
+		image := media.IsImage(l.Name)
+		if !image { // the text of an image stays in Transcribe
+			sidecar.Sync(s.cfg.DataDir, media.Stem(l.Name), l.Path, write)
+		}
 		item := s.indexItem(l.Name, l.Path, shelved)
 		item["source"], item["folder"], item["dir"], item["path"] = "folder", l.Folder, l.Dir, l.Path
 		_, err := os.Stat(sidecar.Path(l.Path))
-		item["sidecar"] = err == nil
+		item["sidecar"] = err == nil && !image
 		items = append(items, item)
 	}
 	return items
@@ -106,6 +109,9 @@ func (s *Server) buildIndex() []map[string]any {
 // ffprobe: what it says (length, format, when recorded) comes once it was asked in the background.
 func (s *Server) indexItem(name, path string, shelved map[string]shelf.Entry) map[string]any {
 	stem := media.Stem(name)
+	if media.IsImage(name) {
+		return s.imageItem(name, path, shelved)
+	}
 	rdir := filepath.Join(s.resultsDir(), stem)
 	kept := s.kept()
 	engines := []map[string]any{}
@@ -162,6 +168,29 @@ func (s *Server) indexItem(name, path string, shelved map[string]shelf.Entry) ma
 		}
 	}
 	if sum, ok := summarize(kept, rdir); ok {
+		item["summary"] = sum
+	}
+	return item
+}
+
+// imageItem is what the pages know of the image called name, at path: like a recording, without
+// what ffprobe says; "image" marks it, "view" is where the page gets it, "summary" is its text.
+func (s *Server) imageItem(name, path string, shelved map[string]shelf.Entry) map[string]any {
+	stem := media.Stem(name)
+	item := map[string]any{
+		"name": name, "stem": stem, "title": cmp.Or(shelved[stem].Title, media.Title(stem)), "file": media.Title(stem),
+		"tags": append([]string{}, shelved[stem].Tags...), "hidden": shelved[stem].Hidden, "url": "audio/" + pyQuote(name),
+		"image": true, "view": "/api/image/view?name=" + pyQuote(name), "video": false,
+		"engines": []map[string]any{}, "speakers": []variant{}, "events": []variant{},
+		"added": time.Now().Unix(), "size": 0,
+	}
+	if st, err := os.Stat(path); err == nil {
+		item["added"], item["size"] = st.ModTime().Unix(), st.Size()
+		if b := birth(st); !b.IsZero() {
+			item["created"] = b.Unix()
+		}
+	}
+	if sum, ok := imageSummary(s.kept(), s.cfg.DataDir, stem); ok {
 		item["summary"] = sum
 	}
 	return item
@@ -445,7 +474,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 	if i := strings.LastIndexAny(name, `/\`); i >= 0 {
 		name = name[i+1:]
 	}
-	if name == "" || name == "." || name == ".." || !media.IsMedia(name) {
+	if name == "" || name == "." || name == ".." || !media.InLibrary(name) {
 		fail(w, 400, "unsupported file type")
 		return
 	}
@@ -460,7 +489,9 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 	ext := filepath.Ext(name)
 	stem := strings.TrimSuffix(name, ext)
 	for n := 2; ; n++ {
-		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+		// a free name whose stem is free too: an image and a recording of one stem would share
+		// results/<stem>/ and what the library says of them
+		if _, err := os.Stat(filepath.Join(dir, name)); err != nil && media.FindMedia(s.cfg.DataDir, media.Stem(name)) == "" {
 			break
 		}
 		name = fmt.Sprintf("%s (%d)%s", stem, n, ext)

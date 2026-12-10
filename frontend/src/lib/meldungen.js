@@ -145,6 +145,14 @@ function text(m) {
 			return /* @wc-include */ 'Windows has no language installed for text recognition (Settings › Time & language › Language)';
 		case 'ocr.tesseractLater':
 			return /* @wc-include */ 'Tesseract is downloaded the first time it reads';
+
+		// images in the library
+		case 'image.unknown':
+			return /* @wc-include */ 'This image is not (or no longer) in the library.';
+		case 'image.notRead':
+			return /* @wc-include */ 'The text of this image has not been recognised yet.';
+		case 'image.unreadable':
+			return /* @wc-include */ 'The image cannot be read.';
 		case 'ocrApi.noURL':
 			return /* @wc-include */ 'The address of the AI service is missing (Settings, Text recognition)';
 		case 'ocrApi.noModel':
@@ -348,6 +356,8 @@ export function schritt(step) {
 			return /* @wc-include */ 'transcribing';
 		case 'annotate':
 			return /* @wc-include */ 'putting it together';
+		case 'recognize text':
+			return /* @wc-include */ 'recognising the text';
 	}
 	return step;
 }

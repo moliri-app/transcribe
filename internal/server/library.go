@@ -38,7 +38,8 @@ type summary struct {
 	Preview  string    `json:"preview"`  // the first words
 	Edits    int       `json:"edits"`    // corrections by hand
 	Clips    int       `json:"clips"`
-	Done     int64     `json:"done"` // when the transcript was last written (unix seconds)
+	Done     int64     `json:"done"`            // when the transcript was last written (unix seconds)
+	Lines    int       `json:"lines,omitempty"` // of an image: the lines of its text
 }
 
 // speaker is who speaks: id is the speaker's number, which picks the color as in the editor.
@@ -127,9 +128,9 @@ func cut(s string, n int) string {
 	return strings.TrimRight(s[:i], " ,;:") + " …"
 }
 
-// deleteRecording handles POST /api/delete?name=<file in audio/>: the recording goes from the
-// library with all it has in results/<stem>/, transcript and corrections included. A job of it
-// still waiting in the queue is cancelled; while one runs, the recording stays (409).
+// deleteRecording handles POST /api/delete?name=<file in audio/>: the recording (or image) goes
+// from the library with all it has in results/<stem>/, transcript (or text) and corrections
+// included. A job of it still waiting in the queue is cancelled; while one runs, it stays (409).
 func (s *Server) deleteRecording(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.NotFound(w, r)
@@ -140,7 +141,7 @@ func (s *Server) deleteRecording(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := r.URL.Query().Get("name")
-	if name == "" || strings.ContainsAny(name, `/\:`) || !media.IsMedia(name) {
+	if name == "" || strings.ContainsAny(name, `/\:`) || !media.InLibrary(name) {
 		fail(w, 400, "unknown file")
 		return
 	}
@@ -175,6 +176,7 @@ func (s *Server) removeRecording(name string) error {
 	}
 	rdir := filepath.Join(s.resultsDir(), stem)
 	s.kept().Delete("summary:" + stem)
+	s.kept().Delete("image:" + stem)
 	_ = shelf.Forget(s.cfg.DataDir, stem)
 	return os.RemoveAll(rdir)
 }

@@ -11,17 +11,20 @@
      verschwinden aus allen Bereichen und stehen nur unter „Ausgeblendet“; so lässt sich auch in einem
      verbundenen Ordner aufräumen, in dem Transcribe nichts löscht. Jede Aufnahme, mit Transkript
      oder ohne, lässt sich vorn in ihrer Zeile anhören; dann klebt unten eine Abspielleiste. Das
-     i-Symbol öffnet ihre Details (Dateiinfo.svelte). Steht unter / und, für alte Lesezeichen, unter
-     /queue. -->
+     i-Symbol öffnet ihre Details (Dateiinfo.svelte). Bilder stehen hier wie Aufnahmen: statt des
+     Anhörens ein kleines Bild, statt des Transkripts ihr erkannter Text; eingereiht wird ihr Lesen
+     (Leseoptionen.svelte), und ein Klick öffnet sie mit dem OCR-Editor (/image). Steht unter / und, für
+     alte Lesezeichen, unter /queue. -->
 <script>
 	import { onMount, untrack } from 'svelte';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import AuftragsOptionen from '$lib/AuftragsOptionen.svelte';
 	import Beschriften from '$lib/Beschriften.svelte';
 	import Dateiinfo from '$lib/Dateiinfo.svelte';
+	import Leseoptionen from '$lib/Leseoptionen.svelte';
 	import Abspielen from '$lib/live/Abspielen.svelte';
 	import { auftraege, geaendert } from '$lib/auftraege.svelte.js';
-	import { beschriften, dauer, einreihen, einzeln, getJSON, groesse, post, upload, verbindung, vorgaben } from '$lib/api.js';
+	import { ANNEHMEN, BILD, beschriften, dauer, einreihen, einzeln, getJSON, groesse, post, upload, verbindung, vorgaben } from '$lib/api.js';
 	import { sprachname } from '$lib/live/stand.svelte.js';
 	import { meldung as serverText, schritt } from '$lib/meldungen.js';
 	import MoliriLogo from '$lib/MoliriLogo.svelte';
@@ -30,17 +33,19 @@
 	import plural from '../locales/plural.js';
 
 	/** @typedef {{ id: number, name: string }} Sprecher */
-	/** @typedef {{ duration: number, speakers: Sprecher[], preview: string, edits: number, clips: number, done: number }} Inhalt */
+	/** lines: bei einem Bild die Zeilen seines Textes
+	 * @typedef {{ duration: number, speakers: Sprecher[], preview: string, edits: number, clips: number, done: number, lines?: number }} Inhalt */
 	/** was ffprobe über die Datei sagt (der Server fragt es im Hintergrund und merkt es sich): Länge in Sekunden, Format und Ton in
 	 * Worten, wann aufgenommen (RFC 3339, wie die Datei es nennt)
 	 * @typedef {{ duration: number, format: string, codec: string, recorded: string }} Medium */
 	/** title: der Name in Transcribe (sonst der der Datei), file: der Name der Datei ohne Endung, size: Bytes, added: zuletzt
 	 * geändert, created: angelegt (Sekunden)
 	 * @typedef {{ name: string, stem: string, title: string, file: string, tags: string[], hidden: boolean, video: boolean, added: number, created?: number,
-	 *   size: number, media?: Medium, summary?: Inhalt, source: 'upload' | 'live' | 'folder', folder?: string, dir?: string, path?: string, sidecar?: boolean }} Aufnahme */
+	 *   size: number, media?: Medium, summary?: Inhalt, source: 'upload' | 'live' | 'folder', folder?: string, dir?: string, path?: string, sidecar?: boolean,
+	 *   image?: boolean, view?: string }} Aufnahme */
 	/** @typedef {{ id: string, audio: string, stem: string, status: string, progress: number, step: string | null,
 	 *   log: string[] | null, started: number | null, finished: number | null, error: string | null, note: string | null,
-	 *   options: { preset: string, speakers: number | null, language?: string, engine?: string } }} Auftrag */
+	 *   options: { preset: string, speakers: number | null, language?: string, engine?: string, ocr?: import('$lib/api.js').Lesen } }} Auftrag */
 	/** @typedef {{ path: string, name: string, exists: boolean }} Ordner */
 	/** @typedef {{ folders: Ordner[], sidecar: boolean, pick: boolean, hint?: { path: string, name: string, count: number } }} Ordnerstand */
 
@@ -82,6 +87,9 @@
 	let gewaehlt = $state(/** @type {string[]} */ ([]));
 	/** @type {import('$lib/api.js').Optionen} */
 	let optionen = $state({ speakers: '', language: 'auto' });
+	/** wie Bilder gelesen werden, die eingereiht werden */
+	/** @type {import('$lib/api.js').Lesen} */
+	let lesen = $state({ engine: '', languages: 'deu', layout: 'auto' });
 	/** wo erkannt wird (Einstellungen): local, api oder both */
 	let erkennung = $state('local');
 	let meldung = $state('');
@@ -198,6 +206,10 @@
 	/** Aufnahmen ohne Transkript, die auch nicht gerade in Arbeit sind */
 	const neu = $derived(imBereich.filter((a) => !a.summary && !inArbeit.some((j) => j.audio === a.name)));
 	const fertig = $derived(imBereich.filter((a) => a.summary));
+	/** was unter den angekreuzten (sonst unter den neuen) ist: Aufnahmen, Bilder; danach richten sich die Optionen und der Knopf */
+	const wahl = $derived(gewaehlt.length ? gewaehlt.map((n) => nachName.get(n)).filter((a) => !!a) : neu);
+	const mitAufnahmen = $derived(wahl.some((a) => !a.image));
+	const mitBildern = $derived(wahl.some((a) => a.image));
 
 	/** wie viele Aufnahmen ein Bereich hat, und wie viele davon noch kein Transkript */
 	const zahlen = $derived.by(() => {
@@ -294,6 +306,13 @@
 		return /* @wc-include */ `Transcribed on ${fertigAm}, modified on ${am}`;
 	}
 
+	/** when the text of an image was recognised, for the tooltip on its date
+	 * @param {number} sek */
+	function erkanntAm(sek) {
+		const am = datum(sek);
+		return /* @wc-include */ `Text recognised on ${am}`;
+	}
+
 	/** das Format, wie die Endung es nennt: MP3, WAV, MP4
 	 * @param {string} name */
 	const endung = (name) => (name.match(/\.([^.]+)$/)?.[1] ?? '').toUpperCase();
@@ -305,6 +324,7 @@
 	/** die Optionen eines Auftrags in Worten
 	 * @param {Auftrag} j */
 	function wie(j) {
+		if (BILD.test(j.audio)) return /* @wc-include */ 'Text recognition';
 		const o = j.options;
 		const sprecher = o.speakers || ({ interview: 2, vortrag: 1 })[o.preset];
 		return [
@@ -466,10 +486,13 @@
 		}
 		reiht = true;
 		try {
-			const n = await einreihen(gewaehlt, optionen);
-			meldung = n
-				? plural(n, ['One recording is being transcribed.', '# recordings are being transcribed.'])
-				: /* @wc-include */ 'Already in progress.';
+			const nurBilder = gewaehlt.every((g) => nachName.get(g)?.image);
+			const n = await einreihen(gewaehlt, optionen, mitBildern ? { ...lesen } : undefined);
+			meldung = !n
+				? /* @wc-include */ 'Already in progress.'
+				: nurBilder
+					? plural(n, ['The text of one image is being recognised.', 'The text of # images is being recognised.'])
+					: plural(n, ['One recording is being transcribed.', '# recordings are being transcribed.']);
 			gewaehlt = [];
 			geaendert();
 		} catch (e) {
@@ -484,9 +507,11 @@
 	async function neuTranskribieren(a) {
 		try {
 			const n = await einreihen([a.name], optionen);
-			meldung = n
-				? /* @wc-include */ `“${a.title}” is being transcribed again. Your corrections are kept.`
-				: /* @wc-include */ 'Already in progress.';
+			meldung = !n
+				? /* @wc-include */ 'Already in progress.'
+				: a.image
+					? /* @wc-include */ `The text of “${a.title}” is being recognised again. Your corrections are kept.`
+					: /* @wc-include */ `“${a.title}” is being transcribed again. Your corrections are kept.`;
 			geaendert();
 		} catch (e) {
 			meldung = /** @type {Error} */ (e).message;
@@ -721,6 +746,21 @@
 
 <!-- vorn in jeder Zeile: anhören, in Signalgrün, solange sie spielt -->
 {#snippet abspielknopf(/** @type {Aufnahme} */ a)}
+	{#if a.image}
+		{@render vorschau(a)}
+	{:else}
+		{@render anhoerknopf(a)}
+	{/if}
+{/snippet}
+
+<!-- ein Bild statt des Anhörens: klein, wie es ist; ein Klick öffnet seinen Text -->
+{#snippet vorschau(/** @type {Aufnahme} */ a)}
+	<a class="vorschau" href="/image?stem={encodeURIComponent(a.stem)}" title="Open {a.title}" aria-label="Open {a.title}">
+		<img src={a.view} alt="" loading="lazy" />
+	</a>
+{/snippet}
+
+{#snippet anhoerknopf(/** @type {Aufnahme} */ a)}
 	{@const laeuft = spielt?.name === a.name && !pausiert}
 	<button
 		class="anhoeren"
@@ -775,12 +815,12 @@
 	<header class="kopf">
 		<div class="kopftext">
 			<h1>Library</h1>
-			<p>Your recordings and their transcripts. You can also simply drag new files and whole folders into the window.</p>
+			<p>Your recordings and images with their transcripts and texts. You can also simply drag new files and whole folders into the window.</p>
 		</div>
 		<label class="hinzufuegen" class:laedt={laedtHoch}>
 			{#if laedtHoch}<IconEosIconsLoading aria-hidden="true" />{:else}<IconMaterialSymbolsUploadRounded aria-hidden="true" />{/if}
 			Add files
-			<input class="sr" type="file" accept="audio/*,video/*" multiple onchange={hochladen} />
+			<input class="sr" type="file" accept={ANNEHMEN} multiple onchange={hochladen} />
 		</label>
 	</header>
 
@@ -1013,6 +1053,8 @@
 									{#each a.tags as t (t)}<span class="marke">{t}</span>{/each}
 									{#if a.video}
 										<span class="art" title="Video"><IconMaterialSymbolsMovieOutlineRounded aria-hidden="true" /><span class="sr">Video</span></span>
+									{:else if a.image}
+										<span class="art" title="Image"><IconMaterialSymbolsImageOutlineRounded aria-hidden="true" /><span class="sr">Image</span></span>
 									{/if}
 									<span class="eckdaten">
 										<span class="laenge">{a.media ? dauer(a.media.duration) : ''}</span>
@@ -1025,13 +1067,29 @@
 							</div>
 						{/each}
 					</div>
-					<AuftragsOptionen bind:optionen {erkennung} />
+					{#if mitAufnahmen}<AuftragsOptionen bind:optionen {erkennung} />{/if}
+					{#if mitBildern}
+						<div class="lesen">
+							{#if mitAufnahmen}<h3>Images</h3>{/if}
+							<Leseoptionen bind:lesen />
+						</div>
+					{/if}
 					<div class="handeln">
 						<Button type="primary" size="large" loading={reiht} onclick={transkribieren}>
-							{#snippet iconLeft()}<IconMaterialSymbolsGraphicEqRounded />{/snippet}
-							{gewaehlt.length > 1
-								? plural(gewaehlt.length, ['Transcribe # recording', 'Transcribe # recordings'])
-								: /* @wc-include */ 'Transcribe'}
+							{#snippet iconLeft()}{#if mitAufnahmen}<IconMaterialSymbolsGraphicEqRounded />{:else}<IconMaterialSymbolsDocumentScannerOutlineRounded />{/if}{/snippet}
+							{#if !mitAufnahmen}
+								{gewaehlt.length > 1
+									? plural(gewaehlt.length, ['Recognise the text of # image', 'Recognise the text of # images'])
+									: /* @wc-include */ 'Recognise text'}
+							{:else if mitBildern}
+								{gewaehlt.length > 1
+									? plural(gewaehlt.length, ['Transcribe and recognise # file', 'Transcribe and recognise # files'])
+									: /* @wc-include */ 'Transcribe and recognise'}
+							{:else}
+								{gewaehlt.length > 1
+									? plural(gewaehlt.length, ['Transcribe # recording', 'Transcribe # recordings'])
+									: /* @wc-include */ 'Transcribe'}
+							{/if}
 						</Button>
 						{#if neu.length > 1}
 							<button
@@ -1081,7 +1139,7 @@
 						<div class="wkn">
 							<label class="knopf">
 								Choose files
-								<input class="sr" type="file" accept="audio/*,video/*" multiple onchange={hochladen} />
+								<input class="sr" type="file" accept={ANNEHMEN} multiple onchange={hochladen} />
 							</label>
 							<button type="button" class="knopf hell" onclick={oeffneVerbinden}>Connect folder</button>
 						</div>
@@ -1124,7 +1182,11 @@
 								{@render abspielknopf(a)}
 								<div class="haupt">
 									<h3 class="titel">
-										<a href="/editor" data-sveltekit-reload onclick={() => imEditor(a.stem)} title="Open {a.title} in the editor">{a.title}</a>
+										{#if a.image}
+											<a href="/image?stem={encodeURIComponent(a.stem)}" title="Open {a.title}">{a.title}</a>
+										{:else}
+											<a href="/editor" data-sveltekit-reload onclick={() => imEditor(a.stem)} title="Open {a.title} in the editor">{a.title}</a>
+										{/if}
 									</h3>
 									{#if wo}<span class="wo">{wo}</span>{/if}
 									{#each a.tags as t (t)}
@@ -1136,7 +1198,7 @@
 										</span>
 									{/if}
 									{#if arbeitet}
-										<span class="status running">being transcribed again</span>
+										<span class="status running">{a.image ? /* @wc-include */ 'being recognised again' : /* @wc-include */ 'being transcribed again'}</span>
 									{:else if frisch(a)}
 										<span class="status done">new</span>
 									{/if}
@@ -1152,23 +1214,31 @@
 									{#if s.speakers.length > 3}<li class="mehr">+{s.speakers.length - 3}</li>{/if}
 								</ul>
 								<p class="stand">
-									{#if a.video}<IconMaterialSymbolsMovieOutlineRounded aria-label="Video" />{/if}
-									<span class="zeit">{dauer(s.duration)} <span class="format" title={formatInWorten(a)}>{endung(a.name)}</span></span>
-									<span class="sr">,</span>
-									<span class="leise">{plural(s.speakers.length, ['# speaker', '# speakers'])}</span>
+									{#if a.image}
+										<span class="zeit"><IconMaterialSymbolsImageOutlineRounded aria-label="Image" /> <span class="format">{endung(a.name)}</span></span>
+										<span class="sr">,</span>
+										<span class="leise">{plural(s.lines ?? 0, ['# line', '# lines'])}</span>
+									{:else}
+										{#if a.video}<IconMaterialSymbolsMovieOutlineRounded aria-label="Video" />{/if}
+										<span class="zeit">{dauer(s.duration)} <span class="format" title={formatInWorten(a)}>{endung(a.name)}</span></span>
+										<span class="sr">,</span>
+										<span class="leise">{plural(s.speakers.length, ['# speaker', '# speakers'])}</span>
+									{/if}
 								</p>
 								<p class="arbeit">
 									{#if s.edits}<span title="Corrected by hand"><IconMaterialSymbolsEditOutlineRounded aria-hidden="true" />{plural(s.edits, ['# correction', '# corrections'])}</span>{/if}
 									{#if s.clips}<span title="Clips"><IconMaterialSymbolsContentCutRounded aria-hidden="true" />{plural(s.clips, ['# clip', '# clips'])}</span>{/if}
 								</p>
-								<p class="wann" title={transkribiertAm(s.done, wasEntstanden, wannEntstanden)}>{wann(s.done)}</p>
+								<p class="wann" title={a.image ? erkanntAm(s.done) : transkribiertAm(s.done, wasEntstanden, wannEntstanden)}>{wann(s.done)}</p>
 								<div class="knoepfe-zeile">
 									<button
 										class="neu-tx"
 										type="button"
 										disabled={arbeitet}
-										title="Transcribe again; corrections made by hand are kept"
-										aria-label="Transcribe {a.title} again"
+										title={a.image
+											? /* @wc-include */ 'Recognise the text again; corrections made by hand are kept'
+											: /* @wc-include */ 'Transcribe again; corrections made by hand are kept'}
+										aria-label={a.image ? /* @wc-include */ `Recognise the text of ${a.title} again` : /* @wc-include */ `Transcribe ${a.title} again`}
 										onclick={() => neuTranskribieren(a)}
 									>
 										<IconMaterialSymbolsRefreshRounded aria-hidden="true" />
@@ -1239,7 +1309,9 @@
 		{#if loeschen}
 			{@const s = loeschen.summary}
 			<h2 id="h-loeschen">Delete “{loeschen.title}”?</h2>
-			{#if s}
+			{#if s && loeschen.image}
+				<p>The image will be deleted from this computer, and with it its recognised text including all corrections.</p>
+			{:else if s}
 				<p>
 					The recording will be deleted from this computer, and with it the transcript including all corrections, speaker names
 					and clips.
@@ -1258,7 +1330,13 @@
 				<Button type="secondary" size="large" autofocus onclick={() => rueckfrage.close()}>Cancel</Button>
 				<button class="endgueltig" type="button" disabled={loescht} onclick={loeschenBestaetigt}>
 					<IconMaterialSymbolsDeleteOutlineRounded aria-hidden="true" />
-					{s ? /* @wc-include */ 'Delete recording and transcript' : /* @wc-include */ 'Delete recording'}
+					{loeschen.image
+						? s
+							? /* @wc-include */ 'Delete image and text'
+							: /* @wc-include */ 'Delete image'
+						: s
+							? /* @wc-include */ 'Delete recording and transcript'
+							: /* @wc-include */ 'Delete recording'}
 				</button>
 			</div>
 		{/if}
@@ -2093,6 +2171,42 @@
 	.anhoeren :global(svg) {
 		width: 1.625rem;
 		height: 1.625rem;
+	}
+
+	/* ein Bild statt des Anhörens: so groß wie der Knopf, ganz zu sehen */
+	.vorschau {
+		position: relative;
+		z-index: 1;
+		flex: none;
+		width: var(--hit);
+		height: var(--hit);
+		display: grid;
+		place-items: center;
+		border-radius: 0.375rem;
+		background: hsl(var(--color-bg-secondary));
+		box-shadow: inset 0 0 0 1px hsl(var(--color-neutral-100) / 0.15);
+		overflow: hidden;
+		transition: transform 0.15s;
+	}
+	.vorschau:hover {
+		transform: scale(1.05);
+	}
+	.vorschau img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.aufnahme .vorschau {
+		margin-left: 0.25rem;
+	}
+	.lesen {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.lesen h3 {
+		font-size: 1rem;
+		font-weight: 600;
+		color: hsl(var(--color-text-secondary));
 	}
 
 	/* die Abspielleiste: klebt unten, ein Papierband über der Liste wie die Meldung oben */

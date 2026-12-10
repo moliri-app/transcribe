@@ -24,6 +24,8 @@ var (
 	audioExt = map[string]bool{".mp3": true, ".wav": true, ".m4a": true, ".ogg": true, ".opus": true, ".flac": true, ".aac": true, ".wma": true}
 	// .webm/.mp4 may hold audio only: ffprobe decides
 	videoExt = map[string]bool{".mp4": true, ".m4v": true, ".mov": true, ".webm": true, ".mkv": true, ".avi": true}
+	// images whose text the app reads (docs/ocr-api.md: what the engines take)
+	imageExt = map[string]bool{".jpg": true, ".jpeg": true, ".png": true, ".tif": true, ".tiff": true, ".webp": true, ".bmp": true, ".gif": true}
 )
 
 // SetDataDir makes <dir>/bin a place where ffmpeg and ffprobe are looked up (after PATH and the
@@ -40,6 +42,12 @@ func IsMedia(name string) bool {
 	return audioExt[ext] || videoExt[ext]
 }
 
+// IsImage reports whether the file name has the extension of an image whose text the app reads.
+func IsImage(name string) bool { return imageExt[strings.ToLower(filepath.Ext(name))] }
+
+// InLibrary reports whether the file belongs in the library: a recording or an image.
+func InLibrary(name string) bool { return IsMedia(name) || IsImage(name) }
+
 // Stem is the file name without its last extension.
 func Stem(name string) string { return strings.TrimSuffix(name, filepath.Ext(name)) }
 
@@ -47,7 +55,7 @@ func AudioDir(dataDir string) string { return filepath.Join(dataDir, "audio") }
 
 func ResultsDir(dataDir string) string { return filepath.Join(dataDir, "results") }
 
-// FindMedia returns the path of the recording whose stem is `stem`, or "".
+// FindMedia returns the path of the recording or image whose stem is `stem`, or "".
 func FindMedia(dataDir, stem string) string {
 	if IsLinked(stem) {
 		l, _ := findLinked(dataDir, stem, true)
@@ -58,7 +66,7 @@ func FindMedia(dataDir, stem string) string {
 		return ""
 	}
 	for _, e := range entries {
-		if !e.IsDir() && IsMedia(e.Name()) && Stem(e.Name()) == stem {
+		if !e.IsDir() && InLibrary(e.Name()) && Stem(e.Name()) == stem {
 			return filepath.Join(AudioDir(dataDir), e.Name())
 		}
 	}

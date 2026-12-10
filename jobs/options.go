@@ -23,20 +23,32 @@ type Options struct {
 	Language string `json:"language"` // "auto", a code like fr, or several like de,en
 	Threads  int    `json:"threads"`
 	Engine   string `json:"engine"` // what recognises in the desktop app: "local" (also "") or "api"
+	// OCR is how the desktop app reads the text of an image (its library queues images too); nil:
+	// as the image was read last time, else the defaults. Recordings do not use it.
+	OCR *OCROptions `json:"ocr,omitempty"`
+}
+
+// OCROptions are the options of reading an image, as POST /api/ocr takes them (docs/ocr-api.md):
+// "" is the default of each.
+type OCROptions struct {
+	Engine    string `json:"engine,omitempty"`    // an engine id: tesseract, onnx, os, api
+	Languages string `json:"languages,omitempty"` // models joined by +, such as deu+frak2021
+	Layout    string `json:"layout,omitempty"`    // auto, lines, block, sparse
 }
 
 // wire is the shape persisted in _queue.json and sent to the UI: speakers and quality are null when unset.
 type wire struct {
-	Preset   string  `json:"preset"`
-	Speakers *int    `json:"speakers"`
-	Quality  *string `json:"quality"`
-	Language string  `json:"language"`
-	Threads  int     `json:"threads"`
-	Engine   string  `json:"engine,omitempty"`
+	Preset   string      `json:"preset"`
+	Speakers *int        `json:"speakers"`
+	Quality  *string     `json:"quality"`
+	Language string      `json:"language"`
+	Threads  int         `json:"threads"`
+	Engine   string      `json:"engine,omitempty"`
+	OCR      *OCROptions `json:"ocr,omitempty"`
 }
 
 func (o Options) MarshalJSON() ([]byte, error) {
-	w := wire{Preset: o.Preset, Language: o.Language, Threads: o.Threads, Engine: o.Engine}
+	w := wire{Preset: o.Preset, Language: o.Language, Threads: o.Threads, Engine: o.Engine, OCR: o.OCR}
 	if o.Speakers != 0 {
 		w.Speakers = &o.Speakers
 	}
@@ -51,7 +63,7 @@ func (o *Options) UnmarshalJSON(b []byte) error {
 	if err := json.Unmarshal(b, &w); err != nil {
 		return err
 	}
-	*o = Options{Preset: w.Preset, Language: w.Language, Threads: w.Threads, Engine: w.Engine}
+	*o = Options{Preset: w.Preset, Language: w.Language, Threads: w.Threads, Engine: w.Engine, OCR: w.OCR}
 	if w.Speakers != nil {
 		o.Speakers = *w.Speakers
 	}
@@ -185,6 +197,12 @@ func CleanOptions(in map[string]any, defaultThreads int) (Options, error) {
 		o.Engine = e
 	}
 
+	ocr, err := cleanOCR(in["ocr"])
+	if err != nil {
+		return o, err
+	}
+	o.OCR = ocr
+
 	if defaultThreads <= 0 {
 		defaultThreads = 4
 	}
@@ -200,6 +218,36 @@ func CleanOptions(in map[string]any, defaultThreads int) (Options, error) {
 		o.Threads = n
 	}
 	return o, nil
+}
+
+var ocrWord = regexp.MustCompile(`^[A-Za-z0-9_+-]{0,80}$`)
+
+// cleanOCR reads the options of reading an image: an object with engine, languages and layout,
+// each a word or empty. Which engines, models and layouts there are, the engines know: a wrong one
+// fails the job.
+func cleanOCR(v any) (*OCROptions, error) {
+	if isEmpty(v) {
+		return nil, nil
+	}
+	m, ok := v.(map[string]any)
+	if !ok {
+		return nil, JobError("ocr must be an object with engine, languages and layout")
+	}
+	var o OCROptions
+	for key, to := range map[string]*string{"engine": &o.Engine, "languages": &o.Languages, "layout": &o.Layout} {
+		if isEmpty(m[key]) {
+			continue
+		}
+		s, ok := m[key].(string)
+		if !ok || !ocrWord.MatchString(s) {
+			return nil, JobError("ocr: " + key + " must be a word like deu+eng")
+		}
+		*to = s
+	}
+	if o == (OCROptions{}) {
+		return nil, nil
+	}
+	return &o, nil
 }
 
 // DecodeOptions parses a JSON request body into the loose map CleanOptions takes.
