@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -221,6 +227,7 @@ msgstr "<0/>Απόκρυψη"
 #: src/lib/Bibliothek.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
+#: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Cancel"
 msgstr "Άκυρο"
@@ -237,6 +244,8 @@ msgstr "Αποθήκευση"
 #: src/routes/editor/+page.svelte
 #: src/routes/editor/+page.svelte
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Name and tags"
 msgstr "Όνομα και λέξεις-κλειδιά"
 
@@ -313,6 +322,7 @@ msgstr[1] "# ομιλητές"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/Dateiinfo.svelte
 msgid "# manual correction"
 msgid_plural "# manual corrections"
 msgstr[0] "# διόρθωση με το χέρι"
@@ -368,6 +378,7 @@ msgstr "Μορφή"
 msgid "Sound"
 msgstr "Ήχος"
 
+#: src/lib/Dateiinfo.svelte
 #: src/lib/Dateiinfo.svelte
 msgid "Picture"
 msgstr "Εικόνα"
@@ -459,9 +470,8 @@ msgstr "Σφάλμα: {0}"
 msgid "Reading files…"
 msgstr "Ανάγνωση αρχείων…"
 
-#: src/lib/Einrichtung.svelte
-msgid "No audio or video file found."
-msgstr "Δεν βρέθηκε αρχείο ήχου ή βίντεο."
+#~ msgid "No audio or video file found."
+#~ msgstr "Δεν βρέθηκε αρχείο ήχου ή βίντεο."
 
 #. 0: nr; 1: dateien.length; 2: name
 #: src/lib/Einrichtung.svelte
@@ -825,9 +835,8 @@ msgstr "Διαγραφή"
 msgid "Delete {0}"
 msgstr "Διαγραφή: {0}"
 
-#: src/lib/Bibliothek.svelte
-msgid "Your recordings and their transcripts. You can also simply drag new files and whole folders into the window."
-msgstr "Οι ηχογραφήσεις σας και οι απομαγνητοφωνήσεις τους. Μπορείτε επίσης απλώς να σύρετε νέα αρχεία και ολόκληρους φακέλους στο παράθυρο."
+#~ msgid "Your recordings and their transcripts. You can also simply drag new files and whole folders into the window."
+#~ msgstr "Οι ηχογραφήσεις σας και οι απομαγνητοφωνήσεις τους. Μπορείτε επίσης απλώς να σύρετε νέα αρχεία και ολόκληρους φακέλους στο παράθυρο."
 
 #: src/lib/Bibliothek.svelte
 msgid "<0/> Add files <1/>"
@@ -892,6 +901,7 @@ msgstr "Ηχογραφήσεις που αποθηκεύτηκαν στη σελ
 
 #: src/lib/Bibliothek.svelte
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Tags"
 msgstr "Λέξεις-κλειδιά"
 
@@ -992,6 +1002,7 @@ msgstr "Πρόοδος: {0}"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/image/+page.svelte
 msgid "starting…"
 msgstr "ξεκινά…"
 
@@ -1466,11 +1477,14 @@ msgid "Request and response"
 msgstr "Αίτημα και απάντηση"
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copied"
 msgstr "Αντιγράφηκε"
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Copy"
 msgstr "Αντιγραφή"
 
@@ -1683,6 +1697,7 @@ msgstr "{0} με «{1}»"
 msgid "Length <0/>"
 msgstr "Διάρκεια <0/>"
 
+#: src/lib/Leseoptionen.svelte
 #: src/lib/live/Aufnahme.svelte
 msgid "Language <0/>"
 msgstr "Γλώσσα <0/>"
@@ -1990,6 +2005,7 @@ msgstr "Μετά από μία εβδομάδα"
 msgid "After 30 days"
 msgstr "Μετά από 30 ημέρες"
 
+#: src/lib/Bibliothek.svelte
 #: src/lib/live/stand.svelte.js
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -2290,11 +2306,14 @@ msgid "As soon as a recording is transcribed, it is ready here to read and play.
 msgstr "Μόλις απομαγνητοφωνηθεί μια ηχογράφηση, είναι διαθέσιμη εδώ για ανάγνωση και αναπαραγωγή. Προσθέτετε ηχογραφήσεις στη <0>βιβλιοθήκη</0>."
 
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "That did not work"
 msgstr "Αυτό δεν πέτυχε"
 
 #. 0: error
+#. 0: fehler
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "{0} Is Transcribe still running? Then reload the page."
 msgstr "{0} Εκτελείται ακόμη το Transcribe; Τότε φορτώστε ξανά τη σελίδα."
 
@@ -3013,6 +3032,7 @@ msgstr "Μηχανή αναγνώρισης <0/>"
 msgid "German and Fraktur"
 msgstr "Γερμανικά και Fraktur"
 
+#: src/lib/Leseoptionen.svelte
 #: src/routes/settings/+page.svelte
 msgid "German and English"
 msgstr "Γερμανικά και Αγγλικά"
@@ -3049,6 +3069,8 @@ msgstr "Την πρώτη φορά, το Transcribe κατεβάζει το Tess
 msgid "The image that was read, with the words found outlined"
 msgstr "Η εικόνα που διαβάστηκε, με πλαίσιο γύρω από τις λέξεις που βρέθηκαν"
 
+#: src/lib/Bibliothek.svelte
+#: src/lib/Dateiinfo.svelte
 #: src/lib/live/stand.svelte.js
 #: src/routes/settings/+page.svelte
 msgid "# line"
@@ -3317,7 +3339,13 @@ msgstr "Δεν υπάρχει σύνδεση με το Transcribe. Εκτελε�
 msgid "Storage locations"
 msgstr "Θέσεις αποθήκευσης"
 
+#. 0: a.title
+#. 0: a.title
+#. 0: a.title
 #. 0: name
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open {0}"
 msgstr "Άνοιγμα {0}"
@@ -4279,6 +4307,8 @@ msgstr "Προηγούμενο αποτέλεσμα"
 
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
 msgid "Next match"
 msgstr "Επόμενο αποτέλεσμα"
 
@@ -4419,7 +4449,9 @@ msgstr "Κείμενο και χρονολόγιο ακολουθούν την �
 msgid "Wave"
 msgstr "Κυματομορφή"
 
+#: src/lib/Dateiinfo.svelte
 #: src/lib/moliri/components/files/transcript/editor/Zeitleiste.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
 msgid "Text"
 msgstr "Κείμενο"
 
@@ -5189,3 +5221,333 @@ msgstr "Αναγνώριση κειμένου των Windows{0}"
 #: src/lib/meldungen.js
 msgid "AI service ({0}){1}"
 msgstr "Υπηρεσία ΤΝ ({0}){1}"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "To the next uncertain line"
+msgstr "Στην επόμενη αβέβαιη γραμμή"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "Search the text"
+msgstr "Αναζήτηση στο κείμενο"
+
+#. 0: hitIndex + 1 || '–'; 1: hits.length
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_count"
+msgid "{0} of {1}"
+msgstr "{0} από {1}"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_none"
+msgid "no match"
+msgstr "κανένα αποτέλεσμα"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_prev"
+msgid "Previous match"
+msgstr "Προηγούμενο αποτέλεσμα"
+
+#. 0: uncertain.length
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "{0} uncertain"
+msgstr "{0} αβέβαιες"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Zoom in"
+msgstr "Μεγέθυνση"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Zoom out"
+msgstr "Σμίκρυνση"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Home"
+msgstr "Αρχική"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Hide word boxes in the image"
+msgstr "Απόκρυψη πλαισίων λέξεων στην εικόνα"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Show word boxes in the image"
+msgstr "Εμφάνιση πλαισίων λέξεων στην εικόνα"
+
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "(line removed)"
+msgstr "(η γραμμή αφαιρέθηκε)"
+
+#. 0: block.original ?? block.text
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Line “{0}”"
+msgstr "Γραμμή «{0}»"
+
+#. 0: block.original
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Recognised: “{0}”"
+msgstr "Αναγνωρίστηκε: «{0}»"
+
+#. 0: block.original
+#. 0: block.original
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Back to “{0}”"
+msgstr "Επιστροφή στο «{0}»"
+
+#: src/lib/meldungen.js
+msgid "This image is not (or no longer) in the library."
+msgstr "Αυτή η εικόνα δεν υπάρχει (πλέον) στη βιβλιοθήκη."
+
+#: src/lib/meldungen.js
+msgid "The text of this image has not been recognised yet."
+msgstr "Το κείμενο αυτής της εικόνας δεν έχει αναγνωριστεί ακόμη."
+
+#: src/lib/meldungen.js
+msgid "The image cannot be read."
+msgstr "Η εικόνα δεν μπορεί να διαβαστεί."
+
+#: src/lib/meldungen.js
+msgid "recognising the text"
+msgstr "αναγνώριση κειμένου"
+
+#. 0: am
+#: src/lib/Bibliothek.svelte
+msgid "Text recognised on {0}"
+msgstr "Κείμενο αναγνωρίστηκε στις {0}"
+
+#: src/lib/Bibliothek.svelte
+msgid "The text of one image is being recognised."
+msgid_plural "The text of # images is being recognised."
+msgstr[0] "Αναγνωρίζεται το κείμενο μιας εικόνας."
+msgstr[1] "Αναγνωρίζεται το κείμενο # εικόνων."
+
+#. 0: a.title
+#: src/lib/Bibliothek.svelte
+msgid "The text of “{0}” is being recognised again. Your corrections are kept."
+msgstr "Το κείμενο του «{0}» αναγνωρίζεται ξανά. Οι διορθώσεις σας διατηρούνται."
+
+#: src/lib/Bibliothek.svelte
+msgid "Your recordings and images with their transcripts and texts. You can also simply drag new files and whole folders into the window."
+msgstr "Οι ηχογραφήσεις και οι εικόνες σας με τις απομαγνητοφωνήσεις και τα κείμενά τους. Μπορείτε επίσης απλώς να σύρετε νέα αρχεία και ολόκληρους φακέλους στο παράθυρο."
+
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+msgid "Image"
+msgstr "Εικόνα"
+
+#: src/lib/Bibliothek.svelte
+msgid "Images"
+msgstr "Εικόνες"
+
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text of # image"
+msgid_plural "Recognise the text of # images"
+msgstr[0] "Αναγνώριση κειμένου # εικόνας"
+msgstr[1] "Αναγνώριση κειμένου # εικόνων"
+
+#: src/lib/Bibliothek.svelte
+#: src/routes/image/+page.svelte
+msgid "Recognise text"
+msgstr "Αναγνώριση κειμένου"
+
+#: src/lib/Bibliothek.svelte
+msgid "Transcribe and recognise # file"
+msgid_plural "Transcribe and recognise # files"
+msgstr[0] "Απομαγνητοφώνηση και αναγνώριση # αρχείου"
+msgstr[1] "Απομαγνητοφώνηση και αναγνώριση # αρχείων"
+
+#: src/lib/Bibliothek.svelte
+msgid "Transcribe and recognise"
+msgstr "Απομαγνητοφώνηση και αναγνώριση"
+
+#: src/lib/Bibliothek.svelte
+msgid "being recognised again"
+msgstr "αναγνωρίζεται ξανά"
+
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text again; corrections made by hand are kept"
+msgstr "Νέα αναγνώριση κειμένου· οι χειροκίνητες διορθώσεις διατηρούνται"
+
+#. 0: a.title
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text of {0} again"
+msgstr "Νέα αναγνώριση του κειμένου του {0}"
+
+#: src/lib/Bibliothek.svelte
+msgid "The image will be deleted from this computer, and with it its recognised text including all corrections."
+msgstr "Η εικόνα θα διαγραφεί από αυτόν τον υπολογιστή και μαζί της το αναγνωρισμένο κείμενο με όλες τις διορθώσεις."
+
+#: src/lib/Bibliothek.svelte
+msgid "Delete image and text"
+msgstr "Διαγραφή εικόνας και κειμένου"
+
+#: src/lib/Bibliothek.svelte
+msgid "Delete image"
+msgstr "Διαγραφή εικόνας"
+
+#: src/lib/Leseoptionen.svelte
+msgid "English"
+msgstr "Αγγλικά"
+
+#: src/lib/Leseoptionen.svelte
+msgid "German + Fraktur"
+msgstr "Γερμανικά + Fraktur"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Fraktur"
+msgstr "Fraktur"
+
+#: src/lib/Leseoptionen.svelte
+msgid "German"
+msgstr "Γερμανικά"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Lines (index card, form)"
+msgstr "Γραμμές (καρτέλα ευρετηρίου, έντυπο)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "One block (label)"
+msgstr "Ένα μπλοκ (ετικέτα)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Scattered (writing on objects)"
+msgstr "Διάσπαρτο (γραφή πάνω σε αντικείμενα)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Page (automatic)"
+msgstr "Σελίδα (αυτόματα)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Text recognition <0/>"
+msgstr "Αναγνώριση κειμένου <0/>"
+
+#: src/lib/Leseoptionen.svelte
+msgctxt "file_ocr_layout"
+msgid "Layout"
+msgstr "Διάταξη"
+
+#: src/lib/Dateiinfo.svelte
+msgid "not recognised yet"
+msgstr "δεν έχει αναγνωριστεί ακόμη"
+
+#: src/lib/Dateiinfo.svelte
+msgid "<0/>Open text"
+msgstr "<0/>Άνοιγμα κειμένου"
+
+#: src/lib/Einrichtung.svelte
+msgid "No audio, video or image file found."
+msgstr "Δεν βρέθηκε αρχείο ήχου, βίντεο ή εικόνας."
+
+#. 0: bild.title
+#: src/routes/image/+page.svelte
+msgid "{0} · Text · Transcribe by Moliri"
+msgstr "{0} · Κείμενο · Transcribe by Moliri"
+
+#: src/routes/image/+page.svelte
+msgid "Text · Transcribe by Moliri"
+msgstr "Κείμενο · Transcribe by Moliri"
+
+#. 0: (e).message
+#: src/routes/image/+page.svelte
+msgid "The correction could not be saved: {0}"
+msgstr "Η διόρθωση δεν αποθηκεύτηκε: {0}"
+
+#: src/routes/image/+page.svelte
+msgid "Copying to the clipboard did not work."
+msgstr "Η αντιγραφή στο πρόχειρο δεν πέτυχε."
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Back to the library"
+msgstr "Πίσω στη βιβλιοθήκη"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Recognise again"
+msgstr "Νέα αναγνώριση"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Click into a line and type. Enter: next line, Esc: take back what was typed."
+msgstr "Κάντε κλικ σε μια γραμμή και πληκτρολογήστε. Enter: επόμενη γραμμή, Esc: ακύρωση του κειμένου που πληκτρολογήθηκε."
+
+#: src/routes/image/+page.svelte
+msgid "Loading the image…"
+msgstr "Φόρτωση της εικόνας…"
+
+#: src/routes/image/+page.svelte
+msgid "Image not found"
+msgstr "Η εικόνα δεν βρέθηκε"
+
+#: src/routes/image/+page.svelte
+msgid "This image is not (or no longer) in the library. <0>Go to library</0>"
+msgstr "Αυτή η εικόνα δεν υπάρχει (πλέον) στη βιβλιοθήκη. <0>Στη βιβλιοθήκη</0>"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgctxt "file_ocr_undo"
+msgid "Undo (Ctrl+Z)"
+msgstr "Αναίρεση (Ctrl+Z)"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Redo (Ctrl+Y)"
+msgstr "Επανάληψη (Ctrl+Y)"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Download as a text file"
+msgstr "Λήψη ως αρχείο κειμένου"
+
+#: src/routes/image/+page.svelte
+msgid "Waiting in the queue…"
+msgstr "Σε αναμονή στην ουρά…"
+
+#: src/routes/image/+page.svelte
+msgid "Paused, like all transcriptions in the library."
+msgstr "Σε παύση, όπως όλες οι απομαγνητοφωνήσεις στη βιβλιοθήκη."
+
+#: src/routes/image/+page.svelte
+msgid "Recognising again failed; this is the earlier text."
+msgstr "Η νέα αναγνώριση απέτυχε· εδώ εμφανίζεται το προηγούμενο κείμενο."
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition failed."
+msgstr "Η αναγνώριση κειμένου απέτυχε."
+
+#: src/routes/image/+page.svelte
+msgid "Recognised text"
+msgstr "Αναγνωρισμένο κείμενο"
+
+#: src/routes/image/+page.svelte
+msgid "No text recognised yet. Choose how the image is to be read, then start."
+msgstr "Δεν έχει αναγνωριστεί κείμενο ακόμη. Επιλέξτε πώς θα διαβαστεί η εικόνα και ξεκινήστε."
+
+#: src/routes/image/+page.svelte
+msgid "Recognises the text once more, for example with another language or layout. Your corrections stay wherever the line is found again."
+msgstr "Αναγνωρίζει το κείμενο ξανά, π.χ. με άλλη γλώσσα ή διάταξη. Οι διορθώσεις σας διατηρούνται εκεί όπου η γραμμή εντοπίζεται ξανά."
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition is not available in this app."
+msgstr "Η αναγνώριση κειμένου δεν είναι διαθέσιμη σε αυτή την εφαρμογή."
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition found no text in this image."
+msgstr "Η αναγνώριση κειμένου δεν βρήκε κείμενο σε αυτή την εικόνα."
+
+#. 0: ohneZeile
+#: src/routes/image/+page.svelte
+msgid "Corrections without a matching line after recognising again: {0}. They stay saved."
+msgstr "Διορθώσεις χωρίς αντίστοιχη γραμμή μετά τη νέα αναγνώριση: {0}. Παραμένουν αποθηκευμένες."
+
+#. 0: korrigiert
+#: src/routes/image/+page.svelte
+msgid "{0} corrected"
+msgstr "{0} διορθωμένες"
+

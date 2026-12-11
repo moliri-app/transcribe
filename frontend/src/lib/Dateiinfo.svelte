@@ -4,7 +4,8 @@
 <!-- Die Details einer Aufnahme in der Bibliothek: oben zum Anhören, darunter, was die Datei ist
      (Name, wo sie liegt, wie groß, wann erstellt und geändert) und was in ihr steckt (Länge, wann
      aufgenommen, Format, Ton und Bild; GET /api/fileinfo, das Letzte liest ffprobe), bei einer
-     transkribierten auch der Stand ihres Transkripts. open(a) öffnet. -->
+     transkribierten auch der Stand ihres Transkripts. Ein Bild zeigt sich selbst statt des Abspielens,
+     seine Größe in Pixeln und den Stand seines Textes. open(a) öffnet. -->
 <script>
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import Abspielen from '$lib/live/Abspielen.svelte';
@@ -14,9 +15,10 @@
 
 	/** @typedef {{ format: string, duration: number, bitrate: number, recorded: string, title: string, artist: string,
 	 *   codec: string, sampleRate: number, channels: number, video?: { codec: string, width: number, height: number, fps: number } }} Medium */
-	/** @typedef {{ file: string, path: string, size: number, modified: number, created?: number, media?: Medium }} Info */
-	/** @typedef {{ name: string, stem: string, title: string, video: boolean, sidecar?: boolean,
-	 *   summary?: { duration: number, speakers: unknown[], edits: number, clips: number, done: number } }} Zeigbar */
+	/** @typedef {{ file: string, path: string, size: number, modified: number, created?: number, media?: Medium,
+	 *   image?: { width: number, height: number, format: string } }} Info */
+	/** @typedef {{ name: string, stem: string, title: string, video: boolean, sidecar?: boolean, image?: boolean, view?: string,
+	 *   summary?: { duration: number, speakers: unknown[], edits: number, clips: number, done: number, lines?: number } }} Zeigbar */
 
 	/** oneditor: die Aufnahme im Editor öffnen (die Bibliothek merkt sie sich dafür)
 	 * @type {{ oneditor?: (a: Zeigbar) => void }} */
@@ -93,6 +95,18 @@
 		return /* @wc-include */ `ready since ${wann}`;
 	}
 
+	/** der Stand des Textes eines Bildes: „fertig seit 8. November 2026, 14:05 · 12 Zeilen · 3 Korrekturen“
+	 * @param {NonNullable<Zeigbar['summary']>} s */
+	function text(s) {
+		return [
+			fertigSeit(s.done),
+			plural(s.lines ?? 0, ['# line', '# lines']),
+			s.edits ? plural(s.edits, ['# manual correction', '# manual corrections']) : ''
+		]
+			.filter(Boolean)
+			.join(' · ');
+	}
+
 	/** der Stand des Transkripts: „fertig seit 8. November 2026, 14:05 · 2 Sprecher · 3 Korrekturen“
 	 * @param {NonNullable<Zeigbar['summary']>} s */
 	function transkript(s) {
@@ -111,7 +125,11 @@
 	{#if a}
 		{@const m = info?.media}
 		<h2 id="h-details">{a.title}</h2>
-		<Abspielen datei={a.name} titel={a.title} />
+		{#if a.image}
+			<img class="bild" src={a.view} alt="" />
+		{:else}
+			<Abspielen datei={a.name} titel={a.title} />
+		{/if}
 		{#if fehler}
 			<p class="fehler" role="alert">The file details could not be read: {fehler}</p>
 		{:else if !info}
@@ -124,7 +142,11 @@
 				<dd class="pfad">{info.path}</dd>
 				<dt>Size</dt>
 				<dd>{groesse(info.size)}</dd>
-				{#if m?.duration || a.summary}
+				{#if info.image}
+					<dt>Picture</dt>
+					<dd>{info.image.width} × {info.image.height} · {info.image.format}</dd>
+				{/if}
+				{#if m?.duration || (a.summary && !a.image)}
 					<dt>Length</dt>
 					<dd class="zahl">{dauer(m?.duration || a.summary?.duration || 0)}</dd>
 				{/if}
@@ -155,6 +177,10 @@
 					<dt>Picture</dt>
 					<dd>{bild(m.video)}</dd>
 				{/if}
+				{#if a.image}
+					<dt>Text</dt>
+					<dd>{a.summary ? text(a.summary) : /* @wc-include */ 'not recognised yet'}</dd>
+				{:else}
 				<dt>Transcript</dt>
 				<dd>
 					{#if a.summary}
@@ -163,13 +189,18 @@
 						none yet
 					{/if}
 				</dd>
+				{/if}
 			</dl>
-			{#if !m}
+			{#if !m && !a.image}
 				<p class="leise">What is in the file (length, format) cannot be read right now.</p>
 			{/if}
 		{/if}
 		<div class="fuss">
-			{#if a.summary && oneditor}
+			{#if a.image}
+				<a class="editor" href="/image?stem={encodeURIComponent(a.stem)}">
+					<IconMaterialSymbolsEditOutlineRounded aria-hidden="true" />Open text
+				</a>
+			{:else if a.summary && oneditor}
 				{@const z = a}
 				<a class="editor" href="/editor" data-sveltekit-reload onclick={() => oneditor(z)}>
 					<IconMaterialSymbolsEditOutlineRounded aria-hidden="true" />Open in editor
@@ -182,6 +213,14 @@
 </dialog>
 
 <style>
+	.bild {
+		display: block;
+		max-width: 100%;
+		max-height: 14rem;
+		margin: 0 auto 0.5rem;
+		border-radius: 0.5rem;
+		object-fit: contain;
+	}
 	.details {
 		width: min(38rem, calc(100vw - 2rem));
 		margin: auto;

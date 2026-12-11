@@ -100,6 +100,33 @@ export async function upload(f) {
 /** Aufnahmen, die die App verarbeiten kann (wie internal/media.IsMedia) */
 export const MEDIA = /\.(mp3|wav|m4a|ogg|opus|flac|aac|wma|mp4|m4v|mov|webm|mkv|avi)$/i;
 
+/** Bilder, deren Text die App liest (wie internal/media.IsImage) */
+export const BILD = /\.(jpe?g|png|tiff?|webp|bmp|gif)$/i;
+
+/** Was die Bibliothek aufnimmt: Aufnahmen und Bilder (internal/media.InLibrary) */
+export const inBibliothek = (/** @type {string} */ name) => MEDIA.test(name) || BILD.test(name);
+
+/** Was der Dateidialog der Bibliothek anbietet */
+export const ANNEHMEN = 'audio/*,video/*,image/*,.tif,.tiff';
+
+/**
+ * Wie ein Bild gelesen wird (jobs.OCROptions): engine eine id aus /api/ocr/engines, languages Modelle
+ * mit + verbunden, layout auto, lines, block oder sparse; leer heißt die Vorgabe.
+ * @typedef {{ engine?: string, languages?: string, layout?: string }} Lesen
+ */
+
+/**
+ * Reiht Bilder zum Lesen ihres Textes ein; ohne Optionen so, wie sie zuletzt gelesen wurden, sonst
+ * mit den Vorgaben. Gibt die Zahl der neuen Aufträge zurück.
+ * @param {string[]} namen
+ * @param {Lesen} [lesen]
+ * @returns {Promise<number>}
+ */
+export async function lesen(namen, lesen) {
+	const r = await post('/api/queue/add', { audio: namen, ...(lesen ? { ocr: lesen } : {}) });
+	return r.added;
+}
+
 /**
  * Die Optionen eines Auftrags, wie die Seiten sie zeigen: wie viele Sprecher ('' erkennt die App
  * selbst), welche Sprachen und, wenn beides eingerichtet ist, was erkennt. threads kommt aus den
@@ -148,12 +175,14 @@ export async function vorgaben() {
 
 /**
  * Reiht Aufnahmen ein, mit den Werten so, wie die alten Seiten sie schickten (Zahlen als Text,
- * leer heißt automatisch). Gibt die Zahl der neuen Aufträge zurück.
+ * leer heißt automatisch), und Bilder, deren Text mit ocr gelesen wird (ohne: wie zuletzt, sonst mit
+ * den Vorgaben). Gibt die Zahl der neuen Aufträge zurück.
  * @param {string[]} audio
  * @param {Optionen} o
+ * @param {Lesen} [ocr]
  * @returns {Promise<number>}
  */
-export async function einreihen(audio, o) {
+export async function einreihen(audio, o, ocr) {
 	const text = (/** @type {unknown} */ v) => (v === null || v === undefined ? '' : String(v));
 	const r = await post('/api/queue/add', {
 		audio,
@@ -161,7 +190,9 @@ export async function einreihen(audio, o) {
 		speakers: text(o.speakers),
 		language: text(o.language).trim() || 'auto',
 		threads: text(o.threads),
-		engine: o.engine
+		engine: o.engine,
+		// Bilder unter den Dateien werden damit gelesen; Aufnahmen achten nicht darauf
+		...(ocr ? { ocr } : {})
 	});
 	return r.added;
 }

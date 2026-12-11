@@ -217,6 +217,29 @@ lines, recognition reads them, the columns where its characters fall give the wo
 one row (a label and its value on an index card) become one line; a larger gap between lines starts
 a paragraph. The layout option makes no difference to it.
 
+## Images in the library
+
+The app's own library takes images (JPEG, PNG, TIFF, WebP, BMP, GIF) as it takes recordings:
+added, dropped into the window or found in a connected folder. Their text is read by a job of the
+queue, as a recording is transcribed, with the options of `POST /api/ocr` (`ocr: {engine, languages,
+layout}` in `POST /api/queue/add`; without them as the image was read last, else the defaults), and
+corrected on the page `/image?stem=<stem>` in the OCR editor mirrored from Moliri
+(`frontend/src/lib/moliri/components/ocrEditor`, `pnpm sync:moliri --only lib/components/ocrEditor`).
+What was read and corrected stays in `results/<stem>/` (`internal/imagetext`):
+
+- `_ocr.json`: `{"options": {…}, "result": <format 1>}`, replaced by every reading.
+- `_ocr_annotations.json`: the corrections, `{"lines": [{"page", "bbox", "text"}]}`. Each goes to the
+  line of a new reading whose box covers its box best, at least half, as in Moliri's file window
+  (`ocrApply` there); so corrections stay when the image is read again.
+
+| Request | Answer |
+| --- | --- |
+| `GET /api/image?stem=` | the image, its text with the corrections (`result`, a corrected line with `edited` and `machine_text`), the corrections and the options it was read with |
+| `POST /api/image/corrections?stem=` | the corrections, all of them; answers with the text |
+| `GET /api/image/view?name=` | the image for the page (a TIFF as JPEG, kept in `results/<stem>/_view.jpg`) |
+
+The text of an image in a connected folder stays in Transcribe: it is not written next to the image.
+
 ## Tests
 
 `go test ./internal/ocrapi` checks the AI service against fakes of the three interfaces (request

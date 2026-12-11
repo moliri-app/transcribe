@@ -19,7 +19,7 @@
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import AuftragsOptionen from '$lib/AuftragsOptionen.svelte';
 	import { geaendert } from '$lib/auftraege.svelte.js';
-	import { MEDIA, einreihen, getJSON, post, upload, vorgaben } from '$lib/api.js';
+	import { inBibliothek, einreihen, getJSON, post, upload, vorgaben } from '$lib/api.js';
 	import plural from '../locales/plural.js';
 	import { komponente, meldung } from '$lib/meldungen.js';
 
@@ -182,7 +182,7 @@
 		if (entry.isFile) {
 			const f = await new Promise((ok, no) => /** @type {FileSystemFileEntry} */ (entry).file(ok, no)).catch(() => null);
 			if (!f) return;
-			if (MEDIA.test(f.name)) out.push(f);
+			if (inBibliothek(f.name)) out.push(f);
 			else stats.skipped++;
 		} else if (entry.isDirectory) {
 			const reader = /** @type {FileSystemDirectoryEntry} */ (entry).createReader();
@@ -204,11 +204,11 @@
 		for (const w of wurzeln) {
 			if (w.entry) await durchgehen(w.entry, dateien, stats);
 			else if (w.file) {
-				if (MEDIA.test(w.file.name)) dateien.push(w.file);
+				if (inBibliothek(w.file.name)) dateien.push(w.file);
 				else stats.skipped++;
 			}
 		}
-		if (!dateien.length) return sagen({ text: /* @wc-include */ 'No audio or video file found.' });
+		if (!dateien.length) return sagen({ text: /* @wc-include */ 'No audio, video or image file found.' });
 		/** @type {string[]} */
 		const namen = [];
 		try {

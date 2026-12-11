@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1\n"
 "X-Plurals-Order: other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -220,6 +226,7 @@ msgstr "<0/>非表示"
 #: src/lib/Bibliothek.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
+#: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Cancel"
 msgstr "キャンセル"
@@ -236,6 +243,8 @@ msgstr "保存"
 #: src/routes/editor/+page.svelte
 #: src/routes/editor/+page.svelte
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Name and tags"
 msgstr "名前とタグ"
 
@@ -311,6 +320,7 @@ msgstr[0] "話者 # 人"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/Dateiinfo.svelte
 msgid "# manual correction"
 msgid_plural "# manual corrections"
 msgstr[0] "手動修正 # 件"
@@ -364,6 +374,7 @@ msgstr "形式"
 msgid "Sound"
 msgstr "音声"
 
+#: src/lib/Dateiinfo.svelte
 #: src/lib/Dateiinfo.svelte
 msgid "Picture"
 msgstr "映像"
@@ -455,9 +466,8 @@ msgstr "エラー：{0}"
 msgid "Reading files…"
 msgstr "ファイルを読み取り中…"
 
-#: src/lib/Einrichtung.svelte
-msgid "No audio or video file found."
-msgstr "音声ファイルや動画ファイルが見つかりません。"
+#~ msgid "No audio or video file found."
+#~ msgstr "音声ファイルや動画ファイルが見つかりません。"
 
 #. 0: nr; 1: dateien.length; 2: name
 #: src/lib/Einrichtung.svelte
@@ -818,9 +828,8 @@ msgstr "削除"
 msgid "Delete {0}"
 msgstr "{0} を削除"
 
-#: src/lib/Bibliothek.svelte
-msgid "Your recordings and their transcripts. You can also simply drag new files and whole folders into the window."
-msgstr "録音とその文字起こしです。新しいファイルやフォルダーを、ウィンドウにそのままドラッグして追加することもできます。"
+#~ msgid "Your recordings and their transcripts. You can also simply drag new files and whole folders into the window."
+#~ msgstr "録音とその文字起こしです。新しいファイルやフォルダーを、ウィンドウにそのままドラッグして追加することもできます。"
 
 #: src/lib/Bibliothek.svelte
 msgid "<0/> Add files <1/>"
@@ -884,6 +893,7 @@ msgstr "Live ページで保存した録音"
 
 #: src/lib/Bibliothek.svelte
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Tags"
 msgstr "タグ"
 
@@ -984,6 +994,7 @@ msgstr "{0} の進行状況"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/image/+page.svelte
 msgid "starting…"
 msgstr "開始中…"
 
@@ -1455,11 +1466,14 @@ msgid "Request and response"
 msgstr "リクエストと応答"
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copied"
 msgstr "コピーしました"
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Copy"
 msgstr "コピー"
 
@@ -1670,6 +1684,7 @@ msgstr "「{1}」を含む {0}"
 msgid "Length <0/>"
 msgstr "長さ <0/>"
 
+#: src/lib/Leseoptionen.svelte
 #: src/lib/live/Aufnahme.svelte
 msgid "Language <0/>"
 msgstr "言語 <0/>"
@@ -1973,6 +1988,7 @@ msgstr "1 週間後"
 msgid "After 30 days"
 msgstr "30 日後"
 
+#: src/lib/Bibliothek.svelte
 #: src/lib/live/stand.svelte.js
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -2273,11 +2289,14 @@ msgid "As soon as a recording is transcribed, it is ready here to read and play.
 msgstr "録音の文字起こしが終わると、ここで読んだり再生したりできます。録音は<0>ライブラリ</0>から追加します。"
 
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "That did not work"
 msgstr "うまくいきませんでした"
 
 #. 0: error
+#. 0: fehler
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "{0} Is Transcribe still running? Then reload the page."
 msgstr "{0} Transcribe はまだ動いていますか？動いていればページを再読み込みしてください。"
 
@@ -2996,6 +3015,7 @@ msgstr "エンジン <0/>"
 msgid "German and Fraktur"
 msgstr "ドイツ語とフラクトゥール"
 
+#: src/lib/Leseoptionen.svelte
 #: src/routes/settings/+page.svelte
 msgid "German and English"
 msgstr "ドイツ語と英語"
@@ -3032,6 +3052,8 @@ msgstr "初回は Transcribe が Tesseract と言語をダウンロードする�
 msgid "The image that was read, with the words found outlined"
 msgstr "読み取った画像（検出した単語を枠で囲んで表示）"
 
+#: src/lib/Bibliothek.svelte
+#: src/lib/Dateiinfo.svelte
 #: src/lib/live/stand.svelte.js
 #: src/routes/settings/+page.svelte
 msgid "# line"
@@ -3299,7 +3321,13 @@ msgstr "Transcribe に接続できません。アプリはまだ動いていま�
 msgid "Storage locations"
 msgstr "保存場所"
 
+#. 0: a.title
+#. 0: a.title
+#. 0: a.title
 #. 0: name
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open {0}"
 msgstr "{0} を開く"
@@ -4261,6 +4289,8 @@ msgstr "前の一致"
 
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
 msgid "Next match"
 msgstr "次の一致"
 
@@ -4401,7 +4431,9 @@ msgstr "テキストとタイムラインが再生に追従します。"
 msgid "Wave"
 msgstr "波形"
 
+#: src/lib/Dateiinfo.svelte
 #: src/lib/moliri/components/files/transcript/editor/Zeitleiste.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
 msgid "Text"
 msgstr "テキスト"
 
@@ -5169,3 +5201,330 @@ msgstr "Windows 文字認識{0}"
 #: src/lib/meldungen.js
 msgid "AI service ({0}){1}"
 msgstr "AI サービス（{0}）{1}"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "To the next uncertain line"
+msgstr "次の不確かな行へ"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "Search the text"
+msgstr "テキスト内を検索"
+
+#. 0: hitIndex + 1 || '–'; 1: hits.length
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_count"
+msgid "{0} of {1}"
+msgstr "{0} / {1}"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_none"
+msgid "no match"
+msgstr "一致なし"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_prev"
+msgid "Previous match"
+msgstr "前の一致"
+
+#. 0: uncertain.length
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "{0} uncertain"
+msgstr "{0}件が不確か"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Zoom in"
+msgstr "拡大"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Zoom out"
+msgstr "縮小"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Home"
+msgstr "ホーム"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Hide word boxes in the image"
+msgstr "画像内の単語枠を非表示"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Show word boxes in the image"
+msgstr "画像内の単語枠を表示"
+
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "(line removed)"
+msgstr "（行を削除済み）"
+
+#. 0: block.original ?? block.text
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Line “{0}”"
+msgstr "行「{0}」"
+
+#. 0: block.original
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Recognised: “{0}”"
+msgstr "認識結果：「{0}」"
+
+#. 0: block.original
+#. 0: block.original
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Back to “{0}”"
+msgstr "「{0}」に戻る"
+
+#: src/lib/meldungen.js
+msgid "This image is not (or no longer) in the library."
+msgstr "この画像はライブラリにありません（または削除されました）。"
+
+#: src/lib/meldungen.js
+msgid "The text of this image has not been recognised yet."
+msgstr "この画像のテキストはまだ認識されていません。"
+
+#: src/lib/meldungen.js
+msgid "The image cannot be read."
+msgstr "画像を読み込めません。"
+
+#: src/lib/meldungen.js
+msgid "recognising the text"
+msgstr "テキストを認識中"
+
+#. 0: am
+#: src/lib/Bibliothek.svelte
+msgid "Text recognised on {0}"
+msgstr "{0} にテキストを認識"
+
+#: src/lib/Bibliothek.svelte
+msgid "The text of one image is being recognised."
+msgid_plural "The text of # images is being recognised."
+msgstr[0] "# 件の画像のテキストを認識しています。"
+
+#. 0: a.title
+#: src/lib/Bibliothek.svelte
+msgid "The text of “{0}” is being recognised again. Your corrections are kept."
+msgstr "「{0}」のテキストを再認識しています。修正内容は保持されます。"
+
+#: src/lib/Bibliothek.svelte
+msgid "Your recordings and images with their transcripts and texts. You can also simply drag new files and whole folders into the window."
+msgstr "録音と画像、その文字起こしとテキスト。新しいファイルやフォルダーごとウィンドウにドラッグすることもできます。"
+
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+msgid "Image"
+msgstr "画像"
+
+#: src/lib/Bibliothek.svelte
+msgid "Images"
+msgstr "画像"
+
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text of # image"
+msgid_plural "Recognise the text of # images"
+msgstr[0] "# 件の画像のテキストを認識"
+
+#: src/lib/Bibliothek.svelte
+#: src/routes/image/+page.svelte
+msgid "Recognise text"
+msgstr "テキストを認識"
+
+#: src/lib/Bibliothek.svelte
+msgid "Transcribe and recognise # file"
+msgid_plural "Transcribe and recognise # files"
+msgstr[0] "# 件のファイルを文字起こし・認識"
+
+#: src/lib/Bibliothek.svelte
+msgid "Transcribe and recognise"
+msgstr "文字起こし・認識"
+
+#: src/lib/Bibliothek.svelte
+msgid "being recognised again"
+msgstr "再認識中"
+
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text again; corrections made by hand are kept"
+msgstr "テキストを再認識（手動の修正は保持されます）"
+
+#. 0: a.title
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text of {0} again"
+msgstr "{0} のテキストを再認識"
+
+#: src/lib/Bibliothek.svelte
+msgid "The image will be deleted from this computer, and with it its recognised text including all corrections."
+msgstr "画像はこのコンピューターから削除され、認識されたテキストもすべての修正とともに削除されます。"
+
+#: src/lib/Bibliothek.svelte
+msgid "Delete image and text"
+msgstr "画像とテキストを削除"
+
+#: src/lib/Bibliothek.svelte
+msgid "Delete image"
+msgstr "画像を削除"
+
+#: src/lib/Leseoptionen.svelte
+msgid "English"
+msgstr "英語"
+
+#: src/lib/Leseoptionen.svelte
+msgid "German + Fraktur"
+msgstr "ドイツ語＋フラクトゥール"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Fraktur"
+msgstr "フラクトゥール"
+
+#: src/lib/Leseoptionen.svelte
+msgid "German"
+msgstr "ドイツ語"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Lines (index card, form)"
+msgstr "行（カード、フォーム）"
+
+#: src/lib/Leseoptionen.svelte
+msgid "One block (label)"
+msgstr "1 ブロック（ラベル）"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Scattered (writing on objects)"
+msgstr "散在（オブジェクト上の文字）"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Page (automatic)"
+msgstr "ページ（自動）"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Text recognition <0/>"
+msgstr "テキスト認識 <0/>"
+
+#: src/lib/Leseoptionen.svelte
+msgctxt "file_ocr_layout"
+msgid "Layout"
+msgstr "レイアウト"
+
+#: src/lib/Dateiinfo.svelte
+msgid "not recognised yet"
+msgstr "未認識"
+
+#: src/lib/Dateiinfo.svelte
+msgid "<0/>Open text"
+msgstr "<0/>テキストを開く"
+
+#: src/lib/Einrichtung.svelte
+msgid "No audio, video or image file found."
+msgstr "音声・動画・画像ファイルが見つかりません。"
+
+#. 0: bild.title
+#: src/routes/image/+page.svelte
+msgid "{0} · Text · Transcribe by Moliri"
+msgstr "{0} · テキスト · Transcribe by Moliri"
+
+#: src/routes/image/+page.svelte
+msgid "Text · Transcribe by Moliri"
+msgstr "テキスト · Transcribe by Moliri"
+
+#. 0: (e).message
+#: src/routes/image/+page.svelte
+msgid "The correction could not be saved: {0}"
+msgstr "修正を保存できませんでした: {0}"
+
+#: src/routes/image/+page.svelte
+msgid "Copying to the clipboard did not work."
+msgstr "クリップボードにコピーできませんでした。"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Back to the library"
+msgstr "ライブラリに戻る"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Recognise again"
+msgstr "再認識"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Click into a line and type. Enter: next line, Esc: take back what was typed."
+msgstr "行をクリックして入力します。Enter: 次の行、Esc: 入力を取り消す。"
+
+#: src/routes/image/+page.svelte
+msgid "Loading the image…"
+msgstr "画像を読み込んでいます…"
+
+#: src/routes/image/+page.svelte
+msgid "Image not found"
+msgstr "画像が見つかりません"
+
+#: src/routes/image/+page.svelte
+msgid "This image is not (or no longer) in the library. <0>Go to library</0>"
+msgstr "この画像はライブラリにありません（または削除されました）。<0>ライブラリへ</0>"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgctxt "file_ocr_undo"
+msgid "Undo (Ctrl+Z)"
+msgstr "元に戻す（Ctrl+Z）"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Redo (Ctrl+Y)"
+msgstr "やり直す（Ctrl+Y）"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Download as a text file"
+msgstr "テキストファイルとしてダウンロード"
+
+#: src/routes/image/+page.svelte
+msgid "Waiting in the queue…"
+msgstr "キューで待機中…"
+
+#: src/routes/image/+page.svelte
+msgid "Paused, like all transcriptions in the library."
+msgstr "ライブラリのすべての文字起こしと同じく一時停止中です。"
+
+#: src/routes/image/+page.svelte
+msgid "Recognising again failed; this is the earlier text."
+msgstr "再認識に失敗しました。以前のテキストを表示しています。"
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition failed."
+msgstr "文字認識に失敗しました。"
+
+#: src/routes/image/+page.svelte
+msgid "Recognised text"
+msgstr "認識したテキスト"
+
+#: src/routes/image/+page.svelte
+msgid "No text recognised yet. Choose how the image is to be read, then start."
+msgstr "まだテキストは認識されていません。画像の読み取り方法を選んでから開始してください。"
+
+#: src/routes/image/+page.svelte
+msgid "Recognises the text once more, for example with another language or layout. Your corrections stay wherever the line is found again."
+msgstr "テキストをもう一度認識します。たとえば別の言語やレイアウトで試せます。行が再び見つかった箇所では、修正内容が保持されます。"
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition is not available in this app."
+msgstr "このアプリではテキスト認識を利用できません。"
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition found no text in this image."
+msgstr "この画像から文字認識でテキストが見つかりませんでした。"
+
+#. 0: ohneZeile
+#: src/routes/image/+page.svelte
+msgid "Corrections without a matching line after recognising again: {0}. They stay saved."
+msgstr "再認識後に対応する行がない修正: {0} 件。保存されたままです。"
+
+#. 0: korrigiert
+#: src/routes/image/+page.svelte
+msgid "{0} corrected"
+msgstr "{0} 件修正"
+

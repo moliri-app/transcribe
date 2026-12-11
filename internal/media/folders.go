@@ -184,7 +184,7 @@ func walkFolders(dataDir string, folders []string) []Linked {
 				}
 				return nil
 			}
-			if !IsMedia(d.Name()) || strings.HasPrefix(d.Name(), ".") {
+			if !InLibrary(d.Name()) || strings.HasPrefix(d.Name(), ".") {
 				return nil
 			}
 			dir, _ := filepath.Rel(folder, filepath.Dir(path))
@@ -229,9 +229,10 @@ func findLinked(dataDir, s string, stem bool) (Linked, bool) {
 	return Linked{}, false
 }
 
-// Path is where the recording called name is: in audio/ or in a connected folder; "" if there is none.
+// Path is where the recording or image called name is: in audio/ or in a connected folder; "" if
+// there is none.
 func Path(dataDir, name string) string {
-	if name == "" || strings.ContainsAny(name, `/\`) || !IsMedia(name) {
+	if name == "" || strings.ContainsAny(name, `/\`) || !InLibrary(name) {
 		return ""
 	}
 	if IsLinked(name) {

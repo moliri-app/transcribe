@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3\n"
 "X-Plurals-Order: one, many, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -222,6 +228,7 @@ msgstr "<0/>Masquer"
 #: src/lib/Bibliothek.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
+#: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Cancel"
 msgstr "Annuler"
@@ -238,6 +245,8 @@ msgstr "Enregistrer"
 #: src/routes/editor/+page.svelte
 #: src/routes/editor/+page.svelte
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Name and tags"
 msgstr "Nom et étiquettes"
 
@@ -315,6 +324,7 @@ msgstr[2] "# locuteurs"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/Dateiinfo.svelte
 msgid "# manual correction"
 msgid_plural "# manual corrections"
 msgstr[0] "# correction manuelle"
@@ -372,6 +382,7 @@ msgstr "Format"
 msgid "Sound"
 msgstr "Son"
 
+#: src/lib/Dateiinfo.svelte
 #: src/lib/Dateiinfo.svelte
 msgid "Picture"
 msgstr "Image"
@@ -463,9 +474,8 @@ msgstr "Erreur : {0}"
 msgid "Reading files…"
 msgstr "Lecture des fichiers…"
 
-#: src/lib/Einrichtung.svelte
-msgid "No audio or video file found."
-msgstr "Aucun fichier audio ou vidéo trouvé."
+#~ msgid "No audio or video file found."
+#~ msgstr "Aucun fichier audio ou vidéo trouvé."
 
 #. 0: nr; 1: dateien.length; 2: name
 #: src/lib/Einrichtung.svelte
@@ -832,9 +842,8 @@ msgstr "Supprimer"
 msgid "Delete {0}"
 msgstr "Supprimer {0}"
 
-#: src/lib/Bibliothek.svelte
-msgid "Your recordings and their transcripts. You can also simply drag new files and whole folders into the window."
-msgstr "Vos enregistrements et leurs transcriptions. Vous pouvez aussi simplement faire glisser de nouveaux fichiers et des dossiers entiers dans la fenêtre."
+#~ msgid "Your recordings and their transcripts. You can also simply drag new files and whole folders into the window."
+#~ msgstr "Vos enregistrements et leurs transcriptions. Vous pouvez aussi simplement faire glisser de nouveaux fichiers et des dossiers entiers dans la fenêtre."
 
 #: src/lib/Bibliothek.svelte
 msgid "<0/> Add files <1/>"
@@ -900,6 +909,7 @@ msgstr "Enregistrements sauvegardés sur la page Live"
 
 #: src/lib/Bibliothek.svelte
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Tags"
 msgstr "Étiquettes"
 
@@ -1000,6 +1010,7 @@ msgstr "Progression de {0}"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/image/+page.svelte
 msgid "starting…"
 msgstr "démarrage…"
 
@@ -1477,11 +1488,14 @@ msgid "Request and response"
 msgstr "Requête et réponse"
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copied"
 msgstr "Copié"
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Copy"
 msgstr "Copier"
 
@@ -1696,6 +1710,7 @@ msgstr "{0} avec « {1} »"
 msgid "Length <0/>"
 msgstr "Durée <0/>"
 
+#: src/lib/Leseoptionen.svelte
 #: src/lib/live/Aufnahme.svelte
 msgid "Language <0/>"
 msgstr "Langue <0/>"
@@ -2007,6 +2022,7 @@ msgstr "Après une semaine"
 msgid "After 30 days"
 msgstr "Après 30 jours"
 
+#: src/lib/Bibliothek.svelte
 #: src/lib/live/stand.svelte.js
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -2307,11 +2323,14 @@ msgid "As soon as a recording is transcribed, it is ready here to read and play.
 msgstr "Dès qu’un enregistrement est transcrit, il est prêt ici pour la lecture et l’écoute. Vous ajoutez des enregistrements dans la <0>bibliothèque</0>."
 
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "That did not work"
 msgstr "Cela n’a pas fonctionné"
 
 #. 0: error
+#. 0: fehler
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "{0} Is Transcribe still running? Then reload the page."
 msgstr "{0} Transcribe est-il toujours ouvert ? Si oui, rechargez la page."
 
@@ -3030,6 +3049,7 @@ msgstr "Moteur <0/>"
 msgid "German and Fraktur"
 msgstr "Allemand et Fraktur"
 
+#: src/lib/Leseoptionen.svelte
 #: src/routes/settings/+page.svelte
 msgid "German and English"
 msgstr "Allemand et anglais"
@@ -3066,6 +3086,8 @@ msgstr "La première fois, Transcribe télécharge Tesseract et la langue ; ce
 msgid "The image that was read, with the words found outlined"
 msgstr "L’image lue, avec les mots trouvés encadrés"
 
+#: src/lib/Bibliothek.svelte
+#: src/lib/Dateiinfo.svelte
 #: src/lib/live/stand.svelte.js
 #: src/routes/settings/+page.svelte
 msgid "# line"
@@ -3335,7 +3357,13 @@ msgstr "Pas de connexion à Transcribe. L’application est-elle toujours ouvert
 msgid "Storage locations"
 msgstr "Emplacements de stockage"
 
+#. 0: a.title
+#. 0: a.title
+#. 0: a.title
 #. 0: name
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open {0}"
 msgstr "Ouvrir {0}"
@@ -4297,6 +4325,8 @@ msgstr "Résultat précédent"
 
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
 msgid "Next match"
 msgstr "Résultat suivant"
 
@@ -4437,7 +4467,9 @@ msgstr "Le texte et la frise suivent la lecture."
 msgid "Wave"
 msgstr "Onde"
 
+#: src/lib/Dateiinfo.svelte
 #: src/lib/moliri/components/files/transcript/editor/Zeitleiste.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
 msgid "Text"
 msgstr "Texte"
 
@@ -5209,3 +5241,336 @@ msgstr "Reconnaissance de texte Windows{0}"
 #: src/lib/meldungen.js
 msgid "AI service ({0}){1}"
 msgstr "Service d’IA ({0}){1}"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "To the next uncertain line"
+msgstr "Vers la prochaine ligne incertaine"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "Search the text"
+msgstr "Rechercher dans le texte"
+
+#. 0: hitIndex + 1 || '–'; 1: hits.length
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_count"
+msgid "{0} of {1}"
+msgstr "{0} sur {1}"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_none"
+msgid "no match"
+msgstr "aucun résultat"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_prev"
+msgid "Previous match"
+msgstr "Résultat précédent"
+
+#. 0: uncertain.length
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "{0} uncertain"
+msgstr "{0} incertaines"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Zoom in"
+msgstr "Zoom avant"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Zoom out"
+msgstr "Zoom arrière"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Home"
+msgstr "Accueil"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Hide word boxes in the image"
+msgstr "Masquer les cadres de mots dans l'image"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Show word boxes in the image"
+msgstr "Afficher les cadres de mots dans l'image"
+
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "(line removed)"
+msgstr "(ligne supprimée)"
+
+#. 0: block.original ?? block.text
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Line “{0}”"
+msgstr "Ligne « {0} »"
+
+#. 0: block.original
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Recognised: “{0}”"
+msgstr "Reconnu : « {0} »"
+
+#. 0: block.original
+#. 0: block.original
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Back to “{0}”"
+msgstr "Retour à « {0} »"
+
+#: src/lib/meldungen.js
+msgid "This image is not (or no longer) in the library."
+msgstr "Cette image n’est pas (ou plus) dans la bibliothèque."
+
+#: src/lib/meldungen.js
+msgid "The text of this image has not been recognised yet."
+msgstr "Le texte de cette image n’a pas encore été reconnu."
+
+#: src/lib/meldungen.js
+msgid "The image cannot be read."
+msgstr "L’image ne peut pas être lue."
+
+#: src/lib/meldungen.js
+msgid "recognising the text"
+msgstr "reconnaissance du texte"
+
+#. 0: am
+#: src/lib/Bibliothek.svelte
+msgid "Text recognised on {0}"
+msgstr "Texte reconnu le {0}"
+
+#: src/lib/Bibliothek.svelte
+msgid "The text of one image is being recognised."
+msgid_plural "The text of # images is being recognised."
+msgstr[0] "Le texte d’une image est en cours de reconnaissance."
+msgstr[1] "Le texte de # images est en cours de reconnaissance."
+msgstr[2] "Le texte de # images est en cours de reconnaissance."
+
+#. 0: a.title
+#: src/lib/Bibliothek.svelte
+msgid "The text of “{0}” is being recognised again. Your corrections are kept."
+msgstr "Le texte de « {0} » est reconnu à nouveau. Vos corrections sont conservées."
+
+#: src/lib/Bibliothek.svelte
+msgid "Your recordings and images with their transcripts and texts. You can also simply drag new files and whole folders into the window."
+msgstr "Vos enregistrements et images avec leurs transcriptions et textes. Vous pouvez aussi simplement glisser de nouveaux fichiers et des dossiers entiers dans la fenêtre."
+
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+msgid "Image"
+msgstr "Image"
+
+#: src/lib/Bibliothek.svelte
+msgid "Images"
+msgstr "Images"
+
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text of # image"
+msgid_plural "Recognise the text of # images"
+msgstr[0] "Reconnaître le texte de # image"
+msgstr[1] "Reconnaître le texte de # images"
+msgstr[2] "Reconnaître le texte de # images"
+
+#: src/lib/Bibliothek.svelte
+#: src/routes/image/+page.svelte
+msgid "Recognise text"
+msgstr "Reconnaître le texte"
+
+#: src/lib/Bibliothek.svelte
+msgid "Transcribe and recognise # file"
+msgid_plural "Transcribe and recognise # files"
+msgstr[0] "Transcrire et reconnaître # fichier"
+msgstr[1] "Transcrire et reconnaître # fichiers"
+msgstr[2] "Transcrire et reconnaître # fichiers"
+
+#: src/lib/Bibliothek.svelte
+msgid "Transcribe and recognise"
+msgstr "Transcrire et reconnaître"
+
+#: src/lib/Bibliothek.svelte
+msgid "being recognised again"
+msgstr "en cours de nouvelle reconnaissance"
+
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text again; corrections made by hand are kept"
+msgstr "Reconnaître à nouveau le texte ; les corrections manuelles sont conservées"
+
+#. 0: a.title
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text of {0} again"
+msgstr "Reconnaître à nouveau le texte de {0}"
+
+#: src/lib/Bibliothek.svelte
+msgid "The image will be deleted from this computer, and with it its recognised text including all corrections."
+msgstr "L’image sera supprimée de cet ordinateur, et avec elle son texte reconnu, corrections comprises."
+
+#: src/lib/Bibliothek.svelte
+msgid "Delete image and text"
+msgstr "Supprimer l’image et le texte"
+
+#: src/lib/Bibliothek.svelte
+msgid "Delete image"
+msgstr "Supprimer l’image"
+
+#: src/lib/Leseoptionen.svelte
+msgid "English"
+msgstr "Anglais"
+
+#: src/lib/Leseoptionen.svelte
+msgid "German + Fraktur"
+msgstr "Allemand + Fraktur"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Fraktur"
+msgstr "Fraktur"
+
+#: src/lib/Leseoptionen.svelte
+msgid "German"
+msgstr "Allemand"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Lines (index card, form)"
+msgstr "Lignes (fiche, formulaire)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "One block (label)"
+msgstr "Un bloc (étiquette)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Scattered (writing on objects)"
+msgstr "Dispersé (inscriptions sur les objets)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Page (automatic)"
+msgstr "Page (automatique)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Text recognition <0/>"
+msgstr "Reconnaissance de texte <0/>"
+
+#: src/lib/Leseoptionen.svelte
+msgctxt "file_ocr_layout"
+msgid "Layout"
+msgstr "Mise en page"
+
+#: src/lib/Dateiinfo.svelte
+msgid "not recognised yet"
+msgstr "pas encore reconnu"
+
+#: src/lib/Dateiinfo.svelte
+msgid "<0/>Open text"
+msgstr "<0/>Ouvrir le texte"
+
+#: src/lib/Einrichtung.svelte
+msgid "No audio, video or image file found."
+msgstr "Aucun fichier audio, vidéo ou image trouvé."
+
+#. 0: bild.title
+#: src/routes/image/+page.svelte
+msgid "{0} · Text · Transcribe by Moliri"
+msgstr "{0} · Texte · Transcribe by Moliri"
+
+#: src/routes/image/+page.svelte
+msgid "Text · Transcribe by Moliri"
+msgstr "Texte · Transcribe by Moliri"
+
+#. 0: (e).message
+#: src/routes/image/+page.svelte
+msgid "The correction could not be saved: {0}"
+msgstr "La correction n’a pas pu être enregistrée : {0}"
+
+#: src/routes/image/+page.svelte
+msgid "Copying to the clipboard did not work."
+msgstr "La copie dans le presse-papiers a échoué."
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Back to the library"
+msgstr "Retour à la bibliothèque"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Recognise again"
+msgstr "Reconnaître à nouveau"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Click into a line and type. Enter: next line, Esc: take back what was typed."
+msgstr "Cliquez dans une ligne et tapez. Enter : ligne suivante, Esc : annuler la saisie."
+
+#: src/routes/image/+page.svelte
+msgid "Loading the image…"
+msgstr "Chargement de l’image…"
+
+#: src/routes/image/+page.svelte
+msgid "Image not found"
+msgstr "Image introuvable"
+
+#: src/routes/image/+page.svelte
+msgid "This image is not (or no longer) in the library. <0>Go to library</0>"
+msgstr "Cette image n’est pas (ou plus) dans la bibliothèque. <0>Aller à la bibliothèque</0>"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgctxt "file_ocr_undo"
+msgid "Undo (Ctrl+Z)"
+msgstr "Annuler (Ctrl+Z)"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Redo (Ctrl+Y)"
+msgstr "Rétablir (Ctrl+Y)"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Download as a text file"
+msgstr "Télécharger en fichier texte"
+
+#: src/routes/image/+page.svelte
+msgid "Waiting in the queue…"
+msgstr "En attente dans la file…"
+
+#: src/routes/image/+page.svelte
+msgid "Paused, like all transcriptions in the library."
+msgstr "En pause, comme toutes les transcriptions de la bibliothèque."
+
+#: src/routes/image/+page.svelte
+msgid "Recognising again failed; this is the earlier text."
+msgstr "La nouvelle reconnaissance a échoué ; voici le texte précédent."
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition failed."
+msgstr "La reconnaissance de texte a échoué."
+
+#: src/routes/image/+page.svelte
+msgid "Recognised text"
+msgstr "Texte reconnu"
+
+#: src/routes/image/+page.svelte
+msgid "No text recognised yet. Choose how the image is to be read, then start."
+msgstr "Aucun texte reconnu pour l’instant. Choisissez comment lire l’image, puis lancez."
+
+#: src/routes/image/+page.svelte
+msgid "Recognises the text once more, for example with another language or layout. Your corrections stay wherever the line is found again."
+msgstr "Reconnaît à nouveau le texte, par exemple avec une autre langue ou une autre mise en page. Vos corrections sont conservées partout où la ligne est retrouvée."
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition is not available in this app."
+msgstr "La reconnaissance de texte n’est pas disponible dans cette application."
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition found no text in this image."
+msgstr "La reconnaissance de texte n’a trouvé aucun texte dans cette image."
+
+#. 0: ohneZeile
+#: src/routes/image/+page.svelte
+msgid "Corrections without a matching line after recognising again: {0}. They stay saved."
+msgstr "Corrections sans ligne correspondante après la nouvelle reconnaissance : {0}. Elles restent enregistrées."
+
+#. 0: korrigiert
+#: src/routes/image/+page.svelte
+msgid "{0} corrected"
+msgstr "{0} corrigé(s)"
+

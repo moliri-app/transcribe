@@ -15,7 +15,7 @@ import (
 
 // The browser UI is the SvelteKit app in frontend/, built into web/dist. Every page is the same
 // index.html; its router shows the page for the address.
-var pages = []string{"/", "/queue", "/live", "/settings", "/einstellungen", "/editor", "/lizenzen", "/bausteine"}
+var pages = []string{"/", "/queue", "/live", "/settings", "/einstellungen", "/editor", "/image", "/lizenzen", "/bausteine"}
 
 // The static pages the UI had before stood under these addresses; bookmarks to them still arrive.
 var moved = map[string]string{

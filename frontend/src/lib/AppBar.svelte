@@ -18,7 +18,7 @@
 	// Jeder Eintrag lädt die Seite neu vom Server: welche Oberfläche eine Seite hat, alte oder
 	// neue, entscheidet internal/server/pages.go, nicht diese App.
 	const tabs = [
-		{ href: '/', label: /* @wc-include */ 'Library', match: ['/', '/queue'], badge: true },
+		{ href: '/', label: /* @wc-include */ 'Library', match: ['/', '/queue', '/image'], badge: true },
 		{ href: '/editor', label: /* @wc-include */ 'Editor', match: ['/editor'] },
 		{ href: '/live', label: /* @wc-include */ 'Live', match: ['/live'], more: true },
 		{ href: '/settings', label: /* @wc-include */ 'Settings', match: ['/settings', '/einstellungen'], end: true, more: true }

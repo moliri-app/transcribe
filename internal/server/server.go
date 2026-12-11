@@ -118,7 +118,8 @@ func (s *Server) ping(w http.ResponseWriter, r *http.Request) {
 }
 
 func New(cfg Config) *Server {
-	s := &Server{cfg: cfg, started: time.Now(), Queue: queue.New(cfg.DataDir, withSidecar(cfg.Runner), cfg.Threads)}
+	s := &Server{cfg: cfg, started: time.Now()}
+	s.Queue = queue.New(cfg.DataDir, s.dispatch(withSidecar(cfg.Runner)), cfg.Threads)
 	if cfg.Live != nil {
 		s.Live = live.NewHub(cfg.DataDir, cfg.Live)
 		s.Live.Warmer = cfg.Warmer
@@ -163,6 +164,9 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/api/live", s.liveSocket)
 	m.HandleFunc("/api/live/events", s.liveEvents)
 	m.HandleFunc("/api/live/", s.liveAPI)
+	m.HandleFunc("/api/image", s.imageAPI)
+	m.HandleFunc("/api/image/corrections", s.imageCorrections)
+	m.HandleFunc("/api/image/view", s.imageView)
 	m.HandleFunc("/api/ocr", s.ocrRead)
 	m.HandleFunc("/api/ocr/engines", s.ocrEngines)
 	m.HandleFunc("/api/ocr/schema", s.ocrSchema)

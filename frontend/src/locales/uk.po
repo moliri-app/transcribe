@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4\n"
 "X-Plurals-Order: one, few, many, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -223,6 +229,7 @@ msgstr "<0/>Приховати"
 #: src/lib/Bibliothek.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
+#: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Cancel"
 msgstr "Скасувати"
@@ -239,6 +246,8 @@ msgstr "Зберегти"
 #: src/routes/editor/+page.svelte
 #: src/routes/editor/+page.svelte
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Name and tags"
 msgstr "Назва й мітки"
 
@@ -317,6 +326,7 @@ msgstr[3] "# мовця"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/Dateiinfo.svelte
 msgid "# manual correction"
 msgid_plural "# manual corrections"
 msgstr[0] "# ручне виправлення"
@@ -376,6 +386,7 @@ msgstr "Формат"
 msgid "Sound"
 msgstr "Звук"
 
+#: src/lib/Dateiinfo.svelte
 #: src/lib/Dateiinfo.svelte
 msgid "Picture"
 msgstr "Зображення"
@@ -467,9 +478,8 @@ msgstr "Помилка: {0}"
 msgid "Reading files…"
 msgstr "Читання файлів…"
 
-#: src/lib/Einrichtung.svelte
-msgid "No audio or video file found."
-msgstr "Не знайдено жодного аудіо- чи відеофайлу."
+#~ msgid "No audio or video file found."
+#~ msgstr "Не знайдено жодного аудіо- чи відеофайлу."
 
 #. 0: nr; 1: dateien.length; 2: name
 #: src/lib/Einrichtung.svelte
@@ -839,9 +849,8 @@ msgstr "Видалити"
 msgid "Delete {0}"
 msgstr "Видалити {0}"
 
-#: src/lib/Bibliothek.svelte
-msgid "Your recordings and their transcripts. You can also simply drag new files and whole folders into the window."
-msgstr "Ваші записи та їхні транскрипції. Нові файли й цілі теки можна також просто перетягнути у вікно."
+#~ msgid "Your recordings and their transcripts. You can also simply drag new files and whole folders into the window."
+#~ msgstr "Ваші записи та їхні транскрипції. Нові файли й цілі теки можна також просто перетягнути у вікно."
 
 #: src/lib/Bibliothek.svelte
 msgid "<0/> Add files <1/>"
@@ -908,6 +917,7 @@ msgstr "Записи, збережені на сторінці Live"
 
 #: src/lib/Bibliothek.svelte
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Tags"
 msgstr "Мітки"
 
@@ -1008,6 +1018,7 @@ msgstr "Прогрес: {0}"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/image/+page.svelte
 msgid "starting…"
 msgstr "запуск…"
 
@@ -1488,11 +1499,14 @@ msgid "Request and response"
 msgstr "Запит і відповідь"
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copied"
 msgstr "Скопійовано"
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "Copy"
 msgstr "Копіювати"
 
@@ -1709,6 +1723,7 @@ msgstr "{0} із «{1}»"
 msgid "Length <0/>"
 msgstr "Тривалість <0/>"
 
+#: src/lib/Leseoptionen.svelte
 #: src/lib/live/Aufnahme.svelte
 msgid "Language <0/>"
 msgstr "Мова <0/>"
@@ -2024,6 +2039,7 @@ msgstr "Через тиждень"
 msgid "After 30 days"
 msgstr "Через 30 днів"
 
+#: src/lib/Bibliothek.svelte
 #: src/lib/live/stand.svelte.js
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -2324,11 +2340,14 @@ msgid "As soon as a recording is transcribed, it is ready here to read and play.
 msgstr "Щойно запис буде транскрибовано, він з’явиться тут для читання й відтворення. Записи додаються в <0>бібліотеці</0>."
 
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "That did not work"
 msgstr "Не вдалося"
 
 #. 0: error
+#. 0: fehler
 #: src/routes/editor/+page.svelte
+#: src/routes/image/+page.svelte
 msgid "{0} Is Transcribe still running? Then reload the page."
 msgstr "{0} Transcribe ще працює? Тоді перезавантажте сторінку."
 
@@ -3047,6 +3066,7 @@ msgstr "Рушій <0/>"
 msgid "German and Fraktur"
 msgstr "Німецька й Fraktur"
 
+#: src/lib/Leseoptionen.svelte
 #: src/routes/settings/+page.svelte
 msgid "German and English"
 msgstr "Німецька й англійська"
@@ -3083,6 +3103,8 @@ msgstr "Першого разу Transcribe завантажує Tesseract і м�
 msgid "The image that was read, with the words found outlined"
 msgstr "Прочитане зображення з обведеними знайденими словами"
 
+#: src/lib/Bibliothek.svelte
+#: src/lib/Dateiinfo.svelte
 #: src/lib/live/stand.svelte.js
 #: src/routes/settings/+page.svelte
 msgid "# line"
@@ -3353,7 +3375,13 @@ msgstr "Немає з’єднання з Transcribe. Застосунок ще 
 msgid "Storage locations"
 msgstr "Місця зберігання"
 
+#. 0: a.title
+#. 0: a.title
+#. 0: a.title
 #. 0: name
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open {0}"
 msgstr "Відкрити {0}"
@@ -4315,6 +4343,8 @@ msgstr "Попередній збіг"
 
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
 msgid "Next match"
 msgstr "Наступний збіг"
 
@@ -4455,7 +4485,9 @@ msgstr "Текст і шкала часу стежать за відтворен
 msgid "Wave"
 msgstr "Хвиля"
 
+#: src/lib/Dateiinfo.svelte
 #: src/lib/moliri/components/files/transcript/editor/Zeitleiste.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
 msgid "Text"
 msgstr "Текст"
 
@@ -5229,3 +5261,339 @@ msgstr "Розпізнавання тексту Windows{0}"
 #: src/lib/meldungen.js
 msgid "AI service ({0}){1}"
 msgstr "Сервіс ШІ ({0}){1}"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "To the next uncertain line"
+msgstr "До наступного сумнівного рядка"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "Search the text"
+msgstr "Шукати в тексті"
+
+#. 0: hitIndex + 1 || '–'; 1: hits.length
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_count"
+msgid "{0} of {1}"
+msgstr "{0} з {1}"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_none"
+msgid "no match"
+msgstr "немає збігів"
+
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgctxt "file_ocr_search_prev"
+msgid "Previous match"
+msgstr "Попередній збіг"
+
+#. 0: uncertain.length
+#: src/lib/moliri/components/ocrEditor/OcrEditor.svelte
+msgid "{0} uncertain"
+msgstr "{0} сумнівних"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Zoom in"
+msgstr "Збільшити"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Zoom out"
+msgstr "Зменшити"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Home"
+msgstr "На початок"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Hide word boxes in the image"
+msgstr "Сховати рамки слів на зображенні"
+
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+#: src/lib/moliri/components/ocrEditor/OcrImageView.svelte
+msgid "Show word boxes in the image"
+msgstr "Показати рамки слів на зображенні"
+
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "(line removed)"
+msgstr "(рядок видалено)"
+
+#. 0: block.original ?? block.text
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Line “{0}”"
+msgstr "Рядок «{0}»"
+
+#. 0: block.original
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Recognised: “{0}”"
+msgstr "Розпізнано: «{0}»"
+
+#. 0: block.original
+#. 0: block.original
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+#: src/lib/moliri/components/ocrEditor/OcrTextList.svelte
+msgid "Back to “{0}”"
+msgstr "Повернутися до «{0}»"
+
+#: src/lib/meldungen.js
+msgid "This image is not (or no longer) in the library."
+msgstr "Цього зображення немає (вже немає) в бібліотеці."
+
+#: src/lib/meldungen.js
+msgid "The text of this image has not been recognised yet."
+msgstr "Текст цього зображення ще не розпізнано."
+
+#: src/lib/meldungen.js
+msgid "The image cannot be read."
+msgstr "Не вдається прочитати зображення."
+
+#: src/lib/meldungen.js
+msgid "recognising the text"
+msgstr "розпізнавання тексту"
+
+#. 0: am
+#: src/lib/Bibliothek.svelte
+msgid "Text recognised on {0}"
+msgstr "Текст розпізнано {0}"
+
+#: src/lib/Bibliothek.svelte
+msgid "The text of one image is being recognised."
+msgid_plural "The text of # images is being recognised."
+msgstr[0] "Розпізнається текст # зображення."
+msgstr[1] "Розпізнається текст # зображень."
+msgstr[2] "Розпізнається текст # зображень."
+msgstr[3] "Розпізнається текст # зображення."
+
+#. 0: a.title
+#: src/lib/Bibliothek.svelte
+msgid "The text of “{0}” is being recognised again. Your corrections are kept."
+msgstr "Текст «{0}» розпізнається знову. Ваші виправлення збережуться."
+
+#: src/lib/Bibliothek.svelte
+msgid "Your recordings and images with their transcripts and texts. You can also simply drag new files and whole folders into the window."
+msgstr "Ваші записи й зображення з їхніми транскриптами та текстами. Нові файли й цілі теки можна також просто перетягнути у вікно."
+
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+#: src/lib/Bibliothek.svelte
+msgid "Image"
+msgstr "Зображення"
+
+#: src/lib/Bibliothek.svelte
+msgid "Images"
+msgstr "Зображення"
+
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text of # image"
+msgid_plural "Recognise the text of # images"
+msgstr[0] "Розпізнати текст # зображення"
+msgstr[1] "Розпізнати текст # зображень"
+msgstr[2] "Розпізнати текст # зображень"
+msgstr[3] "Розпізнати текст # зображення"
+
+#: src/lib/Bibliothek.svelte
+#: src/routes/image/+page.svelte
+msgid "Recognise text"
+msgstr "Розпізнати текст"
+
+#: src/lib/Bibliothek.svelte
+msgid "Transcribe and recognise # file"
+msgid_plural "Transcribe and recognise # files"
+msgstr[0] "Транскрибувати й розпізнати # файл"
+msgstr[1] "Транскрибувати й розпізнати # файли"
+msgstr[2] "Транскрибувати й розпізнати # файлів"
+msgstr[3] "Транскрибувати й розпізнати # файлу"
+
+#: src/lib/Bibliothek.svelte
+msgid "Transcribe and recognise"
+msgstr "Транскрибувати й розпізнати"
+
+#: src/lib/Bibliothek.svelte
+msgid "being recognised again"
+msgstr "розпізнається знову"
+
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text again; corrections made by hand are kept"
+msgstr "Розпізнати текст знову; ручні виправлення збережуться"
+
+#. 0: a.title
+#: src/lib/Bibliothek.svelte
+msgid "Recognise the text of {0} again"
+msgstr "Розпізнати текст {0} знову"
+
+#: src/lib/Bibliothek.svelte
+msgid "The image will be deleted from this computer, and with it its recognised text including all corrections."
+msgstr "Зображення буде видалено з цього комп’ютера, а разом із ним і розпізнаний текст з усіма виправленнями."
+
+#: src/lib/Bibliothek.svelte
+msgid "Delete image and text"
+msgstr "Видалити зображення й текст"
+
+#: src/lib/Bibliothek.svelte
+msgid "Delete image"
+msgstr "Видалити зображення"
+
+#: src/lib/Leseoptionen.svelte
+msgid "English"
+msgstr "Англійською"
+
+#: src/lib/Leseoptionen.svelte
+msgid "German + Fraktur"
+msgstr "Німецька + фрактура"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Fraktur"
+msgstr "Фрактура"
+
+#: src/lib/Leseoptionen.svelte
+msgid "German"
+msgstr "Німецька"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Lines (index card, form)"
+msgstr "Рядки (картка, форма)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "One block (label)"
+msgstr "Один блок (етикетка)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Scattered (writing on objects)"
+msgstr "Розсіяний (написи на об’єктах)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Page (automatic)"
+msgstr "Сторінка (автоматично)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Text recognition <0/>"
+msgstr "Розпізнавання тексту <0/>"
+
+#: src/lib/Leseoptionen.svelte
+msgctxt "file_ocr_layout"
+msgid "Layout"
+msgstr "Макет"
+
+#: src/lib/Dateiinfo.svelte
+msgid "not recognised yet"
+msgstr "ще не розпізнано"
+
+#: src/lib/Dateiinfo.svelte
+msgid "<0/>Open text"
+msgstr "<0/>Відкрити текст"
+
+#: src/lib/Einrichtung.svelte
+msgid "No audio, video or image file found."
+msgstr "Не знайдено жодного аудіо-, відео- чи графічного файлу."
+
+#. 0: bild.title
+#: src/routes/image/+page.svelte
+msgid "{0} · Text · Transcribe by Moliri"
+msgstr "{0} · Текст · Transcribe by Moliri"
+
+#: src/routes/image/+page.svelte
+msgid "Text · Transcribe by Moliri"
+msgstr "Текст · Transcribe by Moliri"
+
+#. 0: (e).message
+#: src/routes/image/+page.svelte
+msgid "The correction could not be saved: {0}"
+msgstr "Не вдалося зберегти виправлення: {0}"
+
+#: src/routes/image/+page.svelte
+msgid "Copying to the clipboard did not work."
+msgstr "Не вдалося скопіювати в буфер обміну."
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Back to the library"
+msgstr "Назад до бібліотеки"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Recognise again"
+msgstr "Розпізнати знову"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Click into a line and type. Enter: next line, Esc: take back what was typed."
+msgstr "Натисніть у рядок і введіть текст. Enter: наступний рядок, Esc: скасувати введене."
+
+#: src/routes/image/+page.svelte
+msgid "Loading the image…"
+msgstr "Завантаження зображення…"
+
+#: src/routes/image/+page.svelte
+msgid "Image not found"
+msgstr "Зображення не знайдено"
+
+#: src/routes/image/+page.svelte
+msgid "This image is not (or no longer) in the library. <0>Go to library</0>"
+msgstr "Цього зображення немає (вже немає) в бібліотеці. <0>До бібліотеки</0>"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgctxt "file_ocr_undo"
+msgid "Undo (Ctrl+Z)"
+msgstr "Скасувати (Ctrl+Z)"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Redo (Ctrl+Y)"
+msgstr "Повторити (Ctrl+Y)"
+
+#: src/routes/image/+page.svelte
+#: src/routes/image/+page.svelte
+msgid "Download as a text file"
+msgstr "Завантажити як текстовий файл"
+
+#: src/routes/image/+page.svelte
+msgid "Waiting in the queue…"
+msgstr "Очікує в черзі…"
+
+#: src/routes/image/+page.svelte
+msgid "Paused, like all transcriptions in the library."
+msgstr "Призупинено, як і всі транскрипції в бібліотеці."
+
+#: src/routes/image/+page.svelte
+msgid "Recognising again failed; this is the earlier text."
+msgstr "Повторне розпізнавання не вдалося; це попередній текст."
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition failed."
+msgstr "Розпізнавання тексту не вдалося."
+
+#: src/routes/image/+page.svelte
+msgid "Recognised text"
+msgstr "Розпізнаний текст"
+
+#: src/routes/image/+page.svelte
+msgid "No text recognised yet. Choose how the image is to be read, then start."
+msgstr "Текст ще не розпізнано. Виберіть, як читати зображення, і почніть."
+
+#: src/routes/image/+page.svelte
+msgid "Recognises the text once more, for example with another language or layout. Your corrections stay wherever the line is found again."
+msgstr "Розпізнає текст ще раз, наприклад іншою мовою або з іншим макетом. Ваші виправлення залишаються там, де рядок знайдено знову."
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition is not available in this app."
+msgstr "Розпізнавання тексту в цьому застосунку недоступне."
+
+#: src/routes/image/+page.svelte
+msgid "Text recognition found no text in this image."
+msgstr "Розпізнавання тексту не знайшло тексту на цьому зображенні."
+
+#. 0: ohneZeile
+#: src/routes/image/+page.svelte
+msgid "Corrections without a matching line after recognising again: {0}. They stay saved."
+msgstr "Виправлення без відповідного рядка після повторного розпізнавання: {0}. Вони залишаються збереженими."
+
+#. 0: korrigiert
+#: src/routes/image/+page.svelte
+msgid "{0} corrected"
+msgstr "виправлено: {0}"
+

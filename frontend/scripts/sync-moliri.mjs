@@ -31,6 +31,10 @@
  *   node scripts/sync-moliri.mjs          mirror, extract, carry translations over (pnpm sync:moliri)
  *   node scripts/sync-moliri.mjs --check  check only (pnpm sync:check, exit 1 on a difference)
  *   --verbose                             also list the mirrors' texts Moliri has not translated
+ *   --only <path>                         mirror (or check) only the files of FILES below <path>,
+ *                                         e.g. lib/components/ocrEditor, and carry only their
+ *                                         translations over: takes in one more component without
+ *                                         taking along what changed in Moliri's others meanwhile
  */
 
 import { execFileSync } from 'node:child_process';
@@ -40,6 +44,11 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import PO from 'pofile';
+
+const onlyAt = process.argv.indexOf('--only');
+/** Below which path of FILES to mirror (--only), or "" for all. */
+const only = onlyAt > 0 ? (process.argv[onlyAt + 1] ?? '').replaceAll('\\', '/').replace(/\/$/, '') : '';
+const chosen = (/** @type {string} */ file) => !only || file === only || file.startsWith(only + '/');
 
 const frontend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TARGET = path.join(frontend, 'src', 'lib', 'moliri');
@@ -83,6 +92,14 @@ const FILES = [
 	].map((f) => `lib/components/files/transcript/editor/${f}`),
 	// Not mirrored: confirm/ConfirmDialog (pulls in ComboInput with Svelecte from a GitHub fork) and
 	// VidstackPlayer (video player; the editor plays audio with its own follow-along).
+	// The OCR editor (Moliri's tab "Text" of the file window and the review of its OCR import share
+	// it): the image with the boxes of what was read, the text to correct beside it. The page /image
+	// shows an image of the library with it; files/ocr/ocrModel.js turns a result in format 1 with
+	// its corrections into the editor's blocks, as Moliri's tab does.
+	...['OcrEditor.svelte', 'OcrImageView.svelte', 'OcrBoxes.svelte', 'OcrTextList.svelte', 'ocrEditorModel.js', 'ocrEditorState.svelte.js'].map(
+		(f) => `lib/components/ocrEditor/${f}`
+	),
+	'lib/components/files/ocr/ocrModel.js',
 	'scss/colors.scss',
 	'scss/reset.scss',
 	'scss/components.scss'
@@ -106,8 +123,8 @@ function header(file) {
 	return [...MPL, '', ...origin].map((l) => (l ? `// ${l}` : '//')).join('\n') + '\n\n';
 }
 
-/** The import paths that change (besides the header and the line endings). */
-const REWRITES = [[/(['"])\$lib\/(components|i18n|history)\//g, '$1$lib/moliri/$2/']];
+/** The import paths that change (besides the header and the line endings); Moliri writes `#lib/` now. */
+const REWRITES = [[/(['"])[$#]lib\/(components|i18n|history)\//g, '$1$lib/moliri/$2/']];
 
 const lf = (s) => s.replace(/\r\n/g, '\n');
 
@@ -144,10 +161,10 @@ function moliriSource() {
 /** What is to be under src/lib/moliri/: path → content. */
 async function expected(source) {
 	const out = new Map();
-	for (const file of FILES) {
+	for (const file of FILES.filter(chosen)) {
 		let text = lf(await readFile(path.join(source, 'src', file), 'utf8'));
 		for (const [from, to] of REWRITES) text = text.replace(from, to);
-		const rest = [...text.matchAll(/(['"])\$lib\/(?!moliri\/)([^'"]+)\1/g)].map((x) => x[2]);
+		const rest = [...text.matchAll(/(['"])[$#]lib\/(?!moliri\/)([^'"]+)\1/g)].map((x) => x[2]);
 		if (rest.length) throw new Error(`${file} imports ${rest.join(', ')} from Moliri; mirror it too or rewrite it here.`);
 		out.set(file.replace(/^lib\//, ''), header(file) + text);
 	}
@@ -180,7 +197,7 @@ async function loadPo(/** @type {string} */ file) {
  * Returns the differences found (in check mode nothing is written).
  */
 async function carryTranslations(/** @type {string} */ source, /** @type {boolean} */ check) {
-	const mirrored = new Set(FILES.map(mirrorRef));
+	const mirrored = new Set(FILES.filter(chosen).map(mirrorRef));
 	const own = await loadPo(path.join(LOCALES_DIR, 'en.po'));
 	if (!own) return ['src/locales/en.po missing: run pnpm exec wuchale first'];
 	const locales = (await readdir(LOCALES_DIR)).filter((f) => /^[a-z]{2}\.po$/.test(f)).map((f) => f.slice(0, 2));
@@ -238,7 +255,7 @@ for (const [rel, text] of want) {
 		console.log(`${have === null ? 'new' : 'updated'}: src/lib/moliri/${rel}`);
 	}
 }
-for (const rel of await present()) {
+for (const rel of only ? [] : await present()) {
 	if (!want.has(rel)) problems.push(`not in the list (delete it or add it to FILES): src/lib/moliri/${rel}`);
 }
 

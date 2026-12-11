@@ -53,7 +53,30 @@ func TestOptionsJSONShape(t *testing.T) {
 	}
 	var o Options
 	if err := json.Unmarshal([]byte(`{"preset":"musik","speakers":3,"quality":"fast","language":"fr","threads":2}`), &o); err != nil ||
-		o != (Options{"musik", 3, "fast", "fr", 2, ""}) {
+		o != (Options{"musik", 3, "fast", "fr", 2, "", nil}) {
 		t.Errorf("unmarshal: %+v %v", o, err)
+	}
+	if strings.Contains(string(b), `"ocr"`) {
+		t.Errorf("a recording's options name no ocr: %s", b)
+	}
+}
+
+func TestOCROptions(t *testing.T) {
+	o, err := CleanOptions(map[string]any{"ocr": map[string]any{"engine": "tesseract", "languages": "deu+frak2021", "layout": ""}}, 0)
+	if err != nil || o.OCR == nil || *o.OCR != (OCROptions{Engine: "tesseract", Languages: "deu+frak2021"}) {
+		t.Fatalf("clean: %+v %v", o.OCR, err)
+	}
+	b, _ := json.Marshal(o)
+	var back Options
+	if err := json.Unmarshal(b, &back); err != nil || back.OCR == nil || *back.OCR != *o.OCR {
+		t.Errorf("round trip %s: %+v %v", b, back.OCR, err)
+	}
+	if o, err := CleanOptions(map[string]any{"ocr": map[string]any{}}, 0); err != nil || o.OCR != nil {
+		t.Errorf("empty ocr: %+v %v", o.OCR, err)
+	}
+	for _, bad := range []any{"deu", map[string]any{"languages": "deu eng"}, map[string]any{"layout": 3}} {
+		if _, err := CleanOptions(map[string]any{"ocr": bad}, 0); err == nil {
+			t.Errorf("%v: no error", bad)
+		}
 	}
 }
