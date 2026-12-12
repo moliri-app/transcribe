@@ -4,6 +4,14 @@
 
 As soon as a piece of work has landed on main, update the main checkout at `C:\GIT\anderes\transcribe-go` to the current main and rebuild `transcribe.exe` there with `.\build.ps1`, so the owner can try every finished step right away. If the app is running, the EXE cannot be overwritten: then tell the owner instead.
 
+## Plans: `docs/plan/<topic>-plan.md`
+
+A plan for work across several packages goes into `docs/plan/` as `<topic>-plan.md`, directly there,
+not in a subfolder: Obeya reads the `*.md` directly in `docs/plan/` and shows a plan with a
+`## Goal` paragraph and a `## Workstreams` checklist (`- [ ] **W1:** Title. Details`) as a project.
+A workstream that lands ticks its box and adds a short landing note to its line. API descriptions
+and other notes stay in `docs/`. Current plans: [OCR with PaddleOCR](docs/plan/paddleocr-plan.md).
+
 ## The engine is a module of its own
 
 The top-level packages (`pipeline`, `annotate`, `export`, `model`, `models`, `sherpa`, `audio`,
