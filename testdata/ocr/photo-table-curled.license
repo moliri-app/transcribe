@@ -1,0 +1,5 @@
+photo-table-curled.jpg, photo-table-curled.gt.txt and photo-table-curled.layout.json are synthetic: the ruled loan list photographed curled, in uneven light, made by
+tools/make_synthetic.py of this repository with invented text in the Windows fonts Arial.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

@@ -1,0 +1,36 @@
+list-west-essex-contents.jpg and list-west-essex-contents.gt.txt are NOT covered by the Mozilla
+Public License of this repository.
+
+Image: Richard Cannon (1779–1865), "Historical Record of the Fifty-Sixth, or the West Essex
+Regiment of Foot", Parker, Furnivall, and Parker, London 1844, the first page of the contents (the
+15th page of the scan): an unruled table of contents in three columns (year, event with dot
+leaders, page), columns set only by alignment, with ditto dashes and braces. Scan by Google Books
+("Digitized by Google"). Public domain (published 1844, author died 1865). Source:
+https://commons.wikimedia.org/wiki/File:Historical_Record_of_the_Fifty-Sixth,_Or_the_West_Essex_Regiment_of_Foot.djvu
+(page 15, taken as the 3840 px page rendering of Wikimedia Commons). Cropped to the heading and the
+contents (the wide white margins, the edges of the scan and the "Digitized by Google" mark are cut
+away) and scaled to 1351×2000 px.
+
+Transcription: the validated transcription of that page on en.wikisource by the Wikisource
+contributors (authors: see the page's history),
+https://en.wikisource.org/wiki/Page:Historical_Record_of_the_Fifty-Sixth,_Or_the_West_Essex_Regiment_of_Foot.djvu/15
+History: https://en.wikisource.org/w/index.php?title=Page:Historical_Record_of_the_Fifty-Sixth,_Or_the_West_Essex_Regiment_of_Foot.djvu/15&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: wiki markup removed (page status, block, rule and brace templates, the empty spacer
+columns of the wiki table). One row per line, cells separated by a tab: year, event, page; the
+header row "Year … Page" has an empty middle cell. An entry printed over two lines is one row,
+its lines joined with a space and the line-end hyphen joined ("Ha-/vannah" → "Havannah",
+"im-/portant" → "important"); the braced entry 1779–1782 is one row with the years "1779 1780
+1781 1782" and the pages "15 to 21". The dot leaders, which the wiki leaves out, are written as
+printed (dots separated by spaces, counted on the page; a few smaller specks between them, in
+the rows 1756, 1762 and 1788, are taken for dirt and left out). Ditto dashes are written "——" in
+the year column, the longer ditto rule in the event column "————", and the dash in the page
+column "—". Corrections against the image: "1871" → "1781" (the third year of the brace);
+"——–––— St. Lucia" / "——–––— Guadaloupe" (mixed dashes in the wiki) → "———— St. Lucia" /
+"———— Guadaloupe". Kept as printed: "1700" for the entry "Returns to England" (a misprint for
+1760 in the book, also so in the wiki). The short rule under "CONTENTS." is not text.
+list-west-essex-contents.gt.txt is shared under the same license.
+
+SPDX-License-Identifier: CC-BY-SA-4.0

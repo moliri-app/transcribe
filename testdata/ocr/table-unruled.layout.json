@@ -1,0 +1,65 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 0,
+  "regions": [
+    {"kind": "title", "bbox": [100, 98, 774, 93], "order": 1},
+    {"kind": "table", "bbox": [99, 297, 1286, 829], "order": 2}
+  ],
+  "sections": [
+    {"value": "Standortverzeichnis Depot II Stand 1. Juli 1989", "bbox": [100, 98, 774, 93]}
+  ],
+  "tables": [
+    {
+      "bbox": [99, 297, 1286, 829],
+      "rows": 11,
+      "cols": 4,
+      "header_rows": 1,
+      "cells": [
+        {"row": 0, "col": 0, "bbox": [100, 297, 114, 32], "text": "Regal"},
+        {"row": 0, "col": 1, "bbox": [330, 298, 91, 25], "text": "Fach"},
+        {"row": 0, "col": 2, "bbox": [520, 300, 182, 23], "text": "Inv.-Nr."},
+        {"row": 0, "col": 3, "bbox": [860, 299, 228, 32], "text": "Gegenstand"},
+        {"row": 1, "col": 0, "bbox": [100, 396, 46, 24], "text": "14"},
+        {"row": 1, "col": 1, "bbox": [330, 397, 23, 24], "text": "3"},
+        {"row": 1, "col": 2, "bbox": [521, 394, 182, 29], "text": "1987/214"},
+        {"row": 1, "col": 3, "bbox": [860, 395, 479, 26], "text": "Zinnteller mit Gravur"},
+        {"row": 2, "col": 0, "bbox": [99, 473, 46, 26], "text": "14"},
+        {"row": 2, "col": 1, "bbox": [331, 475, 23, 24], "text": "4"},
+        {"row": 2, "col": 2, "bbox": [520, 472, 183, 29], "text": "1987/215"},
+        {"row": 2, "col": 3, "bbox": [860, 473, 320, 26], "text": "Schraubflasche"},
+        {"row": 3, "col": 0, "bbox": [100, 553, 46, 24], "text": "14"},
+        {"row": 3, "col": 1, "bbox": [331, 553, 23, 24], "text": "4"},
+        {"row": 3, "col": 2, "bbox": [520, 549, 182, 29], "text": "1987/219"},
+        {"row": 3, "col": 3, "bbox": [860, 551, 229, 26], "text": "Zunftkanne"},
+        {"row": 4, "col": 0, "bbox": [100, 631, 46, 24], "text": "15"},
+        {"row": 4, "col": 1, "bbox": [330, 631, 23, 24], "text": "1"},
+        {"row": 4, "col": 2, "bbox": [519, 628, 183, 29], "text": "1988/031"},
+        {"row": 4, "col": 3, "bbox": [860, 630, 297, 25], "text": "Altarleuchter"},
+        {"row": 5, "col": 0, "bbox": [100, 707, 46, 25], "text": "15"},
+        {"row": 5, "col": 1, "bbox": [330, 709, 23, 24], "text": "1"},
+        {"row": 5, "col": 2, "bbox": [520, 705, 183, 29], "text": "1988/044"},
+        {"row": 5, "col": 3, "bbox": [860, 707, 228, 26], "text": "Taufschale"},
+        {"row": 6, "col": 0, "bbox": [100, 786, 46, 25], "text": "15"},
+        {"row": 6, "col": 1, "bbox": [330, 787, 23, 24], "text": "2"},
+        {"row": 6, "col": 2, "bbox": [521, 783, 182, 29], "text": "1988/052"},
+        {"row": 6, "col": 3, "bbox": [860, 784, 411, 27], "text": "Mörser mit Pistill"},
+        {"row": 7, "col": 0, "bbox": [100, 865, 46, 24], "text": "15"},
+        {"row": 7, "col": 1, "bbox": [330, 865, 23, 24], "text": "3"},
+        {"row": 7, "col": 2, "bbox": [519, 861, 183, 29], "text": "1989/003"},
+        {"row": 7, "col": 3, "bbox": [860, 864, 251, 25], "text": "Wärmflasche"},
+        {"row": 8, "col": 0, "bbox": [100, 941, 46, 24], "text": "16"},
+        {"row": 8, "col": 1, "bbox": [330, 941, 23, 24], "text": "1"},
+        {"row": 8, "col": 2, "bbox": [520, 939, 182, 29], "text": "1989/006"},
+        {"row": 8, "col": 3, "bbox": [860, 941, 273, 32], "text": "Leuchterpaar"},
+        {"row": 9, "col": 0, "bbox": [100, 1020, 46, 24], "text": "16"},
+        {"row": 9, "col": 1, "bbox": [330, 1019, 23, 24], "text": "2"},
+        {"row": 9, "col": 2, "bbox": [520, 1018, 183, 29], "text": "1989/011"},
+        {"row": 9, "col": 3, "bbox": [860, 1019, 525, 31], "text": "Zinnbecher, sechs Stück"},
+        {"row": 10, "col": 0, "bbox": [100, 1098, 46, 24], "text": "16"},
+        {"row": 10, "col": 1, "bbox": [330, 1097, 23, 24], "text": "2"},
+        {"row": 10, "col": 2, "bbox": [520, 1097, 183, 29], "text": "1989/012"},
+        {"row": 10, "col": 3, "bbox": [860, 1098, 182, 25], "text": "Salzfass"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 0,
+  "regions": [
+    {"kind": "title", "bbox": [222, 160, 696, 68], "order": 1, "text": "STÄDTISCHES MUSEUM · INVENTARKARTE"},
+    {"kind": "text", "bbox": [200, 256, 955, 656], "order": 2, "text": "the form's entries"}
+  ],
+  "sections": [
+    {"value": "STÄDTISCHES MUSEUM · INVENTARKARTE", "bbox": [222, 160, 696, 68]},
+    {"label": "Inv.-Nr.", "value": "1987/214", "bbox": [222, 259, 395, 48]},
+    {"label": "Gegenstand", "value": "Zinnteller mit Gravur", "bbox": [220, 328, 638, 52]},
+    {"label": "Herkunft", "value": "Nürnberg, um 1650", "bbox": [215, 395, 568, 54]},
+    {"label": "Material", "value": "Zinn, gegossen, graviert", "bbox": [212, 463, 701, 60]},
+    {"label": "Maße", "value": "Dm. 24,5 cm; H. 2,1 cm", "bbox": [209, 533, 664, 57]},
+    {"label": "Erwerb", "value": "Schenkung Familie Käßmann, 12.03.1987", "bbox": [205, 603, 948, 62]},
+    {"label": "Standort", "value": "Depot II, Regal 14, Fach 3", "bbox": [202, 670, 741, 61]},
+    {"label": "Bemerkungen", "value": "Randmarke: Meisterzeichen N mit Rose, Beschauzeichen Nürnberg. Leichte Dellen am Rand, Oberfläche gereinigt 1988.", "bbox": [200, 740, 986, 171]}
+  ]
+}

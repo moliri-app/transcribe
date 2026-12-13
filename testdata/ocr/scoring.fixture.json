@@ -1,0 +1,74 @@
+{
+  "description": "Cases for the scores: ocr.Score and ocr.ScoreLayout (score_layout_test.go) and Moliri's port (scoreLayout.test.js) must all give the same: texts give char_errors and words_found, cases give want.",
+  "texts": [
+    { "name": "hyphens joined", "gt": "Die Brüder Grimm-\nsammelten Mär-\nchen", "text": "Die Brüder Grimmsammelten Märchen", "char_errors": 0, "words_found": 1 },
+    { "name": "word missing", "gt": "ab cd", "text": "ab", "char_errors": 0.6, "words_found": 0.5 },
+    { "name": "Japanese spaced out", "gt": "一　憲法を公布すること。", "text": "一 憲 法 を 公布 する こと 。", "char_errors": 0, "words_found": 1 },
+    { "name": "Japanese two wrong", "gt": "國會を召集すること。", "text": "園 會 を 召集 する と と 。", "char_errors": 0.2, "words_found": 0.8 },
+    { "name": "Latin beside Japanese", "gt": "Art. 9 第九条", "text": "Art. 9 第 九 条", "char_errors": 0, "words_found": 1 }
+  ],
+  "cases": [
+    {
+      "name": "perfect",
+      "gt": {
+        "orientation": 0,
+        "regions": [{ "kind": "title", "bbox": [10, 10, 200, 40], "order": 1 }, { "kind": "text", "bbox": [10, 80, 400, 200], "order": 2 }],
+        "sections": [{ "label": "Inv.-Nr.", "value": "1987/214" }, { "value": "Zinnteller mit Gravur" }],
+        "tables": [{ "bbox": [10, 300, 400, 100], "rows": 2, "cols": 2, "cells": [
+          { "row": 0, "col": 0, "text": "Nr." }, { "row": 0, "col": 1, "text": "Objekt" },
+          { "row": 1, "col": 0, "text": "1" }, { "row": 1, "col": 1, "text": "Zinnteller" }] }]
+      },
+      "got": {
+        "orientation": 0,
+        "regions": [{ "kind": "text", "bbox": [10, 10, 200, 40], "order": 1 }, { "kind": "text", "bbox": [10, 80, 400, 200], "order": 2 }],
+        "sections": [{ "label": "inv.-nr :", "value": "1987/214" }, { "value": "Zinnteller mit Gravur" }],
+        "tables": [{ "bbox": [12, 302, 396, 96], "rows": 2, "cols": 2, "cells": [
+          { "row": 0, "col": 0, "text": "Nr." }, { "row": 0, "col": 1, "text": "Objekt" },
+          { "row": 1, "col": 0, "text": "1" }, { "row": 1, "col": 1, "text": "Zinnteller" }] }]
+      },
+      "want": { "orientation": 1, "regions": 1, "reading_order": 1, "sections": 1, "table_cells": 1 }
+    },
+    {
+      "name": "turned, split region, reversed order by lines",
+      "gt": {
+        "orientation": 90,
+        "regions": [{ "kind": "text", "bbox": [0, 0, 100, 100], "order": 1 }, { "kind": "text", "bbox": [200, 0, 100, 100], "order": 2 }, { "kind": "footer", "bbox": [0, 300, 50, 10] }]
+      },
+      "got": {
+        "orientation": 0,
+        "regions": [{ "kind": "text", "bbox": [0, 0, 100, 50], "order": 2 }, { "kind": "text", "bbox": [0, 50, 100, 50], "order": 3 }, { "kind": "text", "bbox": [200, 0, 100, 100], "order": 1 }],
+        "reading": [[200, 0, 100, 20], [200, 30, 100, 20], [0, 0, 100, 20], [0, 40, 100, 20], [0, 300, 50, 10]]
+      },
+      "want": { "orientation": 0, "regions": 0.5, "reading_order": 0 }
+    },
+    {
+      "name": "interleaved columns",
+      "gt": {
+        "orientation": 0,
+        "regions": [{ "kind": "text", "bbox": [0, 0, 100, 200], "order": 1 }, { "kind": "text", "bbox": [200, 0, 100, 200], "order": 2 }]
+      },
+      "got": {
+        "orientation": 0,
+        "reading": [[0, 0, 100, 20], [200, 0, 100, 20], [0, 30, 100, 20], [200, 30, 100, 20]]
+      },
+      "want": { "orientation": 1, "regions": 0, "reading_order": 0.75 }
+    },
+    {
+      "name": "sections and cells half right",
+      "gt": {
+        "orientation": 0,
+        "sections": [{ "label": "Gegenstand", "value": "Altarleuchter, ein Paar" }, { "label": "Herkunft", "value": "Salzburg, 1742" }, { "value": "Bemerkungen" }],
+        "tables": [{ "rows": 1, "cols": 4, "cells": [
+          { "row": 0, "col": 0, "text": "14" }, { "row": 0, "col": 1, "text": "3" },
+          { "row": 0, "col": 2, "text": "1987/214" }, { "row": 0, "col": 3, "text": "" }] }]
+      },
+      "got": {
+        "orientation": 0,
+        "sections": [{ "label": "Gegenstand", "value": "Altarleuchter, em Paar" }, { "value": "Herkunft Salzburg, 1742" }, { "value": "Bemerkungen" }, { "value": "Depot" }],
+        "tables": [{ "rows": 1, "cols": 3, "cells": [
+          { "row": 0, "col": 0, "text": "14 3" }, { "row": 0, "col": 1, "text": "1987/214" }, { "row": 0, "col": 3, "text": "" }] }]
+      },
+      "want": { "orientation": 1, "sections": 0.5714285714285715, "table_cells": 0.2857142857142857 }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 0,
+  "regions": [
+    {"kind": "title", "bbox": [292, 105, 225, 27], "order": 1, "text": "MEMORANDUM"},
+    {"kind": "title", "bbox": [690, 162, 311, 70], "order": 2, "text": "THE WHITE HOUSE / WASHINGTON"},
+    {"kind": "text", "bbox": [305, 301, 676, 33], "order": 3, "text": "INFORMATION 3 November 1977"},
+    {"kind": "text", "bbox": [304, 396, 980, 159], "order": 4, "text": "TO / FROM / SUBJECT"},
+    {"kind": "title", "bbox": [305, 609, 368, 27], "order": 5, "text": "CONFERENCE COMMITTEE"},
+    {"kind": "text", "bbox": [306, 661, 1057, 313], "order": 6, "text": "Basically, nothing happened. …"},
+    {"kind": "title", "bbox": [308, 1002, 368, 28], "order": 7, "text": "TWO-TRACK CONFERENCE"},
+    {"kind": "text", "bbox": [309, 1055, 1110, 131], "order": 8, "text": "The House Conferees will meet …"},
+    {"kind": "text", "bbox": [310, 1207, 1004, 100], "order": 9, "text": "The order for consideration …"}
+  ],
+  "sections": [
+    {"value": "MEMORANDUM", "bbox": [292, 105, 225, 27]},
+    {"value": "THE WHITE HOUSE WASHINGTON", "bbox": [690, 162, 311, 70]},
+    {"value": "INFORMATION 3 November 1977", "bbox": [305, 301, 676, 33]},
+    {"label": "TO", "value": "HAMILTON", "bbox": [304, 396, 551, 29]},
+    {"label": "FROM", "value": "RICK", "bbox": [304, 452, 480, 36]},
+    {"label": "SUBJECT", "value": "6:00 PM Energy Meeting (11/2/77)", "bbox": [304, 510, 980, 45]},
+    {"value": "CONFERENCE COMMITTEE", "bbox": [305, 609, 368, 27]},
+    {"value": "Basically, nothing happened. The chief issue relating to coal conversion has to do with impact assistance. The Senate would give the President condemnation authority, and a $1.2 billion authorization for impact assistance. The House so far has made no provision for this, but Congressman Staggers, obviously, is interested, as expansion of coal production in West Virginia will create \"boom town\" problems. The Administration agrees that this is a serious problem. This issue may the the first expensive bargaining chip the conference deals with.", "bbox": [306, 661, 1057, 313]},
+    {"value": "TWO-TRACK CONFERENCE", "bbox": [308, 1002, 368, 28]},
+    {"value": "The House Conferees will meet with the Energy Committee and Finance Committee Conferees from the Senate simultaneously -- one in the morning and one in the afternoon. This will complicate trade-offs, but may be in our favor.", "bbox": [309, 1055, 1110, 131]},
+    {"value": "The order for consideration of the energy taxes is good for us: first: gas guzzler; then oil and gas user tax; and finally COET.", "bbox": [310, 1207, 1004, 100]}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 0,
+  "regions": [
+    {"kind": "text", "bbox": [212, 186, 502, 334], "order": 1, "text": "the label"}
+  ],
+  "sections": [
+    {"value": "Zinnteller", "bbox": [214, 187, 312, 94]},
+    {"value": "Pewter plate", "bbox": [216, 275, 219, 70]},
+    {"value": "Nürnberg, um 1650", "bbox": [216, 315, 311, 80]},
+    {"value": "Zinn, gegossen und graviert", "bbox": [215, 352, 443, 93]},
+    {"value": "Schenkung der Familie Käßmann, 1987", "bbox": [217, 394, 495, 90]},
+    {"value": "Inv.-Nr. 1987/214", "bbox": [220, 461, 224, 58]}
+  ]
+}

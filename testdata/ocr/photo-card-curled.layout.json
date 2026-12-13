@@ -1,0 +1,20 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 0,
+  "regions": [
+    {"kind": "title", "bbox": [221, 279, 870, 39], "order": 1},
+    {"kind": "text", "bbox": [221, 348, 1083, 408], "order": 2},
+    {"kind": "text", "bbox": [226, 833, 894, 101], "order": 3}
+  ],
+  "sections": [
+    {"value": "INVENTARKARTE Städtisches Museum", "bbox": [221, 279, 870, 39]},
+    {"label": "Inv.-Nr.", "value": "1988/031", "bbox": [222, 354, 520, 38]},
+    {"label": "Gegenstand", "value": "Altarleuchter, ein Paar", "bbox": [222, 414, 818, 44]},
+    {"label": "Herkunft", "value": "Salzburg, 1742", "bbox": [222, 475, 642, 43]},
+    {"label": "Material", "value": "Messing, gegossen", "bbox": [224, 533, 699, 44]},
+    {"label": "Maße", "value": "H. 46,5 cm; Fuß Dm. 15,0 cm", "bbox": [224, 594, 899, 40]},
+    {"label": "Erwerb", "value": "Ankauf Kunsthandel Seidl, 04.05.1988", "bbox": [224, 647, 1078, 47]},
+    {"label": "Standort", "value": "Depot II, Regal 15, Fach 1", "bbox": [225, 713, 879, 43]},
+    {"label": "Bemerkungen", "value": "Jahreszahl 1742 am Fuß graviert, Dorne ersetzt, Wachsreste entfernt.", "bbox": [226, 833, 894, 101]}
+  ]
+}

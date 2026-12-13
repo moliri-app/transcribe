@@ -1,0 +1,24 @@
+fraktur-sagenschatz.jpg and fraktur-sagenschatz.gt.txt are NOT covered by the Mozilla Public License of this repository.
+
+Image: Johann Georg Theodor Grässe, „Der Sagenschatz des Königreichs Sachsen“, Band 1, 2nd ed.,
+Schönfeld, Dresden 1874, page 118 (legends 129–132, with source lines and two footnotes),
+scan by Google Books, public domain (published 1874; the author died in 1885). Source:
+https://commons.wikimedia.org/wiki/File:Graesse_Sagenschatz_Sachsens_I_118.jpg
+Cropped to 1395×2120 source px (the "Digitized by Google" mark below the text cut away) and scaled
+to 1316×2000 px for the test set.
+
+Transcription: the proofread transcription of that page on de.wikisource (status "fertig") by the
+Wikisource contributors (authors: see the page's history),
+https://de.wikisource.org/wiki/Seite:Graesse_Sagenschatz_Sachsens_I_118.jpg
+History: https://de.wikisource.org/w/index.php?title=Seite:Graesse_Sagenschatz_Sachsens_I_118.jpg&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: wiki markup (page status, section tags, formatting templates) removed; line breaks and
+line-end hyphens (⸗) as on the page; long s written as ſ as printed; the page number "— 118 —"
+added; the footnotes, which Wikisource moves to the end of the text with <ref>, put at the bottom as
+printed, with their markers †) and ††) restored in the text. The words themselves were checked line
+by line against the scan and needed no correction. fraktur-sagenschatz.gt.txt is shared under the
+same license, CC BY-SA 4.0.
+
+SPDX-License-Identifier: CC-BY-SA-4.0

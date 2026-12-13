@@ -1,0 +1,25 @@
+kurrent-kilian.jpg and kurrent-kilian.gt.txt are NOT covered by the Mozilla Public License of this repository.
+
+Image: letter of Johann (Jan) Kilian from Serbin, Texas, to Gotthold Albert Gumlich in Weigersdorf,
+20 May 1858, page 1 (German Kurrent, names and places in Latin script), Sächsische Landesbibliothek –
+Staats- und Universitätsbibliothek Dresden (SLUB), https://digital.slub-dresden.de/id1888379510,
+public domain (the writer died in 1884). Source: page 1 of
+https://commons.wikimedia.org/wiki/File:Brief_Kilian_20-05-1858.pdf
+Cropped to the sheet, 2420×2900 source px (the dark background and the archive's pencilled number
+"8-79" at the top right cut away), and scaled to 1669×2000 px for the test set.
+
+Transcription: the proofread transcription of that page on de.wikisource (status "fertig") by the
+Wikisource contributors (authors: see the page's history),
+https://de.wikisource.org/wiki/Seite:Brief_Kilian_20-05-1858.pdf/1
+History: https://de.wikisource.org/w/index.php?title=Seite:Brief_Kilian_20-05-1858.pdf/1&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: wiki markup (page status, Wikidata links, Antiqua markers, the editorial note) removed;
+line breaks as in the letter (Wikisource runs the paragraphs together); long s is not distinguished
+from round s (as in the transcription). Corrected against the scan: "Maerz" → "Marz" (written in
+Latin script without e or umlaut). "H." before "Dutschmann’s" is the transcription's reading of an
+abbreviation written as H with a flourish. kurrent-kilian.gt.txt is shared under the same license,
+CC BY-SA 4.0.
+
+SPDX-License-Identifier: CC-BY-SA-4.0

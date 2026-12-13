@@ -1,0 +1,5 @@
+photo-card-turned.jpg, photo-card-turned.gt.txt and photo-card-turned.layout.json are synthetic: the typed index card photographed on a table, turned by 90° clockwise, made by
+tools/make_synthetic.py of this repository with invented text in the Windows fonts Courier New.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

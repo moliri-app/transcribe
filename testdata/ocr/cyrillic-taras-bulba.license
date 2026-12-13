@@ -1,0 +1,24 @@
+cyrillic-taras-bulba.jpg and cyrillic-taras-bulba.gt.txt are NOT covered by the Mozilla Public
+License of this repository.
+
+Image: Nikolai V. Gogol, "Тарас Буљба. Приповетка", translated from Russian into Serbian by Milovan
+Đ. Glišić, Belgrade 1902, page 3 (scan page 45); University of Toronto copy, digitised by the
+Internet Archive (tarasbuljba00gogouoft), public domain (Gogol died 1852, Glišić died 1908, published
+1902). Source: https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B0%D1%80%D0%B0%D1%81_%D0%91%D1%83%D1%99%D0%B1%D0%B0._%D0%9F%D1%80%D0%B8%D0%BF%D0%BE%D0%B2%D0%B5%D1%82%D0%BA%D0%B0._%D0%91%D0%B5%D0%BE%D0%B3%D1%80%D0%B0%D0%B4_1902.djvu
+(page rendering page45-1920px). Scaled to 1271×2000 px (whole page, not cropped) for the test set.
+
+Transcription: the proofread transcription of that page on sr.wikisource by the Wikisource
+contributors (authors: see the page's history),
+https://sr.wikisource.org/wiki/Page:%D0%A2%D0%B0%D1%80%D0%B0%D1%81_%D0%91%D1%83%D1%99%D0%B1%D0%B0._%D0%9F%D1%80%D0%B8%D0%BF%D0%BE%D0%B2%D0%B5%D1%82%D0%BA%D0%B0._%D0%91%D0%B5%D0%BE%D0%B3%D1%80%D0%B0%D0%B4_1902.djvu/45
+History: https://sr.wikisource.org/w/index.php?title=Page:%D0%A2%D0%B0%D1%80%D0%B0%D1%81_%D0%91%D1%83%D1%99%D0%B1%D0%B0._%D0%9F%D1%80%D0%B8%D0%BF%D0%BE%D0%B2%D0%B5%D1%82%D0%BA%D0%B0._%D0%91%D0%B5%D0%BE%D0%B3%D1%80%D0%B0%D0%B4_1902.djvu/45&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: the wiki markup (page status) was removed; line breaks and line-end hyphens as on the
+page. Corrected against the image: "Де да се пољубимо" -> "Дѐ" (grave accent as printed);
+"Шго ме не бијеш" -> "Што"; "дође на намет" -> "на памет"; "Па слушај, синко" -> "Не слушај";
+"Философије" -> "философије" (lower case as printed); "употрсбљава" -> "употребљава". Added the
+printed signature mark "1*" at the foot of the page, which the transcription leaves out.
+cyrillic-taras-bulba.gt.txt is shared under the same license.
+
+SPDX-License-Identifier: CC-BY-SA-4.0

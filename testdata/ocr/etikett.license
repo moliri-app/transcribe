@@ -1,0 +1,6 @@
+etikett.jpg and etikett.gt.txt are synthetic: an object label in German and English, photographed at
+an angle of 4.5°. Made by Moliri's server/transcribe/testdata/ocr/make_samples.py with invented
+text in the Windows fonts Georgia and Arial; etikett.layout.json was marked by hand on the image.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

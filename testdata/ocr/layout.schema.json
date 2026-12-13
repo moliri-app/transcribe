@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moliri-app/transcribe/testdata/ocr/layout.schema.json",
+  "title": "Layout ground truth of one page of the OCR test set",
+  "description": "How the page is turned, its regions in reading order, its sections (Label: value) and tables. Boxes are [x, y, width, height] in pixels of the image as delivered. A part left out was not marked and is not scored (ocr.ScoreLayout, Moliri's scoreLayout.js).",
+  "type": "object",
+  "required": ["orientation"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "orientation": {
+      "description": "How far the content is turned clockwise in the image; turning the image that far counter-clockwise makes it upright.",
+      "enum": [0, 90, 180, 270]
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "bbox"],
+        "properties": {
+          "kind": { "enum": ["text", "title", "table", "figure", "header", "footer"] },
+          "bbox": { "$ref": "#/$defs/box" },
+          "order": { "type": "integer", "minimum": 1, "description": "Place in reading order from 1; left out for regions outside it (figures, page numbers, running heads)." },
+          "text": { "type": "string", "description": "For people reading the file; not scored." }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["value"],
+        "properties": {
+          "label": { "type": "string", "description": "The label of a Label: value entry, without the colon; left out for a paragraph, title or line of its own." },
+          "value": { "type": "string" },
+          "bbox": { "$ref": "#/$defs/box" }
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rows", "cols", "cells"],
+        "properties": {
+          "bbox": { "$ref": "#/$defs/box" },
+          "rows": { "type": "integer", "minimum": 1 },
+          "cols": { "type": "integer", "minimum": 1 },
+          "header_rows": { "type": "integer", "minimum": 0 },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["row", "col", "text"],
+              "properties": {
+                "row": { "type": "integer", "minimum": 0 },
+                "col": { "type": "integer", "minimum": 0 },
+                "rowspan": { "type": "integer", "minimum": 1 },
+                "colspan": { "type": "integer", "minimum": 1 },
+                "bbox": { "$ref": "#/$defs/box" },
+                "text": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "box": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  }
+}

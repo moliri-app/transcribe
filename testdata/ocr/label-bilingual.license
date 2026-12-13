@@ -1,0 +1,5 @@
+label-bilingual.jpg, label-bilingual.gt.txt and label-bilingual.layout.json are synthetic: a museum label in German and English, scanned flat, made by
+tools/make_synthetic.py of this repository with invented text in the Windows fonts Georgia and Arial.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

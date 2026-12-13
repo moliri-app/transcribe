@@ -1,0 +1,68 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 0,
+  "regions": [
+    {"kind": "title", "bbox": [258, 229, 593, 69], "order": 1},
+    {"kind": "table", "bbox": [226, 309, 1349, 825], "order": 2},
+    {"kind": "text", "bbox": [224, 1140, 200, 34], "order": 3}
+  ],
+  "sections": [
+    {"value": "Leihliste zum Vertrag Nr. 1989/17", "bbox": [258, 229, 593, 69]},
+    {"label": "Stand", "value": "14.03.1989", "bbox": [224, 1140, 200, 34]}
+  ],
+  "tables": [
+    {
+      "bbox": [226, 309, 1349, 825],
+      "rows": 9,
+      "cols": 5,
+      "header_rows": 1,
+      "cells": [
+        {"row": 0, "col": 0, "bbox": [272, 341, 38, 23], "text": "Nr."},
+        {"row": 0, "col": 1, "bbox": [367, 349, 92, 27], "text": "Inv.-Nr."},
+        {"row": 0, "col": 2, "bbox": [557, 362, 161, 33], "text": "Gegenstand"},
+        {"row": 0, "col": 3, "bbox": [1042, 375, 138, 26], "text": "Maße (cm)"},
+        {"row": 0, "col": 4, "bbox": [1420, 363, 132, 31], "text": "Wert (DM)"},
+        {"row": 1, "col": 0, "bbox": [269, 427, 16, 21], "text": "1"},
+        {"row": 1, "col": 1, "bbox": [364, 435, 116, 28], "text": "1987/214"},
+        {"row": 1, "col": 2, "bbox": [554, 448, 253, 32], "text": "Zinnteller mit Gravur"},
+        {"row": 1, "col": 3, "bbox": [1040, 463, 114, 25], "text": "Dm. 24,5"},
+        {"row": 1, "col": 4, "bbox": [1480, 450, 70, 23], "text": "3.200"},
+        {"row": 2, "col": 0, "bbox": [265, 514, 16, 21], "text": "2"},
+        {"row": 2, "col": 1, "bbox": [360, 521, 116, 28], "text": "1987/215"},
+        {"row": 2, "col": 2, "bbox": [551, 535, 192, 30], "text": "Schraubflasche"},
+        {"row": 2, "col": 3, "bbox": [1037, 550, 90, 25], "text": "H. 31,0"},
+        {"row": 2, "col": 4, "bbox": [1478, 537, 70, 23], "text": "2.800"},
+        {"row": 3, "col": 0, "bbox": [262, 600, 16, 21], "text": "3"},
+        {"row": 3, "col": 1, "bbox": [357, 608, 116, 29], "text": "1987/219"},
+        {"row": 3, "col": 2, "bbox": [548, 622, 277, 33], "text": "Zunftkanne mit Deckel"},
+        {"row": 3, "col": 3, "bbox": [1035, 637, 91, 25], "text": "H. 38,2"},
+        {"row": 3, "col": 4, "bbox": [1476, 625, 70, 23], "text": "6.500"},
+        {"row": 4, "col": 0, "bbox": [259, 687, 16, 21], "text": "4"},
+        {"row": 4, "col": 1, "bbox": [354, 695, 116, 29], "text": "1988/031"},
+        {"row": 4, "col": 2, "bbox": [544, 709, 277, 37], "text": "Altarleuchter, ein Paar"},
+        {"row": 4, "col": 3, "bbox": [1032, 725, 91, 25], "text": "H. 46,5"},
+        {"row": 4, "col": 4, "bbox": [1474, 713, 71, 23], "text": "9.000"},
+        {"row": 5, "col": 0, "bbox": [255, 774, 16, 21], "text": "5"},
+        {"row": 5, "col": 1, "bbox": [351, 782, 116, 29], "text": "1988/044"},
+        {"row": 5, "col": 2, "bbox": [542, 796, 134, 28], "text": "Taufschale"},
+        {"row": 5, "col": 3, "bbox": [1030, 812, 114, 25], "text": "Dm. 41,0"},
+        {"row": 5, "col": 4, "bbox": [1472, 800, 71, 23], "text": "4.100"},
+        {"row": 6, "col": 0, "bbox": [252, 861, 16, 21], "text": "6"},
+        {"row": 6, "col": 1, "bbox": [347, 870, 116, 29], "text": "1988/052"},
+        {"row": 6, "col": 2, "bbox": [539, 883, 205, 31], "text": "Mörser mit Pistill"},
+        {"row": 6, "col": 3, "bbox": [1027, 901, 91, 25], "text": "H. 12,4"},
+        {"row": 6, "col": 4, "bbox": [1470, 889, 71, 23], "text": "1.750"},
+        {"row": 7, "col": 0, "bbox": [248, 949, 16, 22], "text": "7"},
+        {"row": 7, "col": 1, "bbox": [344, 957, 117, 29], "text": "1989/003"},
+        {"row": 7, "col": 2, "bbox": [536, 971, 164, 29], "text": "Wärmflasche"},
+        {"row": 7, "col": 3, "bbox": [1025, 989, 89, 25], "text": "B. 27,0"},
+        {"row": 7, "col": 4, "bbox": [1491, 977, 47, 22], "text": "900"},
+        {"row": 8, "col": 0, "bbox": [245, 1037, 16, 22], "text": "8"},
+        {"row": 8, "col": 1, "bbox": [341, 1045, 117, 29], "text": "1989/006"},
+        {"row": 8, "col": 2, "bbox": [532, 1059, 237, 38], "text": "Leuchterpaar, klein"},
+        {"row": 8, "col": 3, "bbox": [1022, 1077, 91, 25], "text": "H. 21,3"},
+        {"row": 8, "col": 4, "bbox": [1466, 1066, 71, 23], "text": "2.400"}
+      ]
+    }
+  ]
+}

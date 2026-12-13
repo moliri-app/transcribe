@@ -1,0 +1,17 @@
+<name>.jpg and <name>.gt.txt are NOT covered by the Mozilla Public License of this repository.
+
+Image: <what the page is: work, author, publisher/place, year, page>, <holding institution or
+scanner>, public domain (<why: author died before 1926 / published before 1931 / US government
+work / CC0 by the institution>). Source: <URL of the file page, e.g. on Wikimedia Commons>
+Scaled to <W>×<H> px (and cropped to <what>, if so) for the test set.
+
+Transcription: <the proofread transcription of that page on <wiki>.wikisource by the Wikisource
+contributors (authors: see the page's history), <URL of the page>; History: <URL>&action=history>
+License: <Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/ | public domain / CC0 when the source says so>
+
+Changes: <wiki markup removed; line breaks as on the page; corrections made against the image (list
+them, or "none"); text left out (library stamps, digitisation marks …)>. <name>.gt.txt is shared
+under the same license.
+
+SPDX-License-Identifier: <CC-BY-SA-4.0 | CC0-1.0 | LicenseRef-PublicDomain>
