@@ -247,6 +247,16 @@ first reads with one of them)
   https://huggingface.co/PaddlePaddle/PP-OCRv6_<size>_rec_onnx (revisions
   pinned in internal/setup/ppocr.go).
 
+PP-LCNet_x1_0_doc_ori (page orientation) and UVDoc (unwarping of photographed
+pages), as ONNX; downloaded with the models of the engine "onnx"
+  Apache License 2.0. Copyright PaddlePaddle Authors (PaddleOCR, PaddleX).
+  https://github.com/PaddlePaddle/PaddleOCR
+  Published as ONNX by PaddlePaddle on Hugging Face,
+  https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori_onnx and
+  https://huggingface.co/PaddlePaddle/UVDoc_onnx (revisions pinned in
+  internal/setup/ppocr.go). UVDoc: Verhoeven, Magne, Sorkine-Hornung, "UVDoc: Neural
+  Grid-based Document Unwarping", SIGGRAPH Asia 2023.
+
 PP-OCRv5 (text detection ch_PP-OCRv5_det_mobile and Latin-script recognition
 latin_PP-OCRv5_rec_mobile, as ONNX; downloaded when the engine "onnx" first
 reads)
@@ -292,4 +302,5 @@ shipped)
 All licenses were checked again at the sources named above on 2026-11-03,
 PP-OCRv5, RapidOCR and golang.org/x/image when they were added that day,
 EmbeddingGemma on 2026-11-05, llama.cpp and Qwen2.5 on 2026-11-07, PP-OCRv6
-when it was added on 2026-12-13.
+when it was added on 2026-12-13, PP-LCNet_x1_0_doc_ori and UVDoc when they were
+added on 2026-12-13.

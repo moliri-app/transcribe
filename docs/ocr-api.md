@@ -64,8 +64,9 @@ says so in the result (`language`, `layout`): the Windows engine reads `deu+frak
 
 The answer waits for the reading (most images one to twenty seconds; the first reading on Windows
 downloads Tesseract and the models it needs first, about 6 MB plus 2–11 MB per model; the first
-reading with `onnx` downloads its two models, 13 MB, and the speech recognition runtime if it is not
-there yet). Errors are
+reading with `onnx` downloads its model, 31 MB for PP-OCRv6 small, the first one of a page to turn
+or flatten the two models for that, 38 MB, and the speech recognition runtime if it is not there
+yet). Errors are
 `{"ok": false, "error": "…"}`:
 
 | Status | When |
@@ -95,6 +96,12 @@ served at `/api/ocr/schema`. Readers refuse a `format` they do not know.
 - `engine`: place, engine and version (`desktop:…` from this app, `server:…` from Moliri's service).
 - Boxes are `[x, y, width, height]` in pixels of the image that was read; `width` and `height` of the
   page scale them to any size.
+- `rotation` (left out when 0): how far the engine turned the image counter-clockwise before reading
+  it (90, 180, 270), because the page's text stood turned that far clockwise. Boxes stay in pixels
+  of the image as delivered, so a viewer needs no change.
+- `unwarped` (left out when false): the engine flattened the page before reading it (photographed
+  lying on a table, curled or at a slant) and mapped the boxes back into the image as delivered;
+  they are then approximate.
 - `para` numbers the paragraphs of a page; lines of one paragraph belong together.
 - `p` is the engine's confidence 0–1. An engine without one (Windows) leaves it out of the words;
   readers take such a word as certain.
@@ -226,6 +233,25 @@ pre- and post-processing are RapidOCR's, in Go (`ocr/ppocr*.go`). Detection find
 lines, recognition reads them, the columns where its characters fall give the word boxes. Pieces of
 one row (a label and its value on an index card) become one line; a larger gap between lines starts
 a paragraph. The layout option makes no difference to it.
+
+Before detection PP-OCR straightens photographed pages, with two more of PaddlePaddle's ONNX exports
+from Hugging Face, downloaded with the reading model and pinned the same way:
+
+- **Orientation** (PP-LCNet_x1_0_doc_ori, 6.8 MB) looks at every page and turns it upright when its
+  text stands at 90, 180 or 270° and the classifier is more than half sure (`rotation` in the
+  result). It takes about 10 ms a page.
+- **Unwarping** (UVDoc, 32 MB) flattens a page photographed lying on something: curled, at a slant,
+  in perspective (`unwarped` in the result). A cheap test spares clean scans: only a page whose
+  edges show a background much darker than its paper is given to UVDoc, and its flattened image is
+  read only when UVDoc moves the page by more than 6 % of its sides on the mean (it moves flat scans
+  by up to 6 %). The flattened page keeps the proportions of the paper in the photo. Boxes are mapped
+  back through UVDoc's grid into the delivered image. It takes about a quarter of a second a page on
+  the CPU.
+
+On the six photographed pages of the OCR test set this halves the character errors (41 % → 21 %)
+and finds nearly every word (67 % → 97 %); flat scans read as before (measurements in
+[the plan](plan/paddleocr-plan.md) §5.5). Moliri's server gets both models with the reading models
+(W2 there); without them the engine reads every page as delivered.
 
 ## Images in the library
 

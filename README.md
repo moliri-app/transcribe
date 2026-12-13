@@ -181,7 +181,9 @@ Webseiten brauchen dieselbe Erlaubnis wie für die Live-Transkription. Tesseract
 herunter (etwa 6 MB, dazu je Sprache 2–11 MB), unter Linux und macOS liest das installierte
 `tesseract`. Als zweite Erkennung liest PP-OCR (PP-OCRv6 small) gedruckte lateinische Schrift genauer,
 auch Handschrift und fotografierte Seiten besser, auf der Grafikkarte noch schneller; seine Modelle
-(31 MB) kommen ebenfalls erst beim ersten Lesen. In den Einstellungen lässt sich stattdessen
+(31 MB) kommen ebenfalls erst beim ersten Lesen. Fotografierte Seiten dreht es vorher aufrecht und
+entzerrt sie, wenn sie gewölbt, schräg oder auf einem Tisch liegend aufgenommen sind (zwei weitere
+Modelle, 38 MB); saubere Scans liest es, wie sie sind. In den Einstellungen lässt sich stattdessen
 PP-OCRv5 (13 MB) oder PP-OCRv6 tiny oder medium wählen. Unter Windows liest auf
 Wunsch auch die Texterkennung von Windows selbst, mit den dort installierten Sprachen: sofort da und
 sehr schnell, aber ohne Fraktur und Handschrift. Mit einem eigenen Schlüssel liest außerdem ein

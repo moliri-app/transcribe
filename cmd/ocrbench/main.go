@@ -14,7 +14,11 @@
 // them: Tesseract's library and models (tesseract/), onnxruntime (lib/, lib-cuda/ with the NVIDIA
 // libraries) and PP-OCR's models (ppocr/). onnx and onnx-gpu read with PP-OCR's default model,
 // onnx:<model> and onnx-gpu:<model> with another of ocr.PPOCRModels ("v5", "v6-medium", or
-// "v5+v6-small" for the detection of one and the recognition of another); PP-OCR's missing files are
+// "v5+v6-small" for the detection of one and the recognition of another). A suffix sets the
+// corrections of photographed pages (ocr.Straighten), else the engine's default: /plain reads every
+// page as delivered, /turn only turns, /unwarp only flattens, /always turns and flattens every page
+// without the test for clean scans and the thresholds ("onnx/plain", "onnx-gpu:v5/always"). PP-OCR's
+// missing files are
 // downloaded into ppocr/ as the app would. Nothing else is downloaded: a language whose model is
 // missing shows as "–". -tessdata reads Tesseract's models from another folder (one with rus, ell, jpn …
 // besides the app's). onnx-gpu runs in a child process: a process holds only one onnxruntime.
@@ -87,13 +91,21 @@ func main() {
 		}
 		name = strings.TrimSpace(name)
 		start := time.Now()
-		base, model, _ := strings.Cut(name, ":")
-		label := name // the setting in the rows and folder names: onnx-v5, onnx-gpu-v6-tiny
+		spec, fix, _ := strings.Cut(name, "/")
+		base, model, _ := strings.Cut(spec, ":")
+		label := spec // the setting in the rows and folder names: onnx-v5, onnx-gpu-v6-tiny-plain
 		if model != "" {
 			if _, ok := ocr.PPOCRModelOf(model); !ok || (base != "onnx" && base != "onnx-gpu") {
 				log.Fatalf("unknown setting %q", name)
 			}
 			label = base + "-" + model
+		}
+		straighten, ok := straightenOf(fix)
+		if !ok || (fix != "" && base != "onnx" && base != "onnx-gpu") {
+			log.Fatalf("unknown setting %q", name)
+		}
+		if fix != "" {
+			label += "-" + fix
 		}
 		switch base {
 		case "tesseract":
@@ -106,10 +118,10 @@ func main() {
 			rows = append(rows, ocrtest.Bench(ctx, reg, ocrtest.Setting{Name: "tesseract", Engine: "tesseract", Device: "cpu", Repeat: repeat},
 				samples, *threads, keep(*results, name))...)
 		case "onnx":
-			rows = append(rows, ppocr(ctx, *data, false, model, label, samples, *threads, keep(*results, label))...)
+			rows = append(rows, ppocr(ctx, *data, false, model, straighten, label, samples, *threads, keep(*results, label))...)
 		case "onnx-gpu":
 			if *jsonOut == "-" { // the child
-				rows = append(rows, ppocr(ctx, *data, true, model, label, samples, *threads, keep(*results, label))...)
+				rows = append(rows, ppocr(ctx, *data, true, model, straighten, label, samples, *threads, keep(*results, label))...)
 				break
 			}
 			child, err := gpuChild(*data, name, *only, *threads, *results)
@@ -151,8 +163,9 @@ func main() {
 }
 
 // ppocr reads the samples with a PP-OCR model ("" = the default) on the app's onnxruntime, on the CPU
-// or the graphics card; name is the setting's name in the rows.
-func ppocr(ctx context.Context, data string, gpu bool, model, name string, samples []ocrtest.Sample, threads int, keep func(ocrtest.Sample, *ocr.Result)) []ocrtest.Row {
+// or the graphics card, with the corrections of photographed pages straighten; name is the setting's
+// name in the rows.
+func ppocr(ctx context.Context, data string, gpu bool, model string, straighten ocr.Straighten, name string, samples []ocrtest.Sample, threads int, keep func(ocrtest.Sample, *ocr.Result)) []ocrtest.Row {
 	lib, device := filepath.Join(data, "lib"), "cpu"
 	if gpu {
 		g := setup.DetectGPU(data)
@@ -167,6 +180,7 @@ func ppocr(ctx context.Context, data string, gpu bool, model, name string, sampl
 	}
 	nets := &ort.Nets{Runtime: func(context.Context) (string, bool, error) { return lib, gpu, nil }}
 	p := &ocr.PPOCR{Nets: nets, ModelDir: setup.PPOCRDir(data), Model: func() string { return model },
+		Straighten: func() ocr.Straighten { return straighten },
 		Fetch: func(ctx context.Context, file string) error { return setup.FetchPPOCRModel(ctx, data, file) }}
 	reg := ocr.NewRegistry("bench", p)
 	set := ocrtest.Setting{Name: name, Engine: "onnx", Device: device, Repeat: repeat, Options: func(s ocrtest.Sample) ocr.Options {
@@ -262,4 +276,21 @@ func writeTimes(dir, setting string, rows []ocrtest.Row) {
 	if err := os.WriteFile(filepath.Join(dir, setting, "times.json"), b, 0o644); err != nil {
 		log.Print(err)
 	}
+}
+
+// straightenOf reads a setting's suffix: the corrections of photographed pages to make.
+func straightenOf(fix string) (ocr.Straighten, bool) {
+	switch fix {
+	case "":
+		return ocr.DefaultStraighten, true
+	case "plain":
+		return ocr.Straighten{}, true
+	case "turn":
+		return ocr.Straighten{Turn: true}, true
+	case "unwarp":
+		return ocr.Straighten{Unwarp: true}, true
+	case "always":
+		return ocr.Straighten{Turn: true, Unwarp: true, Always: true}, true
+	}
+	return ocr.Straighten{}, false
 }
