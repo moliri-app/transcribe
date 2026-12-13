@@ -161,6 +161,14 @@ func (rt *Runtime) fn(i int) uintptr {
 }
 
 // call calls a function of the table that returns an OrtStatus* and turns that into an error.
+//
+// Callers pass the addresses of their variables as uintptr (&so, &n, &p): go:uintptrescapes moves
+// those variables to the heap for the call, as purego.SyscallN does for its own arguments. Without
+// it a variable may live on the goroutine's stack, which moves when the call grows the stack, and
+// onnxruntime then writes to the old place: a session read back without inputs now and then (seen
+// in Moliri's server container, one load in 25).
+//
+//go:uintptrescapes
 func (rt *Runtime) call(i int, args ...uintptr) error {
 	st, _, _ := purego.SyscallN(rt.fn(i), args...)
 	if st == 0 {
