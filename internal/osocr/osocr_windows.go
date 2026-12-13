@@ -127,7 +127,7 @@ func (windowsOCR) Languages() ([]string, error) {
 	}
 	defer statics.release()
 	var vec obj
-	if err := statics.call(mAvailableLanguages, vec.out()); err != nil {
+	if err := statics.call(mAvailableLanguages, uintptr(vec.out())); err != nil {
 		return nil, fmt.Errorf("OCR languages: %w", err)
 	}
 	defer vec.release()
@@ -167,13 +167,13 @@ func (windowsOCR) Read(ctx context.Context, path, tag string) (*page, error) {
 		return nil, err
 	}
 	var lang, engine obj
-	err = langs.call(mCreateLanguage, h, lang.out())
+	err = langs.call(mCreateLanguage, h, uintptr(lang.out()))
 	freeHString(h)
 	if err != nil {
 		return nil, fmt.Errorf("%w: language %q: %v", ocr.ErrOptions, tag, err)
 	}
 	rel.add(lang)
-	if err := statics.call(mTryCreateFromLanguage, uintptr(lang.p), engine.out()); err != nil || engine.p == nil {
+	if err := statics.call(mTryCreateFromLanguage, uintptr(lang.p), uintptr(engine.out())); err != nil || engine.p == nil {
 		return nil, fmt.Errorf("%w: Windows cannot read %q", ocr.ErrUnavailable, tag)
 	}
 	rel.add(engine)
@@ -191,7 +191,7 @@ func (windowsOCR) Read(ctx context.Context, path, tag string) (*page, error) {
 		return nil, err
 	}
 	var stream obj
-	if r, _, _ := procCreateStreamOnFile.Call(uintptr(unsafe.Pointer(p16)), 0, uintptr(unsafe.Pointer(&iidRandomAccessStream)), stream.out()); int32(r) < 0 {
+	if r, _, _ := procCreateStreamOnFile.Call(uintptr(unsafe.Pointer(p16)), 0, uintptr(unsafe.Pointer(&iidRandomAccessStream)), uintptr(stream.out())); int32(r) < 0 {
 		return nil, fmt.Errorf("open %s: %w", path, hresult(r))
 	}
 	rel.add(stream)
@@ -201,7 +201,7 @@ func (windowsOCR) Read(ctx context.Context, path, tag string) (*page, error) {
 	}
 	rel.add(decoders)
 	var op obj
-	if err := decoders.call(mDecoderCreateAsync, uintptr(stream.p), op.out()); err != nil {
+	if err := decoders.call(mDecoderCreateAsync, uintptr(stream.p), uintptr(op.out())); err != nil {
 		return nil, fmt.Errorf("%w: %v", ocr.ErrImage, err)
 	}
 	decoder, err := await(ctx, op)
@@ -246,11 +246,11 @@ func (windowsOCR) Read(ctx context.Context, path, tag string) (*page, error) {
 				return nil, err
 			}
 		}
-		err = withBitmap.call(mFrameBitmapTransformed, pixelBgra8, alphaPremult, uintptr(transform.p), exifIgnore, colorDoNotManage, op.out())
+		err = withBitmap.call(mFrameBitmapTransformed, pixelBgra8, alphaPremult, uintptr(transform.p), exifIgnore, colorDoNotManage, uintptr(op.out()))
 		if err != nil {
 			return nil, fmt.Errorf("%w: %v", ocr.ErrImage, err)
 		}
-	} else if err := withBitmap.call(mFrameBitmapConverted, pixelBgra8, alphaPremult, op.out()); err != nil {
+	} else if err := withBitmap.call(mFrameBitmapConverted, pixelBgra8, alphaPremult, uintptr(op.out())); err != nil {
 		return nil, fmt.Errorf("%w: %v", ocr.ErrImage, err)
 	}
 	bitmap, err := await(ctx, op)
@@ -260,7 +260,7 @@ func (windowsOCR) Read(ctx context.Context, path, tag string) (*page, error) {
 	rel.add(bitmap)
 
 	// read
-	if err := engine.call(mRecognizeAsync, uintptr(bitmap.p), op.out()); err != nil {
+	if err := engine.call(mRecognizeAsync, uintptr(bitmap.p), uintptr(op.out())); err != nil {
 		return nil, fmt.Errorf("recognize: %w", err)
 	}
 	result, err := await(ctx, op)
@@ -271,7 +271,7 @@ func (windowsOCR) Read(ctx context.Context, path, tag string) (*page, error) {
 
 	pg := &page{Width: int(w), Height: int(hgt), Scale: scale}
 	var angle obj
-	if err := result.call(mResultTextAngle, angle.out()); err == nil && angle.p != nil {
+	if err := result.call(mResultTextAngle, uintptr(angle.out())); err == nil && angle.p != nil {
 		var a float64
 		if angle.call(mReferenceValue, uintptr(unsafe.Pointer(&a))) == nil {
 			pg.Angle = a
@@ -279,7 +279,7 @@ func (windowsOCR) Read(ctx context.Context, path, tag string) (*page, error) {
 		angle.release()
 	}
 	var lines obj
-	if err := result.call(mResultLines, lines.out()); err != nil {
+	if err := result.call(mResultLines, uintptr(lines.out())); err != nil {
 		return nil, err
 	}
 	rel.add(lines)
@@ -290,7 +290,7 @@ func (windowsOCR) Read(ctx context.Context, path, tag string) (*page, error) {
 			return err
 		}
 		var words obj
-		if err := line.call(mLineWords, words.out()); err != nil {
+		if err := line.call(mLineWords, uintptr(words.out())); err != nil {
 			return err
 		}
 		defer words.release()
@@ -339,13 +339,24 @@ func enter() (done func(), err error) {
 type obj struct{ p unsafe.Pointer }
 
 // out is the address for a method that hands back an interface. Whatever o held before is
-// someone else's to release (await releases its operation).
-func (o *obj) out() uintptr {
+// someone else's to release (await releases its operation). Callers convert it to uintptr right
+// in the argument list of call or Proc.Call, as uintptr(x.out()): only a conversion written there
+// makes the compiler move x to the heap (see call).
+func (o *obj) out() unsafe.Pointer {
 	o.p = nil
-	return uintptr(unsafe.Pointer(&o.p))
+	return unsafe.Pointer(&o.p)
 }
 
 // call calls method i of the interface's vtable.
+//
+// Callers pass addresses of their own variables as uintptr. Only syscall.SyscallN itself keeps
+// such an argument in place; on the way there through this function (its prologue, the append)
+// the goroutine's stack may grow and be copied, a variable on it moves, and Windows writes to
+// where it used to be. //go:uintptrescapes moves every variable whose address is converted with
+// uintptr(unsafe.Pointer(…)) in a call's argument list to the heap and keeps it alive until
+// the call returns.
+//
+//go:uintptrescapes
 func (o obj) call(i int, args ...uintptr) error {
 	vtbl := *(*unsafe.Pointer)(o.p)
 	fn := *(*uintptr)(unsafe.Add(vtbl, uintptr(i)*unsafe.Sizeof(uintptr(0))))
@@ -365,7 +376,7 @@ func (o *obj) release() {
 
 func (o obj) query(iid *guid) (obj, error) {
 	var q obj
-	if err := o.call(0, uintptr(unsafe.Pointer(iid)), q.out()); err != nil {
+	if err := o.call(0, uintptr(unsafe.Pointer(iid)), uintptr(q.out())); err != nil {
 		return obj{}, fmt.Errorf("QueryInterface: %w", err)
 	}
 	return q, nil
@@ -394,7 +405,7 @@ func each(vec obj, fn func(obj) error) error {
 	}
 	for i := range n {
 		var item obj
-		if err := vec.call(mVectorGetAt, uintptr(i), item.out()); err != nil {
+		if err := vec.call(mVectorGetAt, uintptr(i), uintptr(item.out())); err != nil {
 			return err
 		}
 		err := fn(item)
@@ -430,7 +441,7 @@ func await(ctx context.Context, op obj) (obj, error) {
 			continue
 		case statusCompleted:
 			var res obj
-			if err := op.call(mAsyncResults, res.out()); err != nil {
+			if err := op.call(mAsyncResults, uintptr(res.out())); err != nil {
 				return obj{}, err
 			}
 			return res, nil
@@ -451,7 +462,7 @@ func factory(class string, iid *guid) (obj, error) {
 	}
 	defer freeHString(h)
 	var f obj
-	if r, _, _ := procRoGetActivationFactory.Call(h, uintptr(unsafe.Pointer(iid)), f.out()); int32(r) < 0 {
+	if r, _, _ := procRoGetActivationFactory.Call(h, uintptr(unsafe.Pointer(iid)), uintptr(f.out())); int32(r) < 0 {
 		return obj{}, fmt.Errorf("%s: %w", class, hresult(r))
 	}
 	return f, nil
@@ -465,7 +476,7 @@ func activate(class string, iid *guid) (obj, error) {
 	}
 	defer freeHString(h)
 	var inst obj
-	if r, _, _ := procRoActivateInstance.Call(h, inst.out()); int32(r) < 0 {
+	if r, _, _ := procRoActivateInstance.Call(h, uintptr(inst.out())); int32(r) < 0 {
 		return obj{}, fmt.Errorf("%s: %w", class, hresult(r))
 	}
 	defer inst.release()

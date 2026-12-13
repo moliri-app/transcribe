@@ -10,8 +10,10 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -91,5 +93,81 @@ func TestWindows(t *testing.T) {
 	}
 	if _, _, err := reg.Prepare("os", ocr.Options{Languages: "frak2021"}); !errors.Is(err, ocr.ErrOptions) {
 		t.Errorf("Fraktur alone: %v", err)
+	}
+}
+
+// TestOnFreshStacks asks Windows for its languages and reads an image from goroutines that start
+// with the smallest stack (GODEBUG=adaptivestackstart=0) at changing depths, so the stack grows
+// at every point of the calls into the Windows Runtime. Those calls hand Windows addresses of
+// local variables as uintptr through obj.call: without //go:uintptrescapes there, a variable on
+// the stack moves when it grows, Windows writes to where it used to be, and the reading fails or
+// crashes.
+func TestOnFreshStacks(t *testing.T) {
+	if !strings.Contains(os.Getenv("GODEBUG"), "adaptivestackstart=0") {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestOnFreshStacks$", "-test.v")
+		cmd.Env = append(os.Environ(), "GODEBUG=adaptivestackstart=0")
+		out, err := cmd.CombinedOutput()
+		t.Logf("%s", out)
+		if err != nil {
+			t.Fatalf("with small goroutine stacks: %v", err)
+		}
+		return
+	}
+	sys := windowsOCR{}
+	tags, err := sys.Languages()
+	if err != nil || len(tags) == 0 {
+		t.Skipf("no recognition languages: %v %v", tags, err)
+	}
+	onFreshStack := func(depth int, f func()) {
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			deep(depth, f)
+		}()
+		<-done
+	}
+	for depth := range 400 {
+		var got []string
+		var err error
+		onFreshStack(depth, func() { got, err = sys.Languages() })
+		if err != nil || !slices.Equal(got, tags) {
+			t.Fatalf("depth %d: languages %v %v, want %v", depth, got, err, tags)
+		}
+	}
+
+	e := New()
+	reg := ocr.NewRegistry("desktop", e)
+	eng, o, err := reg.Prepare("os", ocr.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	img := filepath.Join(ocrtest.Dir(), "etikett.jpg")
+	want, err := reg.Read(context.Background(), eng, img, o, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for depth := 0; depth < 400; depth += 13 {
+		var got *ocr.Result
+		var err error
+		onFreshStack(depth, func() { got, err = reg.Read(context.Background(), eng, img, o, 0) })
+		if err != nil || got.Text() != want.Text() {
+			t.Fatalf("depth %d: read %v, text differs: %v", depth, err, got != nil && got.Text() != want.Text())
+		}
+	}
+}
+
+// deep calls f below n frames of 64 bytes each.
+//
+//go:noinline
+func deep(n int, f func()) {
+	var pad [64]byte
+	if n == 0 {
+		f()
+		return
+	}
+	pad[n%len(pad)] = byte(n)
+	deep(n-1, f)
+	if pad[n%len(pad)] != byte(n) {
+		panic("stack corrupted")
 	}
 }

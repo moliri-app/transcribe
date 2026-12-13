@@ -89,6 +89,15 @@ func Folder(title string) (string, error) {
 	return r.path, r.err
 }
 
+// call calls method slot of the COM interface obj.
+//
+// Callers pass addresses of their own variables as uintptr(unsafe.Pointer(&x)). Only
+// syscall.SyscallN itself keeps such an argument in place; on the way there through this
+// function (its prologue, the append) the goroutine's stack may grow and be copied, a variable on
+// it moves, and Windows writes to where it used to be. //go:uintptrescapes moves those
+// variables to the heap and keeps them alive until the call returns.
+//
+//go:uintptrescapes
 func call(obj uintptr, slot int, args ...uintptr) uintptr {
 	vtbl := *(*uintptr)(unsafe.Pointer(obj))
 	fn := *(*uintptr)(unsafe.Pointer(vtbl + uintptr(slot)*unsafe.Sizeof(uintptr(0))))
