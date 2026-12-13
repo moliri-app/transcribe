@@ -50,6 +50,11 @@ var ppocrFiles = map[string]tessModel{
 	"PP-OCRv6_medium_det.onnx": {ppocrV6("medium_det", "61323801669c338b7891481ec7bac61ce31b576a", "inference.onnx"), "eb13b44b25bb36f89528b68720af8a61d9cf381176107f465db1757b65d086e1"},
 	"PP-OCRv6_medium_rec.onnx": {ppocrV6("medium_rec", "50c7eacafc52fa7bcf4194e8cd08e46f8558504b", "inference.onnx"), "9c09abf0957f7968c7586464b7397b84ad2387a0497a351af40e9acc71b673ba"},
 	"PP-OCRv6_medium_rec.yml":  {ppocrV6("medium_rec", "50c7eacafc52fa7bcf4194e8cd08e46f8558504b", "inference.yml"), "991b700facf5b50a7de193468207d5f4255b538dde0d312ae3b7c7a9b6873129"},
+
+	// the page's orientation and unwarping (ocr.StraightenFiles), PaddlePaddle's ONNX exports on Hugging
+	// Face, measured on the OCR test set (docs/plan/paddleocr-plan.md §5.5)
+	ocr.DocOrientationFile: {"https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori_onnx/resolve/7330ab7039123e46af2dc03154b9969aa412c61d/inference.onnx", "af9a0a4f317ff0709ce752067807f819cb15d883f8ecad89f28df1c6ee2d9c92"},
+	ocr.UVDocFile:          {"https://huggingface.co/PaddlePaddle/UVDoc_onnx/resolve/3bcf535371727d11e783101f79a504c68848aae3/inference.onnx", "54cab30dc2cf347b4f3d6971c833b1c3d84f5ef17280f1f6d15796bff20e63d6"},
 }
 
 // PPOCRModel is the model chosen in the settings (prefs.OCRModel), the default unless one is.
@@ -61,8 +66,11 @@ func PPOCRModel(dataDir string) ocr.PPOCRModel {
 	return m
 }
 
-// PPOCRModels are the files of the chosen model.
-func PPOCRModels(dataDir string) []string { return PPOCRModel(dataDir).Files() }
+// PPOCRModels are the files of the chosen model and of the corrections of photographed pages
+// (ocr.StraightenFiles).
+func PPOCRModels(dataDir string) []string {
+	return append(PPOCRModel(dataDir).Files(), ocr.StraightenFiles...)
+}
 
 // PPOCRInstalled reports whether all files of the chosen model are in place.
 func PPOCRInstalled(dataDir string) bool {

@@ -57,9 +57,13 @@ type PPOCR struct {
 	// Model gives the ID of the model to read with (PPOCRModels), asked at every reading; nil, ""
 	// or an unknown ID = DefaultPPOCRModel.
 	Model func() string
+	// Straighten gives the corrections of photographed pages to make (ppocr_page.go), asked at
+	// every reading; nil = DefaultStraighten.
+	Straighten func() Straighten
 
-	mu       sync.Mutex // one reading at a time
-	det, rec Net
+	mu         sync.Mutex // one reading at a time
+	det, rec   Net
+	ori, uvdoc Net // the page's orientation and unwarping, loaded when first needed
 	loaded   string // ID of the loaded model
 	threads  int
 	chars    []string // the recognition model's alphabet, blank first
@@ -177,10 +181,12 @@ func (p *PPOCR) close() {
 	if p.det != nil {
 		p.det.Close()
 	}
-	if p.rec != nil {
-		p.rec.Close()
+	for _, n := range []Net{p.rec, p.ori, p.uvdoc} {
+		if n != nil {
+			n.Close()
+		}
 	}
-	p.det, p.rec, p.loaded = nil, nil, ""
+	p.det, p.rec, p.ori, p.uvdoc, p.loaded = nil, nil, nil, nil, ""
 }
 
 // Read recognises the text of the image at path. The first reading downloads the models.
@@ -198,12 +204,20 @@ func (p *PPOCR) Read(ctx context.Context, path string, o Options, threads int) (
 		}
 		return nil, fmt.Errorf("%w: %s: %v", ErrUnavailable, m.Name, err)
 	}
-	lines, err := p.read(ctx, img, m.det)
+	work, fix, err := p.fixPage(ctx, img, p.straighten())
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		return nil, fmt.Errorf("%w: %s: %v", ErrUnavailable, m.Name, err)
+	}
+	lines, err := p.read(ctx, work, m.det)
 	if err != nil {
 		return nil, err
 	}
+	fix.mapLines(lines)
 	return &Result{Engine: m.version(), Language: o.Languages, Layout: o.Layout,
-		Pages: []Page{{Width: img.w, Height: img.h, Lines: lines}}}, nil
+		Pages: []Page{{Width: img.w, Height: img.h, Rotation: fix.rotation, Unwarped: fix.grid != nil, Lines: lines}}}, nil
 }
 
 // Limits of the image before detection (RapidOCR's preprocessing): the longer side at most
@@ -320,7 +334,8 @@ type part struct {
 }
 
 // joinRows makes lines of the parts in reading order: parts side by side on one row (a label and
-// its value on an index card) are one line, as Tesseract gives them. A line whose top lies further
+// its value on an index card) are one line, as Tesseract gives them, also when the part on the left
+// came second (a label a little lower than its value). A line whose top lies further
 // below the line before than three quarters of the usual line height starts a paragraph.
 func joinRows(parts []part) []Line {
 	var lines []Line
@@ -333,10 +348,19 @@ func joinRows(parts []part) []Line {
 			prev := last.BBox
 			top, bottom := max(prev[1], pa.box[1]), min(prev[1]+prev[3], pa.box[1]+pa.box[3])
 			lastWord := last.Words[len(last.Words)-1].BBox
-			if bottom-top >= min(prev[3], pa.box[3])/2 && pa.box[0] >= lastWord[0]+lastWord[2]/2 {
-				last.Words = append(last.Words, pa.words...)
-				last.BBox = union(prev, pa.box)
-				continue
+			firstWord := last.Words[0].BBox
+			if bottom-top >= min(prev[3], pa.box[3])/2 {
+				switch {
+				case pa.box[0] >= lastWord[0]+lastWord[2]/2:
+					last.Words = append(last.Words, pa.words...)
+					last.BBox = union(prev, pa.box)
+					continue
+				case pa.box[0]+pa.box[2] <= firstWord[0]+firstWord[2]/2:
+					// a label that sits a little lower than its value came after it
+					last.Words = append(append([]Word{}, pa.words...), last.Words...)
+					last.BBox = union(prev, pa.box)
+					continue
+				}
 			}
 		}
 		lines = append(lines, Line{BBox: pa.box, Words: pa.words})

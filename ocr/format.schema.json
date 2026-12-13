@@ -32,6 +32,14 @@
       "properties": {
         "width": { "type": "integer", "minimum": 1 },
         "height": { "type": "integer", "minimum": 1 },
+        "rotation": {
+          "description": "How far the engine turned the image counter-clockwise before reading it: the page's text stood turned that far clockwise. Boxes stay in pixels of the image as delivered. Left out = 0.",
+          "enum": [0, 90, 180, 270]
+        },
+        "unwarped": {
+          "description": "The engine flattened the page (photographed curled, at a slant or lying on something) before reading it and mapped the boxes back into the image as delivered; they are approximate. Left out = false.",
+          "type": "boolean"
+        },
         "lines": { "type": "array", "items": { "$ref": "#/$defs/line" } }
       }
     },

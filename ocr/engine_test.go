@@ -155,6 +155,7 @@ func TestCheck(t *testing.T) {
 		"engine":     func(r *Result) { r.Engine = "" },
 		"pages":      func(r *Result) { r.Pages = nil },
 		"page size":  func(r *Result) { r.Pages[0].Width = 0 },
+		"rotation":   func(r *Result) { r.Pages[0].Rotation = 45 },
 		"para":       func(r *Result) { r.Pages[0].Lines[0].Para = -1 },
 		"line p":     func(r *Result) { p := 1.5; r.Pages[0].Lines[0].P = &p },
 		"line box":   func(r *Result) { r.Pages[0].Lines[0].BBox = Box{-1, 0, 5, 5} },

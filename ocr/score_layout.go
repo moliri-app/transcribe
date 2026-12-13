@@ -85,10 +85,10 @@ const (
 )
 
 // LayoutOf is the layout an engine's page gives by itself: a text region per paragraph (Para), in
-// the order the lines come, and the lines as the reading. Page orientation, sections and tables
-// are left out: engines do not make them yet.
+// the order the lines come, and the lines as the reading; the page's orientation is how far the
+// engine turned it (Page.Rotation). Sections and tables are left out: engines do not make them yet.
 func LayoutOf(p Page) Layout {
-	l := Layout{Regions: []LayoutRegion{}, Reading: []Box{}}
+	l := Layout{Orientation: p.Rotation, Regions: []LayoutRegion{}, Reading: []Box{}}
 	at := map[int]int{}
 	for _, line := range p.Lines {
 		if line.BBox == (Box{}) {

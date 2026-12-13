@@ -89,6 +89,15 @@ func TestJoinRows(t *testing.T) {
 	if lines[0].Para != 0 || lines[1].Para != 0 || lines[2].Para != 1 {
 		t.Errorf("paragraphs %d %d %d", lines[0].Para, lines[1].Para, lines[2].Para)
 	}
+
+	// the label sits a little lower than its value and comes second: it still goes first
+	lines = joinRows([]part{
+		{box: Box{200, 10, 90, 20}, words: []Word{word("Zinn", 200, 10), word("teller", 250, 10)}},
+		{box: Box{10, 18, 60, 20}, words: []Word{word("Titel:", 10, 18)}},
+	})
+	if len(lines) != 1 || lines[0].Text != "Titel: Zinn teller" || lines[0].BBox != (Box{10, 10, 280, 28}) {
+		t.Errorf("label after its value: %+v", lines)
+	}
 }
 
 func TestPPOCRClean(t *testing.T) {

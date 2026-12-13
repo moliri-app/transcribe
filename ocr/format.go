@@ -36,9 +36,16 @@ type Result struct {
 }
 
 type Page struct {
-	Width  int    `json:"width"`
-	Height int    `json:"height"`
-	Lines  []Line `json:"lines"`
+	Width  int `json:"width"`
+	Height int `json:"height"`
+	// Rotation is how far the engine turned the image counter-clockwise before reading it (0, 90,
+	// 180, 270): the page's text stood turned that far clockwise. Boxes stay in pixels of the image
+	// as delivered.
+	Rotation int `json:"rotation,omitempty"`
+	// Unwarped: the engine flattened the page (photographed curled, at a slant or lying on
+	// something) before reading it and mapped the boxes back, so they are approximate.
+	Unwarped bool   `json:"unwarped,omitempty"`
+	Lines    []Line `json:"lines"`
 }
 
 // Line is one line of text in reading order. Engines that locate text give its box; engines that
@@ -109,6 +116,9 @@ func (r *Result) Check() error {
 		}
 		if p.Lines == nil {
 			return fmt.Errorf("page %d: lines is missing", pi)
+		}
+		if p.Rotation%90 != 0 || p.Rotation < 0 || p.Rotation >= 360 {
+			return fmt.Errorf("page %d: rotation %d", pi, p.Rotation)
 		}
 		for li, l := range p.Lines {
 			where := fmt.Sprintf("page %d line %d", pi, li)
