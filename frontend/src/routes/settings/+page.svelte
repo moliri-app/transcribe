@@ -562,7 +562,8 @@
 
 	// ---- Texterkennung für Programme: Vorgabe und KI-Dienst (eigener Schlüssel, getrennt vom Dienst für die Sprache) ----
 	/** @typedef {{ id: string, label: string, kind: string, url: string, model: string, keys?: string, noKey?: boolean }} KiDienst */
-	/** @typedef {{ ocrEngine: string, ocrApi: Api, ocrApiProviders: KiDienst[] }} OcrDienst */
+	/** @typedef {{ id: string, name: string, size: number }} OcrModell */
+	/** @typedef {{ ocrEngine: string, ocrApi: Api, ocrApiProviders: KiDienst[], ocrModel: string, ocrModels: OcrModell[] }} OcrDienst */
 	/** @type {OcrDienst | null} */
 	let ocrDienst = $state(null);
 	let ocrSchluessel = $state('');
@@ -572,8 +573,8 @@
 
 	/** @param {OcrDienst} p */
 	function ocrDienstAus(p) {
-		const { ocrEngine, ocrApi, ocrApiProviders } = p;
-		ocrDienst = { ocrEngine: ocrEngine ?? '', ocrApi, ocrApiProviders };
+		const { ocrEngine, ocrApi, ocrApiProviders, ocrModel, ocrModels } = p;
+		ocrDienst = { ocrEngine: ocrEngine ?? '', ocrApi, ocrApiProviders, ocrModel: ocrModel ?? '', ocrModels: ocrModels ?? [] };
 	}
 
 	/** @param {Record<string, unknown>} patch */
@@ -1328,6 +1329,25 @@ ws.onmessage = (e) => {
 										{meldung(l.errorMsg, l.error)}.
 									{/if}
 								</p>
+								{#if l.id === 'onnx' && ocrDienst?.ocrModels.length}
+									{@const od = ocrDienst}
+									<div class="schalter">
+										<label class="feldname">
+											Model
+											<select class="feld" value={od.ocrModel === od.ocrModels[0].id ? '' : od.ocrModel} onchange={(ev) => ocrDienstSetzen({ ocrModel: ev.currentTarget.value })}>
+												{#each od.ocrModels as m, i (m.id)}
+													<option value={i === 0 ? '' : m.id}>
+														{i === 0 ? /* @wc-include */ `${m.name} (recommended, ${groesse(m.size)})` : `${m.name} (${groesse(m.size)})`}
+													</option>
+												{/each}
+											</select>
+										</label>
+									</div>
+									<p class="hinweis">
+										PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5
+										reads Fraktur a little better. A model is downloaded the first time it reads.
+									</p>
+								{/if}
 							</div>
 						{/each}
 
@@ -1499,7 +1519,7 @@ ws.onmessage = (e) => {
 								{:else if liest && !leser.ready}
 									<p class="hinweis">
 										{leser.id === 'onnx'
-											? /* @wc-include */ 'The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment.'
+											? /* @wc-include */ 'The first time, Transcribe downloads the PP-OCR model; this takes a moment.'
 											: /* @wc-include */ 'The first time, Transcribe downloads Tesseract and the language; this takes a moment.'}
 									</p>
 								{/if}

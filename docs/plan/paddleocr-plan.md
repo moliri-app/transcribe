@@ -1,6 +1,6 @@
 # Better OCR with PaddleOCR: Transcribe's engine and Moliri's OCR import
 
-Status: **planned 2026-12-12** · W0 (test set and benchmark) done 2026-12-13, baseline in §5; W1–W6 open. Two repositories: this one (`transcribe-go`,
+Status: **planned 2026-12-12** · W0 (test set and benchmark) done 2026-12-13, baseline in §5; W1 (PP-OCRv6 small the default of `onnx`) done 2026-12-13, numbers in §5.4; W6 measured; W2–W5 open. Two repositories: this one (`transcribe-go`,
 the engine package `ocr` and the desktop app) and Moliri (`server/transcribe` with the service
 `transcribed`, and the OCR import under `src/lib/components/ImExport/OcrImport/`).
 
@@ -326,7 +326,7 @@ W0 first. W1, W3 and W6 run after W0, in parallel. W2 and W5 after W1. W4 after 
 and the §2.5 pages before W0 lands and redo their table on W0's set.
 
 - [x] **W0:** Benchmark harness and test set. Here: `testdata/ocr` grows to some 25–35 public-domain images (typed cards and labels flat and photographed — turned, tilted, curled —, list and table pages, forms, Latin handwriting with one or two Kurrent pages, Fraktur, Cyrillic, Greek, Japanese; a few of each), each with `.gt.txt`, a `.license` (source, author or institution, licence) and, for layout material, a `.layout.json` (orientation, regions, reading order, sections, table cells) under `testdata/ocr/layout.schema.json`; ground truth proofread from existing transcriptions (Wikisource, archives) where there are any; a README for the set with sources and a size budget (about 15 MB). `ocr/score_layout.go` (orientation, region IoU, reading order, section F1, table-cell F1) beside `ocr.Score`; a benchmark in `ocr/ocrtest` (or `cmd/ocrbench`) that reads every image with the named engines and settings and writes a Markdown table with scores and seconds per page on CPU and GPU. Moliri: the copy in `server/transcribe/testdata/ocr` with a sync script, and a JS baseline that scores today's heuristics (`segmentPage`, `segmentLines`, `detectTables`, `findFigures`, `detectSplit`) on each engine's lines against the same ground truth. Today's numbers (Tesseract, tesseract.js through Node, `onnx` v5, heuristics) go into §1.3 and a new §5 here. About 2–3 days including finding and proofreading the samples. **Landed 2026-12-13:** 32 samples (13 synthetic, 19 public-domain scans with Wikisource ground truth, 18 with layout, 10 MB), `ocr.ScoreLayout`, `cmd/ocrbench` (with `-results` and `-rescore`), CJK-aware `ocr.Score`; Moliri: copy with `sync.mjs`, `bench/` with `scoreLayout.js`, `readTesseractJs.mjs` and the heuristics baseline; numbers in §1.3 and §5. Found on the way: results from the desktop app and the server never give a table in the import, because `importLines` drops the words' boxes (§5.3).
-- [ ] **W1:** PP-OCRv6 in `onnx`. Download pins for v6 tiny, small and medium (official ONNX, Hugging Face); `ppocr_rec.go` handles v6's recognition export (CTC head; check whether the NRTR branch is in the ONNX file and ignore it) and its alphabet file (ß, umlauts, ſ); detection v6 against v5. Benchmark all three sizes against v5 mobile on W0's set, CPU and GPU, and ship the winner as the default model of `onnx` (engine version `onnx:ppocr-v6-<size>`), v5 still selectable by setting until v6 has run in the app; `ocrtest.Cases` gets bounds for the winner; README and `docs/ocr-api.md` name the model and its download size; `NOTICE`. New engine tag. About 1 day. Risk: v6's export and alphabet.
+- [x] **W1:** PP-OCRv6 in `onnx`. Download pins for v6 tiny, small and medium (official ONNX, Hugging Face); `ppocr_rec.go` handles v6's recognition export (CTC head; check whether the NRTR branch is in the ONNX file and ignore it) and its alphabet file (ß, umlauts, ſ); detection v6 against v5. Benchmark all three sizes against v5 mobile on W0's set, CPU and GPU, and ship the winner as the default model of `onnx` (engine version `onnx:ppocr-v6-<size>`), v5 still selectable by setting until v6 has run in the app; `ocrtest.Cases` gets bounds for the winner; README and `docs/ocr-api.md` name the model and its download size; `NOTICE`. New engine tag. About 1 day. Risk: v6's export and alphabet. **Landed 2026-12-13:** PP-OCRv6 small is the default (`onnx:ppocr-v6-small`, 31 MB), v6 tiny and medium and v5 mobile selectable in the settings (`ocrModel`); against v5 on W0's set handwriting 21 % instead of 30 %, photographed pages 42 % instead of 51 %, cards, labels and tables as before, Fraktur words 73 % instead of 87 %, three times faster on the CPU (§5.4). The export has only the CTC head; its alphabet (Latin, Chinese, Japanese, in `inference.yml`) is read for Latin requests in its Latin part, and a space goes in after punctuation where v6 leaves it out (§5.4.2). v6's detection is as good as v5's (§5.4.1). Bounds per model in `PPOCRCases` (`ocr/ppocr_test.go`); `cmd/ocrbench -engines onnx:<model>`. Engine tag v0.6.0.
 - [ ] **W2:** PP-OCR on Moliri's server. `transcribed` registers the `onnx` engine next to Tesseract on the container's onnxruntime (`ort`, no cgo), models from `fetch-assets.sh` with checksums in `assets.sha256`; Tesseract stays the default until the benchmark on the server's CPU (4 threads, lowest weight) shows `onnx` within its time budget, then `onnx` becomes the default for typed material; `transcribed ocr -engine onnx` for the CLI; the service's README („OCR test set“, measurements) and Moliri's settings and engine list show it. Moliri raises the engine in `server/transcribe/go.mod` and runs `go mod vendor`. 1–2 days. After W1. Risk: the server's CPU budget per page.
 - [ ] **W3:** Photographed cards. Orientation classifier and UVDoc unwarping in front of detection in `ocr` (pinned downloads, desktop and server), each skipped on clean scans and below its threshold; boxes mapped back into the delivered image; `Page.Rotation` and `Page.Unwarped` in the result (schema, `docs/ocr-api.md`, Moliri's `ocrPlaces/format.js`). Benchmarked on W0's photographed material against „no correction“ (today) and on the flat scans to prove it does no harm; thresholds and numbers noted here. 1–2 days.
 - [ ] **W4:** Layout and tables in the import. Here: a layout model (PP-DocLayout regions and reading order, PP-StructureV3 table cells) after detection when the request asks for structure; `Page.Regions` and `Page.Tables` with `p` and `by` in the result (schema, docs). Moliri: `format.js` accepts them; `segment.js`, `tables.js`, `figures.js` and `detect.js` take a region or table only above the threshold per step from W0's benchmark and otherwise run today's heuristics; `how: 'model'` (and a `how` for tables, figures and objects where they lack one) shows who decided; the import asks the desktop app and the server for structure; vitest cases on W0's fixtures for both branches. Handbuch and Funktionskatalog in Moliri where the import's behaviour changes. Several days in both repositories; may land in two parts (engine first, import second).
@@ -506,6 +506,63 @@ What it shows:
 
 These are the numbers every later package compares with (§3.2): W3 against the photograph rows, W4
 against §5.3, W1 and W5 against §5.1.
+
+### 5.4 PP-OCRv6 (W1, 2026-12-13)
+
+Same machine and settings as §5 (4 threads, `-repeat 2`), the machine busier than for §5, so the
+seconds are less exact than the text scores; CPU and GPU read the same text. PP-OCRv6 as
+PaddlePaddle's own ONNX export (Hugging Face), with the engine's two additions for Latin script
+(§5.4.2). Character errors / words found, mean per kind; seconds per page are the mean over the 25
+Latin-script pages:
+
+| Kind (samples) | v5 mobile | v6 tiny | **v6 small** | v6 medium |
+|---|--:|--:|--:|--:|
+| card (2) | **0.0 % / 100 %** | 1.0 % / 93 % | 0.1 % / 98 % | 0.3 % / 97 % |
+| label (2) | 38.1 % / 100 % | 38.5 % / 94 % | 38.1 % / 100 % | 38.1 % / 100 % |
+| form (1) | **23.0 % / 99 %** | 23.3 % / 96 % | 23.6 % / 92 % | 23.3 % / 96 % |
+| table (3) | 7.3 % / **85 %** | 8.0 % / 81 % | 7.3 % / 83 % | 7.4 % / 83 % |
+| list (1) | 23.6 % / 56 % | 24.2 % / 55 % | 23.9 % / 55 % | 24.2 % / 55 % |
+| photographed (6) | 50.9 % / 66 % | 46.7 % / 63 % | 42.2 % / 67 % | **41.5 % / 67 %** |
+| typescript (2) | 1.7 % / 91 % | 5.3 % / 78 % | 1.3 % / 96 % | **0.9 % / 97 %** |
+| Fraktur (3) | **22.9 % / 87 %** | 29.5 % / 58 % | 25.2 % / 73 % | 25.7 % / 70 % |
+| handwriting (3) | 30.1 % / 30 % | 32.3 % / 21 % | **21.3 %** / 43 % | 21.7 % / **46 %** |
+| Kurrent (2) | 82.1 % / 2 % | 65.7 % / 2 % | **57.5 % / 3 %** | 70.0 % / 4 % |
+| seconds per page, CPU | 12.3–14.8 | 1.7–3.2 | 3.9–5.1 | 8.5–10.8 |
+| seconds per page, GPU | 3.9–5.9 | 0.7–2.8 | 2.0–5.4 | 6.4 (part) |
+| download | 13 MB | 6 MB | 31 MB | 139 MB |
+
+Ranges of seconds: the two runs of this day (and §5 for v5). v6 medium on the GPU ran out of the
+laptop GPU's 6 GB on the large typed, Fraktur and handwritten pages; on the CPU it read them all.
+
+**Winner: PP-OCRv6 small**, now the default of `onnx` (`onnx:ppocr-v6-small`). It reads handwriting
+a third better than v5 (21 % against 30 %), photographed pages better (42 % against 51 %), typescript
+and Kurrent better, typed cards, labels and tables as well (0.1 % against 0.0 % on the cards: a
+missing space before „·“), and is about three times faster on the CPU. It misses more words of
+Fraktur (73 % against 87 % found; Tesseract with `frak2021` stays the engine for Fraktur). Medium
+gains little over small (typescript 0.9 % against 1.3 %), is two to three times slower and does not
+fit the GPU on large pages; tiny loses too many words. PP-OCRv5 stays selectable in the settings
+until v6 has run in the app.
+
+#### 5.4.1 Detection: v6 against v5
+
+v6 small's recognition behind v5's detection (`-engines onnx-gpu:v5+v6-small`) against behind its
+own, both without the space rule of §5.4.2: card 0.1 % / 98 % against 0.3 % / 96 %, form 23.1 % /
+93 % against 23.6 % / 87 %, typescript 0.7 % against 1.3 %, handwriting 22.8 % against 21.3 %, Kurrent
+77 % against 57 %, everything else within half a point. Neither detection wins; v6 keeps its own (one
+model family, its threshold settings from `inference.yml`: 0.2 / 0.45 / unclip 1.4).
+
+#### 5.4.2 What the engine adds for Latin script
+
+v6's export holds only the CTC head (no NRTR branch), with one alphabet of 18,708 characters for
+Latin, Chinese and Japanese (tiny 6,904), in `inference.yml` beside the model, not in its metadata.
+Read as it is, it puts a full-width comma „，“ for „,“ and a Greek „β“ for „ß“ into German text, and
+leaves out the space after a full stop, comma or colon („Dm.24,5“, „Stand:14.03.1989“). So the engine
+reads Latin-script requests with the Latin part of the alphabet only (letters with accents, ß, ſ,
+digits, European punctuation), and puts a space after a full stop, comma, colon or semicolon that
+lies more than 1.2 times the usual distance of neighbouring characters from the next one, never
+between two digits. The space rule, against none: label words 94 % → 100 %, form 87 % → 92 %, tables
+77 % → 83 %, nothing changed on handwriting, Fraktur and lists; the same rule for gaps between any
+characters cost Fraktur, handwriting and lists more than it gained and was dropped.
 
 ---
 

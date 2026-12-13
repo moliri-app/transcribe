@@ -139,6 +139,25 @@ func (r *raster) chw(dst []float32, width int) {
 	}
 }
 
+// normalised lays the raster out as detection's input, channels first, each channel c scaled to
+// (v/255 − mean[c]) / std[c], into dst at the given row width (a wider row is padded with zeros).
+func (r *raster) normalised(dst []float32, width int, mean, std [3]float32) {
+	plane := r.h * width
+	var scale, shift [3]float32
+	for c := range 3 {
+		scale[c], shift[c] = 1/(255*std[c]), mean[c]/std[c]
+	}
+	for y := 0; y < r.h; y++ {
+		for x := 0; x < r.w; x++ {
+			i := (y*r.w + x) * 3
+			o := y*width + x
+			for c := range 3 {
+				dst[c*plane+o] = r.pix[i+c]*scale[c] - shift[c]
+			}
+		}
+	}
+}
+
 // rot90 turns the raster a quarter to the left (numpy's rot90).
 func (r *raster) rot90() *raster {
 	out := newRaster(r.h, r.w)

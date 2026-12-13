@@ -55,7 +55,7 @@ Content-Type: image/jpeg
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `image` | – | the image (JPEG, PNG, TIFF, WebP, BMP, GIF), at most 64 MB |
-| `engine` | the default | an `id` of `/api/ocr/engines`: `tesseract`, `onnx` (PP-OCRv5), on Windows also `os`, and `api` (an AI service). Without one: the engine chosen in the settings („Für Moliri und andere Programme“) when it is usable, else the first usable one other than `api` |
+| `engine` | the default | an `id` of `/api/ocr/engines`: `tesseract`, `onnx` (PP-OCR), on Windows also `os`, and `api` (an AI service). Without one: the engine chosen in the settings („Für Moliri und andere Programme“) when it is usable, else the first usable one other than `api` |
 | `languages` | `deu` | models joined by `+`, as `/api/ocr/engines` names them; case does not matter. `onnx` reads every Latin-script language with one model (`latin`) and takes Tesseract's names of them too (`deu`, `eng+fra`, …) |
 | `layout` | `auto` | `auto` (pages, columns), `lines` (forms, index cards), `block` (a label), `sparse` (writing on objects) |
 
@@ -111,7 +111,7 @@ GET /api/ocr/engines
                  "ready": true, "usable": true,
                  "languages": ["deu", "frak2021"], "download": ["Fraktur", "eng", "frk"],
                  "layouts": ["auto", "lines", "block", "sparse"], "boxes": "words", "gpu": false },
-               { "id": "onnx", "name": "PP-OCRv5",
+               { "id": "onnx", "name": "PP-OCRv6 small",
                  "ready": true, "usable": true, "languages": ["latin"],
                  "layouts": ["auto"], "boxes": "words", "gpu": true } ] }
 ```
@@ -208,9 +208,19 @@ into `<data>/tesseract/lib`, the models (`deu`, `eng`, `frk`, `Fraktur` from tes
 and macOS the tesseract program of the system reads with its own models
 (`apt install tesseract-ocr tesseract-ocr-deu`, `brew install tesseract tesseract-lang`).
 
-PP-OCRv5 (`onnx`) is PaddleOCR's text detection and its recognition of Latin script, the mobile
-models as RapidOCR 3.10 publishes them in ONNX, downloaded on first use into `<data>/ppocr` and pinned
-by checksum. They run on the ONNX Runtime that comes with speech recognition (`<data>/lib`, or
+PP-OCR (`onnx`) is PaddleOCR's text detection and recognition. It reads with **PP-OCRv6 small**
+(`onnx:ppocr-v6-small` in results), PaddlePaddle's own ONNX export from Hugging Face, a download of
+31 MB: detection (9.9 MB), recognition (21 MB) and its alphabet (`inference.yml`, with ß, umlauts and
+ſ). The settings (Text recognition › PP-OCR › Model, `ocrModel` in `POST /api/prefs`) choose instead
+PP-OCRv6 tiny (6 MB, faster, fewer words found), PP-OCRv6 medium (139 MB, a little better on typed
+pages and handwriting, about three times slower) or PP-OCRv5 mobile (13 MB, `onnx:ppocr-v5`, the
+models RapidOCR 3.10 publishes in ONNX, Latin script only), which stays until PP-OCRv6 has proven
+itself in the app. The files of the chosen model are downloaded on first use into `<data>/ppocr`,
+each pinned by checksum. PP-OCRv6's recognition reads Latin, Chinese and Japanese with one alphabet;
+for the Latin-script languages the engine takes it reads only the Latin letters, digits and
+European punctuation of that alphabet (no full-width comma „，“, no Greek „β“ for „ß“), and puts the
+space after a full stop, comma or colon that the model often leaves out where the gap in the line
+shows one. Its export holds only the CTC head of the recognition, not NRTR's. They run on the ONNX Runtime that comes with speech recognition (`<data>/lib`, or
 `<data>/lib-cuda` on the graphics card), called through its C API with purego (`ort`);
 pre- and post-processing are RapidOCR's, in Go (`ocr/ppocr*.go`). Detection finds the
 lines, recognition reads them, the columns where its characters fall give the word boxes. Pieces of
@@ -259,9 +269,19 @@ that folder first, as the app does. Measured on 2026-11-02 (Tesseract 5.0.0 from
 
 The same as the server's Tesseract 5.3 (2.4 %, 2.4 %, 0.0 %, 1.5 %).
 
-PP-OCRv5 reads the test set with `TRANSCRIBE_ORT_LIB=<data>/lib TRANSCRIBE_OCR_MODELS=<data>/ppocr go
-test ./ocr` (with `TRANSCRIBE_ORT_CUDA=1` and `<data>/lib-cuda` on the graphics card).
-Measured on 2026-11-03, the same on CPU and GPU:
+PP-OCR reads the test set with `TRANSCRIBE_ORT_LIB=<data>/lib TRANSCRIBE_OCR_MODELS=<data>/ppocr go
+test ./ocr` (with `TRANSCRIBE_ORT_CUDA=1` and `<data>/lib-cuda` on the graphics card), with the default
+model or the one `TRANSCRIBE_OCR_MODEL` names (`v5`). The whole test set with every model:
+`go run ./cmd/ocrbench -engines onnx:v5,onnx:v6-small,onnx-gpu:v6-small …`
+([plan](plan/paddleocr-plan.md) §5.4). PP-OCRv6 small, measured on 2026-12-13, the same on CPU and GPU:
+
+| Image | Character errors | Words found |
+| --- | --: | --: |
+| Karteikarte | 0.3 % | 96 % |
+| Etikett | 0.0 % | 100 % |
+| Frakturdruck | 7.6 % | 63 % |
+
+PP-OCRv5, measured on 2026-11-03, the same on CPU and GPU:
 
 | Image | Character errors | Words found |
 | --- | --: | --: |

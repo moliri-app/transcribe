@@ -9,15 +9,12 @@ import (
 	"sort"
 )
 
-// Text detection of PP-OCRv5 (DB, "differentiable binarization"): the model gives each pixel the
+// Text detection of PP-OCR (DB, "differentiable binarization"): the model gives each pixel the
 // probability that it belongs to text; the regions above a threshold, grown a little, are the
 // boxes of the text lines. Pre- and post-processing follow RapidOCR 3.10 (ch_ppocr_det), with
 // connected regions instead of OpenCV's contours.
 const (
 	detLimitSide  = 736 // the shorter side is scaled up to this at least
-	detThresh     = 0.3 // pixel is text
-	detBoxThresh  = 0.5 // mean probability of a region kept
-	detUnclip     = 1.6 // how far a region is grown, relative to its area per perimeter
 	detMinSide    = 3
 	detCandidates = 1000
 	sortRowDelta  = 10 // boxes whose tops are closer than this are one row
@@ -40,10 +37,10 @@ func detInput(r *raster) (w, h int) {
 
 // detBoxes turns the probability map (w×h) into the text boxes, in pixels of an image of
 // dstW×dstH, in reading order.
-func detBoxes(prob []float32, w, h, dstW, dstH int) []quad {
+func detBoxes(prob []float32, w, h, dstW, dstH int, d ppocrDet) []quad {
 	mask := make([]bool, w*h)
 	for i, p := range prob {
-		mask[i] = p > detThresh
+		mask[i] = float64(p) > d.thresh
 	}
 	// dilate with a 2×2 kernel anchored at its centre (OpenCV): a pixel is set when it, its left,
 	// upper or upper left neighbour is
@@ -61,10 +58,10 @@ func detBoxes(prob []float32, w, h, dstW, dstH int) []quad {
 		if side < detMinSide {
 			continue
 		}
-		if boxScore(prob, w, h, box) < detBoxThresh {
+		if boxScore(prob, w, h, box) < d.boxThresh {
 			continue
 		}
-		box, side = unclip(box)
+		box, side = unclip(box, d.unclip)
 		if side < detMinSide+2 {
 			continue
 		}
@@ -292,14 +289,14 @@ func insideQuad(q quad, p pt, sign float64) bool {
 	return true
 }
 
-// unclip grows the box by its area times detUnclip over its perimeter on every side: the model
+// unclip grows the box by its area times ratio over its perimeter on every side: the model
 // marks only the core of a line.
-func unclip(box quad) (quad, float64) {
+func unclip(box quad, ratio float64) (quad, float64) {
 	r := minAreaRect(box[:])
 	if r.w+r.h == 0 {
 		return box, 0
 	}
-	d := r.w * r.h * detUnclip / (2 * (r.w + r.h))
+	d := r.w * r.h * ratio / (2 * (r.w + r.h))
 	r.w += 2 * d
 	r.h += 2 * d
 	c := r.corners()

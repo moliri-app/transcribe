@@ -9,40 +9,64 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
 
+	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/models"
+	"github.com/moliri-app/transcribe/ocr"
 )
 
-// PP-OCRv5 for text recognition (OCR, engine "onnx") is not shipped either: its two models come on
-// first use, each pinned by its checksum, as RapidOCR publishes them converted to ONNX. They run
-// on the onnxruntime of the speech recognition runtime (lib/ or lib-cuda/).
+// PP-OCR for text recognition (OCR, engine "onnx") is not shipped either: the files of the model
+// chosen in the settings (ocr.PPOCRModels, PP-OCRv6 small unless PP-OCRv5 is chosen) come on first
+// use, each pinned by its checksum. They run on the onnxruntime of the speech recognition runtime
+// (lib/ or lib-cuda/).
 
 // PPOCRDir holds the models.
 func PPOCRDir(dataDir string) string { return filepath.Join(dataDir, "ppocr") }
 
-const ppocrBase = "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/"
+const ppocrV5Base = "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/"
 
-// ppocrModels are text detection (all scripts) and recognition of Latin script, the mobile models
-// RapidOCR 3.10 measured in Moliri (docs/ki-einsatz-skizze.md §2.5).
-var ppocrModels = map[string]tessModel{
-	"ch_PP-OCRv5_det_mobile.onnx":    {ppocrBase + "det/ch_PP-OCRv5_det_mobile.onnx", "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae"},
-	"latin_PP-OCRv5_rec_mobile.onnx": {ppocrBase + "rec/latin_PP-OCRv5_rec_mobile.onnx", "b20bd37c168a570f583afbc8cd7925603890efbcdc000a59e22c269d160b5f5a"},
+// ppocrV6 is a file of PaddlePaddle's ONNX export of PP-OCRv6 on Hugging Face
+// (PaddlePaddle/PP-OCRv6_<model>_onnx), at the commit that was measured.
+func ppocrV6(model, commit, file string) string {
+	return "https://huggingface.co/PaddlePaddle/PP-OCRv6_" + model + "_onnx/resolve/" + commit + "/" + file
 }
 
-// PPOCRModels are the files of the models, sorted.
-func PPOCRModels() []string {
-	names := make([]string, 0, len(ppocrModels))
-	for n := range ppocrModels {
-		names = append(names, n)
+// ppocrFiles are the files of every model the engine knows (ocr.PPOCRModels): PP-OCRv5 mobile as
+// RapidOCR 3.10 publishes it, measured in Moliri (docs/ki-einsatz-skizze.md §2.5), and PP-OCRv6 as
+// PaddlePaddle publishes it, measured on the OCR test set (docs/plan/paddleocr-plan.md §5.4), the
+// alphabet of its recognition in the inference.yml beside it.
+var ppocrFiles = map[string]tessModel{
+	"ch_PP-OCRv5_det_mobile.onnx":    {ppocrV5Base + "det/ch_PP-OCRv5_det_mobile.onnx", "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae"},
+	"latin_PP-OCRv5_rec_mobile.onnx": {ppocrV5Base + "rec/latin_PP-OCRv5_rec_mobile.onnx", "b20bd37c168a570f583afbc8cd7925603890efbcdc000a59e22c269d160b5f5a"},
+
+	"PP-OCRv6_tiny_det.onnx": {ppocrV6("tiny_det", "2ba1506c0380b8f0b03dd142459aac66d4421f6c", "inference.onnx"), "193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8"},
+	"PP-OCRv6_tiny_rec.onnx": {ppocrV6("tiny_rec", "2612ab37152ae0a677521bae4e1e3d4fb4cf7c30", "inference.onnx"), "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6"},
+	"PP-OCRv6_tiny_rec.yml":  {ppocrV6("tiny_rec", "2612ab37152ae0a677521bae4e1e3d4fb4cf7c30", "inference.yml"), "66170210bad538e83fff3c4a3867e547d6bf20b50d64b20347c4b913f3034ea1"},
+
+	"PP-OCRv6_small_det.onnx": {ppocrV6("small_det", "28fe5895c24fd108c19eb3e8479f4ab385fbfc62", "inference.onnx"), "d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e"},
+	"PP-OCRv6_small_rec.onnx": {ppocrV6("small_rec", "b8f84f0b80c529de40b4fbb3544b84fa7233a513", "inference.onnx"), "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634"},
+	"PP-OCRv6_small_rec.yml":  {ppocrV6("small_rec", "b8f84f0b80c529de40b4fbb3544b84fa7233a513", "inference.yml"), "ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1"},
+
+	"PP-OCRv6_medium_det.onnx": {ppocrV6("medium_det", "61323801669c338b7891481ec7bac61ce31b576a", "inference.onnx"), "eb13b44b25bb36f89528b68720af8a61d9cf381176107f465db1757b65d086e1"},
+	"PP-OCRv6_medium_rec.onnx": {ppocrV6("medium_rec", "50c7eacafc52fa7bcf4194e8cd08e46f8558504b", "inference.onnx"), "9c09abf0957f7968c7586464b7397b84ad2387a0497a351af40e9acc71b673ba"},
+	"PP-OCRv6_medium_rec.yml":  {ppocrV6("medium_rec", "50c7eacafc52fa7bcf4194e8cd08e46f8558504b", "inference.yml"), "991b700facf5b50a7de193468207d5f4255b538dde0d312ae3b7c7a9b6873129"},
+}
+
+// PPOCRModel is the model chosen in the settings (prefs.OCRModel), the default unless one is.
+func PPOCRModel(dataDir string) ocr.PPOCRModel {
+	m, ok := ocr.PPOCRModelOf(prefs.Load(dataDir).OCRModel)
+	if !ok {
+		m, _ = ocr.PPOCRModelOf("")
 	}
-	sort.Strings(names)
-	return names
+	return m
 }
 
-// PPOCRInstalled reports whether all models are in place.
+// PPOCRModels are the files of the chosen model.
+func PPOCRModels(dataDir string) []string { return PPOCRModel(dataDir).Files() }
+
+// PPOCRInstalled reports whether all files of the chosen model are in place.
 func PPOCRInstalled(dataDir string) bool {
-	for f := range ppocrModels {
+	for _, f := range PPOCRModels(dataDir) {
 		if st, err := os.Stat(filepath.Join(PPOCRDir(dataDir), f)); err != nil || st.Size() == 0 {
 			return false
 		}
@@ -52,7 +76,7 @@ func PPOCRInstalled(dataDir string) bool {
 
 // FetchPPOCRModel downloads one model file into PPOCRDir unless it is there.
 func FetchPPOCRModel(ctx context.Context, dataDir, file string) error {
-	m, ok := ppocrModels[file]
+	m, ok := ppocrFiles[file]
 	if !ok {
 		return fmt.Errorf("no download for the PP-OCR model %q", file)
 	}

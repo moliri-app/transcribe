@@ -20,18 +20,35 @@ import (
 	"github.com/moliri-app/transcribe/internal/sttapi"
 	"github.com/moliri-app/transcribe/jobs"
 	"github.com/moliri-app/transcribe/models"
+	"github.com/moliri-app/transcribe/ocr"
 	"github.com/moliri-app/transcribe/sherpa"
 )
 
 // prefsView is the stored defaults as the pages see them: the API keys only as their last
 // characters, and the services one can choose (speech recognition, and the AI service of text
-// recognition).
+// recognition) and the models of the engine "onnx".
 type prefsView struct {
 	prefs.Prefs
 	API          apiView           `json:"api"`
 	Providers    []sttapi.Provider `json:"apiProviders"`
 	OCRAPI       apiView           `json:"ocrApi"`
 	OCRProviders []ocrapi.Provider `json:"ocrApiProviders"`
+	OCRModels    []ocrModel        `json:"ocrModels"`
+}
+
+// ocrModel is a model of the engine "onnx" one can choose, with its download in bytes.
+type ocrModel struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Size int64  `json:"size"`
+}
+
+func ocrModels() []ocrModel {
+	out := make([]ocrModel, len(ocr.PPOCRModels))
+	for i, m := range ocr.PPOCRModels {
+		out[i] = ocrModel{m.ID, m.Name, m.Size}
+	}
+	return out
 }
 
 type apiView struct {
@@ -59,7 +76,7 @@ func keyHint(key string) string {
 func viewPrefs(p prefs.Prefs) prefsView {
 	c := apiConfig(p)
 	o := ocrAPIConfig(p)
-	v := prefsView{Prefs: p, Providers: sttapi.Providers, OCRProviders: ocrapi.Providers,
+	v := prefsView{Prefs: p, Providers: sttapi.Providers, OCRProviders: ocrapi.Providers, OCRModels: ocrModels(),
 		API:    apiView{Provider: c.Provider, URL: c.URL, Model: c.Model, KeySet: c.Key != "", KeyHint: keyHint(c.Key)},
 		OCRAPI: apiView{Provider: o.Provider, URL: o.URL, Model: o.Model, KeySet: o.Key != "", KeyHint: keyHint(o.Key)}}
 	v.Prefs.API = prefs.Service{}
@@ -123,6 +140,12 @@ func (s *Server) ocrEngineKnown(id string) bool {
 	return false
 }
 
+// knownOCRModel reports whether id is a model of the engine "onnx" (ocr.PPOCRModels).
+func knownOCRModel(id string) bool {
+	_, ok := ocr.PPOCRModelOf(id)
+	return ok
+}
+
 // prefsAPI reads (GET) or partially updates (POST) the stored defaults.
 func (s *Server) prefsAPI(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
@@ -148,6 +171,7 @@ func (s *Server) prefsAPI(w http.ResponseWriter, r *http.Request) {
 
 		OCREngine *string       `json:"ocrEngine"`
 		OCRAPI    *serviceInput `json:"ocrApi"`
+		OCRModel  *string       `json:"ocrModel"`
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&in) != nil {
 		http.Error(w, "bad request", 400)
@@ -177,6 +201,10 @@ func (s *Server) prefsAPI(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, msg.New("prefs.unknownOCR", "Unbekannte Texterkennung: {id}", "id", *in.OCREngine))
 		return
 	}
+	if m := in.OCRModel; m != nil && *m != "" && (strings.Contains(*m, "+") || !knownOCRModel(*m)) {
+		fail(w, 400, msg.New("prefs.unknownOCR", "Unbekannte Texterkennung: {id}", "id", *m))
+		return
+	}
 	before := prefs.Load(s.cfg.DataDir)
 	p, err := prefs.Update(s.cfg.DataDir, func(p *prefs.Prefs) {
 		if in.Recognition != nil {
@@ -196,6 +224,9 @@ func (s *Server) prefsAPI(w http.ResponseWriter, r *http.Request) {
 		}
 		if in.OCREngine != nil {
 			p.OCREngine = *in.OCREngine
+		}
+		if in.OCRModel != nil {
+			p.OCRModel = *in.OCRModel
 		}
 		if in.Preset != nil {
 			p.Preset = *in.Preset

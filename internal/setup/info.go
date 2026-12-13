@@ -167,7 +167,7 @@ func Download(ctx context.Context, dataDir, name string) error {
 		}
 		return FetchTesseractModel(ctx, dataDir, "deu")
 	case "ppocr":
-		for _, f := range PPOCRModels() {
+		for _, f := range PPOCRModels(dataDir) {
 			if err := FetchPPOCRModel(ctx, dataDir, f); err != nil {
 				return err
 			}

@@ -179,8 +179,10 @@ Programme wie Moliri lassen Transcribe auch den Text von Bildern lesen (OCR): `P
 http://localhost:31765/api/ocr` mit dem Bild, zurück kommen Zeilen und Wörter mit ihrer Lage im Bild.
 Webseiten brauchen dieselbe Erlaubnis wie für die Live-Transkription. Tesseract wird nicht mitgeliefert: Unter Windows lädt die App es beim ersten Lesen
 herunter (etwa 6 MB, dazu je Sprache 2–11 MB), unter Linux und macOS liest das installierte
-`tesseract`. Als zweite Erkennung liest PP-OCRv5 gedruckte lateinische Schrift genauer, auch auf der
-Grafikkarte; seine Modelle (13 MB) kommen ebenfalls erst beim ersten Lesen. Unter Windows liest auf
+`tesseract`. Als zweite Erkennung liest PP-OCR (PP-OCRv6 small) gedruckte lateinische Schrift genauer,
+auch Handschrift und fotografierte Seiten besser, auf der Grafikkarte noch schneller; seine Modelle
+(31 MB) kommen ebenfalls erst beim ersten Lesen. In den Einstellungen lässt sich stattdessen
+PP-OCRv5 (13 MB) oder PP-OCRv6 tiny oder medium wählen. Unter Windows liest auf
 Wunsch auch die Texterkennung von Windows selbst, mit den dort installierten Sprachen: sofort da und
 sehr schnell, aber ohne Fraktur und Handschrift. Mit einem eigenen Schlüssel liest außerdem ein
 KI-Dienst (OpenAI, Anthropic, Google Gemini, Mistral oder ein eigener Server wie Ollama), auch
@@ -275,7 +277,7 @@ andere Programme importieren können. Moliris Server-Dienst nimmt sie so, fest a
 | `models` | Modelle und Laufzeit finden und laden; `Set.Offline` lädt nie nach |
 | `sherpa` | sherpa-onnx über purego |
 | `audio` | Dekodieren mit ffmpeg |
-| `ocr`, `ort` | Texterkennung im Format 1: Tesseract als Programm, PP-OCRv5 über onnxruntime; Testsatz in `ocr/ocrtest` |
+| `ocr`, `ort` | Texterkennung im Format 1: Tesseract als Programm, PP-OCRv6 und PP-OCRv5 über onnxruntime; Testsatz in `ocr/ocrtest` |
 | `embed` | Vektoren für die Suche nach Bedeutung: EmbeddingGemma über onnxruntime, mit Gemmas Tokenizer in Go |
 | `jobs` | Optionen und Fortschritt eines Auftrags |
 | `stream` | was ein Live-Stream liefert, gesprochene Satzzeichen |

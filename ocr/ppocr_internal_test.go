@@ -31,8 +31,8 @@ func TestMinAreaRectOfTurnedRectangle(t *testing.T) {
 
 func TestUnclipGrowsEverySide(t *testing.T) {
 	box := quad{{10, 10}, {50, 10}, {50, 20}, {10, 20}}
-	got, side := unclip(box)
-	d := 40.0 * 10 * detUnclip / (2 * 50) // 6.4
+	got, side := unclip(box, v5Det.unclip)
+	d := 40.0 * 10 * v5Det.unclip / (2 * 50) // 6.4
 	if math.Abs(side-(10+2*d)) > 1e-6 {
 		t.Fatalf("shorter side %v, want %v", side, 10+2*d)
 	}
@@ -57,7 +57,7 @@ func TestDetBoxes(t *testing.T) {
 	fill(70, 10, 110, 16) // right, slightly higher: same row as the left one
 	fill(10, 12, 60, 18)
 	fill(10, 40, 100, 46)
-	boxes := detBoxes(prob, w, h, w*2, h*2) // the image is twice the map
+	boxes := detBoxes(prob, w, h, w*2, h*2, v5Det) // the image is twice the map
 	if len(boxes) != 3 {
 		t.Fatalf("%d boxes: %v", len(boxes), boxes)
 	}
@@ -113,16 +113,72 @@ func metadataModel(chars string) []byte {
 }
 
 func TestAlphabet(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "rec.onnx")
-	if err := os.WriteFile(path, metadataModel("A\nb\n:\n"), 0o644); err != nil {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "rec.onnx"), metadataModel("A\nb\n:\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	chars, err := alphabet(path)
+	p := &PPOCR{ModelDir: dir}
+	chars, err := p.alphabet(ppocrRec{file: "rec.onnx"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if strings.Join(chars, "|") != "|A|b|:| " {
 		t.Fatalf("%q", chars)
+	}
+}
+
+// PP-OCRv6's alphabet is the list PostProcess.character_dict of its inference.yml, as PyYAML
+// writes it: plain, quoted where YAML needs it, other lists before and keys after it.
+func TestAlphabetFromYAML(t *testing.T) {
+	yml := "Global:\n  model_name: PP-OCRv6_small_rec\nPreProcess:\n  transform_ops:\n  - DecodeImage:\n" +
+		"      img_mode: BGR\n  - RecResizeImg:\n      image_shape:\n      - 3\n      - 48\nPostProcess:\n" +
+		"  name: CTCLabelDecode\n  character_dict:\n  - '!'\n  - ''''\n  - '#'\n  - A\n  - ß\n  - ſ\n  - ü\n" +
+		"  - \"\\u00e4\"\n  - \u3000\n  - '0'\n  - ~a\n  use_space_char: true\n"
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "rec.yml"), []byte(strings.ReplaceAll(yml, "\n", "\r\n")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p := &PPOCR{ModelDir: dir}
+	chars, err := p.alphabet(ppocrRec{file: "rec.onnx", dict: "rec.yml"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"", "!", "'", "#", "A", "ß", "ſ", "ü", "ä", "\u3000", "0", "~a", " "}
+	if strings.Join(chars, "|") != strings.Join(want, "|") {
+		t.Fatalf("%q, want %q", chars, want)
+	}
+	if _, err := yamlCharDict([]byte("PostProcess:\n  character_dict:\n  - 'x\n")); err == nil {
+		t.Error("an unterminated quote is read")
+	}
+	if _, err := yamlCharDict([]byte("PostProcess:\n  name: CTCLabelDecode\n")); err == nil {
+		t.Error("a file without an alphabet is read")
+	}
+}
+
+// The models the engine knows: v6 small is the default, every one has its files and size, a
+// combination takes detection from the first and recognition from the second.
+func TestPPOCRModels(t *testing.T) {
+	m, ok := PPOCRModelOf("")
+	if !ok || m.ID != DefaultPPOCRModel || m.version() != "onnx:ppocr-"+DefaultPPOCRModel {
+		t.Fatalf("default %+v", m)
+	}
+	for _, m := range PPOCRModels {
+		if m.Size <= 0 || len(m.Files()) < 2 || m.det.thresh <= 0 || m.det.unclip <= 0 {
+			t.Errorf("model %+v", m)
+		}
+	}
+	c, ok := PPOCRModelOf("V5+v6-tiny")
+	if !ok || c.det.file != "ch_PP-OCRv5_det_mobile.onnx" || c.rec.file != "PP-OCRv6_tiny_rec.onnx" || c.ID != "v5+v6-tiny" {
+		t.Fatalf("combined %+v", c)
+	}
+	for _, bad := range []string{"v7", "v5+", "+v5", "v5+v8"} {
+		if _, ok := PPOCRModelOf(bad); ok {
+			t.Errorf("%q is a model", bad)
+		}
+	}
+	p := &PPOCR{Model: func() string { return "nope" }}
+	if p.model().ID != DefaultPPOCRModel {
+		t.Errorf("unknown model gives %q", p.model().ID)
 	}
 }
 
@@ -164,60 +220,130 @@ type fakeNets struct{}
 func (fakeNets) Installed() bool { return true }
 func (fakeNets) GPU() bool       { return false }
 func (fakeNets) Open(_ context.Context, path string, _ int) (Net, error) {
-	return fakeNet{det: filepath.Base(path) == PPOCRDet}, nil
+	return fakeNet{det: strings.Contains(filepath.Base(path), "_det")}, nil
 }
 
+// Both kinds of model read through the same engine: v5 with its alphabet in the model, v6 with it in
+// its inference.yml; the result names the model, and its box is grown by the model's unclip.
 func TestPPOCRReadFormat(t *testing.T) {
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, PPOCRDet), []byte{0x08, 0x08}, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, PPOCRRec), metadataModel("A\nb\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	img := image.NewGray(image.Rect(0, 0, 1000, 400))
-	for i := range img.Pix {
-		img.Pix[i] = 255
-	}
-	img.Set(0, 0, color.Gray{0})
-	path := filepath.Join(dir, "page.png")
-	f, _ := os.Create(path)
-	if err := png.Encode(f, img); err != nil {
-		t.Fatal(err)
-	}
-	f.Close()
+	for _, tc := range []struct {
+		model string
+		grow  int // 375 × 50 × unclip / 850: how far unclip grows the block on every side
+	}{{"v5", 35}, {"v6-small", 31}, {"", 31}} {
+		t.Run(tc.model, func(t *testing.T) {
+			m, _ := PPOCRModelOf(tc.model)
+			dir := t.TempDir()
+			files := map[string][]byte{m.det.file: {0x08, 0x08}, m.rec.file: metadataModel("A\nb\n")}
+			if m.rec.dict != "" {
+				files[m.rec.file] = []byte{0x08, 0x08}
+				files[m.rec.dict] = []byte("PostProcess:\n  character_dict:\n  - A\n  - b\n")
+			}
+			for name, b := range files {
+				if err := os.WriteFile(filepath.Join(dir, name), b, 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			img := image.NewGray(image.Rect(0, 0, 1000, 400))
+			for i := range img.Pix {
+				img.Pix[i] = 255
+			}
+			img.Set(0, 0, color.Gray{0})
+			path := filepath.Join(dir, "page.png")
+			f, _ := os.Create(path)
+			if err := png.Encode(f, img); err != nil {
+				t.Fatal(err)
+			}
+			f.Close()
 
-	p := &PPOCR{Nets: fakeNets{}, ModelDir: dir}
-	if info := p.Info(); !info.Ready || info.Languages[0] != "latin" {
-		t.Fatalf("info %+v", info)
+			p := &PPOCR{Nets: fakeNets{}, ModelDir: dir, Model: func() string { return tc.model }}
+			if info := p.Info(); !info.Ready || info.Languages[0] != "latin" || info.Name != m.Name {
+				t.Fatalf("info %+v", info)
+			}
+			reg := NewRegistry("desktop", p)
+			e, o, err := reg.Prepare("onnx", Options{Languages: "deu"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			res, err := reg.Read(context.Background(), e, path, o, 2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if res.Engine != "desktop:onnx:ppocr-"+m.ID || res.Pages[0].Width != 1000 || res.Pages[0].Height != 400 {
+				t.Fatalf("result %+v", res)
+			}
+			lines := res.Pages[0].Lines
+			if len(lines) != 1 || lines[0].Text != "Ab A" || len(lines[0].Words) != 2 {
+				t.Fatalf("lines %+v", lines)
+			}
+			l, a, b := lines[0].BBox, lines[0].Words[0].BBox, lines[0].Words[1].BBox
+			// the block is x 125–500, y 100–150 of the page
+			want := Box{125 - tc.grow, 100 - tc.grow, 375 + 2*tc.grow, 50 + 2*tc.grow}
+			for k := range want {
+				if math.Abs(float64(l[k]-want[k])) > 4 {
+					t.Errorf("line box %v, want about %v", l, want)
+					break
+				}
+			}
+			if a[0] < l[0] || a[0]+a[2] > b[0]+1 || b[0]+b[2] > l[0]+l[2] || a[1] < l[1]-1 {
+				t.Errorf("word boxes %v %v in %v", a, b, l)
+			}
+		})
 	}
-	reg := NewRegistry("desktop", p)
-	e, o, err := reg.Prepare("onnx", Options{Languages: "deu"})
-	if err != nil {
-		t.Fatal(err)
+}
+
+// A multi-script alphabet read for Latin text keeps letters with accents, ß, ſ, digits and European
+// punctuation, and drops full-width forms, Chinese, Greek and Cyrillic.
+func TestLatinClasses(t *testing.T) {
+	chars := []string{"", "a", "ß", "ſ", "ü", "Ő", "€", "„", "–", "½", "，", "β", "一", "ж", "　", "0", " "}
+	var got []string
+	for _, c := range latinClasses(chars)[1:] {
+		got = append(got, chars[c])
 	}
-	res, err := reg.Read(context.Background(), e, path, o, 2)
-	if err != nil {
-		t.Fatal(err)
+	if want := "a|ß|ſ|ü|Ő|€|„|–|½|0| "; strings.Join(got, "|") != want {
+		t.Fatalf("%q, want %q", strings.Join(got, "|"), want)
 	}
-	if res.Engine != "desktop:onnx:ppocr-v5" || res.Pages[0].Width != 1000 || res.Pages[0].Height != 400 {
-		t.Fatalf("result %+v", res)
+	if latinClasses(chars)[0] != 0 {
+		t.Fatal("blank not first")
 	}
-	lines := res.Pages[0].Lines
-	if len(lines) != 1 || lines[0].Text != "Ab A" || len(lines[0].Words) != 2 {
-		t.Fatalf("lines %+v", lines)
+}
+
+// withSpaces puts a space after a punctuation mark that lies much further from the next character
+// than characters usually lie apart, and only there.
+func TestWithSpaces(t *testing.T) {
+	type c struct {
+		s   string
+		col int
 	}
-	l, a, b := lines[0].BBox, lines[0].Words[0].BBox, lines[0].Words[1].BBox
-	// the block is x 125–500, y 100–150 of the page, grown by unclip on every side by
-	// 375 × 50 × 1.6 / 850 ≈ 35 pixels
-	want := Box{90, 65, 445, 120}
-	for k := range want {
-		if math.Abs(float64(l[k]-want[k])) > 4 {
-			t.Errorf("line box %v, want about %v", l, want)
-			break
+	text := func(cs []c) string {
+		var b strings.Builder
+		for _, x := range cs {
+			b.WriteString(x.s)
 		}
+		return b.String()
 	}
-	if a[0] < l[0] || a[0]+a[2] > b[0]+1 || b[0]+b[2] > l[0]+l[2] || a[1] < l[1]-1 {
-		t.Errorf("word boxes %v %v in %v", a, b, l)
+	at := func(s string, cols ...int) []c {
+		var out []c
+		for i, r := range []rune(s) {
+			out = append(out, c{string(r), cols[i]})
+		}
+		return out
+	}
+	add := func(cs []c) []c {
+		return withSpaces(cs, 1.5, func(x c) string { return x.s }, func(x c) int { return x.col }, func(col int) c { return c{" ", col} })
+	}
+	// "Dm.24,5": a gap of 4 after the full stop, the decimal comma as close as the letters
+	if got := add(at("Dm.24,5", 0, 2, 4, 8, 10, 12, 14)); text(got) != "Dm. 24,5" {
+		t.Errorf("got %q", text(got))
+	}
+	// a gap between letters is no space; a space the model read stays the only one
+	if got := add(at("abcdefg", 0, 2, 4, 10, 12, 14, 16)); text(got) != "abcdefg" {
+		t.Errorf("got %q", text(got))
+	}
+	// a decimal comma that lies wide is still no gap between words
+	if got := add(at("Dm. 24,5 cm", 0, 2, 4, 6, 8, 10, 14, 16, 18, 20, 22)); text(got) != "Dm. 24,5 cm" {
+		t.Errorf("got %q", text(got))
+	}
+	if got := add(at("ab, cdef", 0, 2, 4, 7, 9, 11, 13, 15)); text(got) != "ab, cdef" {
+		t.Errorf("got %q", text(got))
 	}
 }

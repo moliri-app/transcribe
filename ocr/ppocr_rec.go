@@ -9,11 +9,12 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 )
 
-// Text recognition of PP-OCRv5 (SVTR with CTC): each line, cut out and scaled to 48 pixels high,
+// Text recognition of PP-OCR (SVTR with CTC; the export of PP-OCRv6 has only its CTC head, not NRTR): each line, cut out and scaled to 48 pixels high,
 // gives a probability per character of the model's alphabet for each 8-pixel column; the most
 // likely character per column, repeats and blanks dropped, is the text. Where its characters fall
 // gives the boxes of the words (RapidOCR's cal_rec_boxes).
@@ -127,15 +128,27 @@ func (p *PPOCR) decode(prob []float32, steps, classes int, colWidth float64) rec
 	for t := 0; t < steps; t++ {
 		row := prob[t*classes : (t+1)*classes]
 		best := 0
-		for c := 1; c < classes; c++ {
-			if row[c] > row[best] {
-				best = c
+		if p.allowed != nil {
+			for _, c := range p.allowed[1:] {
+				if row[c] > row[best] {
+					best = c
+				}
+			}
+		} else {
+			for c := 1; c < classes; c++ {
+				if row[c] > row[best] {
+					best = c
+				}
 			}
 		}
 		if best != prev && best != 0 {
 			chars = append(chars, char{p.chars[best], t, float64(row[best])})
 		}
 		prev = best
+	}
+	if p.spaceGap > 0 {
+		chars = withSpaces(chars, p.spaceGap, func(c char) string { return c.s },
+			func(c char) int { return c.col }, func(col int) char { return char{" ", col, -1} }) // p −1: not read, not scored
 	}
 	line := recLine{}
 	if len(chars) == 0 {
@@ -144,8 +157,12 @@ func (p *PPOCR) decode(prob []float32, steps, classes int, colWidth float64) rec
 	sum := 0.0
 	var words [][]char
 	var cur []char
+	scored := 0
 	for _, c := range chars {
-		sum += c.p
+		if c.p >= 0 {
+			sum += c.p
+			scored++
+		}
 		if strings.TrimSpace(c.s) == "" {
 			if len(cur) > 0 {
 				words = append(words, cur)
@@ -158,7 +175,7 @@ func (p *PPOCR) decode(prob []float32, steps, classes int, colWidth float64) rec
 	if len(cur) > 0 {
 		words = append(words, cur)
 	}
-	line.score = sum / float64(len(chars))
+	line.score = sum / float64(max(scored, 1))
 
 	// width of one character: the mean over words of more than one character
 	var widths []float64
@@ -202,10 +219,22 @@ func (p *PPOCR) decode(prob []float32, steps, classes int, colWidth float64) rec
 	return line
 }
 
-// alphabet reads the characters of a PP-OCR recognition model from its metadata ("character", one
-// per line, as RapidOCR's ONNX models carry them), with CTC's blank first and the space last.
-func alphabet(path string) ([]string, error) {
-	data, err := os.ReadFile(path)
+// alphabet reads the characters of a recognition model, with CTC's blank first and the space last:
+// from PaddleX's inference.yml beside it (PP-OCRv6) or from the model's metadata ("character", one
+// per line, as RapidOCR's ONNX models carry them; PP-OCRv5).
+func (p *PPOCR) alphabet(r ppocrRec) ([]string, error) {
+	if r.dict != "" {
+		data, err := os.ReadFile(filepath.Join(p.ModelDir, r.dict))
+		if err != nil {
+			return nil, err
+		}
+		dict, err := yamlCharDict(data)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", r.dict, err)
+		}
+		return append(append([]string{""}, dict...), " "), nil
+	}
+	data, err := os.ReadFile(filepath.Join(p.ModelDir, r.file))
 	if err != nil {
 		return nil, err
 	}
@@ -298,4 +327,37 @@ func uvarint(b []byte) (uint64, int) {
 		}
 	}
 	return 0, 0
+}
+
+// withSpaces puts a space after a full stop, comma, colon or semicolon that lies further from the
+// next character than gap times the usual distance of neighbouring characters in the line:
+// PP-OCRv6, trained mostly on Chinese, often leaves out that space in Latin script ("Dm.24,5",
+// "Stand:14.03.1989"). Between two digits ("24,5", "14.03.") no space goes in, and lines of fewer
+// than five characters are left alone.
+func withSpaces[C any](chars []C, gap float64, text func(C) string, col func(C) int, space func(int) C) []C {
+	isSpace := func(i int) bool { return strings.TrimSpace(text(chars[i])) == "" }
+	digit := func(i int) bool {
+		s := text(chars[i])
+		return s != "" && strings.Trim(s, "0123456789") == ""
+	}
+	var dists []int
+	for i := 1; i < len(chars); i++ {
+		if !isSpace(i) && !isSpace(i-1) {
+			dists = append(dists, col(chars[i])-col(chars[i-1]))
+		}
+	}
+	if len(dists) < 4 {
+		return chars
+	}
+	sort.Ints(dists)
+	usual := float64(dists[len(dists)/2])
+	out := make([]C, 0, len(chars)+4)
+	for i, c := range chars {
+		if i > 0 && !isSpace(i) && strings.ContainsAny(text(chars[i-1]), ".,:;") &&
+			!(i > 1 && digit(i-2) && digit(i)) && float64(col(c)-col(chars[i-1])) > gap*usual {
+			out = append(out, space((col(c)+col(chars[i-1]))/2))
+		}
+		out = append(out, c)
+	}
+	return out
 }

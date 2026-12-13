@@ -34,15 +34,6 @@ type Nets interface {
 	GPU() bool
 }
 
-// The files of the PP-OCRv5 models: text detection (all scripts) and recognition of Latin script.
-const (
-	PPOCRDet = "ch_PP-OCRv5_det_mobile.onnx"
-	PPOCRRec = "latin_PP-OCRv5_rec_mobile.onnx"
-)
-
-// ppocrVersion names the engine in results: "desktop:onnx:ppocr-v5".
-const ppocrVersion = "onnx:ppocr-v5"
-
 // latinLanguages are Tesseract's names of languages in Latin script: the recognition model reads
 // them all, so a caller may name the language as it would for Tesseract.
 var latinLanguages = map[string]bool{
@@ -53,20 +44,47 @@ var latinLanguages = map[string]bool{
 	"ron": true, "slk": true, "slv": true, "spa": true, "sqi": true, "swe": true, "tur": true,
 }
 
-// PPOCR reads with PaddleOCR's PP-OCRv5 models (Apache 2.0) the way RapidOCR runs them: detection
-// finds the lines, recognition reads each, the columns of its characters place the words. The
-// models are downloaded on first use; they run on the app's ONNX runtime, on the graphics card
-// when the app uses it. Lines of one row become one line of the result.
+// PPOCR reads with PaddleOCR's PP-OCR models (Apache 2.0), PP-OCRv6 or PP-OCRv5 (PPOCRModels), the
+// way RapidOCR runs them: detection finds the lines, recognition reads each, the columns of its
+// characters place the words. The models are downloaded on first use; they run on the app's ONNX
+// runtime, on the graphics card when the app uses it. Lines of one row become one line of the
+// result. Results name the model: "onnx:ppocr-v6-small".
 type PPOCR struct {
 	Nets     Nets
 	ModelDir string
 	// Fetch downloads one model file into ModelDir; nil = only installed models are used.
 	Fetch func(ctx context.Context, file string) error
+	// Model gives the ID of the model to read with (PPOCRModels), asked at every reading; nil, ""
+	// or an unknown ID = DefaultPPOCRModel.
+	Model func() string
 
 	mu       sync.Mutex // one reading at a time
 	det, rec Net
+	loaded   string // ID of the loaded model
 	threads  int
 	chars    []string // the recognition model's alphabet, blank first
+	allowed  []int    // the classes a reading may give (latinClasses); nil = all
+	spaceGap float64  // withSpaces' factor; 0 = the model's spaces only
+}
+
+// model is the model to read with.
+func (p *PPOCR) model() PPOCRModel {
+	if p.Model != nil {
+		if m, ok := PPOCRModelOf(p.Model()); ok {
+			return m
+		}
+	}
+	m, _ := PPOCRModelOf("")
+	return m
+}
+
+func (p *PPOCR) haveAll(m PPOCRModel) bool {
+	for _, f := range m.Files() {
+		if !p.have(f) {
+			return false
+		}
+	}
+	return true
 }
 
 func (p *PPOCR) have(file string) bool {
@@ -75,8 +93,9 @@ func (p *PPOCR) have(file string) bool {
 }
 
 func (p *PPOCR) Info() Info {
-	info := Info{ID: "onnx", Name: "PP-OCRv5", Layouts: []string{"auto"}, Boxes: "words", Languages: []string{}}
-	have := p.have(PPOCRDet) && p.have(PPOCRRec)
+	m := p.model()
+	info := Info{ID: "onnx", Name: m.Name, Layouts: []string{"auto"}, Boxes: "words", Languages: []string{}}
+	have := p.haveAll(m)
 	switch {
 	case have:
 		info.Languages = append(info.Languages, "latin")
@@ -101,7 +120,7 @@ func (p *PPOCR) Clean(o Options) (Options, error) {
 		if l == "" || l == "latin" || latinLanguages[l] {
 			continue
 		}
-		return o, fmt.Errorf("%w: PP-OCRv5 reads Latin script (languages latin, deu, eng, fra, …), not %q", ErrOptions, l)
+		return o, fmt.Errorf("%w: PP-OCR reads Latin script (languages latin, deu, eng, fra, …), not %q", ErrOptions, l)
 	}
 	layout := strings.ToLower(strings.TrimSpace(o.Layout))
 	if _, ok := Layouts[layout]; layout != "" && !ok {
@@ -110,12 +129,13 @@ func (p *PPOCR) Clean(o Options) (Options, error) {
 	return Options{Languages: "latin", Layout: "auto"}, nil
 }
 
-// load fetches the models that are missing and loads them (again when threads changes).
-func (p *PPOCR) load(ctx context.Context, threads int) error {
+// load fetches the files of the model that are missing and loads it (again when the model or
+// threads change).
+func (p *PPOCR) load(ctx context.Context, m PPOCRModel, threads int) error {
 	if p.Nets == nil {
 		return errors.New("no ONNX runtime")
 	}
-	for _, f := range []string{PPOCRDet, PPOCRRec} {
+	for _, f := range m.Files() {
 		if p.have(f) {
 			continue
 		}
@@ -126,24 +146,30 @@ func (p *PPOCR) load(ctx context.Context, threads int) error {
 			return fmt.Errorf("model %s: %w", f, err)
 		}
 	}
-	if p.det != nil && p.threads == threads {
+	if p.det != nil && p.loaded == m.ID && p.threads == threads {
 		return nil
 	}
 	p.close()
-	chars, err := alphabet(filepath.Join(p.ModelDir, PPOCRRec))
+	chars, err := p.alphabet(m.rec)
 	if err != nil {
 		return err
 	}
-	det, err := p.Nets.Open(ctx, filepath.Join(p.ModelDir, PPOCRDet), threads)
+	det, err := p.Nets.Open(ctx, filepath.Join(p.ModelDir, m.det.file), threads)
 	if err != nil {
 		return err
 	}
-	rec, err := p.Nets.Open(ctx, filepath.Join(p.ModelDir, PPOCRRec), threads)
+	rec, err := p.Nets.Open(ctx, filepath.Join(p.ModelDir, m.rec.file), threads)
 	if err != nil {
 		det.Close()
 		return err
 	}
-	p.det, p.rec, p.chars, p.threads = det, rec, chars, threads
+	p.det, p.rec, p.chars, p.threads, p.loaded = det, rec, chars, threads, m.ID
+	p.allowed = nil
+	p.spaceGap = 0
+	if m.rec.multiScript {
+		p.allowed = latinClasses(chars)
+		p.spaceGap = spaceGap
+	}
 	return nil
 }
 
@@ -154,7 +180,7 @@ func (p *PPOCR) close() {
 	if p.rec != nil {
 		p.rec.Close()
 	}
-	p.det, p.rec = nil, nil
+	p.det, p.rec, p.loaded = nil, nil, ""
 }
 
 // Read recognises the text of the image at path. The first reading downloads the models.
@@ -165,17 +191,18 @@ func (p *PPOCR) Read(ctx context.Context, path string, o Options, threads int) (
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if err := p.load(ctx, threads); err != nil {
+	m := p.model()
+	if err := p.load(ctx, m, threads); err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		return nil, fmt.Errorf("%w: PP-OCRv5: %v", ErrUnavailable, err)
+		return nil, fmt.Errorf("%w: %s: %v", ErrUnavailable, m.Name, err)
 	}
-	lines, err := p.read(ctx, img)
+	lines, err := p.read(ctx, img, m.det)
 	if err != nil {
 		return nil, err
 	}
-	return &Result{Engine: ppocrVersion, Language: o.Languages, Layout: o.Layout,
+	return &Result{Engine: m.version(), Language: o.Languages, Layout: o.Layout,
 		Pages: []Page{{Width: img.w, Height: img.h, Lines: lines}}}, nil
 }
 
@@ -190,7 +217,7 @@ const (
 )
 
 // read finds and reads the lines of one image.
-func (p *PPOCR) read(ctx context.Context, orig *raster) ([]Line, error) {
+func (p *PPOCR) read(ctx context.Context, orig *raster, d ppocrDet) ([]Line, error) {
 	img, sx, sy := withinBounds(orig)
 	pad := 0
 	if float64(img.w)/float64(img.h) > padRatio || img.h <= padMinWidth {
@@ -205,7 +232,7 @@ func (p *PPOCR) read(ctx context.Context, orig *raster) ([]Line, error) {
 
 	dw, dh := detInput(img)
 	in := make([]float32, 3*dw*dh)
-	img.resize(dw, dh).chw(in, dw)
+	img.resize(dw, dh).normalised(in, dw, d.mean, d.std)
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -216,7 +243,7 @@ func (p *PPOCR) read(ctx context.Context, orig *raster) ([]Line, error) {
 	if len(shape) != 4 || shape[2] != int64(dh) || shape[3] != int64(dw) {
 		return nil, fmt.Errorf("detection gave shape %v for %d×%d", shape, dw, dh)
 	}
-	boxes := detBoxes(prob, dw, dh, img.w, img.h)
+	boxes := detBoxes(prob, dw, dh, img.w, img.h, d)
 
 	crops := make([]crop, 0, len(boxes))
 	kept := boxes[:0]
@@ -346,3 +373,9 @@ func union(a, b Box) Box {
 	x1, y1 := max(a[0]+a[2], b[0]+b[2]), max(a[1]+a[3], b[1]+b[3])
 	return Box{x0, y0, x1 - x0, y1 - y0}
 }
+
+// spaceGap is withSpaces' factor for multi-script models, from the benchmark on the OCR test set
+// (docs/plan/paddleocr-plan.md §5.4): 1.2 finds the most words of labels, forms and tables and
+// changes nothing on handwriting, Fraktur and lists; a rule for gaps between any characters, not
+// only after punctuation, cost more on those than it gained.
+const spaceGap = 1.2

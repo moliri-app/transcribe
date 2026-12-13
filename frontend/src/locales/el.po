@@ -7,12 +7,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
-"Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: \n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -2674,6 +2668,7 @@ msgstr "Διεύθυνση <0/>"
 
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Model <0/>"
 msgstr "Μοντέλο <0/>"
 
@@ -3057,9 +3052,8 @@ msgstr "Ανάγνωση εικόνας"
 msgid "The image is with the AI service. Large models think about a full page for a while."
 msgstr "Η εικόνα βρίσκεται στην υπηρεσία ΤΝ. Τα μεγάλα μοντέλα χρειάζονται λίγη ώρα για μια ολόκληρη σελίδα."
 
-#: src/routes/settings/+page.svelte
-msgid "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
-msgstr "Την πρώτη φορά, το Transcribe κατεβάζει τα μοντέλα PP-OCRv5 (13 MB)· αυτό διαρκεί λίγο."
+#~ msgid "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
+#~ msgstr "Την πρώτη φορά, το Transcribe κατεβάζει τα μοντέλα PP-OCRv5 (13 MB)· αυτό διαρκεί λίγο."
 
 #: src/routes/settings/+page.svelte
 msgid "The first time, Transcribe downloads Tesseract and the language; this takes a moment."
@@ -4998,9 +4992,8 @@ msgstr "Αναγνώριση κειμένου: γραφή Fraktur"
 msgid "Text recognition Fraktur (frak2021)"
 msgstr "Αναγνώριση κειμένου: Fraktur (frak2021)"
 
-#: src/lib/meldungen.js
-msgid "Text recognition (PP-OCRv5)"
-msgstr "Αναγνώριση κειμένου (PP-OCRv5)"
+#~ msgid "Text recognition (PP-OCRv5)"
+#~ msgstr "Αναγνώριση κειμένου (PP-OCRv5)"
 
 #: src/lib/meldungen.js
 msgid "Search by meaning (EmbeddingGemma)"
@@ -5551,3 +5544,22 @@ msgstr "Διορθώσεις χωρίς αντίστοιχη γραμμή μετ
 msgid "{0} corrected"
 msgstr "{0} διορθωμένες"
 
+#: src/lib/meldungen.js
+msgid "Text recognition (PP-OCR)"
+msgstr "Αναγνώριση κειμένου (PP-OCR)"
+
+#. 0: m.name; 1: groesse(m.size)
+#: src/routes/settings/+page.svelte
+msgid "{0} (recommended, {1})"
+msgstr "{0} (προτείνεται, {1})"
+
+#~ msgid "PP-OCRv6 also reads handwriting and photographed pages better. PP-OCRv5 stays available for comparison; a model is downloaded the first time it reads."
+#~ msgstr ""
+
+#: src/routes/settings/+page.svelte
+msgid "The first time, Transcribe downloads the PP-OCR model; this takes a moment."
+msgstr "Την πρώτη φορά το Transcribe κατεβάζει το μοντέλο του PP-OCR· αυτό διαρκεί λίγο."
+
+#: src/routes/settings/+page.svelte
+msgid "PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5 reads Fraktur a little better. A model is downloaded the first time it reads."
+msgstr "Το PP-OCRv6 διαβάζει χειρόγραφα και φωτογραφημένες σελίδες καλύτερα από το PP-OCRv5 και είναι ταχύτερο στον επεξεργαστή· το PP-OCRv5 διαβάζει λίγο καλύτερα τη γραφή Fraktur. Ένα μοντέλο κατεβαίνει την πρώτη φορά που διαβάζει."
