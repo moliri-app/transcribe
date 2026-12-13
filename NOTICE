@@ -113,7 +113,7 @@ ONNX Runtime (shipped inside the sherpa-onnx archives, CPU and CUDA builds)
   MIT License. Copyright (c) Microsoft Corporation.
   https://github.com/microsoft/onnxruntime
   Third-party notices: https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt
-  Text recognition with PP-OCRv5 runs on the same library, loaded via purego.
+  Text recognition with PP-OCR runs on the same library, loaded via purego.
 
 NVIDIA CUDA runtime, cuBLAS, cuFFT and cuDNN (GPU acceleration only)
   NVIDIA proprietary, redistributable: CUDA Toolkit End User License Agreement
@@ -237,6 +237,16 @@ frak2021 (Tesseract model for German Fraktur and other historic prints)
   tessdata_best)
   Used as: frak2021.traineddata
 
+PP-OCRv6 (text detection and recognition, sizes tiny, small and medium, as
+ONNX with the alphabet in inference.yml; downloaded when the engine "onnx"
+first reads with one of them)
+  Apache License 2.0. Copyright PaddlePaddle Authors (PaddleOCR).
+  https://github.com/PaddlePaddle/PaddleOCR
+  Published as ONNX by PaddlePaddle on Hugging Face,
+  https://huggingface.co/PaddlePaddle/PP-OCRv6_<size>_det_onnx and
+  https://huggingface.co/PaddlePaddle/PP-OCRv6_<size>_rec_onnx (revisions
+  pinned in internal/setup/ppocr.go).
+
 PP-OCRv5 (text detection ch_PP-OCRv5_det_mobile and Latin-script recognition
 latin_PP-OCRv5_rec_mobile, as ONNX; downloaded when the engine "onnx" first
 reads)
@@ -281,4 +291,5 @@ shipped)
 
 All licenses were checked again at the sources named above on 2026-11-03,
 PP-OCRv5, RapidOCR and golang.org/x/image when they were added that day,
-EmbeddingGemma on 2026-11-05, llama.cpp and Qwen2.5 on 2026-11-07.
+EmbeddingGemma on 2026-11-05, llama.cpp and Qwen2.5 on 2026-11-07, PP-OCRv6
+when it was added on 2026-12-13.

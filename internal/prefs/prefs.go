@@ -63,6 +63,9 @@ type Prefs struct {
 	// engine "api" (internal/ocrapi), with a key of its own, apart from the speech service.
 	OCREngine string  `json:"ocrEngine,omitempty"`
 	OCRAPI    Service `json:"ocrApi,omitzero"`
+	// OCRModel is the model of the engine "onnx" (ocr.PPOCRModels: "v6-small", "v5" …; "" = its
+	// default). PP-OCRv5 stays selectable until PP-OCRv6 has proven itself in the app.
+	OCRModel string `json:"ocrModel,omitempty"`
 
 	// UILocale is the interface language the pages last reported (one of UILocales), for what the
 	// EXE shows itself: the tray menu, notifications, the dictation window. "" until a page reported.
@@ -200,6 +203,10 @@ func (p *Prefs) normalize() {
 	p.OCREngine = strings.ToLower(strings.TrimSpace(p.OCREngine))
 	if !engineID(p.OCREngine) {
 		p.OCREngine = ""
+	}
+	p.OCRModel = strings.ToLower(strings.TrimSpace(p.OCRModel))
+	if strings.Trim(p.OCRModel, "abcdefghijklmnopqrstuvwxyz0123456789-") != "" || len(p.OCRModel) > 32 {
+		p.OCRModel = ""
 	}
 	p.UILocale = UILocale(p.UILocale)
 	p.LiveAPIKeepHours = max(0, p.LiveAPIKeepHours)

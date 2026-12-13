@@ -28,7 +28,7 @@ func init() {
 		"tesseract-frk":      "Texterkennung Fraktur (frk)",
 		"tesseract-Fraktur":  "Texterkennung Fraktur-Schrift",
 		"tesseract-frak2021": "Texterkennung Fraktur (frak2021)",
-		"ppocr":              "Texterkennung (PP-OCRv5)",
+		"ppocr":              "Texterkennung (PP-OCR)",
 		"embed":              "Suche nach Bedeutung (EmbeddingGemma)",
 		"llm":                "Filter in eigenen Worten (Qwen 2.5 7B)",
 	} {

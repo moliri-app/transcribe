@@ -6,14 +6,17 @@
 // and writes the benchmark's Markdown tables (ocrtest.Markdown): character errors, words found,
 // seconds per page, and the layout scores where a sample has a layout.
 //
-//	go run ./cmd/ocrbench [-data DIR] [-engines tesseract,onnx,onnx-gpu] [-only KIND,NAME…]
+//	go run ./cmd/ocrbench [-data DIR] [-engines tesseract,onnx,onnx-gpu,onnx:v5,onnx-gpu:v6-tiny…] [-only KIND,NAME…]
 //	    [-tessdata DIR] [-threads 4] [-repeat 1] [-out bench.md] [-json rows.json] [-results DIR]
 //	go run ./cmd/ocrbench -rescore rows.json -results DIR [-out bench.md]
 //
 // The engines come from the app's data folder (-data, the app's by default) as the app installed
 // them: Tesseract's library and models (tesseract/), onnxruntime (lib/, lib-cuda/ with the NVIDIA
-// libraries) and PP-OCR's models (ppocr/). Nothing is downloaded: a language whose model is missing
-// shows as "–". -tessdata reads Tesseract's models from another folder (one with rus, ell, jpn …
+// libraries) and PP-OCR's models (ppocr/). onnx and onnx-gpu read with PP-OCR's default model,
+// onnx:<model> and onnx-gpu:<model> with another of ocr.PPOCRModels ("v5", "v6-medium", or
+// "v5+v6-small" for the detection of one and the recognition of another); PP-OCR's missing files are
+// downloaded into ppocr/ as the app would. Nothing else is downloaded: a language whose model is
+// missing shows as "–". -tessdata reads Tesseract's models from another folder (one with rus, ell, jpn …
 // besides the app's). onnx-gpu runs in a child process: a process holds only one onnxruntime.
 // -results writes every result as <DIR>/<setting>/<sample>.json, the input of Moliri's baseline of
 // the import heuristics (src/lib/components/ImExport/OcrImport/bench), with the seconds per sample in
@@ -84,7 +87,15 @@ func main() {
 		}
 		name = strings.TrimSpace(name)
 		start := time.Now()
-		switch name {
+		base, model, _ := strings.Cut(name, ":")
+		label := name // the setting in the rows and folder names: onnx-v5, onnx-gpu-v6-tiny
+		if model != "" {
+			if _, ok := ocr.PPOCRModelOf(model); !ok || (base != "onnx" && base != "onnx-gpu") {
+				log.Fatalf("unknown setting %q", name)
+			}
+			label = base + "-" + model
+		}
+		switch base {
 		case "tesseract":
 			dir := setup.TesseractDataDir(*data)
 			if *tessdata != "" {
@@ -95,23 +106,23 @@ func main() {
 			rows = append(rows, ocrtest.Bench(ctx, reg, ocrtest.Setting{Name: "tesseract", Engine: "tesseract", Device: "cpu", Repeat: repeat},
 				samples, *threads, keep(*results, name))...)
 		case "onnx":
-			rows = append(rows, ppocr(ctx, *data, false, samples, *threads, keep(*results, name))...)
+			rows = append(rows, ppocr(ctx, *data, false, model, label, samples, *threads, keep(*results, label))...)
 		case "onnx-gpu":
 			if *jsonOut == "-" { // the child
-				rows = append(rows, ppocr(ctx, *data, true, samples, *threads, keep(*results, name))...)
+				rows = append(rows, ppocr(ctx, *data, true, model, label, samples, *threads, keep(*results, label))...)
 				break
 			}
-			child, err := gpuChild(*data, *only, *threads, *results)
+			child, err := gpuChild(*data, name, *only, *threads, *results)
 			if err != nil {
-				log.Printf("onnx-gpu: %v", err)
+				log.Printf("%s: %v", name, err)
 				continue
 			}
 			rows = append(rows, child...)
 		default:
 			log.Fatalf("unknown setting %q", name)
 		}
-		writeTimes(*results, name, rows)
-		log.Printf("%s: %d samples in %.0f s", name, len(samples), time.Since(start).Seconds())
+		writeTimes(*results, label, rows)
+		log.Printf("%s: %d samples in %.0f s", label, len(samples), time.Since(start).Seconds())
 	}
 
 	if *jsonOut != "" {
@@ -139,9 +150,10 @@ func main() {
 	}
 }
 
-// ppocr reads the samples with PP-OCR on the app's onnxruntime, on the CPU or the graphics card.
-func ppocr(ctx context.Context, data string, gpu bool, samples []ocrtest.Sample, threads int, keep func(ocrtest.Sample, *ocr.Result)) []ocrtest.Row {
-	lib, device, name := filepath.Join(data, "lib"), "cpu", "onnx"
+// ppocr reads the samples with a PP-OCR model ("" = the default) on the app's onnxruntime, on the CPU
+// or the graphics card; name is the setting's name in the rows.
+func ppocr(ctx context.Context, data string, gpu bool, model, name string, samples []ocrtest.Sample, threads int, keep func(ocrtest.Sample, *ocr.Result)) []ocrtest.Row {
+	lib, device := filepath.Join(data, "lib"), "cpu"
 	if gpu {
 		g := setup.DetectGPU(data)
 		if !g.Present {
@@ -151,10 +163,11 @@ func ppocr(ctx context.Context, data string, gpu bool, samples []ocrtest.Sample,
 			log.Fatalf("GPU not usable: missing %v", g.Missing)
 		}
 		setup.UseLibDirs(g.Dirs)
-		lib, device, name = setup.CudaLibDir(data), "gpu", "onnx-gpu"
+		lib, device = setup.CudaLibDir(data), "gpu"
 	}
 	nets := &ort.Nets{Runtime: func(context.Context) (string, bool, error) { return lib, gpu, nil }}
-	p := &ocr.PPOCR{Nets: nets, ModelDir: setup.PPOCRDir(data)}
+	p := &ocr.PPOCR{Nets: nets, ModelDir: setup.PPOCRDir(data), Model: func() string { return model },
+		Fetch: func(ctx context.Context, file string) error { return setup.FetchPPOCRModel(ctx, data, file) }}
 	reg := ocr.NewRegistry("bench", p)
 	set := ocrtest.Setting{Name: name, Engine: "onnx", Device: device, Repeat: repeat, Options: func(s ocrtest.Sample) ocr.Options {
 		// PP-OCR has no model of its own for Fraktur: it reads such pages with its Latin one
@@ -196,13 +209,13 @@ func rescoreRows(rowsFile, results string, samples []ocrtest.Sample) ([]ocrtest.
 	})
 }
 
-// gpuChild runs onnx-gpu in a process of its own and returns its rows.
-func gpuChild(data, only string, threads int, results string) ([]ocrtest.Row, error) {
+// gpuChild runs the setting (onnx-gpu, onnx-gpu:<model>) in a process of its own and returns its rows.
+func gpuChild(data, name, only string, threads int, results string) ([]ocrtest.Row, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return nil, err
 	}
-	cmd := exec.Command(exe, "-data", data, "-engines", "onnx-gpu", "-only", only,
+	cmd := exec.Command(exe, "-data", data, "-engines", name, "-only", only,
 		"-threads", fmt.Sprint(threads), "-repeat", fmt.Sprint(repeat), "-results", results, "-json", "-")
 	var stdout bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, os.Stderr

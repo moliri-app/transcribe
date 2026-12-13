@@ -208,10 +208,17 @@ func TestOCRServicePrefs(t *testing.T) {
 		`{"ocrApi":{"provider":"nope"}}`: 400,
 		`{"ocrEngine":"nope"}`:           400,
 		`{"ocrEngine":"Tesseract"}`:      200,
+		`{"ocrModel":"v9"}`:              400,
+		`{"ocrModel":"v5+v6-small"}`:     400,
+		`{"ocrModel":"V5"}`:              200,
 	} {
 		if w := do(s, "POST", "/api/prefs", body, nil); w.Code != code {
 			t.Errorf("%s: %d %s", body, w.Code, w.Body)
 		}
+	}
+	if b := do(s, "GET", "/api/prefs", "", nil).Body.String(); !strings.Contains(b, `"ocrModel":"v5"`) ||
+		!strings.Contains(b, `"ocrModels":[{"id":"v6-small","name":"PP-OCRv6 small","size":31190469}`) {
+		t.Errorf("model: %s", b)
 	}
 	if b := do(s, "GET", "/api/prefs", "", nil).Body.String(); !strings.Contains(b, `"ocrEngine":"tesseract"`) {
 		t.Errorf("default engine: %s", b)

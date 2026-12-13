@@ -7,12 +7,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1\n"
 "X-Plurals-Order: other\n"
-"Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: \n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -2657,6 +2651,7 @@ msgstr "アドレス <0/>"
 
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Model <0/>"
 msgstr "モデル <0/>"
 
@@ -3040,9 +3035,8 @@ msgstr "画像を読み取る"
 msgid "The image is with the AI service. Large models think about a full page for a while."
 msgstr "画像は AI サービスで処理中です。大きなモデルでは、1 ページ全体の処理にしばらく時間がかかります。"
 
-#: src/routes/settings/+page.svelte
-msgid "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
-msgstr "初回は Transcribe が PP-OCRv5 のモデル（13 MB）をダウンロードするため、少し時間がかかります。"
+#~ msgid "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
+#~ msgstr "初回は Transcribe が PP-OCRv5 のモデル（13 MB）をダウンロードするため、少し時間がかかります。"
 
 #: src/routes/settings/+page.svelte
 msgid "The first time, Transcribe downloads Tesseract and the language; this takes a moment."
@@ -4980,9 +4974,8 @@ msgstr "文字認識 フラクトゥール書体"
 msgid "Text recognition Fraktur (frak2021)"
 msgstr "文字認識 フラクトゥール（frak2021）"
 
-#: src/lib/meldungen.js
-msgid "Text recognition (PP-OCRv5)"
-msgstr "文字認識（PP-OCRv5）"
+#~ msgid "Text recognition (PP-OCRv5)"
+#~ msgstr "文字認識（PP-OCRv5）"
 
 #: src/lib/meldungen.js
 msgid "Search by meaning (EmbeddingGemma)"
@@ -5528,3 +5521,22 @@ msgstr "再認識後に対応する行がない修正: {0} 件。保存された
 msgid "{0} corrected"
 msgstr "{0} 件修正"
 
+#: src/lib/meldungen.js
+msgid "Text recognition (PP-OCR)"
+msgstr "文字認識（PP-OCR）"
+
+#. 0: m.name; 1: groesse(m.size)
+#: src/routes/settings/+page.svelte
+msgid "{0} (recommended, {1})"
+msgstr "{0}（推奨、{1}）"
+
+#~ msgid "PP-OCRv6 also reads handwriting and photographed pages better. PP-OCRv5 stays available for comparison; a model is downloaded the first time it reads."
+#~ msgstr ""
+
+#: src/routes/settings/+page.svelte
+msgid "The first time, Transcribe downloads the PP-OCR model; this takes a moment."
+msgstr "初回は Transcribe が PP-OCR のモデルをダウンロードするため、少し時間がかかります。"
+
+#: src/routes/settings/+page.svelte
+msgid "PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5 reads Fraktur a little better. A model is downloaded the first time it reads."
+msgstr "PP-OCRv6 は手書きや撮影したページを PP-OCRv5 より正確に読み、プロセッサーでも高速です。フラクトゥールは PP-OCRv5 のほうがやや正確です。モデルは初めて読むときにダウンロードされます。"

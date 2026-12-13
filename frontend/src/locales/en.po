@@ -2668,6 +2668,7 @@ msgstr "Address <0/>"
 
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Model <0/>"
 msgstr "Model <0/>"
 
@@ -3051,9 +3052,8 @@ msgstr "Read image"
 msgid "The image is with the AI service. Large models think about a full page for a while."
 msgstr "The image is with the AI service. Large models think about a full page for a while."
 
-#: src/routes/settings/+page.svelte
-msgid "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
-msgstr "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
+#~ msgid "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
+#~ msgstr "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
 
 #: src/routes/settings/+page.svelte
 msgid "The first time, Transcribe downloads Tesseract and the language; this takes a moment."
@@ -4992,9 +4992,8 @@ msgstr "Text recognition Fraktur script"
 msgid "Text recognition Fraktur (frak2021)"
 msgstr "Text recognition Fraktur (frak2021)"
 
-#: src/lib/meldungen.js
-msgid "Text recognition (PP-OCRv5)"
-msgstr "Text recognition (PP-OCRv5)"
+#~ msgid "Text recognition (PP-OCRv5)"
+#~ msgstr "Text recognition (PP-OCRv5)"
 
 #: src/lib/meldungen.js
 msgid "Search by meaning (EmbeddingGemma)"
@@ -5544,3 +5543,23 @@ msgstr "Corrections without a matching line after recognising again: {0}. They s
 #: src/routes/image/+page.svelte
 msgid "{0} corrected"
 msgstr "{0} corrected"
+
+#: src/lib/meldungen.js
+msgid "Text recognition (PP-OCR)"
+msgstr "Text recognition (PP-OCR)"
+
+#. 0: m.name; 1: groesse(m.size)
+#: src/routes/settings/+page.svelte
+msgid "{0} (recommended, {1})"
+msgstr "{0} (recommended, {1})"
+
+#~ msgid "PP-OCRv6 also reads handwriting and photographed pages better. PP-OCRv5 stays available for comparison; a model is downloaded the first time it reads."
+#~ msgstr "PP-OCRv6 also reads handwriting and photographed pages better. PP-OCRv5 stays available for comparison; a model is downloaded the first time it reads."
+
+#: src/routes/settings/+page.svelte
+msgid "The first time, Transcribe downloads the PP-OCR model; this takes a moment."
+msgstr "The first time, Transcribe downloads the PP-OCR model; this takes a moment."
+
+#: src/routes/settings/+page.svelte
+msgid "PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5 reads Fraktur a little better. A model is downloaded the first time it reads."
+msgstr "PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5 reads Fraktur a little better. A model is downloaded the first time it reads."

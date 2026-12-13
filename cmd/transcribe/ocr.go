@@ -23,9 +23,10 @@ import (
 
 // ocrEngines are the text recognition engines of the app (docs/ocr-api.md). Tesseract is not
 // shipped: on Windows its library and models are downloaded on first use; elsewhere the tesseract
-// program of the system reads (with its own models). PP-OCRv5 (engine "onnx") downloads its models
-// on first use and runs on the onnxruntime of speech recognition, on the graphics card when that
-// uses it. On Windows the system's own text recognition (os) follows. Last the AI service (api)
+// program of the system reads (with its own models). PP-OCR (engine "onnx", PP-OCRv6, or PP-OCRv5
+// when the settings choose it) downloads its models on first use and runs on the onnxruntime of
+// speech recognition, on the graphics card when that uses it. On Windows the system's own text
+// recognition (os) follows. Last the AI service (api)
 // with the user's own key from the settings: it reads only when a request names it or the settings
 // make it the default, never as the first usable engine (it costs money, the image leaves the
 // computer). The default engine of requests without one is a setting too, read at every request.
@@ -47,6 +48,7 @@ func ocrEngines(dataDir string, pl *runner.Runner) *ocr.Registry {
 		Fetch: func(ctx context.Context, file string) error {
 			return setup.FetchPPOCRModel(ctx, dataDir, file)
 		},
+		Model: func() string { return prefs.Load(dataDir).OCRModel },
 	}
 	engines := []ocr.Engine{t, p}
 	if e := osocr.New(); e != nil {

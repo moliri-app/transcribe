@@ -328,7 +328,7 @@ export function komponente(name, sonst = name) {
 		case 'tesseract-frak2021':
 			return /* @wc-include */ 'Text recognition Fraktur (frak2021)';
 		case 'ppocr':
-			return /* @wc-include */ 'Text recognition (PP-OCRv5)';
+			return /* @wc-include */ 'Text recognition (PP-OCR)';
 		case 'embed':
 			return /* @wc-include */ 'Search by meaning (EmbeddingGemma)';
 		case 'llm':

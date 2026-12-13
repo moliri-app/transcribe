@@ -7,12 +7,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4\n"
 "X-Plurals-Order: one, few, many, other\n"
-"Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: \n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -2708,6 +2702,7 @@ msgstr "Адреса <0/>"
 
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Model <0/>"
 msgstr "Модель <0/>"
 
@@ -3091,9 +3086,8 @@ msgstr "Прочитати зображення"
 msgid "The image is with the AI service. Large models think about a full page for a while."
 msgstr "Зображення в сервісі ШІ. Великим моделям потрібен час, щоб обміркувати повну сторінку."
 
-#: src/routes/settings/+page.svelte
-msgid "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
-msgstr "Першого разу Transcribe завантажує моделі PP-OCRv5 (13 MB); це трохи триває."
+#~ msgid "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
+#~ msgstr "Першого разу Transcribe завантажує моделі PP-OCRv5 (13 MB); це трохи триває."
 
 #: src/routes/settings/+page.svelte
 msgid "The first time, Transcribe downloads Tesseract and the language; this takes a moment."
@@ -5034,9 +5028,8 @@ msgstr "Розпізнавання тексту: шрифт фрактура"
 msgid "Text recognition Fraktur (frak2021)"
 msgstr "Розпізнавання тексту: фрактура (frak2021)"
 
-#: src/lib/meldungen.js
-msgid "Text recognition (PP-OCRv5)"
-msgstr "Розпізнавання тексту (PP-OCRv5)"
+#~ msgid "Text recognition (PP-OCRv5)"
+#~ msgstr "Розпізнавання тексту (PP-OCRv5)"
 
 #: src/lib/meldungen.js
 msgid "Search by meaning (EmbeddingGemma)"
@@ -5597,3 +5590,22 @@ msgstr "Виправлення без відповідного рядка піс
 msgid "{0} corrected"
 msgstr "виправлено: {0}"
 
+#: src/lib/meldungen.js
+msgid "Text recognition (PP-OCR)"
+msgstr "Розпізнавання тексту (PP-OCR)"
+
+#. 0: m.name; 1: groesse(m.size)
+#: src/routes/settings/+page.svelte
+msgid "{0} (recommended, {1})"
+msgstr "{0} (рекомендовано, {1})"
+
+#~ msgid "PP-OCRv6 also reads handwriting and photographed pages better. PP-OCRv5 stays available for comparison; a model is downloaded the first time it reads."
+#~ msgstr ""
+
+#: src/routes/settings/+page.svelte
+msgid "The first time, Transcribe downloads the PP-OCR model; this takes a moment."
+msgstr "Першого разу Transcribe завантажує модель PP-OCR; це займає трохи часу."
+
+#: src/routes/settings/+page.svelte
+msgid "PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5 reads Fraktur a little better. A model is downloaded the first time it reads."
+msgstr "PP-OCRv6 читає рукописи й сфотографовані сторінки краще, ніж PP-OCRv5, і швидше працює на процесорі; PP-OCRv5 трохи краще читає фрактуру. Модель завантажується під час першого читання."
