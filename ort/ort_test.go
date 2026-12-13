@@ -38,3 +38,43 @@ func TestRun(t *testing.T) {
 	}
 	t.Logf("gpu %v, out shape %v", s.GPU, shape)
 }
+
+// TestSessionsOnFreshStacks loads the model again and again on new goroutines, from a little
+// deeper each time, so that their small stacks grow at every point of the calls into onnxruntime,
+// once also inside the call that hands it the address of a variable: every session must come back
+// with its input and output (call keeps those variables on the heap). Same variables as TestRun.
+func TestSessionsOnFreshStacks(t *testing.T) {
+	lib, dir := os.Getenv("TRANSCRIBE_ORT_LIB"), os.Getenv("TRANSCRIBE_OCR_MODELS")
+	if lib == "" || dir == "" {
+		t.Skip("TRANSCRIBE_ORT_LIB and TRANSCRIBE_OCR_MODELS not set")
+	}
+	rt, err := Load(lib)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "ch_PP-OCRv5_det_mobile.onnx")
+	for depth := range 400 {
+		errc := make(chan error)
+		go func() { errc <- loadAt(rt, path, depth) }()
+		if err := <-errc; err != nil {
+			t.Fatalf("depth %d: %v", depth, err)
+		}
+	}
+}
+
+// loadAt loads the model depth small frames down the stack.
+//
+//go:noinline
+func loadAt(rt *Runtime, path string, depth int) error {
+	var pad [8]byte
+	if depth > 0 {
+		err := loadAt(rt, path, depth-1)
+		pad[depth%8] = 1
+		return err
+	}
+	s, err := rt.NewSession(path, 1, false)
+	if err == nil {
+		s.Close()
+	}
+	return err
+}
