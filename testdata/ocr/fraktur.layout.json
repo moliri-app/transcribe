@@ -1,0 +1,10 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 0,
+  "regions": [
+    {"kind": "header", "bbox": [518, 136, 180, 30], "text": "— XV — (page number, not in the ground truth text)"},
+    {"kind": "text", "bbox": [106, 202, 990, 588], "order": 1, "text": "der sich erst mit der Zeit erwirbt … eigentlich nicht zu verstehen."},
+    {"kind": "text", "bbox": [108, 776, 984, 413], "order": 2, "text": "Eine entschiedene Mundart … Hochdeutschem ist."},
+    {"kind": "text", "bbox": [110, 1174, 982, 440], "order": 3, "text": "In diesem Sinne … von der unmittelbaren"}
+  ]
+}

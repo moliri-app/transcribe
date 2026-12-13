@@ -1,0 +1,5 @@
+table-ruled.jpg, table-ruled.gt.txt and table-ruled.layout.json are synthetic: a ruled table (loan list) with a bold header row, scanned flat, made by
+tools/make_synthetic.py of this repository with invented text in the Windows fonts Arial.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

@@ -1,0 +1,19 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 270,
+  "regions": [
+    {"kind": "text", "bbox": [205, 858, 197, 267], "order": 1},
+    {"kind": "text", "bbox": [145, 286, 178, 345], "order": 2}
+  ],
+  "sections": [
+    {"value": "Altarleuchter", "bbox": [205, 867, 55, 258]},
+    {"value": "Salzburg, 1742", "bbox": [278, 981, 34, 139]},
+    {"value": "Messing, gegossen", "bbox": [310, 940, 38, 179]},
+    {"value": "Ankauf 1988", "bbox": [353, 1024, 21, 94]},
+    {"value": "Inv.-Nr. 1988/031", "bbox": [378, 990, 25, 126]},
+    {"value": "Altar candlestick", "bbox": [145, 298, 63, 333]},
+    {"value": "Salzburg, 1742", "bbox": [226, 482, 34, 143]},
+    {"value": "Cast brass", "bbox": [266, 521, 26, 101]},
+    {"value": "Purchased 1988", "bbox": [299, 496, 25, 124]}
+  ]
+}

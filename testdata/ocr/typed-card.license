@@ -1,0 +1,5 @@
+typed-card.jpg, typed-card.gt.txt and typed-card.layout.json are synthetic: a typed index card (Courier, labels typed too, lined card), scanned flat, made by
+tools/make_synthetic.py of this repository with invented text in the Windows fonts Courier New.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

@@ -1,0 +1,5 @@
+photo-card-curled.jpg, photo-card-curled.gt.txt and photo-card-curled.layout.json are synthetic: the typed index card photographed curled (bent across its width), made by
+tools/make_synthetic.py of this repository with invented text in the Windows fonts Courier New.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

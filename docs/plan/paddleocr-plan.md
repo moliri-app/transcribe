@@ -1,6 +1,6 @@
 # Better OCR with PaddleOCR: Transcribe's engine and Moliri's OCR import
 
-Status: **planned 2026-12-12** · nothing built yet. Two repositories: this one (`transcribe-go`,
+Status: **planned 2026-12-12** · W0 (test set and benchmark) done 2026-12-13, baseline in §5; W1–W6 open. Two repositories: this one (`transcribe-go`,
 the engine package `ocr` and the desktop app) and Moliri (`server/transcribe` with the service
 `transcribed`, and the OCR import under `src/lib/components/ImExport/OcrImport/`).
 
@@ -95,6 +95,27 @@ weight on a fixed number of cores (`ocr-engines-plan.md` §2.5).
 
 Handwriting is usable only through the AI service, which sends the image away.
 
+On W0's test set (2026-12-13, §5 for every number and the layout scores), character errors / words
+found, mean per kind; Tesseract `tessdata_fast`/`frak2021` with the sample's languages, tesseract.js
+as Moliri's browser path reads (`deu`/`eng` only), `onnx` = PP-OCRv5 mobile (Latin only):
+
+| Kind (samples) | Tesseract | tesseract.js | `onnx` v5 |
+|---|--:|--:|--:|
+| card (2) | 8.0 % / 80 % | 15.6 % / 66 % | **0.0 % / 100 %** |
+| label (2) | **32.6 % / 100 %** | 39.0 % / 94 % | 38.1 % / 100 % |
+| form (1) | 23.3 % / 96 % | 23.1 % / 98 % | 23.0 % / 99 % |
+| table (3) | **6.3 %** / 78 % | 7.5 % / 80 % | 7.3 % / **85 %** |
+| list (1) | 25.0 % / 53 % | 42.1 % / 52 % | **23.6 % / 56 %** |
+| photographed (6) | 67.7 % / 25 % | 71.9 % / 22 % | **50.9 % / 66 %** |
+| typescript (2) | 2.6 % / **96 %** | 1.9 % / 94 % | **1.7 %** / 91 % |
+| Fraktur (3) | **3.8 % / 91 %** | 12.3 % / 65 % | 22.9 % / 87 % |
+| handwriting (3) | 79.8 % / 2 % | 85.1 % / 0 % | **30.1 % / 30 %** |
+| Kurrent (2) | 82.5 % / 2 % | 87.1 % / 1 % | 82.1 % / 2 % |
+| Cyrillic (3) | **4.5 % / 81 %** | 84.2 % / 2 % | – |
+| Greek (2) | **10.8 % / 69 %** | 84.8 % / 0 % | – |
+| Japanese (2) | **47.6 % / 62 %** | 100 % / 0 % | – |
+| seconds per page (mean of the 25 Latin-script pages) | 2.0 | 4.9 | 12.3 CPU, 3.9 GPU |
+
 ### 1.4 Moliri's OCR import
 
 Import › Texterkennung (tab „Text“, „Neu erkennen“) reads in the browser with tesseract.js by
@@ -112,11 +133,20 @@ heuristic, in `src/lib/components/ImExport/OcrImport/functions/`:
 
 ### 1.5 Test set
 
-Three images in `testdata/ocr` (`karteikarte`, `etikett`, `fraktur`), each with `.gt.txt` (and
-`fraktur.gt.txt.license`), mirrored in Moliri `server/transcribe/testdata/ocr`. `ocr/ocrtest` reads
-them with an engine and fails when it is worse than the bounds in `ocrtest.Cases`; `ocr.Score`
-gives character errors and words found. There is no material for photographs, tables, layout,
-handwriting beyond the §2.5 pages, or other scripts, and nothing scores sections or tables.
+Before W0: three images in `testdata/ocr` (`karteikarte`, `etikett`, `fraktur`), each with `.gt.txt`,
+mirrored in Moliri `server/transcribe/testdata/ocr`; `ocr/ocrtest` reads them with an engine and fails
+when it is worse than the bounds in `ocrtest.Cases`; `ocr.Score` gives character errors and words
+found. Nothing scored layout, sections or tables.
+
+Since W0 (landed 2026-12): 32 samples, 10 MB, listed with their sources in
+[`testdata/ocr/README.md`](../../testdata/ocr/README.md) and described in `testdata/ocr/set.json`
+(kind, languages, layout, split): 2 cards, 2 labels, 1 form, 3 tables, 1 list, 6 photographed pages,
+2 typescripts, 3 Fraktur pages, 3 handwritten letters, 2 Kurrent pages, 3 Cyrillic, 2 Greek and 2
+Japanese pages. 18 have a `.layout.json` (`layout.schema.json`). Cards, labels, the form, two tables
+and the photographs are synthetic (exact ground truth, MPL-2.0; the photographs are warped from the
+flat pages, so their boxes are exact too); everything else is a public-domain scan with its ground
+truth proofread from Wikisource (CC BY-SA 4.0). `TestTestSetFiles` checks the files and the 15 MB
+budget; `ocrtest.Cases` keeps its three bounded images.
 
 ---
 
@@ -295,7 +325,7 @@ W0 first. W1, W3 and W6 run after W0, in parallel. W2 and W5 after W1. W4 after 
 (photographed tables). The two spikes the idea named, W1 and W6, may start on today's three images
 and the §2.5 pages before W0 lands and redo their table on W0's set.
 
-- [ ] **W0:** Benchmark harness and test set. Here: `testdata/ocr` grows to some 25–35 public-domain images (typed cards and labels flat and photographed — turned, tilted, curled —, list and table pages, forms, Latin handwriting with one or two Kurrent pages, Fraktur, Cyrillic, Greek, Japanese; a few of each), each with `.gt.txt`, a `.license` (source, author or institution, licence) and, for layout material, a `.layout.json` (orientation, regions, reading order, sections, table cells) under `testdata/ocr/layout.schema.json`; ground truth proofread from existing transcriptions (Wikisource, archives) where there are any; a README for the set with sources and a size budget (about 15 MB). `ocr/score_layout.go` (orientation, region IoU, reading order, section F1, table-cell F1) beside `ocr.Score`; a benchmark in `ocr/ocrtest` (or `cmd/ocrbench`) that reads every image with the named engines and settings and writes a Markdown table with scores and seconds per page on CPU and GPU. Moliri: the copy in `server/transcribe/testdata/ocr` with a sync script, and a JS baseline that scores today's heuristics (`segmentPage`, `segmentLines`, `detectTables`, `findFigures`, `detectSplit`) on each engine's lines against the same ground truth. Today's numbers (Tesseract, tesseract.js through Node, `onnx` v5, heuristics) go into §1.3 and a new §5 here. About 2–3 days including finding and proofreading the samples.
+- [x] **W0:** Benchmark harness and test set. Here: `testdata/ocr` grows to some 25–35 public-domain images (typed cards and labels flat and photographed — turned, tilted, curled —, list and table pages, forms, Latin handwriting with one or two Kurrent pages, Fraktur, Cyrillic, Greek, Japanese; a few of each), each with `.gt.txt`, a `.license` (source, author or institution, licence) and, for layout material, a `.layout.json` (orientation, regions, reading order, sections, table cells) under `testdata/ocr/layout.schema.json`; ground truth proofread from existing transcriptions (Wikisource, archives) where there are any; a README for the set with sources and a size budget (about 15 MB). `ocr/score_layout.go` (orientation, region IoU, reading order, section F1, table-cell F1) beside `ocr.Score`; a benchmark in `ocr/ocrtest` (or `cmd/ocrbench`) that reads every image with the named engines and settings and writes a Markdown table with scores and seconds per page on CPU and GPU. Moliri: the copy in `server/transcribe/testdata/ocr` with a sync script, and a JS baseline that scores today's heuristics (`segmentPage`, `segmentLines`, `detectTables`, `findFigures`, `detectSplit`) on each engine's lines against the same ground truth. Today's numbers (Tesseract, tesseract.js through Node, `onnx` v5, heuristics) go into §1.3 and a new §5 here. About 2–3 days including finding and proofreading the samples. **Landed 2026-12-13:** 32 samples (13 synthetic, 19 public-domain scans with Wikisource ground truth, 18 with layout, 10 MB), `ocr.ScoreLayout`, `cmd/ocrbench` (with `-results` and `-rescore`), CJK-aware `ocr.Score`; Moliri: copy with `sync.mjs`, `bench/` with `scoreLayout.js`, `readTesseractJs.mjs` and the heuristics baseline; numbers in §1.3 and §5. Found on the way: results from the desktop app and the server never give a table in the import, because `importLines` drops the words' boxes (§5.3).
 - [ ] **W1:** PP-OCRv6 in `onnx`. Download pins for v6 tiny, small and medium (official ONNX, Hugging Face); `ppocr_rec.go` handles v6's recognition export (CTC head; check whether the NRTR branch is in the ONNX file and ignore it) and its alphabet file (ß, umlauts, ſ); detection v6 against v5. Benchmark all three sizes against v5 mobile on W0's set, CPU and GPU, and ship the winner as the default model of `onnx` (engine version `onnx:ppocr-v6-<size>`), v5 still selectable by setting until v6 has run in the app; `ocrtest.Cases` gets bounds for the winner; README and `docs/ocr-api.md` name the model and its download size; `NOTICE`. New engine tag. About 1 day. Risk: v6's export and alphabet.
 - [ ] **W2:** PP-OCR on Moliri's server. `transcribed` registers the `onnx` engine next to Tesseract on the container's onnxruntime (`ort`, no cgo), models from `fetch-assets.sh` with checksums in `assets.sha256`; Tesseract stays the default until the benchmark on the server's CPU (4 threads, lowest weight) shows `onnx` within its time budget, then `onnx` becomes the default for typed material; `transcribed ocr -engine onnx` for the CLI; the service's README („OCR test set“, measurements) and Moliri's settings and engine list show it. Moliri raises the engine in `server/transcribe/go.mod` and runs `go mod vendor`. 1–2 days. After W1. Risk: the server's CPU budget per page.
 - [ ] **W3:** Photographed cards. Orientation classifier and UVDoc unwarping in front of detection in `ocr` (pinned downloads, desktop and server), each skipped on clean scans and below its threshold; boxes mapped back into the delivered image; `Page.Rotation` and `Page.Unwarped` in the result (schema, `docs/ocr-api.md`, Moliri's `ocrPlaces/format.js`). Benchmarked on W0's photographed material against „no correction“ (today) and on the flat scans to prove it does no harm; thresholds and numbers noted here. 1–2 days.
@@ -305,7 +335,181 @@ and the §2.5 pages before W0 lands and redo their table on W0's set.
 
 ---
 
-## 5. Effort (rough)
+## 5. Benchmark baseline (W0, 2026-12-13)
+
+Measured on a development laptop (Windows, 16 CPUs, NVIDIA RTX A3000 Laptop GPU), 4 threads per
+reading, every sample read twice and the faster time kept (`-repeat 2`; the first reading of a page
+size on the GPU tunes itself). Settings:
+
+- **tesseract**: the app's Tesseract library (`internal/tesslib`, 5.x) with `tessdata_fast` 4.1.0
+  models (`deu`, `eng`, `rus`, `ukr`, `srp`, `ell`, `jpn_vert`) and `frak2021`, the sample's languages
+  and layout from `set.json`;
+- **onnx**, **onnx-gpu**: PP-OCRv5 mobile (`onnx:ppocr-v5`) on the app's onnxruntime, CPU and CUDA;
+  Fraktur pages with the Latin model (it has none for Fraktur); Cyrillic, Greek and Japanese are
+  refused (Latin only), shown as „–“;
+- **tesseract.js**: tesseract.js 7 through Node (Moliri `bench/readTesseractJs.mjs`) the way the
+  import's browser path reads (`4.0.0_best_int` models, small pages scaled up, the layout's PSM, its
+  noise filter). The browser path has only `deu` and `eng`, so the other scripts are read with `deu`:
+  that is what Moliri does today.
+
+Commands: `go run ./cmd/ocrbench -engines tesseract,onnx,onnx-gpu -repeat 2 -tessdata DIR -results
+OUT -json rows.json -out bench.md` here; in Moliri `node …/bench/readTesseractJs.mjs OUT` and
+`OCR_BENCH_RESULTS=OUT OCR_BENCH_OUT=heuristics.md pnpm vitest run …/bench/ocrBench.test.js`
+(`server/transcribe/README.md` „OCR test set“). The scores are the same in both repositories
+(`ocr.Score`/`ocr.ScoreLayout` and `scoreLayout.js`, checked on `scoring.fixture.json`); the text
+numbers per kind below agree between the Go and the JS run to the decimal.
+
+### 5.1 Text
+
+Per kind see §1.3. Every sample, character errors / words found / seconds per page:
+
+| Sample | tesseract | onnx | onnx-gpu | tesseract.js |
+|---|--:|--:|--:|--:|
+| karteikarte (card) | 2.4 % / 88 % / 0.8 s | 0.0 % / 100 % / 5.7 s | 0.0 % / 100 % / 2.1 s | 3.4 % / 85 % / 4.1 s |
+| typed-card (card) | 13.6 % / 71 % / 1.1 s | 0.0 % / 100 % / 5.8 s | 0.0 % / 100 % / 1.3 s | 27.8 % / 47 % / 4.0 s |
+| etikett (label) | 0.0 % / 100 % / 0.4 s | 0.0 % / 100 % / 3.8 s | 0.0 % / 100 % / 0.3 s | 1.6 % / 88 % / 1.4 s |
+| label-bilingual (label) | 65.2 % / 100 % / 0.4 s | 76.3 % / 100 % / 2.1 s | 76.3 % / 100 % / 1.6 s | 76.3 % / 100 % / 2.0 s |
+| form-loan (form) | 23.3 % / 96 % / 1.3 s | 23.0 % / 99 % / 10.4 s | 23.0 % / 99 % / 2.5 s | 23.1 % / 98 % / 4.2 s |
+| table-ruled (table) | 0.2 % / 99 % / 0.9 s | 0.0 % / 100 % / 7.6 s | 0.0 % / 100 % / 1.2 s | 1.4 % / 92 % / 2.6 s |
+| table-unruled (table) | 5.4 % / 89 % / 0.9 s | 0.0 % / 100 % / 11.6 s | 0.0 % / 100 % / 1.6 s | 6.0 % / 84 % / 3.8 s |
+| photo-card-turned (photo) | 100.0 % / 0 % / 0.3 s | 74.3 % / 100 % / 6.0 s | 74.3 % / 100 % / 1.8 s | 100.0 % / 0 % / 0.8 s |
+| photo-card-curled (photo) | 1.5 % / 98 % / 1.0 s | 0.0 % / 100 % / 10.9 s | 0.0 % / 100 % / 1.4 s | 0.9 % / 98 % / 4.4 s |
+| photo-form-upside-down (photo) | 83.2 % / 2 % / 1.1 s | 98.5 % / 0 % / 7.2 s | 98.5 % / 0 % / 2.1 s | 84.3 % / 0 % / 4.2 s |
+| photo-form-tilted (photo) | 94.5 % / 1 % / 0.4 s | 18.1 % / 96 % / 6.0 s | 18.1 % / 96 % / 1.9 s | 97.1 % / 1 % / 1.2 s |
+| photo-table-curled (photo) | 33.4 % / 49 % / 0.8 s | 14.3 % / 100 % / 7.2 s | 14.3 % / 100 % / 2.0 s | 62.7 % / 31 % / 1.7 s |
+| photo-label-dim (photo) | 93.3 % / 0 % / 0.2 s | 100.0 % / 0 % / 2.4 s | 100.0 % / 0 % / 1.2 s | 86.7 % / 0 % / 1.8 s |
+| fraktur (fraktur) | 1.6 % / 92 % / 9.1 s | 3.5 % / 86 % / 25.2 s | 3.5 % / 86 % / 12.5 s | 12.3 % / 55 % / 11.9 s |
+| typed-memo-energy (typed) | 0.5 % / 99 % / 2.8 s | 0.4 % / 98 % / 13.5 s | 0.4 % / 98 % / 8.4 s | 0.6 % / 99 % / 7.1 s |
+| typed-letter-maudson (typed) | 4.7 % / 92 % / 1.1 s | 2.9 % / 85 % / 14.8 s | 3.1 % / 84 % / 5.9 s | 3.2 % / 90 % / 6.0 s |
+| fraktur-sagenschatz (fraktur) | 2.1 % / 89 % / 3.9 s | 2.2 % / 87 % / 34.9 s | 2.2 % / 87 % / 5.5 s | 8.7 % / 67 % / 8.6 s |
+| fraktur-gartenlaube (fraktur) | 7.6 % / 92 % / 7.9 s | 63.0 % / 88 % / 31.2 s | 62.9 % / 88 % / 11.3 s | 16.0 % / 71 % / 14.6 s |
+| handwriting-letter-robinson (handwriting) | 75.8 % / 5 % / 0.7 s | 13.7 % / 58 % / 14.6 s | 13.5 % / 58 % / 7.2 s | 76.4 % / 0 % / 2.8 s |
+| handwriting-letter-bullock (handwriting) | 77.8 % / 0 % / 0.9 s | 41.2 % / 13 % / 8.6 s | 41.4 % / 15 % / 4.5 s | 78.9 % / 0 % / 2.4 s |
+| handwriting-letter-coates (handwriting) | 85.9 % / 0 % / 1.0 s | 35.3 % / 20 % / 10.7 s | 34.1 % / 20 % / 3.4 s | 100.0 % / 0 % / 1.1 s |
+| kurrent-kilian (kurrent) | 86.7 % / 2 % / 3.4 s | 72.5 % / 4 % / 11.0 s | 73.0 % / 4 % / 4.7 s | 89.8 % / 1 % / 5.1 s |
+| kurrent-himmelsbrief (kurrent) | 78.3 % / 2 % / 6.1 s | 91.7 % / 1 % / 15.6 s | 91.7 % / 1 % / 5.0 s | 84.4 % / 2 % / 16.1 s |
+| cyrillic-taras-bulba (cyrillic) | 2.0 % / 92 % / 3.0 s | – | – | 79.6 % / 4 % / 16.2 s |
+| cyrillic-borovykovsky (cyrillic) | 7.4 % / 71 % / 2.4 s | – | – | 86.6 % / 1 % / 10.1 s |
+| cyrillic-krestovsky (cyrillic) | 4.1 % / 79 % / 3.1 s | – | – | 86.4 % / 1 % / 13.3 s |
+| greek-roidis (greek) | 18.6 % / 55 % / 3.4 s | – | – | 85.2 % / 0 % / 15.6 s |
+| greek-vizyinos (greek) | 2.9 % / 83 % / 0.4 s | – | – | 84.3 % / 0 % / 2.5 s |
+| japanese-kanpo-1889 (japanese) | 48.5 % / 57 % / 3.5 s | – | – | 100.0 % / 0 % / 10.5 s |
+| japanese-kanpo-1946 (japanese) | 46.7 % / 67 % / 3.5 s | – | – | 100.0 % / 0 % / 7.2 s |
+| table-victoria-goldfields (table) | 13.4 % / 46 % / 2.3 s | 21.9 % / 56 % / 26.3 s | 21.9 % / 56 % / 4.1 s | 15.1 % / 64 % / 7.3 s |
+| list-west-essex-contents (list) | 25.0 % / 53 % / 1.5 s | 23.6 % / 56 % / 13.3 s | 23.6 % / 55 % / 2.8 s | 42.1 % / 52 % / 3.6 s |
+
+What it shows:
+
+- **Typed cards and tables**: PP-OCRv5 reads the synthetic cards and tables without an error where
+  Tesseract loses digits and short labels (`typed-card` 13.6 %, tesseract.js 27.8 %); on the scanned
+  Victoria tables of 1856 Tesseract is better (13.4 % against 21.9 %). The label `label-bilingual` sets German and
+  English side by side; every engine reads it across both columns, so its words are all found but the
+  order is wrong (65–76 %).
+- **Photographed pages**: nothing turns a page today. Tesseract and tesseract.js read nothing of the
+  turned pages (90°, 180°, 270°); PP-OCR finds every word of the card turned by 90° (it turns tall
+  lines) but in the wrong order (74 %), and nothing of the upside-down form or the dim label turned
+  by 270°. PP-OCR's per-line straightening reads the tilted form (18 % against Tesseract's 95 %) and
+  the curled table (14 % against 33 %). This is W3's material.
+- **Fraktur**: Tesseract with `frak2021` stays best (1.6–7.6 %). PP-OCR reads single-column Fraktur
+  nearly as well (2.2–3.5 %) but reads the two columns of the Gartenlaube across (63 %, words 88 %);
+  tesseract.js without a Fraktur model makes 8.7–16 %.
+- **Handwriting**: PP-OCRv5 is the only local engine that reads any (13.7–41 % on the three English
+  letters, Tesseract 76–86 %). Kurrent is out of reach for all (72–92 %).
+- **Other scripts**: Tesseract reads Cyrillic at 2–7 % and Greek at 3–19 % (polytonic prose is
+  hard for `ell`); vertical Japanese at 47–49 %. PP-OCRv5 has no model for them yet (W5), Moliri's
+  browser path none either.
+- **Time**: Tesseract 2.0 s per page on the Latin pages, tesseract.js 4.9 s, PP-OCRv5 12.3 s on the
+  CPU and 3.9 s on the GPU. PP-OCR's CPU time is much higher than the 1.6 s of §1.3 (another machine
+  and run): here the `karteikarte` takes 5.7 s, large dense pages (Fraktur, tables) 25–35 s. The GPU
+  cuts that to a third or less.
+
+### 5.2 Layout from the engines' lines
+
+`ocr.LayoutOf` takes the engine's paragraphs as regions and its lines as the reading. Orientation
+right / region IoU / reading order, mean per kind:
+
+| Kind | n | tesseract | onnx | onnx-gpu | tesseract.js |
+|---|--:|--:|--:|--:|--:|
+| card | 2 | 100 % / 13 % / 100 % | 100 % / 64 % / 100 % | 100 % / 64 % / 100 % | 100 % / 12 % / 100 % |
+| label | 2 | 100 % / 14 % / 50 % | 100 % / 56 % / 0 % | 100 % / 56 % / 0 % | 100 % / 13 % / 0 % |
+| form | 1 | 100 % / 39 % / 100 % | 100 % / 31 % / 100 % | 100 % / 31 % / 100 % | 100 % / 39 % / 100 % |
+| table | 3 | 100 % / 46 % / 100 % | 100 % / 37 % / 100 % | 100 % / 37 % / 100 % | 100 % / 50 % / 100 % |
+| photo | 6 | 50 % / 13 % / 44 % | 50 % / 19 % / 50 % | 50 % / 19 % / 50 % | 50 % / 9 % / 32 % |
+| fraktur | 2 | 100 % / 46 % / 96 % | 100 % / 12 % / 73 % | 100 % / 12 % / 73 % | 100 % / 43 % / 96 % |
+| typed | 1 | 100 % / 41 % / 100 % | 100 % / 26 % / 100 % | 100 % / 26 % / 100 % | 100 % / 41 % / 100 % |
+| list | 1 | 100 % / 4 % / 100 % | 100 % / 85 % / 100 % | 100 % / 85 % / 100 % | 100 % / 5 % / 57 % |
+
+No engine reports a page's orientation, so every turned photograph counts as wrong (photo 50 %).
+PP-OCR's paragraphs match the marked regions better on cards and lists (64 %, 85 %), Tesseract's on
+Fraktur pages; the reading order is right wherever there is a single column, and PP-OCR loses it on
+the two-column Gartenlaube page (73 % against 96 % over the two Fraktur pages with a layout).
+
+### 5.3 Import heuristics
+
+Moliri's import heuristics (`segmentPage`/`segmentLines` for sections, `detectTables`, `findFigures`,
+`detectSplit`) on each engine's lines as the import gets them: tesseract.js' lines with their words
+(the browser path), the others through `importLines` (`ocrPlaces/format.js`), as results of the
+desktop app or the server arrive. Sections F1 / table cells F1 / reading order of the segments /
+figures F1 (IoU 0.5) / split right, mean per kind (the GPU's lines are the CPU's):
+
+| Kind | onnx | tesseract | tesseract.js |
+|---|--:|--:|--:|
+| card | 57 % / – / 100 % / 50 % / 50 % | 26 % / – / 100 % / 50 % / 50 % | 15 % / – / 100 % / 50 % / 50 % |
+| label | 9 % / – / 0 % / 50 % / 0 % | 40 % / – / 50 % / 50 % / 0 % | 26 % / – / 0 % / 50 % / 0 % |
+| form | 18 % / – / 100 % / 100 % / 100 % | 18 % / – / 100 % / 100 % / 100 % | 18 % / – / 100 % / 100 % / 100 % |
+| table | 27 % / 0 % / 100 % / 100 % / – | 10 % / 0 % / 100 % / 100 % / – | 44 % / 31 % / 100 % / 100 % / – |
+| photo | 25 % / 0 % / 49 % / 83 % / 40 % | 21 % / 0 % / 44 % / 67 % / 20 % | 19 % / 0 % / 32 % / 67 % / 20 % |
+| fraktur | – / – / 94 % / 100 % / – | – / – / 86 % / 100 % / – | – / – / 84 % / 100 % / – |
+| typed | 75 % / – / 100 % / 100 % / 100 % | 54 % / – / 100 % / 100 % / 100 % | 54 % / – / 100 % / 100 % / 100 % |
+| list | 14 % / 0 % / 100 % / 100 % / – | 9 % / 0 % / 100 % / 100 % / – | 8 % / 0 % / 64 % / 100 % / – |
+
+Every sample with a layout:
+
+| Sample | onnx | tesseract | tesseract.js |
+|---|--:|--:|--:|
+| karteikarte (card) | 13 / – / 100 / 0 / 0 | 10 / – / 100 / 0 / 0 | 10 / – / 100 / 0 / 0 |
+| typed-card (card) | 100 / – / 100 / 100 / 100 | 42 / – / 100 / 100 / 100 | 21 / – / 100 / 100 / 100 |
+| etikett (label) | 18 / – / – / 0 / 0 | 36 / – / – / 0 / 0 | 36 / – / – / 0 / 0 |
+| label-bilingual (label) | 0 / – / 0 / 100 / 0 | 43 / – / 50 / 100 / 0 | 15 / – / 0 / 100 / 0 |
+| form-loan (form) | 18 / – / 100 / 100 / 100 | 18 / – / 100 / 100 / 100 | 18 / – / 100 / 100 / 100 |
+| table-ruled (table) | 31 / 0 / 100 / 100 / – | 31 / 0 / 100 / 100 / – | 100 / 91 / 100 / 100 / – |
+| table-unruled (table) | 22 / 0 / 100 / 100 / – | 0 / 0 / 100 / 100 / – | 0 / 0 / 100 / 100 / – |
+| photo-card-turned (photo) | 0 / – / 0 / 100 / 0 | 0 / – / 0 / 100 / 0 | 0 / – / 0 / 100 / 0 |
+| photo-card-curled (photo) | 100 / – / 100 / 100 / 100 | 100 / – / 100 / 100 / 100 | 100 / – / 100 / 100 / 100 |
+| photo-form-upside-down (photo) | 0 / – / 0 / 100 / 0 | 0 / – / 0 / 100 / 0 | 0 / – / 0 / 100 / 0 |
+| photo-form-tilted (photo) | 24 / – / 97 / 100 / 100 | 0 / – / 67 / 100 / 0 | 0 / – / 0 / 100 / 0 |
+| photo-table-curled (photo) | 29 / 0 / 100 / 100 / – | 29 / 0 / 100 / 0 / – | 14 / 0 / 91 / 0 / – |
+| photo-label-dim (photo) | 0 / – / 0 / 0 / 0 | 0 / – / 0 / 0 / 0 | 0 / – / 0 / 0 / 0 |
+| fraktur (fraktur) | – / – / 100 / 100 / – | – / – / 100 / 100 / – | – / – / 100 / 100 / – |
+| typed-memo-energy (typed) | 75 / – / 100 / 100 / 100 | 54 / – / 100 / 100 / 100 | 54 / – / 100 / 100 / 100 |
+| fraktur-gartenlaube (fraktur) | – / – / 88 / 100 / – | – / – / 71 / 100 / – | – / – / 68 / 100 / – |
+| table-victoria-goldfields (table) | 29 / 0 / 100 / 100 / – | 0 / 0 / 100 / 100 / – | 33 / 1 / 100 / 100 / – |
+| list-west-essex-contents (list) | 14 / 0 / 100 / 100 / – | 9 / 0 / 100 / 100 / – | 8 / 0 / 64 / 100 / – |
+
+What it shows:
+
+- **Sections** are found well only in a single clean column: `typed-card` with PP-OCR's lines (100 %,
+  Tesseract's 42 %, tesseract.js' 21 % because of their reading errors) and the memo (`TO:`, `FROM:`,
+  `SUBJECT:`, 54–75 %). The `karteikarte` (labels without a colon, 10–13 %), the form (two columns of
+  `Label: value` side by side, read across, 18 %) and the labels fail.
+- **Tables** are found only in the lines of tesseract.js (ruled table 91 % of the cells), never in
+  those of Tesseract or PP-OCR: `importLines` drops the words' boxes, so `detectTables` cannot split a
+  line into cells. Results of the desktop app, the server or the AI service therefore never give a
+  table today. Unruled tables and the Victoria tables are not found with any engine.
+- **Figures**: the Gartenlaube page's initial and engraving are found with every engine's lines; but
+  `findFigures` also finds figures where there are none: on `karteikarte` and `etikett` (both
+  photographed on a table), on the dim label and, with the lines of Tesseract and tesseract.js, on
+  the curled table.
+- **Split** (one document or several): right on `typed-card`, the form, the memo and the curled card,
+  wrong on `karteikarte`, the labels and every turned photograph; on the tilted form only with
+  PP-OCR's lines.
+
+These are the numbers every later package compares with (§3.2): W3 against the photograph rows, W4
+against §5.3, W1 and W5 against §5.1.
+
+---
+
+## 6. Effort (rough)
 
 | Package | Effort | Repositories |
 |---|---|---|
@@ -321,7 +525,7 @@ Without integrating VL: about 2–3 weeks of agent work. With VL another 1–2 w
 
 ---
 
-## 6. Risks
+## 7. Risks
 
 - **v6's ONNX export** may carry a recognition head or alphabet that `ppocr_rec.go` does not decode
   yet; W1 finds out on day one and falls back to small adjustments of the decoder.
@@ -339,7 +543,7 @@ Without integrating VL: about 2–3 weeks of agent work. With VL another 1–2 w
 
 ---
 
-## 7. Open questions
+## 8. Open questions
 
 None for now. Order and thresholds are set by this plan and by the benchmark numbers of each
 package; W6 ends with a decision for the owner.

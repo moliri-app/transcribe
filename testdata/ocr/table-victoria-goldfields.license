@@ -1,0 +1,36 @@
+table-victoria-goldfields.jpg and table-victoria-goldfields.gt.txt are NOT covered by the Mozilla
+Public License of this repository.
+
+Image: Henry Butler Stoney (1816–1894), "Victoria: with a description of its principal cities,
+Melbourne and Geelong", Smith, Elder & Co., London 1856, page 99 (the 124th page of the scan):
+two ruled tables, the returns of gold licences and of the estimated population on the gold fields
+of Victoria in 1854. Scan by Google Books ("Digitized by Google"). Public domain (published 1856,
+author died 1894). Source:
+https://commons.wikimedia.org/wiki/File:Victoria,_with_a_description_of_its_principal_cities,_Melbourne_and_Geelong.djvu
+(page 124, taken as the 1920 px page rendering of Wikimedia Commons). Cropped to the running head
+and the two tables (the white margins, the edges of the scan and the "Digitized by Google" mark
+are cut away) and scaled to 1168×2000 px.
+
+Transcription: the validated transcription of that page on en.wikisource by the Wikisource
+contributors (authors: see the page's history),
+https://en.wikisource.org/wiki/Page:Victoria,_with_a_description_of_its_principal_cities,_Melbourne_and_Geelong.djvu/124
+History: https://en.wikisource.org/w/index.php?title=Page:Victoria,_with_a_description_of_its_principal_cities,_Melbourne_and_Geelong.djvu/124&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: wiki markup removed (page status, table and small-caps templates); the running head
+"THE GOLD FIELDS. 99" (in the wiki's header) is kept as the first line; the captions are broken
+into lines as on the page; the small-caps "Return" is written as the wiki writes it. Tables: one
+row per line, cells separated by a tab; a header cell spanning two rows ("Month.", "Total
+Value.") stands in the first of its rows, a cell spanning two columns ("Licenses Issued.") in the
+first of its columns, the cells it covers are empty. The dot leaders after the month names, which
+the wiki leaves out, are written as printed (dots separated by spaces, counted on the page).
+Corrections against the image, each confirmed by the printed totals and averages (the worn type
+makes 3 look like 8): licences, total value of February 24,827 → 24,327, of June 83,648 →
+33,648 and of November 80,650 → 30,650; miners in August 16,682 → 15,632; grand total of miners
+178,728 → 173,728; population, children in January 9,870 → 9,370 and in
+July 18,326 → 18,325, women in June 17,426 → 17,425, men in September 78,680 → 75,680, total of
+March 89,870 → 89,370; header "Month" → "Month." in the second table. Left out: specks of the
+scan. table-victoria-goldfields.gt.txt is shared under the same license.
+
+SPDX-License-Identifier: CC-BY-SA-4.0

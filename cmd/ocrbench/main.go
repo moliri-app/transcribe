@@ -1,0 +1,252 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+// Command ocrbench reads the OCR test set (testdata/ocr, set.json) with the desktop app's engines
+// and writes the benchmark's Markdown tables (ocrtest.Markdown): character errors, words found,
+// seconds per page, and the layout scores where a sample has a layout.
+//
+//	go run ./cmd/ocrbench [-data DIR] [-engines tesseract,onnx,onnx-gpu] [-only KIND,NAME…]
+//	    [-tessdata DIR] [-threads 4] [-repeat 1] [-out bench.md] [-json rows.json] [-results DIR]
+//	go run ./cmd/ocrbench -rescore rows.json -results DIR [-out bench.md]
+//
+// The engines come from the app's data folder (-data, the app's by default) as the app installed
+// them: Tesseract's library and models (tesseract/), onnxruntime (lib/, lib-cuda/ with the NVIDIA
+// libraries) and PP-OCR's models (ppocr/). Nothing is downloaded: a language whose model is missing
+// shows as "–". -tessdata reads Tesseract's models from another folder (one with rus, ell, jpn …
+// besides the app's). onnx-gpu runs in a child process: a process holds only one onnxruntime.
+// -results writes every result as <DIR>/<setting>/<sample>.json, the input of Moliri's baseline of
+// the import heuristics (src/lib/components/ImExport/OcrImport/bench), with the seconds per sample in
+// <DIR>/<setting>/times.json. -rescore ROWS.json reads nothing and scores the rows of an earlier run
+// (its -json file) again from its -results folder: after a correction of the ground truth or the
+// scoring, the timings stay those of the run.
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+
+	"github.com/moliri-app/transcribe/internal/datadir"
+	"github.com/moliri-app/transcribe/internal/setup"
+	"github.com/moliri-app/transcribe/internal/tesslib"
+	"github.com/moliri-app/transcribe/ocr"
+	"github.com/moliri-app/transcribe/ocr/ocrtest"
+	"github.com/moliri-app/transcribe/ort"
+)
+
+// repeat is how often each sample is read (-repeat); the fastest time counts.
+var repeat int
+
+func main() {
+	data := flag.String("data", datadir.Default(), "the app's data folder")
+	engines := flag.String("engines", "tesseract,onnx,onnx-gpu", "settings to read with: tesseract, onnx, onnx-gpu")
+	only := flag.String("only", "", "only these kinds or samples, comma-separated")
+	tessdata := flag.String("tessdata", "", "Tesseract's models from this folder instead of the app's")
+	threads := flag.Int("threads", 4, "threads per reading")
+	flag.IntVar(&repeat, "repeat", 1, "read each sample this often, keep the fastest time")
+	out := flag.String("out", "", "write the Markdown tables here (else to stdout)")
+	jsonOut := flag.String("json", "", "write the rows as JSON here (- = stdout, no tables)")
+	results := flag.String("results", "", "write every result as DIR/<setting>/<sample>.json")
+	rescore := flag.String("rescore", "", "read nothing: score the rows of this -json file again from -results")
+	flag.Parse()
+	log.SetFlags(0)
+
+	all, err := ocrtest.LoadSet()
+	if err != nil {
+		log.Fatal(err)
+	}
+	samples := ocrtest.Select(all, *only)
+	if len(samples) == 0 {
+		log.Fatal("no samples")
+	}
+	ctx := context.Background()
+	var rows []ocrtest.Row
+	if *rescore != "" {
+		rows, err = rescoreRows(*rescore, *results, samples)
+		if err != nil {
+			log.Fatal(err)
+		}
+		*engines = ""
+	}
+	for _, name := range strings.Split(*engines, ",") {
+		if name == "" {
+			continue
+		}
+		name = strings.TrimSpace(name)
+		start := time.Now()
+		switch name {
+		case "tesseract":
+			dir := setup.TesseractDataDir(*data)
+			if *tessdata != "" {
+				dir = *tessdata
+			}
+			tess := &ocr.Tesseract{TessData: dir, Lib: tesslib.New(*data)}
+			reg := ocr.NewRegistry("bench", tess)
+			rows = append(rows, ocrtest.Bench(ctx, reg, ocrtest.Setting{Name: "tesseract", Engine: "tesseract", Device: "cpu", Repeat: repeat},
+				samples, *threads, keep(*results, name))...)
+		case "onnx":
+			rows = append(rows, ppocr(ctx, *data, false, samples, *threads, keep(*results, name))...)
+		case "onnx-gpu":
+			if *jsonOut == "-" { // the child
+				rows = append(rows, ppocr(ctx, *data, true, samples, *threads, keep(*results, name))...)
+				break
+			}
+			child, err := gpuChild(*data, *only, *threads, *results)
+			if err != nil {
+				log.Printf("onnx-gpu: %v", err)
+				continue
+			}
+			rows = append(rows, child...)
+		default:
+			log.Fatalf("unknown setting %q", name)
+		}
+		writeTimes(*results, name, rows)
+		log.Printf("%s: %d samples in %.0f s", name, len(samples), time.Since(start).Seconds())
+	}
+
+	if *jsonOut != "" {
+		b, _ := json.MarshalIndent(rows, "", "  ")
+		if *jsonOut == "-" {
+			os.Stdout.Write(b)
+			return
+		}
+		if err := os.WriteFile(*jsonOut, b, 0o644); err != nil {
+			log.Fatal(err)
+		}
+	}
+	gpu := ""
+	if g := setup.DetectGPU(*data); g.Name != "" {
+		gpu = ", GPU " + g.Name
+	}
+	md := fmt.Sprintf("Measured %s on %s/%s, %d CPUs%s, %d threads per reading.\n\n",
+		time.Now().Format("2006-01-02"), runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), gpu, *threads) + ocrtest.Markdown(rows)
+	if *out == "" {
+		fmt.Print(md)
+		return
+	}
+	if err := os.WriteFile(*out, []byte(md), 0o644); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// ppocr reads the samples with PP-OCR on the app's onnxruntime, on the CPU or the graphics card.
+func ppocr(ctx context.Context, data string, gpu bool, samples []ocrtest.Sample, threads int, keep func(ocrtest.Sample, *ocr.Result)) []ocrtest.Row {
+	lib, device, name := filepath.Join(data, "lib"), "cpu", "onnx"
+	if gpu {
+		g := setup.DetectGPU(data)
+		if !g.Present {
+			log.Fatal("no NVIDIA graphics card found (nvidia-smi gave no answer)")
+		}
+		if !g.Ready {
+			log.Fatalf("GPU not usable: missing %v", g.Missing)
+		}
+		setup.UseLibDirs(g.Dirs)
+		lib, device, name = setup.CudaLibDir(data), "gpu", "onnx-gpu"
+	}
+	nets := &ort.Nets{Runtime: func(context.Context) (string, bool, error) { return lib, gpu, nil }}
+	p := &ocr.PPOCR{Nets: nets, ModelDir: setup.PPOCRDir(data)}
+	reg := ocr.NewRegistry("bench", p)
+	set := ocrtest.Setting{Name: name, Engine: "onnx", Device: device, Repeat: repeat, Options: func(s ocrtest.Sample) ocr.Options {
+		// PP-OCR has no model of its own for Fraktur: it reads such pages with its Latin one
+		var langs []string
+		for _, l := range strings.Split(s.Languages, "+") {
+			if l != "frak2021" && l != "frk" && l != "Fraktur" {
+				langs = append(langs, l)
+			}
+		}
+		if len(langs) == 0 {
+			langs = []string{"latin"}
+		}
+		return ocr.Options{Languages: strings.Join(langs, "+"), Layout: s.Layout}
+	}}
+	return ocrtest.Bench(ctx, reg, set, samples, threads, keep)
+}
+
+// rescoreRows scores the rows of an earlier run (its -json file) again from the results it kept
+// (its -results folder), against the set as it is now.
+func rescoreRows(rowsFile, results string, samples []ocrtest.Sample) ([]ocrtest.Row, error) {
+	if results == "" {
+		return nil, fmt.Errorf("-rescore needs -results, the folder of that run's results")
+	}
+	b, err := os.ReadFile(rowsFile)
+	if err != nil {
+		return nil, err
+	}
+	var rows []ocrtest.Row
+	if err := json.Unmarshal(b, &rows); err != nil {
+		return nil, err
+	}
+	return ocrtest.Rescore(rows, samples, func(r ocrtest.Row) (*ocr.Result, error) {
+		b, err := os.ReadFile(filepath.Join(results, r.Setting, r.Sample+".json"))
+		if err != nil {
+			return nil, err
+		}
+		var res ocr.Result
+		return &res, json.Unmarshal(b, &res)
+	})
+}
+
+// gpuChild runs onnx-gpu in a process of its own and returns its rows.
+func gpuChild(data, only string, threads int, results string) ([]ocrtest.Row, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return nil, err
+	}
+	cmd := exec.Command(exe, "-data", data, "-engines", "onnx-gpu", "-only", only,
+		"-threads", fmt.Sprint(threads), "-repeat", fmt.Sprint(repeat), "-results", results, "-json", "-")
+	var stdout bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		return nil, err
+	}
+	var rows []ocrtest.Row
+	return rows, json.Unmarshal(stdout.Bytes(), &rows)
+}
+
+// keep writes every result to dir/<setting>/<sample>.json; nil without a dir.
+func keep(dir, setting string) func(ocrtest.Sample, *ocr.Result) {
+	if dir == "" {
+		return nil
+	}
+	return func(s ocrtest.Sample, res *ocr.Result) {
+		d := filepath.Join(dir, setting)
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			log.Fatal(err)
+		}
+		b, _ := json.MarshalIndent(res, "", " ")
+		if err := os.WriteFile(filepath.Join(d, s.Name+".json"), b, 0o644); err != nil {
+			log.Fatal(err)
+		}
+	}
+}
+
+// writeTimes writes the seconds per sample of one setting to dir/<setting>/times.json, beside its
+// results, for Moliri's baseline; nothing without a dir.
+func writeTimes(dir, setting string, rows []ocrtest.Row) {
+	if dir == "" {
+		return
+	}
+	times := map[string]float64{}
+	for _, r := range rows {
+		if r.Setting == setting && r.Error == "" {
+			times[r.Sample] = r.Seconds
+		}
+	}
+	if len(times) == 0 {
+		return
+	}
+	b, _ := json.MarshalIndent(times, "", " ")
+	if err := os.WriteFile(filepath.Join(dir, setting, "times.json"), b, 0o644); err != nil {
+		log.Print(err)
+	}
+}

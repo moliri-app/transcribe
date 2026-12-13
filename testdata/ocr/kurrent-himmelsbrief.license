@@ -1,0 +1,29 @@
+kurrent-himmelsbrief.jpg and kurrent-himmelsbrief.gt.txt are NOT covered by the Mozilla Public License of this repository.
+
+Image: "Himmelsbrief" (a protective letter against wounds and bullets), anonymous handwritten copy
+dated 1864, page 1 (German Kurrent on damaged, torn paper), scan uploaded to Wikimedia Commons,
+public domain (anonymous manuscript of 1864). Source: page 1 of
+https://commons.wikimedia.org/wiki/File:Himmelsbrief_1864.pdf
+Scaled to 1281×2000 px for the test set (the whole page, not cropped).
+
+Transcription: the proofread transcription of that page on de.wikisource (status "fertig") by the
+Wikisource contributors (authors: see the page's history),
+https://de.wikisource.org/wiki/Seite:Himmelsbrief_1864.pdf/1
+History: https://de.wikisource.org/w/index.php?title=Seite:Himmelsbrief_1864.pdf/1&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: wiki markup (page status, underlining, the "lies …" notes) removed; spelling as written
+("Frürchte", "unsithbare", "Geschüttze" …); long s not distinguished. Line breaks redone as on the
+page: the transcription's lines from the second line on are shifted against the manuscript
+(e.g. "Stille|stand", "Geschrie|ben", "Ge|wehre", "ge=|wandelt", "Lebendi|gen", "eu|ren"); the
+writer's line-end hyphen is kept as "=" where clearly visible (only "ge="), other faint break
+marks are left out. Letters the transcription supplies in brackets where the paper is damaged are
+kept without brackets ("Geschrie", "Mörder.", "bleiben,", "hänge", "geschrie", "ergrei",
+"mochte", "der ist", "wenn", "Teure"); editorial full stops in brackets are left out; gaps the
+transcription marks as lost ("[...]") are left out, so the line starts "nst und Krieg", "t hin
+Arbeiten", "sei Jung" and the illegible end of "Rodag…" are as far as they can be read. Corrected
+against the scan: "Gott, des Vaters" → "Gott des Vaters" (no comma written).
+kurrent-himmelsbrief.gt.txt is shared under the same license, CC BY-SA 4.0.
+
+SPDX-License-Identifier: CC-BY-SA-4.0

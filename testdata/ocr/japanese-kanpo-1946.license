@@ -1,0 +1,37 @@
+japanese-kanpo-1946.jpg and japanese-kanpo-1946.gt.txt are NOT covered by the Mozilla Public
+License of this repository.
+
+Image: 官報 (Kanpō, the Official Gazette of Japan), extra issue of 3 November 1946, page 4 (the
+7th page of the scan): the Constitution of Japan (日本國憲法), the end of article 7, article 8,
+chapter 2 "戰爭の放棄" and article 9. Printed in vertical writing (縦書き), columns read from
+right to left, old character forms (旧字体) with hiragana; the print of the reverse side shows
+through faintly. Scan by the National Diet Library (NDL Digital Collections, pid 2962456).
+Public domain: an official gazette of the state promulgating a law, which is not subject to
+copyright under article 13 of the Japanese Copyright Act. Source:
+https://commons.wikimedia.org/wiki/File:NDL2962456_%E5%AE%98%E5%A0%B1_1946%E5%B9%B411%E6%9C%8803%E6%97%A5_-_30_pages.pdf
+(page 7, taken as the 3840 px page rendering of Wikimedia Commons). Cropped to the printed frame
+with the page number (the dark scanner border, the white margins and the edge of the
+neighbouring sheet are cut away) and scaled to 1395×2000 px.
+
+Transcription: the proofread (校正済) transcription of that page on ja.wikisource by the
+Wikisource contributors (authors: see the page's history),
+https://ja.wikisource.org/wiki/Page:Kanpo-1946-11-03.pdf/7
+History: https://ja.wikisource.org/w/index.php?title=Page:Kanpo-1946-11-03.pdf/7&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: wiki markup removed (page status, definition-list markup, anchors, templates); one line
+per printed column, in reading order from right to left; a column that continues an item or an
+article is its own line, as on the page. The ideographic variation selectors (U+E0100 …) the
+wiki adds to many kanji are removed and the text is in Unicode NFC, which also turns the CJK
+compatibility ideographs of the wiki text (免, 海) into the unified ones. A full-width space
+(U+3000) stands where the page leaves a gap after the item numbers and after "第…條"; the
+irregular small gaps inside the article 9 column ("國權の 發動たる 戰爭と") are not written.
+Added: the page number "四" at the right margin outside the frame (first line), which the wiki
+text leaves out. Corrections against the image: "財產" (U+7522, wiki) written "財産" (U+7523)
+twice, as the printed glyph has the 立 top (two strokes under 亠 that do not cross) rather than
+the 文 top of 產. Left out: the show-through of the reverse side, an ink speck shaped like "、"
+above the column "嚇又は…". There is no furigana (ruby) on this page.
+japanese-kanpo-1946.gt.txt is shared under the same license.
+
+SPDX-License-Identifier: CC-BY-SA-4.0

@@ -1,0 +1,99 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 0,
+  "regions": [
+    {
+      "kind": "title",
+      "bbox": [440, 50, 438, 56],
+      "order": 1,
+      "text": "CONTENTS."
+    },
+    {
+      "kind": "table",
+      "bbox": [44, 335, 1102, 1612],
+      "order": 2,
+      "text": "unruled: year, event, page"
+    }
+  ],
+  "sections": [
+    {
+      "value": "CONTENTS.",
+      "bbox": [440, 50, 438, 56]
+    }
+  ],
+  "tables": [
+    {
+      "bbox": [44, 335, 1102, 1612],
+      "rows": 22,
+      "cols": 3,
+      "header_rows": 1,
+      "cells": [
+        {"row": 0, "col": 0, "text": "Year"},
+        {"row": 0, "col": 2, "text": "Page"},
+        {"row": 1, "col": 0, "text": "1755"},
+        {"row": 1, "col": 1, "text": "Formation of the Regiment . . . ."},
+        {"row": 1, "col": 2, "text": "9"},
+        {"row": 2, "col": 0, "text": "1756"},
+        {"row": 2, "col": 1, "text": "Uniform—Names of Officers . . ."},
+        {"row": 2, "col": 2, "text": "10"},
+        {"row": 3, "col": 0, "text": "1757"},
+        {"row": 3, "col": 1, "text": "Marches to Scotland . . . . ."},
+        {"row": 3, "col": 2, "text": "11"},
+        {"row": 4, "col": 0, "text": "1700"},
+        {"row": 4, "col": 1, "text": "Returns to England . . . . ."},
+        {"row": 4, "col": 2, "text": "—"},
+        {"row": 5, "col": 0, "text": "1762"},
+        {"row": 5, "col": 1, "text": "Embarks for the West Indies . . . ."},
+        {"row": 5, "col": 2, "text": "—"},
+        {"row": 6, "col": 0, "text": "——"},
+        {"row": 6, "col": 1, "text": "Siege of the Moro Fort, and capture of the Havannah . . . . . . ."},
+        {"row": 6, "col": 2, "text": "12"},
+        {"row": 7, "col": 0, "text": "1763"},
+        {"row": 7, "col": 1, "text": "Proceeds to Ireland . . . . ."},
+        {"row": 7, "col": 2, "text": "14"},
+        {"row": 8, "col": 0, "text": "1770"},
+        {"row": 8, "col": 1, "text": "Embarks for Gibraltar . . . ."},
+        {"row": 8, "col": 2, "text": "—"},
+        {"row": 9, "col": 0, "text": "——"},
+        {"row": 9, "col": 1, "text": "A light company added to the establishment ."},
+        {"row": 9, "col": 2, "text": "15"},
+        {"row": 10, "col": 0, "text": "1779 1780 1781 1782"},
+        {"row": 10, "col": 1, "text": "Engaged in the successful defence of the important fortress of Gibraltar . ."},
+        {"row": 10, "col": 2, "text": "15 to 21"},
+        {"row": 11, "col": 0, "text": "——"},
+        {"row": 11, "col": 1, "text": "Styled the West Essex Regiment . . ."},
+        {"row": 11, "col": 2, "text": "—"},
+        {"row": 12, "col": 0, "text": "1783"},
+        {"row": 12, "col": 1, "text": "Embarks for England . . . ."},
+        {"row": 12, "col": 2, "text": "—"},
+        {"row": 13, "col": 0, "text": "1784"},
+        {"row": 13, "col": 1, "text": "Proceeds to Scotland . . . . ."},
+        {"row": 13, "col": 2, "text": "22"},
+        {"row": 14, "col": 0, "text": "1788"},
+        {"row": 14, "col": 1, "text": "Embarks for Ireland . . . . ."},
+        {"row": 14, "col": 2, "text": "—"},
+        {"row": 15, "col": 0, "text": "1793"},
+        {"row": 15, "col": 1, "text": "Riot at Wexford—Major Valloton killed . ."},
+        {"row": 15, "col": 2, "text": "—"},
+        {"row": 16, "col": 0, "text": "——"},
+        {"row": 16, "col": 1, "text": "Embarks for the West Indies . . ."},
+        {"row": 16, "col": 2, "text": "23"},
+        {"row": 17, "col": 0, "text": "1794"},
+        {"row": 17, "col": 1, "text": "Capture of Martinico . . . . ."},
+        {"row": 17, "col": 2, "text": "—"},
+        {"row": 18, "col": 0, "text": "——"},
+        {"row": 18, "col": 1, "text": "———— St. Lucia . . . ."},
+        {"row": 18, "col": 2, "text": "—"},
+        {"row": 19, "col": 0, "text": "——"},
+        {"row": 19, "col": 1, "text": "———— Guadaloupe . . . . ."},
+        {"row": 19, "col": 2, "text": "24"},
+        {"row": 20, "col": 0, "text": "1795"},
+        {"row": 20, "col": 1, "text": "Returns to England—Proceeds to Ireland ."},
+        {"row": 20, "col": 2, "text": "—"},
+        {"row": 21, "col": 0, "text": "1796"},
+        {"row": 21, "col": 1, "text": "Embarks for the West Indies . . ."},
+        {"row": 21, "col": 2, "text": "25"}
+      ]
+    }
+  ]
+}

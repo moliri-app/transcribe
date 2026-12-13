@@ -1,0 +1,5 @@
+form-loan.jpg, form-loan.gt.txt and form-loan.layout.json are synthetic: a loan agreement, printed form with typed entries in two columns, scanned flat, made by
+tools/make_synthetic.py of this repository with invented text in the Windows fonts Arial and Courier New.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

@@ -1,0 +1,17 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 0,
+  "regions": [
+    {"kind": "header", "bbox": [583, 60, 202, 31], "text": "— 373 —"},
+    {"kind": "title", "bbox": [419, 131, 530, 50], "order": 1, "text": "Bauern-Pferderennen in Südtirol."},
+    {"kind": "text", "bbox": [1116, 130, 177, 39], "order": 2, "text": "Nachdruck verboten. Alle Rechte vorbehalten."},
+    {"kind": "text", "bbox": [609, 183, 184, 31], "order": 3, "text": "Von Karl Wolf."},
+    {"kind": "figure", "bbox": [55, 185, 330, 640], "text": "decorated initial D"},
+    {"kind": "text", "bbox": [46, 232, 630, 792], "order": 4, "text": "left column"},
+    {"kind": "text", "bbox": [698, 231, 628, 794], "order": 5, "text": "right column"},
+    {"kind": "figure", "bbox": [55, 1040, 1272, 872], "text": "engraving"},
+    {"kind": "text", "bbox": [491, 1924, 390, 30], "order": 6, "text": "Haflinger Bauern, zum Start abreitend."},
+    {"kind": "footer", "bbox": [178, 1943, 60, 26], "text": "1899"},
+    {"kind": "footer", "bbox": [1158, 1938, 34, 26], "text": "48"}
+  ]
+}

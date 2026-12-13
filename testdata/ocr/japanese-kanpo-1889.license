@@ -1,0 +1,37 @@
+japanese-kanpo-1889.jpg and japanese-kanpo-1889.gt.txt are NOT covered by the Mozilla Public
+License of this repository.
+
+Image: 官報 (Kanpō, the Official Gazette of Japan), extra issue of 11 February 1889, page 2 (the
+9th page of the scan): the end of the ministers' countersignatures and the beginning of the
+Constitution of the Empire of Japan (大日本帝國憲法), chapter 1, articles 1 to 13. Printed in
+vertical writing (縦書き), columns read from right to left, kanji with katakana. Scan by the
+National Diet Library (NDL Digital Collections, pid 2944926). Public domain: an official
+gazette of the state, which is not subject to copyright under article 13 of the Japanese
+Copyright Act, and published by the government in 1889. Source:
+https://commons.wikimedia.org/wiki/File:NDL2944926_%E5%AE%98%E5%A0%B1_1889%E5%B9%B402%E6%9C%8811%E6%97%A5_-_64_pages.pdf
+(page 9, taken as the 3840 px page rendering of Wikimedia Commons). Cropped to the printed frame
+with the page number (the dark scanner bar at the top, the white margins and the edge of the
+neighbouring sheet are cut away) and scaled to 1453×2000 px.
+
+Transcription: the proofread (校正済) transcription of that page on ja.wikisource by the
+Wikisource contributors (authors: see the page's history),
+https://ja.wikisource.org/wiki/Page:Kanpo-1889-02-11.pdf/9
+History: https://ja.wikisource.org/w/index.php?title=Page:Kanpo-1889-02-11.pdf/9&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: wiki markup removed (page status, table of the ministers, definition-list markup,
+anchors, links); one line per printed column, in reading order from right to left; a column
+that continues an article (its second, indented column) is its own line, as on the page. The
+ideographic variation selectors (U+E0100 …) the wiki adds to some kanji are removed and the
+text is in Unicode NFC, which also turns the CJK compatibility ideographs of the wiki text
+(神, 寧, 福, 諸, 海, 免) into the unified ones. A full-width space (U+3000) stands where the
+page leaves a gap: after "第…條", between minister title and name, and within the names
+"大山　巖" and "森　有禮" as on the page; the letter-spaced titles "陸　軍　大　臣" etc. are
+written without the spacing. Added: the page number "二" at the right margin (first line), which
+the wiki text leaves out. Corrections against the image: none needed in the wording. Left out:
+a very faint second "二" in the bottom right corner (show-through or offset of the facing page),
+specks of the scan. There is no furigana (ruby) on this page.
+japanese-kanpo-1889.gt.txt is shared under the same license.
+
+SPDX-License-Identifier: CC-BY-SA-4.0

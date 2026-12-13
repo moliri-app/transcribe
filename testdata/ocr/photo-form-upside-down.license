@@ -1,0 +1,5 @@
+photo-form-upside-down.jpg, photo-form-upside-down.gt.txt and photo-form-upside-down.layout.json are synthetic: the loan form photographed upside down (turned by 180°), made by
+tools/make_synthetic.py of this repository with invented text in the Windows fonts Arial and Courier New.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

@@ -1,0 +1,27 @@
+greek-vizyinos.jpg and greek-vizyinos.gt.txt are NOT covered by the Mozilla Public License of this
+repository.
+
+Image: Georgios Vizyinos, "Ἀτθίδες Αὖραι", 1883/1884 (1884 according to Commons), first page of the
+section "Ἀτθίδες Αὖραι" with the poem "Οἱ γάμοι" (scan page 13); copy digitised by the library of
+the University of Crete (anemi.lib.uoc.gr). Public domain (author died 1896, published 1884; PD-old
+on Commons). Source: https://commons.wikimedia.org/wiki/File:Athides_Aurai_Georgios_Vizyinos.djvu
+(page rendering page13-1280px; the file is 1509 px wide, so 1280 px is the largest rendering
+Wikimedia serves for it). Cropped to x 40–950, y 430–1990 of that rendering (the empty top margin
+and the library stamp at the bottom right; a faint sliver of the stamp's edge remains at the right
+edge near the bottom) and kept at 910×1560 px for the test set.
+
+Transcription: the validated ("Εγκρίθηκε") transcription of that page on el.wikisource by the
+Wikisource contributors (authors: see the page's history),
+https://el.wikisource.org/wiki/%CE%A3%CE%B5%CE%BB%CE%AF%CE%B4%CE%B1:Athides_Aurai_Georgios_Vizyinos.djvu/13
+History: https://el.wikisource.org/w/index.php?title=%CE%A3%CE%B5%CE%BB%CE%AF%CE%B4%CE%B1:Athides_Aurai_Georgios_Vizyinos.djvu/13&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: the wiki markup (page status, centring, letter-spacing and size templates, rule, italics,
+<poem> indentation colons, section tags) was removed; one line per printed line, the stanza gaps are
+not marked with blank lines; polytonic accents and breathings as printed. Added the printed
+signature mark "Β" at the foot of the page (in the wiki's footer), written as Greek capital beta.
+Corrections against the image: none needed. Left out: the short rule under the section title and
+stray specks. greek-vizyinos.gt.txt is shared under the same license.
+
+SPDX-License-Identifier: CC-BY-SA-4.0

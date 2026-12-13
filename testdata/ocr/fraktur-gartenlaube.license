@@ -1,0 +1,28 @@
+fraktur-gartenlaube.jpg and fraktur-gartenlaube.gt.txt are NOT covered by the Mozilla Public License of this repository.
+
+Image: Karl Wolf, „Bauern-Pferderennen in Südtirol“, in: Die Gartenlaube, 1899, page 373 (two
+columns, a decorated initial and a wood engraving with caption), Ernst Keil's Nachfolger, Leipzig,
+scan by Google Books, public domain (published 1899; the author, the Tyrolean writer Karl Wolf,
+died in 1912). Source: https://commons.wikimedia.org/wiki/File:Die_Gartenlaube_(1899)_0373.jpg
+Cropped to 3100×4490 source px (empty margins, scanner lines at the top and the "Digitized by
+Google" mark cut away) and scaled to 1381×2000 px (JPEG quality 72 instead of 85, because the
+engraving made the file too large) for the test set.
+
+Transcription: the proofread transcription of that page on de.wikisource (status "fertig") by the
+Wikisource contributors (authors: see the page's history),
+https://de.wikisource.org/wiki/Seite:Die_Gartenlaube_(1899)_0373.jpg
+History: https://de.wikisource.org/w/index.php?title=Seite:Die_Gartenlaube_(1899)_0373.jpg&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: wiki markup (page status, headline, initial and image templates) removed; line breaks and
+line-end hyphens (⸗, the double hyphen of the Fraktur type, also in "Reit⸗ und") as on the page,
+in reading order: page number, title, the notice "Nachdruck verboten. / Alle Rechte vorbehalten.",
+byline, left column, right column, caption, then the sheet marks "1899" and "48" at the foot; the
+decorated initial D is kept as the first letter of "Der"; long s written as ſ as printed. Added
+from the scan (left out on Wikisource): the page number "373", the notice "Nachdruck verboten. Alle
+Rechte vorbehalten.", the sheet marks "1899" and "48". The words themselves were checked line by
+line against the scan and needed no correction. fraktur-gartenlaube.gt.txt is shared under the same
+license, CC BY-SA 4.0.
+
+SPDX-License-Identifier: CC-BY-SA-4.0

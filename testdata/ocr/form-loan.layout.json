@@ -1,0 +1,27 @@
+{
+  "$schema": "./layout.schema.json",
+  "orientation": 0,
+  "regions": [
+    {"kind": "title", "bbox": [100, 111, 714, 102], "order": 1},
+    {"kind": "text", "bbox": [99, 297, 514, 270], "order": 2},
+    {"kind": "text", "bbox": [781, 297, 593, 275], "order": 3},
+    {"kind": "text", "bbox": [99, 696, 954, 215], "order": 4},
+    {"kind": "text", "bbox": [100, 1061, 371, 143], "order": 5},
+    {"kind": "text", "bbox": [782, 1061, 315, 138], "order": 6},
+    {"kind": "footer", "bbox": [100, 1895, 127, 15]}
+  ],
+  "sections": [
+    {"value": "Leihvertrag Nr. 1989/17 · Städtisches Museum, Abteilung Sammlungen", "bbox": [100, 111, 714, 102]},
+    {"label": "Leihgeber", "value": "Familie Käßmann", "bbox": [100, 297, 513, 30]},
+    {"label": "Anschrift", "value": "Lindenstraße 12", "bbox": [99, 379, 514, 25]},
+    {"label": "Ort", "value": "90402 Nürnberg", "bbox": [100, 461, 494, 28]},
+    {"label": "Telefon", "value": "0911 / 24 31 08", "bbox": [100, 543, 513, 25]},
+    {"label": "Leihnehmer", "value": "Stadtmuseum Fürth", "bbox": [782, 297, 553, 25]},
+    {"label": "Ausstellung", "value": "Zinn und Messing", "bbox": [781, 378, 533, 31]},
+    {"label": "Laufzeit", "value": "01.04. – 30.09.1989", "bbox": [782, 461, 592, 25]},
+    {"label": "Versicherung", "value": "Nagel an Nagel", "bbox": [782, 543, 494, 30]},
+    {"value": "Der Leihgeber überlässt dem Leihnehmer die in der beiliegenden Leihliste genannten Gegenstände für die Dauer der Ausstellung. Der Leihnehmer versichert die Gegenstände von Nagel zu Nagel zu den in der Liste genannten Werten und trägt die Kosten für Verpackung und Transport. Änderungen dieses Vertrages bedürfen der Schriftform.", "bbox": [99, 696, 954, 215]},
+    {"value": "Nürnberg, 12.03.1989 Unterschrift Leihgeber", "bbox": [100, 1061, 371, 143]},
+    {"value": "Fürth, 14.03.1989 Unterschrift Leihnehmer", "bbox": [782, 1061, 315, 138]}
+  ]
+}

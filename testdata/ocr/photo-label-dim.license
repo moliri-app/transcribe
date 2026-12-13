@@ -1,0 +1,5 @@
+photo-label-dim.jpg, photo-label-dim.gt.txt and photo-label-dim.layout.json are synthetic: the bilingual label photographed in dim light, turned by 270° clockwise, made by
+tools/make_synthetic.py of this repository with invented text in the Windows fonts Georgia and Arial.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

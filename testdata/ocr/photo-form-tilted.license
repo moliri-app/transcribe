@@ -1,0 +1,5 @@
+photo-form-tilted.jpg, photo-form-tilted.gt.txt and photo-form-tilted.layout.json are synthetic: the loan form photographed at an angle, tilted by 9° with strong perspective, made by
+tools/make_synthetic.py of this repository with invented text in the Windows fonts Arial and Courier New.
+They are covered by the Mozilla Public License 2.0 of this repository.
+
+SPDX-License-Identifier: MPL-2.0

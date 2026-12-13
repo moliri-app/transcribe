@@ -1,0 +1,31 @@
+cyrillic-borovykovsky.jpg and cyrillic-borovykovsky.gt.txt are NOT covered by the Mozilla Public
+License of this repository.
+
+Image: "20-40-ві роки в українській літературі", edited by Oleksandr Doroshkevych, Kyiv 1922, page 69
+(scan page 67): the editor's biographical note on Levko Borovykovsky and the start of a letter by
+Borovykovsky (1806–1889) translated from Russian. Public domain: published 1922 (before 1931, so
+public domain in the US), and the editor, the only author of new text on the page, died in 1946
+(more than 70 years ago; PD-old-70-1923 on Commons). Source:
+https://commons.wikimedia.org/wiki/File:20-40-%D0%B2%D1%96_%D1%80%D0%BE%D0%BA%D0%B8_%D0%B2_%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D1%96%D0%B9_%D0%BB%D1%96%D1%82%D0%B5%D1%80%D0%B0%D1%82%D1%83%D1%80%D1%96_(1922).djvu
+(page rendering page67-1920px). Cropped to x 40–1760, y 250–2250 of that rendering (the empty
+margin above the top rule and the empty lower part of the page) and kept at 1720×2000 px for the
+test set.
+
+Transcription: the validated ("Перевірені сторінки") transcription of that page on uk.wikisource by
+the Wikisource contributors (authors: see the page's history),
+https://uk.wikisource.org/wiki/%D0%A1%D1%82%D0%BE%D1%80%D1%96%D0%BD%D0%BA%D0%B0:20-40-%D0%B2%D1%96_%D1%80%D0%BE%D0%BA%D0%B8_%D0%B2_%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D1%96%D0%B9_%D0%BB%D1%96%D1%82%D0%B5%D1%80%D0%B0%D1%82%D1%83%D1%80%D1%96_(1922).djvu/67
+History: https://uk.wikisource.org/w/index.php?title=%D0%A1%D1%82%D0%BE%D1%80%D1%96%D0%BD%D0%BA%D0%B0:20-40-%D0%B2%D1%96_%D1%80%D0%BE%D0%BA%D0%B8_%D0%B2_%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D1%96%D0%B9_%D0%BB%D1%96%D1%82%D0%B5%D1%80%D0%B0%D1%82%D1%83%D1%80%D1%96_(1922).djvu/67&action=history
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: the wiki markup (page status, centring and size templates, bold, small caps, the author
+link, <ref>) was removed; line breaks and line-end hyphens as on the page; the 1922 orthography
+("Біографична", "Харьківського", "де-які", "Матеріяли", "діяльности") kept as printed. The footnote
+(in the wiki a <ref>) is placed where it is printed, below the text, with its mark "¹)" in the
+heading as well; the page number "— 69 —" (in the wiki's footer) was added. The second heading is
+set in small capitals on the page and is written in normal upper and lower case. Corrected against
+the image: "1830-го — закінчив" -> "1830-го—закінчив" (dash without spaces as printed). Left out: the
+decorative rule at the top and the row of ornamental dots between the two parts (no text).
+cyrillic-borovykovsky.gt.txt is shared under the same license.
+
+SPDX-License-Identifier: CC-BY-SA-4.0
