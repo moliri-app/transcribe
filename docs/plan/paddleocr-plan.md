@@ -1,6 +1,6 @@
 # Better OCR with PaddleOCR: Transcribe's engine and Moliri's OCR import
 
-Status: **planned 2026-12-12** · W0 (test set and benchmark) done 2026-12-13, baseline in §5; W1 (PP-OCRv6 small the default of `onnx`) done 2026-12-13, numbers in §5.4; W3 (photographed pages turned and flattened) done 2026-12-13, numbers in §5.5; W2 (PP-OCR on Moliri's server, Tesseract still its default) done 2026-12-13, numbers in §5.6; W6 measured; W4, W5 open. Two repositories: this one (`transcribe-go`,
+Status: **planned 2026-12-12** · W0 (test set and benchmark) done 2026-12-13, baseline in §5; W1 (PP-OCRv6 small the default of `onnx`) done 2026-12-13, numbers in §5.4; W3 (photographed pages turned and flattened) done 2026-12-13, numbers in §5.5; W2 (PP-OCR on Moliri's server, Tesseract still its default) done 2026-12-13, numbers in §5.6; W4's engine part (regions and tables) done 2026-12-14, numbers in §5.7, its import part open; W6 measured; W5 open. Two repositories: this one (`transcribe-go`,
 the engine package `ocr` and the desktop app) and Moliri (`server/transcribe` with the service
 `transcribed`, and the OCR import under `src/lib/components/ImExport/OcrImport/`).
 
@@ -329,7 +329,7 @@ and the §2.5 pages before W0 lands and redo their table on W0's set.
 - [x] **W1:** PP-OCRv6 in `onnx`. Download pins for v6 tiny, small and medium (official ONNX, Hugging Face); `ppocr_rec.go` handles v6's recognition export (CTC head; check whether the NRTR branch is in the ONNX file and ignore it) and its alphabet file (ß, umlauts, ſ); detection v6 against v5. Benchmark all three sizes against v5 mobile on W0's set, CPU and GPU, and ship the winner as the default model of `onnx` (engine version `onnx:ppocr-v6-<size>`), v5 still selectable by setting until v6 has run in the app; `ocrtest.Cases` gets bounds for the winner; README and `docs/ocr-api.md` name the model and its download size; `NOTICE`. New engine tag. About 1 day. Risk: v6's export and alphabet. **Landed 2026-12-13:** PP-OCRv6 small is the default (`onnx:ppocr-v6-small`, 31 MB), v6 tiny and medium and v5 mobile selectable in the settings (`ocrModel`); against v5 on W0's set handwriting 21 % instead of 30 %, photographed pages 42 % instead of 51 %, cards, labels and tables as before, Fraktur words 73 % instead of 87 %, three times faster on the CPU (§5.4). The export has only the CTC head; its alphabet (Latin, Chinese, Japanese, in `inference.yml`) is read for Latin requests in its Latin part, and a space goes in after punctuation where v6 leaves it out (§5.4.2). v6's detection is as good as v5's (§5.4.1). Bounds per model in `PPOCRCases` (`ocr/ppocr_test.go`); `cmd/ocrbench -engines onnx:<model>`. Engine tag v0.7.0.
 - [x] **W2:** PP-OCR on Moliri's server. `transcribed` registers the `onnx` engine next to Tesseract on the container's onnxruntime (`ort`, no cgo), models from `fetch-assets.sh` with checksums in `assets.sha256` (with W3's two correction models, `ocr.StraightenFiles`, and their NOTICE entry); Tesseract stays the default until the benchmark on the server's CPU (4 threads, lowest weight) shows `onnx` within its time budget, then `onnx` becomes the default for typed material; `transcribed ocr -engine onnx` for the CLI; the service's README („OCR test set“, measurements) and Moliri's settings and engine list show it. Moliri raises the engine in `server/transcribe/go.mod` and runs `go mod vendor`. 1–2 days. After W1. Risk: the server's CPU budget per page. **Landed 2026-12-13:** service 1.10.0 registers `onnx` (PP-OCRv6 small, 31 MB in the image, checksums in `assets.sha256`) next to Tesseract on sherpa-onnx's onnxruntime; `TRANSCRIBE_OCR_DEFAULT` (`tesseract` by default; `onnx` sends typed Latin script to PP-OCR, Fraktur models and other scripts to Tesseract), `/health` `ocr.engines` and `ocr.default`, `transcribed ocr -engine onnx`, `ocr-bench.sh` for the test set in the image; a PP-OCR job counts 2 GB in the memory check (1.6 GB peak in the service's process). Moliri's API passes the engines on (`server_ocr.engines`, `default`); the AI overview and the settings page (Text recognition) name them. Measured in the image under the stack's limits on an x86 laptop (§5.6): PP-OCR 4.3 s a page on the Latin pages (Tesseract 1.6–3.7 s), typed pages 3.9 s (at most 5.9 s), cards 0.1 % errors against 6.8 %, handwriting 21 % against 79 %, Fraktur 25 % against 4 %. Found on the way: `ort` handed the addresses of stack variables to onnxruntime as `uintptr` through a wrapper without `go:uintptrescapes`, so a model now and then loaded without inputs or crashed the process (one load in 25 in the container); fixed. Moliri moves to the engine tag after W3 (v0.8.0), with W3's two correction models in the image (`fetch-assets.sh`, `assets.sha256`, NOTICE). Open: the same run on the production host (arm64) decides whether `onnx` becomes the default (budget: a typed page in at most 10 s, not much more than three times Tesseract's time).
 - [x] **W3:** Photographed cards. Orientation classifier and UVDoc unwarping in front of detection in `ocr` (pinned downloads, desktop and server), each skipped on clean scans and below its threshold; boxes mapped back into the delivered image; `Page.Rotation` and `Page.Unwarped` in the result (schema, `docs/ocr-api.md`, Moliri's `ocrPlaces/format.js`). Benchmarked on W0's photographed material against „no correction“ (today) and on the flat scans to prove it does no harm; thresholds and numbers noted here. 1–2 days. **Landed 2026-12-13:** PP-LCNet_x1_0_doc_ori (6.8 MB) and UVDoc (32 MB), PaddlePaddle's ONNX exports pinned on Hugging Face, download with the PP-OCR models (`internal/setup`); `ocr.Straighten` (on by default, `cmd/ocrbench` settings `/plain`, `/turn`, `/unwarp`, `/always`). The page is turned when the classifier is at least 0.5 sure (right on 128 of 128 turned samples), on every page because it costs about 10 ms; it is flattened only when it lies on a background and UVDoc moves it by 6 % or more (flat scans 1–6 %, photographs 8–12 %), keeping the paper's proportions. The engine runs UVDoc up to its coarse grid (`ocr/ppocr_onnx.go` cuts the graph) and maps boxes back through it. Photographed pages 41.2 % → 20.5 % character errors, words found 67 % → 97 %, the flat scans read as before (§5.5); a tilted two-column form now reads across its columns (W4). `Page.Rotation` and `Page.Unwarped` in format 1, the schema and `docs/ocr-api.md`; Moliri's OCR import (`ocrPlaces/format.js`, `OcrImport/functions/engine.js`) turns the image and the boxes of a page read turned, so it is shown and segmented upright. The server gets the two files with W2. Needs a new engine tag (v0.8.0).
-- [ ] **W4:** Layout and tables in the import. Here: a layout model (PP-DocLayout regions and reading order, PP-StructureV3 table cells) after detection when the request asks for structure; `Page.Regions` and `Page.Tables` with `p` and `by` in the result (schema, docs). Moliri: `format.js` accepts them; `segment.js`, `tables.js`, `figures.js` and `detect.js` take a region or table only above the threshold per step from W0's benchmark and otherwise run today's heuristics; `how: 'model'` (and a `how` for tables, figures and objects where they lack one) shows who decided; the import asks the desktop app and the server for structure; vitest cases on W0's fixtures for both branches. Handbuch and Funktionskatalog in Moliri where the import's behaviour changes. Several days in both repositories; may land in two parts (engine first, import second).
+- [ ] **W4:** Layout and tables in the import. Here: a layout model (PP-DocLayout regions and reading order, PP-StructureV3 table cells) after detection when the request asks for structure; `Page.Regions` and `Page.Tables` with `p` and `by` in the result (schema, docs). Moliri: `format.js` accepts them; `segment.js`, `tables.js`, `figures.js` and `detect.js` take a region or table only above the threshold per step from W0's benchmark and otherwise run today's heuristics; `how: 'model'` (and a `how` for tables, figures and objects where they lack one) shows who decided; the import asks the desktop app and the server for structure; vitest cases on W0's fixtures for both branches. Handbuch and Funktionskatalog in Moliri where the import's behaviour changes. Several days in both repositories; may land in two parts (engine first, import second). **Engine part landed 2026-12-14:** `structure=1` (`Options.Structure`) makes `onnx` run PP-DocLayoutV4 (137 MB, regions of 25 classes in six kinds, reading order from its relations as PaddleX decodes it) and SLANet_plus (7.8 MB, table cells), fetched on first use; `Page.Regions` and `Page.Tables` (cells with `words` as `[line, word]`) with `p` and `by` in the result, schema and `docs/ocr-api.md`; the lines are made region by region in reading order, so two columns are read one after the other: label-bilingual, photo-label-dim, both photographed forms and the Gartenlaube page from 23–76 % character errors to 0–5.5 %, nothing more than a point worse; table cells F1 0 % → 84 % on the tables, 100 % on the photographed table; rows SLANet merges on unruled tables are split along the page's lines. Thresholds: regions hold their lines from 0.5; real tables from 0.95 (§5.7). `cmd/ocrbench` takes `/structure` and `/structure@<region>,<table>`. Engine tag after landing. Import part (Moliri) open.
 - [ ] **W5:** More scripts. The language → model table in `ocr` (§3.5): Japanese through v6's multilingual model, Cyrillic (`eslav`) and Greek through v5 language models, downloaded on first use; mixed-script requests read each line with the fitting model; `Info.Languages` and `Info.Download` list them; settings page and Moliri's language choice for `onnx` show them; benchmark on W0's Cyrillic, Greek and Japanese pages against Tesseract's `rus`, `ell`, `jpn`; `ocrtest.Cases` bounds. 1–2 days. After W1.
 - [x] **W6:** PaddleOCR-VL-1.8, measured only. **Landed:** [report](../paddleocr-vl-report.md), measured before W0 on the 15 pages of Moliri's §2.5 and this repository's three: on the GPU no errors on typed cards, 0.8 % on real Fraktur (Tesseract `frak2021` 1.6 %), 8.8 % on Latin handwriting (Qwen3-VL 4B through `api` 8.5 %), Kurrent unreadable; 2–15 s a page on the GPU (Qwen3-VL 19–92 s), 1½–4 min on the loaded CPU; runs on the app's own llama.cpp b12110 (CPU, CUDA, Vulkan); 1.38 GB download with Q8_0; page layout needs PP-DocLayoutV4 (W4's side), not measured; W1/W4 not landed yet. Decision: open. Run it (GGUF) through llama.cpp on W0's handwriting, Fraktur, typed and table pages, on CPU and GPU: character errors, words found, layout and table scores, seconds per page, peak memory, download size; compare with Qwen3-VL 4B through `api` and with W1/W4. A short report in `docs/` and a question to the owner: integrate locally (a new card, a new runtime, 1–2 weeks), keep the AI service for handwriting, or wait. 1–2 days.
 
@@ -653,6 +653,71 @@ PP-OCR 4.3 s in both, at most 12.5 and 9.1 s; on the twelve typed pages PP-OCR 3
 (Tesseract 2.4 s). PP-OCR runs in the service's process and peaked at 1.6 GB on three large pages;
 Tesseract runs as a program of its own. The production host has slower cores (arm64), so its run
 decides the default.
+
+### 5.7 Regions and tables (W4, engine part, 2026-12-14)
+
+PP-OCRv6 small on the CPU (4 threads) with the corrections of §5.5, without and with `structure`
+(PP-DocLayoutV4 and SLANet_plus, §3.7), the regions holding their lines from 0.5 (the model's own
+draw threshold), 0.7 and 0.9. Character errors / words found, mean per kind:
+
+| Kind (samples) | without | **structure, 0.5** | structure, 0.7 | structure, 0.9 |
+|---|--:|--:|--:|--:|
+| card (2) | 0.1 % / 98 % | 0.1 % / 98 % | 0.1 % / 98 % | 0.1 % / 98 % |
+| label (2) | 38.6 % / 94 % | **0.4 %** / 94 % | 0.4 % / 94 % | 38.6 % / 94 % |
+| form (1) | 23.6 % / 92 % | 23.6 % / 92 % | 23.6 % / 92 % | 23.6 % / 92 % |
+| table (3) | 7.2 % / 83 % | 7.3 % / 83 % | 7.3 % / 83 % | 7.3 % / 83 % |
+| photographed (6) | 20.5 % / 97 % | **0.3 %** / 97 % | 18.7 % / 97 % | 20.5 % / 97 % |
+| Fraktur (3) | 25.2 % / 73 % | **5.8 %** / 73 % | 5.8 % / 73 % | 5.6 % / 73 % |
+| typescript (2) | 1.3 % / 96 % | 1.3 % / 96 % | 2.0 % / 96 % | 2.8 % / 96 % |
+| handwriting (3) | 21.3 % / 43 % | 20.6 % / 43 % | 20.6 % / 43 % | 20.6 % / 43 % |
+| Kurrent (2) | 57.5 % / 3 % | 58.0 % / 3 % | 57.5 % / 3 % | 57.5 % / 3 % |
+| list (1) | 23.8 % / 55 % | 23.8 % / 55 % | 23.8 % / 55 % | 23.8 % / 55 % |
+
+Layout of the result (the engine's regions with structure, its paragraphs without): region IoU /
+reading order / table-cell F1, mean per kind:
+
+| Kind | without | **structure, 0.5** |
+|---|--:|--:|
+| card | 37 % / 100 % / – | 19 % / 100 % / – |
+| label | 60 % / 0 % / – | 4 % / 100 % / – |
+| form | 32 % / 100 % / – | 14 % / 99 % / – |
+| table | 38 % / 100 % / 0 % | 64 % / 100 % / **84 %** |
+| photo | 41 % / 82 % / 0 % | 38 % / 100 % / **100 %** |
+| fraktur | 12 % / 73 % / – | 57 % / 100 % / – |
+| typed | 16 % / 100 % / – | 39 % / 100 % / – |
+| list | 86 % / 100 % / 0 % | 79 % / 100 % / 0 % |
+
+- **Reading order**: with the regions every two-column page is read one column after the other:
+  label-bilingual and photo-label-dim 76 % → 0.0 % / 0.7 %, photo-form-upside-down and
+  photo-form-tilted 23 % → 0.4 % / 0.3 %, fraktur-gartenlaube 64 % → 5.5 %. Nothing reads worse
+  than without by more than a point (Kurrent and the Victoria tables +0.4–1.1 points, a line placed
+  differently). Above 0.5 these gains go: at 0.7 the
+  two photographed forms and the dim label are read across again, at 0.9 the labels too, and the
+  memo loses order (1.8 % → 4.7 %). **Regions hold their lines from 0.5** (`regionThreshold`).
+- **Form**: form-loan stays at 23.6 %: the model takes its two side-by-side `Label: value` columns
+  for one table and reads it row by row, as without structure; the ground truth lists the left
+  column first. Its cells pair each label with its value (`Leihgeber:` | `Familie Käßmann`).
+- **Tables**: without structure no engine's result gives a table (§5.3). With it, table-ruled,
+  table-unruled and the photographed table come out exactly (100 % of the cells), the two Victoria
+  tables of 1856 at 53 % (SLANet sees a fifth column in the first and puts the header row and
+  January together in the second); the list of contents is not taken for a table (0 %). SLANet
+  takes the rows of an unruled table for one row (all months in one cell, 6 % of the cells); the
+  engine splits a row whose cells hold several of the page's lines in at least two cells (and in at
+  least half of those with words) into a row per line, which brought the Victoria tables from 6 % to
+  53 %.
+- **Which tables are tables**: every table of the ground truth came as a table region of 0.978–0.994.
+  Blocks of `Label: value` came as tables too, of 0.51–0.88: both cards and both photographed cards
+  (label | value, 8–14 rows), the forms (4×4, and 4×2 on the photographs). The engine reads their
+  cells as well (`tableThreshold` 0.5): they pair labels and values. **A reader that wants real
+  tables takes table regions from 0.95 on** — the threshold for the import's table step.
+- **Region IoU** falls on cards, labels and forms because the model marks finer regions than the
+  ground truth (a region per entry or line where the ground truth has one text block) and nests text
+  regions in tables; it rises on tables, Fraktur and the memo, where the ground truth's blocks are the
+  model's.
+- **Time**: the two models cost about 3 s a page more on the CPU (0.6–6 s on six pages, the machine
+  shared with other runs; layout at 800×800 once a page, SLANet once per table). The graphics card was
+  busy with another card's run and was not measured.
+- Orientation is unchanged (100 %): the layout model reads the page after §5.5's corrections.
 
 ---
 

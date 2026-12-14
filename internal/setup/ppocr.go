@@ -55,6 +55,12 @@ var ppocrFiles = map[string]tessModel{
 	// Face, measured on the OCR test set (docs/plan/paddleocr-plan.md §5.5)
 	ocr.DocOrientationFile: {"https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori_onnx/resolve/7330ab7039123e46af2dc03154b9969aa412c61d/inference.onnx", "af9a0a4f317ff0709ce752067807f819cb15d883f8ecad89f28df1c6ee2d9c92"},
 	ocr.UVDocFile:          {"https://huggingface.co/PaddlePaddle/UVDoc_onnx/resolve/3bcf535371727d11e783101f79a504c68848aae3/inference.onnx", "54cab30dc2cf347b4f3d6971c833b1c3d84f5ef17280f1f6d15796bff20e63d6"},
+
+	// the page's regions and tables (ocr.StructureFiles), fetched the first time a reading asks for
+	// structure; PaddlePaddle's ONNX exports on Hugging Face, measured on the OCR test set
+	// (docs/plan/paddleocr-plan.md §5.6)
+	ocr.DocLayoutFile: {"https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_onnx/resolve/70eac53301e3c064b848e7c9ec89b30a6f8d65ff/inference.onnx", "88729081d05408c7435a0c8766dc62f03d655767cca220bae00742e7a0cdf49a"},
+	ocr.TableFile:     {"https://huggingface.co/PaddlePaddle/SLANet_plus_onnx/resolve/7dbe640e127602bf506815e822c09758de73c482/inference.onnx", "7790c0c13ce064782c9d22ebeb16b4da8216f83d3ba576da962c106ef58386da"},
 }
 
 // PPOCRModel is the model chosen in the settings (prefs.OCRModel), the default unless one is.

@@ -171,7 +171,7 @@ func (s *Server) ocrRead(w http.ResponseWriter, r *http.Request) {
 		body, field = f, r.FormValue
 		image = strings.TrimSpace(hdr.Filename + ", " + hdr.Header.Get("Content-Type"))
 	}
-	asked := ocr.Options{Languages: field("languages"), Layout: field("layout")}
+	asked := ocr.Options{Languages: field("languages"), Layout: field("layout"), Structure: yes(field("structure"))}
 	engine, o, err := s.cfg.OCR.Prepare(field("engine"), asked)
 	if err != nil {
 		s.Live.Logged(live.KindOCR, clientName(r), field("engine"), ocrRequest(image, 0, asked), err)
@@ -242,7 +242,19 @@ func ocrRequest(image string, size int64, o ocr.Options) string {
 	}
 	b.WriteString("\nSprachen: " + cmp.Or(o.Languages, "Standard"))
 	b.WriteString("\nLayout: " + cmp.Or(o.Layout, "Standard"))
+	if o.Structure {
+		b.WriteString("\nStruktur: Regionen und Tabellen")
+	}
 	return b.String()
+}
+
+// yes reads a yes/no field of a request: 1, true, yes or on.
+func yes(v string) bool {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "1", "true", "yes", "on":
+		return true
+	}
+	return false
 }
 
 func ocrFacts(res *ocr.Result) []live.Fact {
@@ -260,6 +272,15 @@ func ocrFacts(res *ocr.Result) []live.Fact {
 	}
 	if res.Language != "" {
 		facts = append(facts, live.NewFact("models", "Modelle", msg.New("", "{models}", "models", res.Language)))
+	}
+	regions, tables := 0, 0
+	for _, p := range res.Pages {
+		regions += len(p.Regions)
+		tables += len(p.Tables)
+	}
+	if regions > 0 {
+		facts = append(facts, live.NewFact("structure", "Struktur",
+			msg.New("", "{regions} Regionen, {tables} Tabellen", "regions", regions, "tables", tables)))
 	}
 	return facts
 }

@@ -58,6 +58,7 @@ Content-Type: image/jpeg
 | `engine` | the default | an `id` of `/api/ocr/engines`: `tesseract`, `onnx` (PP-OCR), on Windows also `os`, and `api` (an AI service). Without one: the engine chosen in the settings („Für Moliri und andere Programme“) when it is usable, else the first usable one other than `api` |
 | `languages` | `deu` | models joined by `+`, as `/api/ocr/engines` names them; case does not matter. `onnx` reads every Latin-script language with one model (`latin`) and takes Tesseract's names of them too (`deu`, `eng+fra`, …) |
 | `layout` | `auto` | `auto` (pages, columns), `lines` (forms, index cards), `block` (a label), `sparse` (writing on objects) |
+| `structure` | `0` | `1` (or `true`): also find the page's regions and tables (`regions`, `tables` in the result), from an engine that can (`structure: true` in `/api/ocr/engines`, today `onnx`); the others read without and leave them out |
 
 Every engine takes the same `languages` and `layout`; one that has fewer reads with what it has and
 says so in the result (`language`, `layout`): the Windows engine reads `deu+frak2021` as `deu`.
@@ -108,6 +109,33 @@ served at `/api/ocr/schema`. Readers refuse a `format` they do not know.
 - An engine without word boxes leaves `bbox` out of the words, or gives no `words`; a line's
   confidence may then stand on the line (`p`). An engine that locates nothing leaves out the line's
   `bbox` too.
+- `regions` and `tables` (left out unless the request asked for `structure` and the engine found
+  some) are the page's structure:
+
+```json
+"regions": [ { "kind": "title", "label": "paragraph_title", "bbox": [84, 69, 695, 51], "order": 1,
+               "lines": [0], "p": 0.58, "by": "model:pp-doclayoutv4" },
+             { "kind": "table", "label": "table", "bbox": [84, 167, 1531, 907], "order": 2,
+               "lines": [1, 2], "p": 0.99, "by": "model:pp-doclayoutv4" } ],
+"tables": [ { "bbox": [84, 167, 1531, 907], "region": 1, "rows": 9, "cols": 5, "p": 0.996,
+              "by": "model:slanet-plus",
+              "cells": [ { "row": 0, "col": 0, "bbox": [86, 170, 92, 60], "text": "Nr.",
+                           "words": [[1, 0]], "p": 0.999 }, … ] } ]
+```
+
+  - a region's `kind` is `text`, `title`, `table`, `figure`, `header` or `footer`, its `label` the
+    model's own finer class (`paragraph_title`, `footnote`, `image`, `number` …); `order` is its
+    place in reading order from 1, left out for figures, running heads, page numbers and footers;
+    `lines` are the indices of the page's lines in it; `p` the model's confidence, `by` the model
+    that decided. Regions come in reading order; the page's `lines` follow it (below).
+  - a table names its region (`region`, an index into `regions`), its grid (`rows`, `cols`, and
+    `header_rows` when the model sees column names at the top), and its cells from row 0 and column
+    0 at the top left; a cell spanning several rows or columns comes once, with `rowspan` and
+    `colspan`. A cell's `text` is that of the words whose middle lies in it, `words` are those
+    words as `[line, word]` indices into the page. `p` of the table is the model's confidence in
+    its structure, `p` of a cell in that cell.
+  - Readers decide themselves from which `p` on they trust a region or table (Moliri's import takes
+    them above its own thresholds and keeps its heuristics below them).
 
 ## Engines
 
@@ -120,7 +148,7 @@ GET /api/ocr/engines
                  "layouts": ["auto", "lines", "block", "sparse"], "boxes": "words", "gpu": false },
                { "id": "onnx", "name": "PP-OCRv6 small",
                  "ready": true, "usable": true, "languages": ["latin"],
-                 "layouts": ["auto"], "boxes": "words", "gpu": true } ] }
+                 "layouts": ["auto"], "boxes": "words", "gpu": true, "structure": true } ] }
 ```
 
 - `default`: the engine a request without `engine` reads with; the list names it first, then the
@@ -128,6 +156,7 @@ GET /api/ocr/engines
 - `ready`: reads now; `usable`: reads, perhaps after downloading what it lacks. A connection test
   shows an engine that is usable.
 - `languages` are installed, `download` are fetched on first use.
+- `structure`: the engine finds regions and tables when a request asks for `structure`.
 - `boxes`: what the engine locates, `words`, `lines` or `none`.
 - `accel` is the app's GPU choice (settings); `gpu` says whether an engine runs on the graphics card
   with it. Tesseract never does; `onnx` does when the app uses the GPU for speech recognition.
@@ -252,6 +281,29 @@ On the six photographed pages of the OCR test set this halves the character erro
 and finds nearly every word (67 % → 97 %); flat scans read as before (measurements in
 [the plan](plan/paddleocr-plan.md) §5.5). Moliri's server gets both models with the reading models
 (W2 there); without them the engine reads every page as delivered.
+
+When a request asks for `structure`, PP-OCR finds the page's regions and tables after detection,
+with two more of PaddlePaddle's ONNX exports from Hugging Face, downloaded the first time a request
+asks for it and pinned the same way (145 MB together):
+
+- **Layout** (PP-DocLayoutV4, 137 MB, the layout model of PaddleOCR-VL-1.8) reads the page at
+  800×800 pixels and gives regions of 25 classes with their confidence, and their reading order from
+  its pairwise relations (decoded as PaddleX does). Regions from 0.5 on are in the result; overlapping
+  ones of one class are reduced to the surer one. The detected pieces of text are then joined into
+  lines region by region, in the regions' reading order: two columns or two side-by-side `Label:
+  value` blocks are read one after the other instead of across. A piece belongs to the region that
+  holds most of it, to a table when one holds more than half of it; pieces in no region of 0.5 or
+  more, or in a figure, are joined as without structure and placed before the first region that
+  starts below them. Running heads come first, footers and page numbers last.
+- **Tables** (SLANet_plus, 7.8 MB, the light table model of PaddleOCR's PP-Structure) read each table
+  region of 0.5 or more as HTML tokens with a box per cell; the grid comes from the tokens, a cell's
+  text from the words whose middle lies in it.
+
+It costs about three seconds a page more on the CPU (1–6 s on the test set's pages). On the OCR
+test set every table of the ground truth came as a table region of 0.978 or more, while blocks of
+`Label: value` on cards and forms came as tables of 0.51–0.88 (their cells then pair each label
+with its value): a reader that wants real tables only takes table regions from 0.95 on.
+Measurements: [the plan](plan/paddleocr-plan.md) §5.7.
 
 ## Images in the library
 

@@ -5586,3 +5586,25 @@ msgstr "La primera vez, Transcribe descarga el modelo de PP-OCR; tarda un moment
 #: src/routes/settings/+page.svelte
 msgid "PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5 reads Fraktur a little better. A model is downloaded the first time it reads."
 msgstr "PP-OCRv6 lee la escritura a mano y las páginas fotografiadas mejor que PP-OCRv5 y es más rápido en el procesador; PP-OCRv5 lee la letra gótica (Fraktur) algo mejor. Un modelo se descarga la primera vez que lee."
+
+#: src/lib/live/stand.svelte.js
+msgid "Structure"
+msgstr "Estructura"
+
+#: src/lib/live/stand.svelte.js
+msgid "# region"
+msgid_plural "# regions"
+msgstr[0] "# región"
+msgstr[1] "# regiones"
+msgstr[2] "# regiones"
+
+#: src/lib/live/stand.svelte.js
+msgid "# table"
+msgid_plural "# tables"
+msgstr[0] "# tabla"
+msgstr[1] "# tablas"
+msgstr[2] "# tablas"
+
+#: src/lib/live/stand.svelte.js
+msgid "Structure: regions and tables"
+msgstr "Estructura: regiones y tablas"

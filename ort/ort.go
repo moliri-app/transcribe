@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 // Package ort binds the few calls of the ONNX Runtime C API (onnxruntime_c_api.h) that run a model
-// with float or int64 inputs and a float output, at runtime via purego (no cgo). The library is the
+// with float or int64 inputs and float or integer outputs, at runtime via purego (no cgo). The library is the
 // onnxruntime of the speech recognition runtime (sherpa-onnx ships it next to its own library), so
 // both share one runtime in the process, on the CPU or, in the CUDA build, on the graphics card.
 package ort
@@ -41,6 +41,7 @@ const (
 	fnSessionGetOutputName           = 37
 	fnCreateTensorWithDataAsOrtValue = 49
 	fnGetTensorMutableData           = 51
+	fnGetTensorElementType           = 60
 	fnGetDimensionsCount             = 61
 	fnGetDimensions                  = 62
 	fnGetTensorTypeAndShape          = 65
@@ -65,6 +66,7 @@ const (
 	arenaAllocator    = 1  // OrtArenaAllocator
 	memTypeDefault    = 0  // OrtMemTypeDefault
 	elementTypeFloat  = 1  // ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT
+	elementTypeInt32  = 6  // ONNX_TENSOR_ELEMENT_DATA_TYPE_INT32
 	elementTypeInt64  = 7  // ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64
 	runtimeLogID      = "transcribe-ocr\x00"
 	cudaDefaultDevice = "0"
@@ -296,7 +298,11 @@ func (s *Session) names(countFn, nameFn int) ([]string, error) {
 // Run runs the model on one float tensor of the given shape and returns its first output and the
 // output's shape.
 func (s *Session) Run(input []float32, shape []int64) ([]float32, []int64, error) {
-	return s.run([]Input{{Float: input, Shape: shape}}, [][]byte{s.in}, s.out)
+	out, err := s.run([]Input{{Float: input, Shape: shape}}, [][]byte{s.in}, [][]byte{s.out})
+	if err != nil {
+		return nil, nil, err
+	}
+	return out[0].floats()
 }
 
 // Input is one tensor of a run: float or int64 values (one of the two) in the given shape.
@@ -307,32 +313,61 @@ type Input struct {
 	Shape []int64
 }
 
+// Output is one tensor a run gave: float values, or the values of an integer tensor (int32 or
+// int64) as int64.
+type Output struct {
+	Float []float32
+	Int64 []int64
+	Shape []int64
+}
+
+func (o Output) floats() ([]float32, []int64, error) {
+	if o.Float == nil && o.Int64 != nil {
+		return nil, nil, errors.New("onnxruntime: the output is not a float tensor")
+	}
+	return o.Float, o.Shape, nil
+}
+
 // RunNamed runs the model on the named inputs and returns the named float output and its shape.
 func (s *Session) RunNamed(inputs []Input, output string) ([]float32, []int64, error) {
+	out, err := s.RunAll(inputs, []string{output})
+	if err != nil {
+		return nil, nil, err
+	}
+	return out[0].floats()
+}
+
+// RunAll runs the model on the named inputs and returns the named outputs, in that order.
+func (s *Session) RunAll(inputs []Input, outputs []string) ([]Output, error) {
 	names := make([][]byte, len(inputs))
 	for i, in := range inputs {
 		names[i] = append([]byte(in.Name), 0)
 	}
-	return s.run(inputs, names, append([]byte(output), 0))
+	outNames := make([][]byte, len(outputs))
+	for i, o := range outputs {
+		outNames[i] = append([]byte(o), 0)
+	}
+	return s.run(inputs, names, outNames)
 }
 
-func (s *Session) run(inputs []Input, inNames [][]byte, outName []byte) ([]float32, []int64, error) {
-	if len(inputs) == 0 {
-		return nil, nil, errors.New("onnxruntime: no input")
+func (s *Session) run(inputs []Input, inNames, outNames [][]byte) ([]Output, error) {
+	if len(inputs) == 0 || len(outNames) == 0 {
+		return nil, errors.New("onnxruntime: no input or no output")
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.h == 0 {
-		return nil, nil, errors.New("onnxruntime: session closed")
+		return nil, errors.New("onnxruntime: session closed")
 	}
 	rt := s.rt
 	var pin runtime.Pinner
 	defer pin.Unpin()
 
-	names := make([]uintptr, len(inputs)+1)
-	values := make([]uintptr, len(inputs)+1)
+	k := len(inputs)
+	names := make([]uintptr, k+len(outNames))
+	values := make([]uintptr, k+len(outNames))
 	defer func() {
-		for _, v := range values[:len(inputs)] {
+		for _, v := range values {
 			if v != 0 {
 				purego.SyscallN(rt.fn(fnReleaseValue), v)
 			}
@@ -358,57 +393,89 @@ func (s *Session) run(inputs []Input, inNames [][]byte, outName []byte) ([]float
 			}
 		}
 		if n != int64(count) || n == 0 {
-			return nil, nil, fmt.Errorf("onnxruntime: %d values for shape %v", count, in.Shape)
+			return nil, fmt.Errorf("onnxruntime: %d values for shape %v", count, in.Shape)
 		}
 		pin.Pin(data)
 		pin.Pin(&in.Shape[0])
 		pin.Pin(&inNames[i][0])
 		if err := rt.call(fnCreateTensorWithDataAsOrtValue, rt.mem, uintptr(data), uintptr(size),
 			uintptr(unsafe.Pointer(&in.Shape[0])), uintptr(len(in.Shape)), elem, uintptr(unsafe.Pointer(&values[i]))); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 		names[i] = uintptr(unsafe.Pointer(&inNames[i][0]))
 	}
-	pin.Pin(&outName[0])
-	names[len(inputs)] = uintptr(unsafe.Pointer(&outName[0]))
+	for i, o := range outNames {
+		pin.Pin(&o[0])
+		names[k+i] = uintptr(unsafe.Pointer(&o[0]))
+	}
 	pin.Pin(&names[0])
 	pin.Pin(&values[0])
-	k := uintptr(len(inputs))
-	if err := rt.call(fnRun, s.h, 0, uintptr(unsafe.Pointer(&names[0])), uintptr(unsafe.Pointer(&values[0])), k,
-		uintptr(unsafe.Pointer(&names[k])), 1, uintptr(unsafe.Pointer(&values[k]))); err != nil {
-		return nil, nil, err
+	if err := rt.call(fnRun, s.h, 0, uintptr(unsafe.Pointer(&names[0])), uintptr(unsafe.Pointer(&values[0])), uintptr(k),
+		uintptr(unsafe.Pointer(&names[k])), uintptr(len(outNames)), uintptr(unsafe.Pointer(&values[k]))); err != nil {
+		return nil, err
 	}
-	out := values[k]
-	defer purego.SyscallN(rt.fn(fnReleaseValue), out)
+	out := make([]Output, len(outNames))
+	for i := range outNames {
+		o, err := rt.tensor(values[k+i], &pin)
+		if err != nil {
+			return nil, err
+		}
+		out[i] = o
+	}
+	return out, nil
+}
 
+// tensor copies the values and shape of an output tensor.
+func (rt *Runtime) tensor(v uintptr, pin *runtime.Pinner) (Output, error) {
 	var info, dims uintptr
-	if err := rt.call(fnGetTensorTypeAndShape, out, uintptr(unsafe.Pointer(&info))); err != nil {
-		return nil, nil, err
+	var elem uint32
+	if err := rt.call(fnGetTensorTypeAndShape, v, uintptr(unsafe.Pointer(&info))); err != nil {
+		return Output{}, err
 	}
 	defer purego.SyscallN(rt.fn(fnReleaseTensorTypeAndShapeInfo), info)
-	if err := rt.call(fnGetDimensionsCount, info, uintptr(unsafe.Pointer(&dims))); err != nil {
-		return nil, nil, err
+	if err := rt.call(fnGetTensorElementType, info, uintptr(unsafe.Pointer(&elem))); err != nil {
+		return Output{}, err
 	}
-	outShape := make([]int64, dims)
+	if err := rt.call(fnGetDimensionsCount, info, uintptr(unsafe.Pointer(&dims))); err != nil {
+		return Output{}, err
+	}
+	o := Output{Shape: make([]int64, dims)}
 	if dims > 0 {
-		pin.Pin(&outShape[0])
-		if err := rt.call(fnGetDimensions, info, uintptr(unsafe.Pointer(&outShape[0])), dims); err != nil {
-			return nil, nil, err
+		pin.Pin(&o.Shape[0])
+		if err := rt.call(fnGetDimensions, info, uintptr(unsafe.Pointer(&o.Shape[0])), dims); err != nil {
+			return Output{}, err
 		}
 	}
 	m := int64(1)
-	for _, d := range outShape {
+	for _, d := range o.Shape {
 		m *= d
 	}
 	var data uintptr
-	if err := rt.call(fnGetTensorMutableData, out, uintptr(unsafe.Pointer(&data))); err != nil {
-		return nil, nil, err
+	if err := rt.call(fnGetTensorMutableData, v, uintptr(unsafe.Pointer(&data))); err != nil {
+		return Output{}, err
 	}
-	res := make([]float32, m)
-	if m > 0 {
-		copy(res, unsafe.Slice((*float32)(unsafe.Pointer(data)), m))
+	switch elem {
+	case elementTypeFloat:
+		o.Float = make([]float32, m)
+		if m > 0 {
+			copy(o.Float, unsafe.Slice((*float32)(unsafe.Pointer(data)), m))
+		}
+	case elementTypeInt64:
+		o.Int64 = make([]int64, m)
+		if m > 0 {
+			copy(o.Int64, unsafe.Slice((*int64)(unsafe.Pointer(data)), m))
+		}
+	case elementTypeInt32:
+		o.Int64 = make([]int64, m)
+		if m > 0 {
+			for i, x := range unsafe.Slice((*int32)(unsafe.Pointer(data)), m) {
+				o.Int64[i] = int64(x)
+			}
+		}
+	default:
+		return Output{}, fmt.Errorf("onnxruntime: output of element type %d", elem)
 	}
-	return res, outShape, nil
+	return o, nil
 }
 
 // Close frees the session.

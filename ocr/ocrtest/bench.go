@@ -279,7 +279,7 @@ func Markdown(rows []Row) string {
 		b.WriteString("\n")
 	}
 
-	b.WriteString("\nLayout from the engine's lines (paragraphs as regions): orientation right / region IoU / reading order, mean per kind:\n\n")
+	b.WriteString("\nLayout from the engine's result (its regions, else paragraphs as regions): orientation right / region IoU / reading order / table cells, mean per kind:\n\n")
 	head("Kind", true)
 	for _, k := range kinds {
 		var names []string
@@ -299,15 +299,15 @@ func Markdown(rows []Row) string {
 		}
 		fmt.Fprintf(&b, "| %s | %d |", k, len(names))
 		for _, set := range settings {
-			var o, reg, ord []float64
+			var o, reg, ord, cells []float64
 			for _, s := range names {
 				l := at[[2]string{s, set}].Layout
 				if l == nil {
 					continue
 				}
-				o, reg, ord = add(o, l.Orientation), add(reg, l.Regions), add(ord, l.ReadingOrder)
+				o, reg, ord, cells = add(o, l.Orientation), add(reg, l.Regions), add(ord, l.ReadingOrder), add(cells, l.TableCells)
 			}
-			fmt.Fprintf(&b, " %s / %s / %s |", pct(o), pct(reg), pct(ord))
+			fmt.Fprintf(&b, " %s / %s / %s / %s |", pct(o), pct(reg), pct(ord), pct(cells))
 		}
 		b.WriteString("\n")
 	}
@@ -328,6 +328,24 @@ func Markdown(rows []Row) string {
 			}
 		}
 		b.WriteString("\n")
+	}
+	b.WriteString("\nEvery sample with a layout: region IoU / reading order / table cells:\n\n")
+	head("Sample", false)
+	for _, s := range samples {
+		var cells []string
+		any := false
+		for _, set := range settings {
+			l := at[[2]string{s, set}].Layout
+			if l == nil {
+				cells = append(cells, " |")
+				continue
+			}
+			any = true
+			cells = append(cells, fmt.Sprintf(" %s / %s / %s |", pct(add(nil, l.Regions)), pct(add(nil, l.ReadingOrder)), pct(add(nil, l.TableCells))))
+		}
+		if any {
+			fmt.Fprintf(&b, "| %s (%s) |%s\n", s, kindOf[s], strings.Join(cells, ""))
+		}
 	}
 	var errs []string
 	for _, r := range rows {

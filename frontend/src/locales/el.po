@@ -5563,3 +5563,23 @@ msgstr "Την πρώτη φορά το Transcribe κατεβάζει το μο�
 #: src/routes/settings/+page.svelte
 msgid "PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5 reads Fraktur a little better. A model is downloaded the first time it reads."
 msgstr "Το PP-OCRv6 διαβάζει χειρόγραφα και φωτογραφημένες σελίδες καλύτερα από το PP-OCRv5 και είναι ταχύτερο στον επεξεργαστή· το PP-OCRv5 διαβάζει λίγο καλύτερα τη γραφή Fraktur. Ένα μοντέλο κατεβαίνει την πρώτη φορά που διαβάζει."
+
+#: src/lib/live/stand.svelte.js
+msgid "Structure"
+msgstr "Δομή"
+
+#: src/lib/live/stand.svelte.js
+msgid "# region"
+msgid_plural "# regions"
+msgstr[0] "# περιοχή"
+msgstr[1] "# περιοχές"
+
+#: src/lib/live/stand.svelte.js
+msgid "# table"
+msgid_plural "# tables"
+msgstr[0] "# πίνακας"
+msgstr[1] "# πίνακες"
+
+#: src/lib/live/stand.svelte.js
+msgid "Structure: regions and tables"
+msgstr "Δομή: περιοχές και πίνακες"

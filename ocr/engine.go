@@ -15,6 +15,9 @@ import (
 type Options struct {
 	Languages string `json:"languages"` // models joined by "+", e.g. "deu+eng", "deu+frak2021"
 	Layout    string `json:"layout"`    // auto, lines, block or sparse
+	// Structure asks for the page's regions and tables (Page.Regions, Page.Tables) from an engine
+	// that can find them (Info.Structure); the others read without.
+	Structure bool `json:"structure,omitempty"`
 }
 
 // Info describes an engine for the connection test in Moliri and the app's own pages.
@@ -29,7 +32,10 @@ type Info struct {
 	Layouts   []string `json:"layouts"`
 	Boxes     string   `json:"boxes"` // what it locates: "words", "lines" or "none"
 	GPU       bool     `json:"gpu"`   // runs on the graphics card (the app's GPU choice)
-	Error     string   `json:"error,omitempty"`
+	// Structure: the engine finds the page's regions and tables when a reading asks for them
+	// (Options.Structure).
+	Structure bool   `json:"structure,omitempty"`
+	Error     string `json:"error,omitempty"`
 }
 
 // Engine is one way of reading images.

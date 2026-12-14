@@ -58,5 +58,24 @@ func (n *Nets) Open(ctx context.Context, path string, threads int) (ocr.Net, err
 	n.mu.Lock()
 	n.opened, n.gpu = true, s.GPU
 	n.mu.Unlock()
-	return s, nil
+	return net{s}, nil
+}
+
+// net is a session as ocr.Net and ocr.MultiNet.
+type net struct{ *Session }
+
+func (n net) RunAll(inputs []ocr.Tensor, outputs []string) ([]ocr.Tensor, error) {
+	in := make([]Input, len(inputs))
+	for i, t := range inputs {
+		in[i] = Input{Name: t.Name, Float: t.Float, Int64: t.Int64, Shape: t.Shape}
+	}
+	out, err := n.Session.RunAll(in, outputs)
+	if err != nil {
+		return nil, err
+	}
+	res := make([]ocr.Tensor, len(out))
+	for i, o := range out {
+		res[i] = ocr.Tensor{Name: outputs[i], Float: o.Float, Int64: o.Int64, Shape: o.Shape}
+	}
+	return res, nil
 }

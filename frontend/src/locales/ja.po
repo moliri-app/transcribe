@@ -5540,3 +5540,21 @@ msgstr "初回は Transcribe が PP-OCR のモデルをダウンロードする�
 #: src/routes/settings/+page.svelte
 msgid "PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5 reads Fraktur a little better. A model is downloaded the first time it reads."
 msgstr "PP-OCRv6 は手書きや撮影したページを PP-OCRv5 より正確に読み、プロセッサーでも高速です。フラクトゥールは PP-OCRv5 のほうがやや正確です。モデルは初めて読むときにダウンロードされます。"
+
+#: src/lib/live/stand.svelte.js
+msgid "Structure"
+msgstr "構造"
+
+#: src/lib/live/stand.svelte.js
+msgid "# region"
+msgid_plural "# regions"
+msgstr[0] "# 領域"
+
+#: src/lib/live/stand.svelte.js
+msgid "# table"
+msgid_plural "# tables"
+msgstr[0] "# 表"
+
+#: src/lib/live/stand.svelte.js
+msgid "Structure: regions and tables"
+msgstr "構造: 領域と表"
