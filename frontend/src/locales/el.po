@@ -2492,9 +2492,8 @@ msgstr "Λατινική γραφή (Γερμανικά, Αγγλικά, …)"
 msgid "Reads print and typewriting, with its own models for Fraktur."
 msgstr "Διαβάζει έντυπα και δακτυλογραφημένα κείμενα, με δικά του μοντέλα για Fraktur."
 
-#: src/routes/settings/+page.svelte
-msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better."
-msgstr "Διαβάζει με μεγάλη ακρίβεια έντυπη λατινική γραφή, ακόμη και καρτέλες ευρετηρίου και λίστες, και γνωρίζει τη θέση κάθε λέξης· γρήγορο στην κάρτα γραφικών. Για Fraktur, το Tesseract είναι καλύτερο."
+#~ msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better."
+#~ msgstr "Διαβάζει με μεγάλη ακρίβεια έντυπη λατινική γραφή, ακόμη και καρτέλες ευρετηρίου και λίστες, και γνωρίζει τη θέση κάθε λέξης· γρήγορο στην κάρτα γραφικών. Για Fraktur, το Tesseract είναι καλύτερο."
 
 #: src/routes/settings/+page.svelte
 msgid "The text recognition built into Windows: available at once and very fast, with the position of each word, but without Fraktur or handwriting. Its languages come from Windows; you add more under Settings › Time & language › Language."
@@ -5583,3 +5582,36 @@ msgstr[1] "# πίνακες"
 #: src/lib/live/stand.svelte.js
 msgid "Structure: regions and tables"
 msgstr "Δομή: περιοχές και πίνακες"
+
+#: src/routes/settings/+page.svelte
+msgid "Cyrillic script (Russian, Ukrainian, Serbian, …)"
+msgstr "Κυριλλική γραφή (ρωσικά, ουκρανικά, σερβικά, …)"
+
+#: src/routes/settings/+page.svelte
+msgid "Greek script"
+msgstr "Ελληνική γραφή"
+
+#: src/routes/settings/+page.svelte
+msgid "Japanese, also written vertically"
+msgstr "Ιαπωνικά, και σε κάθετη γραφή"
+
+
+#: src/lib/Leseoptionen.svelte
+msgid "Russian"
+msgstr "Ρωσικά"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Ukrainian"
+msgstr "Ουκρανικά"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Greek"
+msgstr "Ελληνικά"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Japanese"
+msgstr "Ιαπωνικά"
+
+#: src/routes/settings/+page.svelte
+msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. Also reads Cyrillic, Greek and Japanese, Japanese far better than Tesseract; for Fraktur, Cyrillic and Greek with old accents, Tesseract is better."
+msgstr "Διαβάζει πολύ ακριβώς τυπωμένη λατινική γραφή, και καρτέλες και λίστες, και ξέρει πού βρίσκεται κάθε λέξη· γρήγορο στην κάρτα γραφικών. Διαβάζει επίσης κυριλλικά, ελληνικά και ιαπωνικά, τα ιαπωνικά πολύ καλύτερα από το Tesseract· για Fraktur, κυριλλικά και ελληνικά με πολυτονικό, το Tesseract είναι καλύτερο."

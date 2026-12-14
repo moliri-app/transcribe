@@ -56,7 +56,7 @@ Content-Type: image/jpeg
 | --- | --- | --- |
 | `image` | – | the image (JPEG, PNG, TIFF, WebP, BMP, GIF), at most 64 MB |
 | `engine` | the default | an `id` of `/api/ocr/engines`: `tesseract`, `onnx` (PP-OCR), on Windows also `os`, and `api` (an AI service). Without one: the engine chosen in the settings („Für Moliri und andere Programme“) when it is usable, else the first usable one other than `api` |
-| `languages` | `deu` | models joined by `+`, as `/api/ocr/engines` names them; case does not matter. `onnx` reads every Latin-script language with one model (`latin`) and takes Tesseract's names of them too (`deu`, `eng+fra`, …) |
+| `languages` | `deu` | models joined by `+`, as `/api/ocr/engines` names them; case does not matter. `onnx` names scripts (`latin`, `cyrillic`, `greek`, `japanese`) and takes Tesseract's names of the languages written in them too (`deu`, `eng+fra`, `rus`, `ukr`, `srp`, `ell`, `jpn`, `jpn_vert`, …) |
 | `layout` | `auto` | `auto` (pages, columns), `lines` (forms, index cards), `block` (a label), `sparse` (writing on objects) |
 | `structure` | `0` | `1` (or `true`): also find the page's regions and tables (`regions`, `tables` in the result), from an engine that can (`structure: true` in `/api/ocr/engines`, today `onnx`); the others read without and leave them out |
 
@@ -66,7 +66,8 @@ says so in the result (`language`, `layout`): the Windows engine reads `deu+frak
 The answer waits for the reading (most images one to twenty seconds; the first reading on Windows
 downloads Tesseract and the models it needs first, about 6 MB plus 2–11 MB per model; the first
 reading with `onnx` downloads its model, 31 MB for PP-OCRv6 small, the first one of a page to turn
-or flatten the two models for that, 38 MB, and the speech recognition runtime if it is not there
+or flatten the two models for that, 38 MB, the first one in Cyrillic or Greek script that script's
+model, 8 MB, and the speech recognition runtime if it is not there
 yet). Errors are
 `{"ok": false, "error": "…"}`:
 
@@ -148,6 +149,7 @@ GET /api/ocr/engines
                  "layouts": ["auto", "lines", "block", "sparse"], "boxes": "words", "gpu": false },
                { "id": "onnx", "name": "PP-OCRv6 small",
                  "ready": true, "usable": true, "languages": ["latin"],
+                 "download": ["cyrillic", "greek", "japanese"],
                  "layouts": ["auto"], "boxes": "words", "gpu": true, "structure": true } ] }
 ```
 
@@ -256,7 +258,19 @@ each pinned by checksum. PP-OCRv6's recognition reads Latin, Chinese and Japanes
 for the Latin-script languages the engine takes it reads only the Latin letters, digits and
 European punctuation of that alphabet (no full-width comma „，“, no Greek „β“ for „ß“), and puts the
 space after a full stop, comma or colon that the model often leaves out where the gap in the line
-shows one. Its export holds only the CTC head of the recognition, not NRTR's. They run on the ONNX Runtime that comes with speech recognition (`<data>/lib`, or
+shows one. Its export holds only the CTC head of the recognition, not NRTR's.
+
+Other scripts are read by recognition models of their own behind the same detection
+(`ocr/ppocr_scripts.go`): **Cyrillic** (`rus`, `ukr`, `bel`, `bul`, `srp`, `mkd`) by PP-OCRv5's model
+for all Cyrillic languages, **Greek** (`ell`) by PP-OCRv5's Greek model, both as RapidOCR 3.10
+publishes them (8 MB each), and **Japanese** (`jpn`, `jpn_vert`) by PP-OCRv6 with its whole alphabet
+(with PP-OCRv5 chosen, by PP-OCRv6 small's recognition, 21 MB). Each comes on the first reading that
+asks for it; `/api/ocr/engines` lists the scripts whose files are there under `languages`, the
+others under `download`. The Greek model knows only the monotonic accents: polytonic text loses its
+breathings and circumflexes. Japanese written in columns is read column by column from right to
+left. A request naming several scripts (`deu+rus`) reads every line with each of their models and
+keeps the reading whose letters belong to its script, of those the most confident; it takes a
+little longer than one script. Results name the scripts in `language` (`latin+cyrillic`). They run on the ONNX Runtime that comes with speech recognition (`<data>/lib`, or
 `<data>/lib-cuda` on the graphics card), called through its C API with purego (`ort`);
 pre- and post-processing are RapidOCR's, in Go (`ocr/ppocr*.go`). Detection finds the
 lines, recognition reads them, the columns where its characters fall give the word boxes. Pieces of
@@ -351,13 +365,18 @@ PP-OCR reads the test set with `TRANSCRIBE_ORT_LIB=<data>/lib TRANSCRIBE_OCR_MOD
 test ./ocr` (with `TRANSCRIBE_ORT_CUDA=1` and `<data>/lib-cuda` on the graphics card), with the default
 model or the one `TRANSCRIBE_OCR_MODEL` names (`v5`). The whole test set with every model:
 `go run ./cmd/ocrbench -engines onnx:v5,onnx:v6-small,onnx-gpu:v6-small …`
-([plan](plan/paddleocr-plan.md) §5.4). PP-OCRv6 small, measured on 2026-12-13, the same on CPU and GPU:
+([plan](plan/paddleocr-plan.md) §5.4, §5.8). PP-OCRv6 small, measured on 2026-12-13, the same on CPU
+and GPU:
 
 | Image | Character errors | Words found |
 | --- | --: | --: |
 | Karteikarte | 0.3 % | 96 % |
 | Etikett | 0.0 % | 100 % |
 | Frakturdruck | 7.6 % | 63 % |
+| cyrillic-taras-bulba (`srp`) | 4.3 % | 83 % |
+| cyrillic-krestovsky (`rus`) | 4.5 % | 73 % |
+| greek-vizyinos (`ell`) | 10.9 % | 37 % |
+| japanese-kanpo-1946 (`jpn_vert`) | 7.8 % | 92 % |
 
 PP-OCRv5, measured on 2026-11-03, the same on CPU and GPU:
 

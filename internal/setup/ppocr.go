@@ -17,8 +17,9 @@ import (
 
 // PP-OCR for text recognition (OCR, engine "onnx") is not shipped either: the files of the model
 // chosen in the settings (ocr.PPOCRModels, PP-OCRv6 small unless PP-OCRv5 is chosen) come on first
-// use, each pinned by its checksum. They run on the onnxruntime of the speech recognition runtime
-// (lib/ or lib-cuda/).
+// use, each pinned by its checksum, and so do the recognition models of Cyrillic, Greek and Japanese
+// script (ocr.PPOCRScripts) when a reading first asks for one. They run on the onnxruntime of the
+// speech recognition runtime (lib/ or lib-cuda/).
 
 // PPOCRDir holds the models.
 func PPOCRDir(dataDir string) string { return filepath.Join(dataDir, "ppocr") }
@@ -38,6 +39,12 @@ func ppocrV6(model, commit, file string) string {
 var ppocrFiles = map[string]tessModel{
 	"ch_PP-OCRv5_det_mobile.onnx":    {ppocrV5Base + "det/ch_PP-OCRv5_det_mobile.onnx", "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae"},
 	"latin_PP-OCRv5_rec_mobile.onnx": {ppocrV5Base + "rec/latin_PP-OCRv5_rec_mobile.onnx", "b20bd37c168a570f583afbc8cd7925603890efbcdc000a59e22c269d160b5f5a"},
+
+	// recognition of Cyrillic and Greek script (ocr.PPOCRScripts), RapidOCR's exports of PP-OCRv5's language
+	// models, measured on the OCR test set (docs/plan/paddleocr-plan.md §5.8; Cyrillic read better with the
+	// model for all Cyrillic languages than with the East Slavic one, eslav)
+	"cyrillic_PP-OCRv5_rec_mobile.onnx": {ppocrV5Base + "rec/cyrillic_PP-OCRv5_rec_mobile.onnx", "90f761b4bfcce0c8c561c0cb5c887b0971d3ec01c32164bdf7374a35b0982711"},
+	"el_PP-OCRv5_rec_mobile.onnx":       {ppocrV5Base + "rec/el_PP-OCRv5_rec_mobile.onnx", "b4368bccd557123c702b7549fee6cd1e94b581337d1c9b65310f109131542b7f"},
 
 	"PP-OCRv6_tiny_det.onnx": {ppocrV6("tiny_det", "2ba1506c0380b8f0b03dd142459aac66d4421f6c", "inference.onnx"), "193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8"},
 	"PP-OCRv6_tiny_rec.onnx": {ppocrV6("tiny_rec", "2612ab37152ae0a677521bae4e1e3d4fb4cf7c30", "inference.onnx"), "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6"},

@@ -448,19 +448,22 @@
 	let ocrFehler = $state('');
 
 	/** Tesseract's models in their order (models/status.go) */
-	const OCR_REIHE = ['deu', 'eng', 'frk', 'Fraktur', 'frak2021', 'latin', 'fra', 'ita', 'spa', 'nld', 'pol', 'ces', 'dan', 'swe', 'nor', 'rus'];
+	const OCR_REIHE = ['deu', 'eng', 'frk', 'Fraktur', 'frak2021', 'latin', 'cyrillic', 'greek', 'japanese', 'fra', 'ita', 'spa', 'nld', 'pol', 'ces', 'dan', 'swe', 'nor', 'rus'];
 	/** names of the models that are not a language; languages are named by Intl in the interface language */
 	const OCR_SCHRIFTEN = /** @type {Record<string, string>} */ ({
 		frk: /* @wc-include */ 'Fraktur (frk)',
 		Fraktur: /* @wc-include */ 'Fraktur script',
 		frak2021: /* @wc-include */ 'Fraktur (frak2021)',
-		latin: /* @wc-include */ 'Latin script (German, English, …)'
+		latin: /* @wc-include */ 'Latin script (German, English, …)',
+		cyrillic: /* @wc-include */ 'Cyrillic script (Russian, Ukrainian, Serbian, …)',
+		greek: /* @wc-include */ 'Greek script',
+		japanese: /* @wc-include */ 'Japanese, also written vertically'
 	});
 	const sprachName = new Intl.DisplayNames([getLocale()], { type: 'language' });
 	/** was jede Erkennung gut kann (ocr) */
 	const OCR_LESER = /** @type {Record<string, string>} */ ({
 		tesseract: /* @wc-include */ 'Reads print and typewriting, with its own models for Fraktur.',
-		onnx: /* @wc-include */ 'Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better.',
+		onnx: /* @wc-include */ 'Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. Also reads Cyrillic, Greek and Japanese, Japanese far better than Tesseract; for Fraktur, Cyrillic and Greek with old accents, Tesseract is better.',
 		os: /* @wc-include */ 'The text recognition built into Windows: available at once and very fast, with the position of each word, but without Fraktur or handwriting. Its languages come from Windows; you add more under Settings › Time & language › Language.',
 		api: /* @wc-include */ 'An AI model reads the image, in any language and script, including handwriting and Kurrent. It finds the lines, but not the position of each word. For this, the image goes to the service, billed through your key.'
 	});

@@ -16,12 +16,20 @@ import (
 
 // PPOCRCases are the bounds of PP-OCR's models on the test set, by model (ocr.PPOCRModels).
 // Both read typed text better than Tesseract and Fraktur worse (no Fraktur model); PP-OCRv6 small,
-// the default, misses more words of Fraktur than PP-OCRv5 (docs/plan/paddleocr-plan.md §5.4).
+// the default, misses more words of Fraktur than PP-OCRv5 (docs/plan/paddleocr-plan.md §5.4). The
+// bounds of Cyrillic, Greek and Japanese (§5.8) hold for every model: they read with models of their own.
 var PPOCRCases = map[string][]ocrtest.Case{
 	"v6-small": {
 		{Image: "karteikarte", Languages: "deu", Layout: "lines", MaxCharErrors: 0.02, MinWordsFound: 0.88},
 		{Image: "etikett", Languages: "deu", Layout: "block", MaxCharErrors: 0.02, MinWordsFound: 0.9},
 		{Image: "fraktur", Languages: "deu", Layout: "auto", MaxCharErrors: 0.10, MinWordsFound: 0.55},
+		// the other scripts (§5.8): Cyrillic with its own model, Greek without the polytonic accents,
+		// vertical Japanese with PP-OCRv6
+		{Image: "cyrillic-taras-bulba", Languages: "srp", Layout: "auto", MaxCharErrors: 0.07, MinWordsFound: 0.75},
+		{Image: "cyrillic-krestovsky", Languages: "rus", Layout: "auto", MaxCharErrors: 0.07, MinWordsFound: 0.65},
+		{Image: "greek-vizyinos", Languages: "ell", Layout: "auto", MaxCharErrors: 0.15, MinWordsFound: 0.3},
+		{Image: "japanese-kanpo-1946", Languages: "jpn_vert", Layout: "auto", MaxCharErrors: 0.12, MinWordsFound: 0.85},
+		{Image: "karteikarte", Languages: "deu+rus+ell+jpn", Layout: "lines", MaxCharErrors: 0.03, MinWordsFound: 0.85},
 	},
 	"v5": {
 		{Image: "karteikarte", Languages: "deu", Layout: "lines", MaxCharErrors: 0.02, MinWordsFound: 0.9},

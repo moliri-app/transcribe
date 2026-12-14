@@ -24,8 +24,30 @@
 import { UNCERTAIN, normaliseBox, wordRanges } from '$lib/moliri/components/ocrEditor/ocrEditorModel.js';
 
 export { UNCERTAIN };
-/** Tesseract models of the service (server/transcribe/README.md, "OCR"), as offered. */
-export const OCR_LANGUAGES = ['deu', 'deu+eng', 'eng', 'deu+frak2021'];
+/**
+ * Tesseract models of the service (server/transcribe/README.md, "OCR"), as offered; Russian,
+ * Ukrainian, Greek and Japanese only where a place reads them (placeReads).
+ */
+export const OCR_LANGUAGES = ['deu', 'deu+eng', 'eng', 'deu+frak2021', 'rus', 'ukr', 'ell', 'jpn'];
+/**
+ * The script a language is written in, for engines that name what they read by script, not by
+ * language: the desktop app's PP-OCR (engine „onnx“) lists latin, cyrillic, greek and japanese.
+ * @type {Record<string, string>}
+ */
+export const OCR_SCRIPT_OF = {
+	deu: 'latin', eng: 'latin', frak2021: 'latin', frk: 'latin',
+	rus: 'cyrillic', ukr: 'cyrillic', bel: 'cyrillic', bul: 'cyrillic', srp: 'cyrillic',
+	ell: 'greek', jpn: 'japanese', jpn_vert: 'japanese'
+};
+/**
+ * Do these models (an engine's languages, or scripts) read the languages ('deu+rus')?
+ * @param {string[]} models @param {string} languages
+ */
+export function modelsRead(models, languages) {
+	return String(languages ?? '').split('+').every((m) => m && (models.includes(m) || models.includes(OCR_SCRIPT_OF[m])));
+}
+/** The languages in other scripts than Latin, offered only where a place says it reads them. */
+export const OTHER_SCRIPTS = OCR_LANGUAGES.filter((code) => OCR_SCRIPT_OF[code] !== 'latin' && !code.includes('+'));
 /** Fraktur models offered before frak2021 (`frk`, the script model): read worse and slower. */
 const OLD_FRAKTUR = /(^|\+)(frk|fraktur)(\+|$)/i;
 

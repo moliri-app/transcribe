@@ -2492,9 +2492,8 @@ msgstr "Lateinische Schrift (Deutsch, Englisch, …)"
 msgid "Reads print and typewriting, with its own models for Fraktur."
 msgstr "Liest Druck und Schreibmaschine, mit eigenen Modellen für Fraktur."
 
-#: src/routes/settings/+page.svelte
-msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better."
-msgstr "Liest gedruckte lateinische Schrift sehr genau, auch Karteikarten und Listen, und kennt die Lage jedes Worts; auf der Grafikkarte schnell. Für Fraktur ist Tesseract besser."
+#~ msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better."
+#~ msgstr "Liest gedruckte lateinische Schrift sehr genau, auch Karteikarten und Listen, und kennt die Lage jedes Worts; auf der Grafikkarte schnell. Für Fraktur ist Tesseract besser."
 
 #: src/routes/settings/+page.svelte
 msgid "The text recognition built into Windows: available at once and very fast, with the position of each word, but without Fraktur or handwriting. Its languages come from Windows; you add more under Settings › Time & language › Language."
@@ -5583,3 +5582,36 @@ msgstr[1] "# Tabellen"
 #: src/lib/live/stand.svelte.js
 msgid "Structure: regions and tables"
 msgstr "Struktur: Regionen und Tabellen"
+
+#: src/routes/settings/+page.svelte
+msgid "Cyrillic script (Russian, Ukrainian, Serbian, …)"
+msgstr "Kyrillische Schrift (Russisch, Ukrainisch, Serbisch, …)"
+
+#: src/routes/settings/+page.svelte
+msgid "Greek script"
+msgstr "Griechische Schrift"
+
+#: src/routes/settings/+page.svelte
+msgid "Japanese, also written vertically"
+msgstr "Japanisch, auch senkrecht geschrieben"
+
+
+#: src/lib/Leseoptionen.svelte
+msgid "Russian"
+msgstr "Russisch"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Ukrainian"
+msgstr "Ukrainisch"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Greek"
+msgstr "Griechisch"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Japanese"
+msgstr "Japanisch"
+
+#: src/routes/settings/+page.svelte
+msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. Also reads Cyrillic, Greek and Japanese, Japanese far better than Tesseract; for Fraktur, Cyrillic and Greek with old accents, Tesseract is better."
+msgstr "Liest gedruckte lateinische Schrift sehr genau, auch Karteikarten und Listen, und kennt die Lage jedes Worts; auf der Grafikkarte schnell. Liest auch Kyrillisch, Griechisch und Japanisch, Japanisch weit besser als Tesseract; für Fraktur, Kyrillisch und Griechisch mit alten Akzenten ist Tesseract besser."
