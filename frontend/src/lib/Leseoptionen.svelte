@@ -8,7 +8,7 @@
 	import { onMount } from 'svelte';
 	import { getJSON } from '$lib/api.js';
 	import { leserName } from '$lib/meldungen.js';
-	import { OCR_LANGUAGES, OCR_LAYOUTS } from '$lib/moliri/components/files/ocr/ocrModel.js';
+	import { OCR_LANGUAGES, OCR_LAYOUTS, OTHER_SCRIPTS, modelsRead } from '$lib/moliri/components/files/ocr/ocrModel.js';
 
 	/** @typedef {{ id: string, name: string, usable: boolean, languages: string[], download?: string[] }} Leser */
 
@@ -31,12 +31,13 @@
 	});
 
 	const gewaehlt = $derived(leser.find((e) => e.id === lesen.engine));
-	/** Tesseract liest, welche Modelle es hat oder holt; die anderen lesen jede dieser Sprachen (Windows und PP-OCR ohne Fraktur so gut sie können) */
+	/** Tesseract liest, welche Modelle es hat oder holt, PP-OCR die Schriften, die es nennt; die anderen lesen die
+	 * lateinischen Sprachen (Windows ohne Fraktur so gut es kann), andere Schriften nur, wo sie sie nennen */
 	const sprachen = $derived(
 		OCR_LANGUAGES.filter((code) => {
-			if (!gewaehlt || gewaehlt.id !== 'tesseract') return true;
-			const modelle = [...gewaehlt.languages, ...(gewaehlt.download ?? [])];
-			return code.split('+').every((m) => modelle.includes(m));
+			const modelle = gewaehlt ? [...gewaehlt.languages, ...(gewaehlt.download ?? [])] : [];
+			if (gewaehlt && (gewaehlt.id === 'tesseract' || gewaehlt.id === 'onnx')) return modelsRead(modelle, code);
+			return !OTHER_SCRIPTS.includes(code) || modelsRead(modelle, code);
 		})
 	);
 
@@ -58,6 +59,14 @@
 				return /* @wc-include */ 'German + Fraktur';
 			case 'frk':
 				return /* @wc-include */ 'Fraktur';
+			case 'rus':
+				return /* @wc-include */ 'Russian';
+			case 'ukr':
+				return /* @wc-include */ 'Ukrainian';
+			case 'ell':
+				return /* @wc-include */ 'Greek';
+			case 'jpn':
+				return /* @wc-include */ 'Japanese';
 			default:
 				return /* @wc-include */ 'German';
 		}

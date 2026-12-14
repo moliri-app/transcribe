@@ -7,7 +7,7 @@
 // seconds per page, and the layout scores where a sample has a layout.
 //
 //	go run ./cmd/ocrbench [-data DIR] [-engines tesseract,onnx,onnx-gpu,onnx:v5,onnx-gpu:v6-tiny…] [-only KIND,NAME…]
-//	    [-tessdata DIR] [-threads 4] [-repeat 1] [-out bench.md] [-json rows.json] [-results DIR]
+//	    [-also LANGS] [-tessdata DIR] [-threads 4] [-repeat 1] [-out bench.md] [-json rows.json] [-results DIR]
 //	go run ./cmd/ocrbench -rescore rows.json -results DIR [-out bench.md]
 //
 // The engines come from the app's data folder (-data, the app's by default) as the app installed
@@ -20,7 +20,9 @@
 // without the test for clean scans and the thresholds ("onnx/plain", "onnx-gpu:v5/always"). A
 // suffix /structure asks for the page's regions and tables (ocr.Options.Structure), /structure@0.7
 // or /structure@0.7,0.6 with other thresholds for the regions holding their lines and for the
-// tables ("onnx-gpu/structure", "onnx/plain/structure@0.9"). PP-OCR's
+// tables ("onnx-gpu/structure", "onnx/plain/structure@0.9"). -also adds languages to every
+// sample's for PP-OCR ("rus": a German page read with "deu+rus", a Russian one with "rus"), to
+// measure requests naming several scripts; the settings are then named "onnx+rus". PP-OCR's
 // missing files are
 // downloaded into ppocr/ as the app would. Nothing else is downloaded: a language whose model is
 // missing shows as "–". -tessdata reads Tesseract's models from another folder (one with rus, ell, jpn …
@@ -57,6 +59,9 @@ import (
 // repeat is how often each sample is read (-repeat); the fastest time counts.
 var repeat int
 
+// also are languages PP-OCR reads every sample with besides its own (-also).
+var also string
+
 func main() {
 	data := flag.String("data", datadir.Default(), "the app's data folder")
 	engines := flag.String("engines", "tesseract,onnx,onnx-gpu", "settings to read with: tesseract, onnx, onnx-gpu")
@@ -68,6 +73,7 @@ func main() {
 	jsonOut := flag.String("json", "", "write the rows as JSON here (- = stdout, no tables)")
 	results := flag.String("results", "", "write every result as DIR/<setting>/<sample>.json")
 	rescore := flag.String("rescore", "", "read nothing: score the rows of this -json file again from -results")
+	flag.StringVar(&also, "also", "", "PP-OCR reads every sample with these languages besides its own (\"rus\", \"deu+jpn\")")
 	flag.Parse()
 	log.SetFlags(0)
 
@@ -109,6 +115,9 @@ func main() {
 		}
 		if fix != "" {
 			label += "-" + strings.ReplaceAll(fix, "/", "-")
+		}
+		if also != "" && base != "tesseract" {
+			label += "+" + also
 		}
 		switch base {
 		case "tesseract":
@@ -200,6 +209,9 @@ func ppocr(ctx context.Context, data string, gpu bool, model string, straighten 
 		if len(langs) == 0 {
 			langs = []string{"latin"}
 		}
+		if also != "" {
+			langs = append(langs, also)
+		}
 		return ocr.Options{Languages: strings.Join(langs, "+"), Layout: s.Layout, Structure: structure != nil}
 	}}
 	return ocrtest.Bench(ctx, reg, set, samples, threads, keep)
@@ -236,7 +248,7 @@ func gpuChild(data, name, only string, threads int, results string) ([]ocrtest.R
 		return nil, err
 	}
 	cmd := exec.Command(exe, "-data", data, "-engines", name, "-only", only,
-		"-threads", fmt.Sprint(threads), "-repeat", fmt.Sprint(repeat), "-results", results, "-json", "-")
+		"-threads", fmt.Sprint(threads), "-repeat", fmt.Sprint(repeat), "-results", results, "-also", also, "-json", "-")
 	var stdout bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, os.Stderr
 	if err := cmd.Run(); err != nil {

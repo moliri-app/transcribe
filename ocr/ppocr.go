@@ -11,6 +11,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -49,19 +50,12 @@ type Nets interface {
 	GPU() bool
 }
 
-// latinLanguages are Tesseract's names of languages in Latin script: the recognition model reads
-// them all, so a caller may name the language as it would for Tesseract.
-var latinLanguages = map[string]bool{
-	"afr": true, "cat": true, "ces": true, "cym": true, "dan": true, "deu": true, "eng": true, "est": true,
-	"eus": true, "fin": true, "fra": true, "frk": true, "fraktur": true, "frak2021": true, "gle": true,
-	"glg": true, "hrv": true, "hun": true, "ind": true, "isl": true, "ita": true, "lat": true, "lav": true,
-	"lit": true, "ltz": true, "mlt": true, "msa": true, "nld": true, "nor": true, "pol": true, "por": true,
-	"ron": true, "slk": true, "slv": true, "spa": true, "sqi": true, "swe": true, "tur": true,
-}
-
 // PPOCR reads with PaddleOCR's PP-OCR models (Apache 2.0), PP-OCRv6 or PP-OCRv5 (PPOCRModels), the
 // way RapidOCR runs them: detection finds the lines, recognition reads each, the columns of its
-// characters place the words. The models are downloaded on first use; they run on the app's ONNX
+// characters place the words. Latin script is read by the chosen model, Cyrillic, Greek and
+// Japanese by a recognition model of their own behind the same detection (ppocr_scripts.go); a
+// request naming several scripts reads each line with the model that reads it most confidently.
+// The models are downloaded on first use; they run on the app's ONNX
 // runtime, on the graphics card when the app uses it. Lines of one row become one line of the
 // result. Results name the model: "onnx:ppocr-v6-small".
 type PPOCR struct {
@@ -80,15 +74,28 @@ type PPOCR struct {
 	RegionMin, TableMin float64
 
 	mu         sync.Mutex // one reading at a time
-	det, rec   Net
-	ori, uvdoc Net    // the page's orientation and unwarping, loaded when first needed
-	layout     Net    // the page's regions (ppocr_layout.go), loaded when first asked for
-	table      Net    // the tables' cells (ppocr_table.go), loaded when first needed
-	loaded     string // ID of the loaded model
+	det        Net
+	recs       map[string]*recModel // the loaded recognition models, by file
+	ori, uvdoc Net                  // the page's orientation and unwarping, loaded when first needed
+	layout     Net                  // the page's regions (ppocr_layout.go), loaded when first asked for
+	table      Net                  // the tables' cells (ppocr_table.go), loaded when first needed
+	loaded     string               // ID of the model whose detection is loaded
 	threads    int
-	chars      []string // the recognition model's alphabet, blank first
-	allowed    []int    // the classes a reading may give (latinClasses); nil = all
-	spaceGap   float64  // withSpaces' factor; 0 = the model's spaces only
+}
+
+// recModel is one loaded recognition model.
+type recModel struct {
+	net   Net
+	chars []string // its alphabet, blank first
+	latin []int    // latinClasses of a multi-script alphabet
+}
+
+// reader reads one script with a loaded recognition model.
+type reader struct {
+	script   string
+	chars    []string
+	allowed  []int   // the classes a reading may give (latinClasses); nil = all
+	spaceGap float64 // withSpaces' factor; 0 = the model's spaces only
 }
 
 // model is the model to read with.
@@ -102,8 +109,8 @@ func (p *PPOCR) model() PPOCRModel {
 	return m
 }
 
-func (p *PPOCR) haveAll(m PPOCRModel) bool {
-	for _, f := range m.Files() {
+func (p *PPOCR) haveAll(files []string) bool {
+	for _, f := range files {
 		if !p.have(f) {
 			return false
 		}
@@ -119,14 +126,16 @@ func (p *PPOCR) have(file string) bool {
 func (p *PPOCR) Info() Info {
 	m := p.model()
 	info := Info{ID: "onnx", Name: m.Name, Layouts: []string{"auto"}, Boxes: "words", Languages: []string{}, Structure: true}
-	have := p.haveAll(m)
-	switch {
-	case have:
-		info.Languages = append(info.Languages, "latin")
-	case p.Fetch != nil:
-		info.Download = []string{"latin"}
+	for _, s := range PPOCRScripts {
+		switch {
+		case p.haveAll(m.ScriptFiles(s)):
+			info.Languages = append(info.Languages, s)
+		case p.Fetch != nil:
+			info.Download = append(info.Download, s)
+		}
 	}
-	info.Usable = p.Nets != nil && (have || p.Fetch != nil)
+	have := p.haveAll(m.Files())
+	info.Usable = p.Nets != nil && (len(info.Languages) > 0 || p.Fetch != nil)
 	info.Ready = info.Usable && have && p.Nets.Installed()
 	if p.Nets != nil {
 		info.GPU = p.Nets.GPU()
@@ -136,77 +145,110 @@ func (p *PPOCR) Info() Info {
 	return info
 }
 
-// Clean accepts "latin" and the Latin-script languages of Tesseract ("deu", "eng+fra", …), all
-// read by the one model, and the layouts of Tesseract, which make no difference here.
+// Clean accepts the scripts (PPOCRScripts: "latin", "cyrillic", …) and Tesseract's names of the
+// languages written in them ("deu", "eng+rus", "jpn", …), and gives the scripts ("latin+cyrillic");
+// the layouts of Tesseract are accepted too and make no difference here.
 func (p *PPOCR) Clean(o Options) (Options, error) {
-	for _, l := range strings.Split(o.Languages, "+") {
-		l = strings.ToLower(strings.TrimSpace(l))
-		if l == "" || l == "latin" || latinLanguages[l] {
-			continue
-		}
-		return o, fmt.Errorf("%w: PP-OCR reads Latin script (languages latin, deu, eng, fra, …), not %q", ErrOptions, l)
+	scripts, err := scriptsOf(o.Languages)
+	if err != nil {
+		return o, err
 	}
 	layout := strings.ToLower(strings.TrimSpace(o.Layout))
 	if _, ok := Layouts[layout]; layout != "" && !ok {
 		return o, fmt.Errorf("%w: layout must be auto, lines, block or sparse, not %q", ErrOptions, o.Layout)
 	}
-	return Options{Languages: "latin", Layout: "auto", Structure: o.Structure}, nil
+	return Options{Languages: strings.Join(scripts, "+"), Layout: "auto", Structure: o.Structure}, nil
 }
 
-// load fetches the files of the model that are missing and loads it (again when the model or
-// threads change).
-func (p *PPOCR) load(ctx context.Context, m PPOCRModel, threads int) error {
+// load fetches the files of the model that reading the scripts needs and are missing, and loads
+// detection and the scripts' recognition (again when the model or threads change).
+func (p *PPOCR) load(ctx context.Context, m PPOCRModel, scripts []string, threads int) error {
 	if p.Nets == nil {
 		return errors.New("no ONNX runtime")
 	}
-	for _, f := range m.Files() {
-		if p.have(f) {
+	for _, s := range scripts {
+		for _, f := range m.ScriptFiles(s) {
+			if p.have(f) {
+				continue
+			}
+			if p.Fetch == nil {
+				return fmt.Errorf("model %s is not installed", f)
+			}
+			if err := p.Fetch(ctx, f); err != nil {
+				return fmt.Errorf("model %s: %w", f, err)
+			}
+		}
+	}
+	if p.det != nil && (p.loaded != m.ID || p.threads != threads) {
+		p.close()
+	}
+	if p.det == nil {
+		det, err := p.Nets.Open(ctx, filepath.Join(p.ModelDir, m.det.file), threads)
+		if err != nil {
+			return err
+		}
+		p.det, p.threads, p.loaded = det, threads, m.ID
+	}
+	for _, s := range scripts {
+		r := m.recOf(s)
+		if p.recs[r.file] != nil {
 			continue
 		}
-		if p.Fetch == nil {
-			return fmt.Errorf("model %s is not installed", f)
+		chars, err := p.alphabet(r)
+		if err != nil {
+			return err
 		}
-		if err := p.Fetch(ctx, f); err != nil {
-			return fmt.Errorf("model %s: %w", f, err)
+		net, err := p.Nets.Open(ctx, filepath.Join(p.ModelDir, r.file), threads)
+		if err != nil {
+			return err
 		}
-	}
-	if p.det != nil && p.loaded == m.ID && p.threads == threads {
-		return nil
-	}
-	p.close()
-	chars, err := p.alphabet(m.rec)
-	if err != nil {
-		return err
-	}
-	det, err := p.Nets.Open(ctx, filepath.Join(p.ModelDir, m.det.file), threads)
-	if err != nil {
-		return err
-	}
-	rec, err := p.Nets.Open(ctx, filepath.Join(p.ModelDir, m.rec.file), threads)
-	if err != nil {
-		det.Close()
-		return err
-	}
-	p.det, p.rec, p.chars, p.threads, p.loaded = det, rec, chars, threads, m.ID
-	p.allowed = nil
-	p.spaceGap = 0
-	if m.rec.multiScript {
-		p.allowed = latinClasses(chars)
-		p.spaceGap = spaceGap
+		rm := &recModel{net: net, chars: chars}
+		if r.multiScript {
+			rm.latin = latinClasses(chars)
+		}
+		if p.recs == nil {
+			p.recs = map[string]*recModel{}
+		}
+		p.recs[r.file] = rm
 	}
 	return nil
 }
 
-func (p *PPOCR) close() {
-	if p.det != nil {
-		p.det.Close()
+// recGroup is one loaded recognition model and the scripts it reads in a request.
+type recGroup struct {
+	rec     *recModel
+	readers []reader
+}
+
+// groups are the recognition models that read the scripts, each once.
+func (p *PPOCR) groups(m PPOCRModel, scripts []string) []recGroup {
+	var out []recGroup
+	for _, s := range scripts {
+		rm := p.recs[m.recOf(s).file]
+		rd := reader{script: s, chars: rm.chars}
+		if s == ScriptLatin && rm.latin != nil {
+			rd.allowed, rd.spaceGap = rm.latin, spaceGap
+		}
+		i := slices.IndexFunc(out, func(g recGroup) bool { return g.rec == rm })
+		if i < 0 {
+			out = append(out, recGroup{rec: rm})
+			i = len(out) - 1
+		}
+		out[i].readers = append(out[i].readers, rd)
 	}
-	for _, n := range []Net{p.rec, p.ori, p.uvdoc, p.layout, p.table} {
+	return out
+}
+
+func (p *PPOCR) close() {
+	for _, n := range []Net{p.det, p.ori, p.uvdoc, p.layout, p.table} {
 		if n != nil {
 			n.Close()
 		}
 	}
-	p.det, p.rec, p.ori, p.uvdoc, p.layout, p.table, p.loaded = nil, nil, nil, nil, nil, nil, ""
+	for _, r := range p.recs {
+		r.net.Close()
+	}
+	p.det, p.recs, p.ori, p.uvdoc, p.layout, p.table, p.loaded = nil, nil, nil, nil, nil, nil, ""
 }
 
 // Read recognises the text of the image at path. The first reading downloads the models.
@@ -218,7 +260,11 @@ func (p *PPOCR) Read(ctx context.Context, path string, o Options, threads int) (
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	m := p.model()
-	if err := p.load(ctx, m, threads); err != nil {
+	scripts, err := scriptsOf(o.Languages)
+	if err != nil {
+		return nil, err
+	}
+	if err := p.load(ctx, m, scripts, threads); err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
@@ -231,19 +277,24 @@ func (p *PPOCR) Read(ctx context.Context, path string, o Options, threads int) (
 		}
 		return nil, fmt.Errorf("%w: %s: %v", ErrUnavailable, m.Name, err)
 	}
-	parts, err := p.read(ctx, work, m.det)
+	parts, columns, err := p.read(ctx, work, m.det, p.groups(m, scripts), slices.Contains(scripts, ScriptJapanese))
 	if err != nil {
 		return nil, err
 	}
 	page := Page{Width: img.w, Height: img.h, Rotation: fix.rotation, Unwarped: fix.grid != nil}
-	if o.Structure {
+	switch {
+	case columns:
+		// columns of vertical writing, read from right to left; the layout model's regions and
+		// reading order are those of horizontal writing
+		page.Lines = joinColumns(parts)
+	case o.Structure:
 		if err := p.structure(ctx, work, parts, &page); err != nil {
 			if ctx.Err() != nil {
 				return nil, ctx.Err()
 			}
 			return nil, fmt.Errorf("%w: %s: %v", ErrUnavailable, m.Name, err)
 		}
-	} else {
+	default:
 		page.Lines = joinRows(parts)
 	}
 	fix.mapPage(&page)
@@ -307,9 +358,10 @@ const (
 	padMinWidth = 30
 )
 
-// read finds and reads the text of one image: the boxes detection found, in its order, with their
-// words.
-func (p *PPOCR) read(ctx context.Context, orig *raster, d ppocrDet) ([]part, error) {
+// read finds and reads the text of one image with the recognition models of groups: the boxes
+// detection found, in its order, with their words. vertical allows columns of vertical writing
+// (Japanese); columns reports that most boxes were such columns.
+func (p *PPOCR) read(ctx context.Context, orig *raster, d ppocrDet, groups []recGroup, vertical bool) ([]part, bool, error) {
 	img, sx, sy := withinBounds(orig)
 	pad := 0
 	if float64(img.w)/float64(img.h) > padRatio || img.h <= padMinWidth {
@@ -326,14 +378,14 @@ func (p *PPOCR) read(ctx context.Context, orig *raster, d ppocrDet) ([]part, err
 	in := make([]float32, 3*dw*dh)
 	img.resize(dw, dh).normalised(in, dw, d.mean, d.std)
 	if err := ctx.Err(); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	prob, shape, err := p.det.Run(in, []int64{1, 3, int64(dh), int64(dw)})
 	if err != nil {
-		return nil, fmt.Errorf("detection: %w", err)
+		return nil, false, fmt.Errorf("detection: %w", err)
 	}
 	if len(shape) != 4 || shape[2] != int64(dh) || shape[3] != int64(dw) {
-		return nil, fmt.Errorf("detection gave shape %v for %d×%d", shape, dw, dh)
+		return nil, false, fmt.Errorf("detection gave shape %v for %d×%d", shape, dw, dh)
 	}
 	boxes := detBoxes(prob, dw, dh, img.w, img.h, d)
 
@@ -346,12 +398,13 @@ func (p *PPOCR) read(ctx context.Context, orig *raster, d ppocrDet) ([]part, err
 		}
 	}
 	boxes = kept
-	read, err := p.recognise(crops, ctx.Err)
+	read, err := readCrops(crops, groups, ctx.Err)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 
 	var parts []part
+	turned := 0
 	for i, r := range read {
 		if strings.TrimSpace(r.text) == "" || r.score < recTextScore {
 			continue
@@ -371,8 +424,11 @@ func (p *PPOCR) read(ctx context.Context, orig *raster, d ppocrDet) ([]part, err
 			pa.words = append(pa.words, Word{W: w.text, BBox: boundingBox(c[:]), P: &p})
 		}
 		parts = append(parts, pa)
+		if crops[i].turned {
+			turned++
+		}
 	}
-	return parts, nil
+	return parts, vertical && 2*turned > len(parts), nil
 }
 
 // withinBounds scales the image so its longer side is at most maxSide and its shorter at least

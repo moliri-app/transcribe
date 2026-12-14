@@ -2526,9 +2526,8 @@ msgstr "Латинське письмо (німецька, англійська,
 msgid "Reads print and typewriting, with its own models for Fraktur."
 msgstr "Читає друкований і машинописний текст, з окремими моделями для Fraktur."
 
-#: src/routes/settings/+page.svelte
-msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better."
-msgstr "Дуже точно читає друковане латинське письмо, зокрема картотечні картки й списки, і знає положення кожного слова; на відеокарті швидко. Для Fraktur краще підходить Tesseract."
+#~ msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better."
+#~ msgstr "Дуже точно читає друковане латинське письмо, зокрема картотечні картки й списки, і знає положення кожного слова; на відеокарті швидко. Для Fraktur краще підходить Tesseract."
 
 #: src/routes/settings/+page.svelte
 msgid "The text recognition built into Windows: available at once and very fast, with the position of each word, but without Fraktur or handwriting. Its languages come from Windows; you add more under Settings › Time & language › Language."
@@ -5633,3 +5632,36 @@ msgstr[3] "# таблиці"
 #: src/lib/live/stand.svelte.js
 msgid "Structure: regions and tables"
 msgstr "Структура: області й таблиці"
+
+#: src/routes/settings/+page.svelte
+msgid "Cyrillic script (Russian, Ukrainian, Serbian, …)"
+msgstr "Кирилиця (російська, українська, сербська, …)"
+
+#: src/routes/settings/+page.svelte
+msgid "Greek script"
+msgstr "Грецьке письмо"
+
+#: src/routes/settings/+page.svelte
+msgid "Japanese, also written vertically"
+msgstr "Японська, також вертикальне письмо"
+
+
+#: src/lib/Leseoptionen.svelte
+msgid "Russian"
+msgstr "Російська"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Ukrainian"
+msgstr "Українська"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Greek"
+msgstr "Грецька"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Japanese"
+msgstr "Японська"
+
+#: src/routes/settings/+page.svelte
+msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. Also reads Cyrillic, Greek and Japanese, Japanese far better than Tesseract; for Fraktur, Cyrillic and Greek with old accents, Tesseract is better."
+msgstr "Дуже точно читає друкований латинський шрифт, зокрема картки й списки, і знає, де стоїть кожне слово; швидко на відеокарті. Читає також кирилицю, грецьку та японську, японську значно краще за Tesseract; для фрактури, кирилиці та грецької зі старими наголосами краще Tesseract."

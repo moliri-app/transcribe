@@ -2475,9 +2475,8 @@ msgstr "ラテン文字（ドイツ語、英語、…）"
 msgid "Reads print and typewriting, with its own models for Fraktur."
 msgstr "印刷物やタイプライターの文字を読み取ります。フラクトゥール用の専用モデルもあります。"
 
-#: src/routes/settings/+page.svelte
-msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better."
-msgstr "印刷されたラテン文字を非常に正確に読み取ります。インデックスカードやリストも読め、各単語の位置もわかります。グラフィックカードでは高速です。フラクトゥールには Tesseract のほうが適しています。"
+#~ msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better."
+#~ msgstr "印刷されたラテン文字を非常に正確に読み取ります。インデックスカードやリストも読め、各単語の位置もわかります。グラフィックカードでは高速です。フラクトゥールには Tesseract のほうが適しています。"
 
 #: src/routes/settings/+page.svelte
 msgid "The text recognition built into Windows: available at once and very fast, with the position of each word, but without Fraktur or handwriting. Its languages come from Windows; you add more under Settings › Time & language › Language."
@@ -5558,3 +5557,36 @@ msgstr[0] "# 表"
 #: src/lib/live/stand.svelte.js
 msgid "Structure: regions and tables"
 msgstr "構造: 領域と表"
+
+#: src/routes/settings/+page.svelte
+msgid "Cyrillic script (Russian, Ukrainian, Serbian, …)"
+msgstr "キリル文字（ロシア語、ウクライナ語、セルビア語など）"
+
+#: src/routes/settings/+page.svelte
+msgid "Greek script"
+msgstr "ギリシャ文字"
+
+#: src/routes/settings/+page.svelte
+msgid "Japanese, also written vertically"
+msgstr "日本語（縦書きにも対応）"
+
+
+#: src/lib/Leseoptionen.svelte
+msgid "Russian"
+msgstr "ロシア語"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Ukrainian"
+msgstr "ウクライナ語"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Greek"
+msgstr "ギリシャ語"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Japanese"
+msgstr "日本語"
+
+#: src/routes/settings/+page.svelte
+msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. Also reads Cyrillic, Greek and Japanese, Japanese far better than Tesseract; for Fraktur, Cyrillic and Greek with old accents, Tesseract is better."
+msgstr "印刷されたラテン文字をカードやリストも含めて非常に正確に読み取り、各単語の位置もわかります。グラフィックカードでは高速です。キリル文字、ギリシャ文字、日本語も読み取り、日本語は Tesseract よりはるかに正確です。フラクトゥール、キリル文字、古いアクセント付きのギリシャ語は Tesseract の方が優れています。"

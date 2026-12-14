@@ -61,9 +61,10 @@ func (c crop) point(p pt) pt {
 
 // recLine is what recognition read in one crop.
 type recLine struct {
-	text  string
-	score float64
-	words []recWord
+	text   string
+	score  float64
+	words  []recWord
+	script string // the script it was read as
 }
 
 type recWord struct {
@@ -72,9 +73,55 @@ type recWord struct {
 	x0, x1 float64 // in pixels of the crop
 }
 
-// recognise reads the crops, recBatch at a time, those of similar width together.
-func (p *PPOCR) recognise(crops []crop, check func() error) ([]recLine, error) {
+// readCrops reads every crop with the recognition models of groups and keeps, per crop, the reading
+// that fits its script best (scriptFit), and of those the most confident: a model reads lines of
+// another script too, often confidently, but then in letters not of its script (the Cyrillic model
+// reads a German line in Latin letters) or in punctuation and digits only (PP-OCRv6 reads
+// "Р. 1889-го Левко" as ". 1889-").
+func readCrops(crops []crop, groups []recGroup, check func() error) ([]recLine, error) {
 	out := make([]recLine, len(crops))
+	read := make([]bool, len(crops))
+	fits := make([]int, len(crops))
+	for _, g := range groups {
+		err := recognise(g.rec, crops, check, func(i int, prob []float32, steps, classes int, colWidth float64) {
+			l := g.pick(prob, steps, classes, colWidth)
+			f := scriptFit(l.text, l.script)
+			if !read[i] || f > fits[i] || f == fits[i] && l.score > out[i].score {
+				out[i], read[i], fits[i] = l, true, f
+			}
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// pick reads one line with the readers of a model. Latin and Japanese share PP-OCRv6: the line is
+// read with the whole alphabet, and again with only the Latin part when that holds no Japanese
+// (latinText), so a Latin line gets no full-width comma.
+func (g recGroup) pick(prob []float32, steps, classes int, colWidth float64) recLine {
+	var best recLine
+	for k, r := range g.readers {
+		if r.allowed != nil && len(g.readers) > 1 {
+			continue // the Latin reader of a shared model: below
+		}
+		if l := r.decode(prob, steps, classes, colWidth); k == 0 || l.score > best.score {
+			best = l
+		}
+	}
+	for _, r := range g.readers {
+		if r.allowed != nil && len(g.readers) > 1 && latinText(best.text) {
+			best = r.decode(prob, steps, classes, colWidth)
+		}
+	}
+	return best
+}
+
+// recognise runs the recognition model over the crops, recBatch at a time, those of similar width
+// together, and hands use the probabilities of each (steps × classes) with the width of one column
+// in pixels of the crop.
+func recognise(rec *recModel, crops []crop, check func() error, use func(i int, prob []float32, steps, classes int, colWidth float64)) error {
 	idx := make([]int, len(crops))
 	ratio := make([]float64, len(crops))
 	for i, c := range crops {
@@ -84,7 +131,7 @@ func (p *PPOCR) recognise(crops []crop, check func() error) ([]recLine, error) {
 	sort.SliceStable(idx, func(a, b int) bool { return ratio[idx[a]] < ratio[idx[b]] })
 	for beg := 0; beg < len(idx); beg += recBatch {
 		if err := check(); err != nil {
-			return nil, err
+			return err
 		}
 		batch := idx[beg:min(beg+recBatch, len(idx))]
 		maxRatio := float64(recMinWidth) / recHeight
@@ -98,26 +145,26 @@ func (p *PPOCR) recognise(crops []crop, check func() error) ([]recLine, error) {
 			rw := min(width, int(math.Ceil(recHeight*ratio[i])))
 			crops[i].img.resize(rw, recHeight).chw(in[k*plane:(k+1)*plane], width)
 		}
-		res, shape, err := p.rec.Run(in, []int64{int64(len(batch)), 3, recHeight, int64(width)})
+		res, shape, err := rec.net.Run(in, []int64{int64(len(batch)), 3, recHeight, int64(width)})
 		if err != nil {
-			return nil, err
+			return err
 		}
-		if len(shape) != 3 || int(shape[0]) != len(batch) || int(shape[2]) != len(p.chars) {
-			return nil, fmt.Errorf("recognition gave shape %v for %d lines and %d characters", shape, len(batch), len(p.chars))
+		if len(shape) != 3 || int(shape[0]) != len(batch) || int(shape[2]) != len(rec.chars) {
+			return fmt.Errorf("recognition gave shape %v for %d lines and %d characters", shape, len(batch), len(rec.chars))
 		}
 		steps, classes := int(shape[1]), int(shape[2])
 		for k, i := range batch {
 			// the columns that cover the line, not the padding
 			cover := float64(steps) * ratio[i] / maxRatio
-			out[i] = p.decode(res[k*steps*classes:(k+1)*steps*classes], steps, classes, float64(crops[i].img.w)/cover)
+			use(i, res[k*steps*classes:(k+1)*steps*classes], steps, classes, float64(crops[i].img.w)/cover)
 		}
 	}
-	return out, nil
+	return nil
 }
 
 // decode reads the characters of one line from its probabilities (steps × classes), greedily, and
 // places the words; colWidth is the width of one column in pixels of the crop.
-func (p *PPOCR) decode(prob []float32, steps, classes int, colWidth float64) recLine {
+func (p reader) decode(prob []float32, steps, classes int, colWidth float64) recLine {
 	type char struct {
 		s   string
 		col int
@@ -150,7 +197,7 @@ func (p *PPOCR) decode(prob []float32, steps, classes int, colWidth float64) rec
 		chars = withSpaces(chars, p.spaceGap, func(c char) string { return c.s },
 			func(c char) int { return c.col }, func(col int) char { return char{" ", col, -1} }) // p −1: not read, not scored
 	}
-	line := recLine{}
+	line := recLine{script: p.script}
 	if len(chars) == 0 {
 		return line
 	}

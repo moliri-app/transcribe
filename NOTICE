@@ -268,9 +268,10 @@ relations, the table tokens) is ported to Go from PaddleX.
   https://huggingface.co/PaddlePaddle/SLANet_plus_onnx (revisions pinned in
   internal/setup/ppocr.go).
 
-PP-OCRv5 (text detection ch_PP-OCRv5_det_mobile and Latin-script recognition
-latin_PP-OCRv5_rec_mobile, as ONNX; downloaded when the engine "onnx" first
-reads)
+PP-OCRv5 (text detection ch_PP-OCRv5_det_mobile and recognition of Latin,
+Cyrillic and Greek script latin_PP-OCRv5_rec_mobile, cyrillic_PP-OCRv5_rec_mobile
+and el_PP-OCRv5_rec_mobile, as ONNX; downloaded when the engine "onnx" first
+reads them)
   Apache License 2.0. Copyright PaddlePaddle Authors (PaddleOCR).
   https://github.com/PaddlePaddle/PaddleOCR
   Converted to ONNX and published by RapidOCR (Apache License 2.0, RapidAI),
