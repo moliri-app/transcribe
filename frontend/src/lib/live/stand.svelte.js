@@ -195,6 +195,11 @@ export function fakt(f) {
 			return { label: /* @wc-include */ 'Image size', value: /* @wc-include */ `${a.width} × ${a.height} pixels` };
 		case 'fact.models':
 			return { label: /* @wc-include */ 'Models', value: a.models };
+		case 'fact.structure':
+			return {
+				label: /* @wc-include */ 'Structure',
+				value: `${plural(zahl.regions, ['# region', '# regions'])}, ${plural(zahl.tables, ['# table', '# tables'])}`
+			};
 		case 'fact.gpu':
 			return { label: /* @wc-include */ 'Graphics card', value: /* @wc-include */ 'yes' };
 		case 'fact.texts':
@@ -235,7 +240,7 @@ export function anfrageText(n) {
 	const wert = (/** @type {string} */ v) =>
 		v === 'Standard' ? /* @wc-include */ 'default' : v === 'ohne Angabe' ? /* @wc-include */ 'not given' : v;
 	const zeilen = kopf.split('\n').map((z) => {
-		const [, name, v] = /^(Bild|Sprachen|Layout|Frage|Felder|Art): (.*)$/.exec(z) ?? [];
+		const [, name, v] = /^(Bild|Sprachen|Layout|Struktur|Frage|Felder|Art): (.*)$/.exec(z) ?? [];
 		switch (name) {
 			case 'Bild':
 				return /* @wc-include */ `Image: ${wert(v)}`;
@@ -243,6 +248,8 @@ export function anfrageText(n) {
 				return /* @wc-include */ `Languages: ${wert(v)}`;
 			case 'Layout':
 				return /* @wc-include */ `Layout: ${wert(v)}`;
+			case 'Struktur':
+				return /* @wc-include */ 'Structure: regions and tables';
 			case 'Frage':
 				return /* @wc-include */ `Question: ${v}`;
 			case 'Felder':

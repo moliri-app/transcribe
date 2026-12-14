@@ -22,6 +22,21 @@ type Net interface {
 	Close()
 }
 
+// Tensor is one named input or output of a MultiNet: float or integer values (one of the two) in
+// the given shape.
+type Tensor struct {
+	Name  string
+	Float []float32
+	Int64 []int64
+	Shape []int64
+}
+
+// MultiNet is a Net with several inputs and outputs, of integers too (the layout model); the Nets of
+// the app's runtime give such Nets.
+type MultiNet interface {
+	RunAll(inputs []Tensor, outputs []string) ([]Tensor, error)
+}
+
 // Nets loads ONNX models on the runtime of the app.
 type Nets interface {
 	// Installed reports whether the runtime is there, nothing left to download.
@@ -60,15 +75,20 @@ type PPOCR struct {
 	// Straighten gives the corrections of photographed pages to make (ppocr_page.go), asked at
 	// every reading; nil = DefaultStraighten.
 	Straighten func() Straighten
+	// RegionMin and TableMin, when above 0, replace regionThreshold and tableThreshold (for the
+	// benchmark).
+	RegionMin, TableMin float64
 
 	mu         sync.Mutex // one reading at a time
 	det, rec   Net
-	ori, uvdoc Net // the page's orientation and unwarping, loaded when first needed
-	loaded   string // ID of the loaded model
-	threads  int
-	chars    []string // the recognition model's alphabet, blank first
-	allowed  []int    // the classes a reading may give (latinClasses); nil = all
-	spaceGap float64  // withSpaces' factor; 0 = the model's spaces only
+	ori, uvdoc Net    // the page's orientation and unwarping, loaded when first needed
+	layout     Net    // the page's regions (ppocr_layout.go), loaded when first asked for
+	table      Net    // the tables' cells (ppocr_table.go), loaded when first needed
+	loaded     string // ID of the loaded model
+	threads    int
+	chars      []string // the recognition model's alphabet, blank first
+	allowed    []int    // the classes a reading may give (latinClasses); nil = all
+	spaceGap   float64  // withSpaces' factor; 0 = the model's spaces only
 }
 
 // model is the model to read with.
@@ -98,7 +118,7 @@ func (p *PPOCR) have(file string) bool {
 
 func (p *PPOCR) Info() Info {
 	m := p.model()
-	info := Info{ID: "onnx", Name: m.Name, Layouts: []string{"auto"}, Boxes: "words", Languages: []string{}}
+	info := Info{ID: "onnx", Name: m.Name, Layouts: []string{"auto"}, Boxes: "words", Languages: []string{}, Structure: true}
 	have := p.haveAll(m)
 	switch {
 	case have:
@@ -130,7 +150,7 @@ func (p *PPOCR) Clean(o Options) (Options, error) {
 	if _, ok := Layouts[layout]; layout != "" && !ok {
 		return o, fmt.Errorf("%w: layout must be auto, lines, block or sparse, not %q", ErrOptions, o.Layout)
 	}
-	return Options{Languages: "latin", Layout: "auto"}, nil
+	return Options{Languages: "latin", Layout: "auto", Structure: o.Structure}, nil
 }
 
 // load fetches the files of the model that are missing and loads it (again when the model or
@@ -181,12 +201,12 @@ func (p *PPOCR) close() {
 	if p.det != nil {
 		p.det.Close()
 	}
-	for _, n := range []Net{p.rec, p.ori, p.uvdoc} {
+	for _, n := range []Net{p.rec, p.ori, p.uvdoc, p.layout, p.table} {
 		if n != nil {
 			n.Close()
 		}
 	}
-	p.det, p.rec, p.ori, p.uvdoc, p.loaded = nil, nil, nil, nil, ""
+	p.det, p.rec, p.ori, p.uvdoc, p.layout, p.table, p.loaded = nil, nil, nil, nil, nil, nil, ""
 }
 
 // Read recognises the text of the image at path. The first reading downloads the models.
@@ -211,13 +231,70 @@ func (p *PPOCR) Read(ctx context.Context, path string, o Options, threads int) (
 		}
 		return nil, fmt.Errorf("%w: %s: %v", ErrUnavailable, m.Name, err)
 	}
-	lines, err := p.read(ctx, work, m.det)
+	parts, err := p.read(ctx, work, m.det)
 	if err != nil {
 		return nil, err
 	}
-	fix.mapLines(lines)
-	return &Result{Engine: m.version(), Language: o.Languages, Layout: o.Layout,
-		Pages: []Page{{Width: img.w, Height: img.h, Rotation: fix.rotation, Unwarped: fix.grid != nil, Lines: lines}}}, nil
+	page := Page{Width: img.w, Height: img.h, Rotation: fix.rotation, Unwarped: fix.grid != nil}
+	if o.Structure {
+		if err := p.structure(ctx, work, parts, &page); err != nil {
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			return nil, fmt.Errorf("%w: %s: %v", ErrUnavailable, m.Name, err)
+		}
+	} else {
+		page.Lines = joinRows(parts)
+	}
+	fix.mapPage(&page)
+	return &Result{Engine: m.version(), Language: o.Languages, Layout: o.Layout, Pages: []Page{page}}, nil
+}
+
+// structure finds the regions and tables of the page read (img) and makes its lines region by
+// region (ppocr_layout.go, ppocr_table.go); boxes stay in pixels of img.
+func (p *PPOCR) structure(ctx context.Context, img *raster, parts []part, page *Page) error {
+	net, err := p.pageNet(ctx, DocLayoutFile, &p.layout)
+	if err != nil {
+		return err
+	}
+	if net == nil {
+		return fmt.Errorf("model %s is not installed", DocLayoutFile)
+	}
+	boxes, err := docLayout(net, img)
+	if err != nil {
+		return fmt.Errorf("layout: %w", err)
+	}
+	regionMin, tableMin := regionThreshold, tableThreshold
+	if p.RegionMin > 0 {
+		regionMin = p.RegionMin
+	}
+	if p.TableMin > 0 {
+		tableMin = p.TableMin
+	}
+	page.Lines, page.Regions = structured(parts, boxes, img.h, regionMin)
+	for i, r := range page.Regions {
+		if r.Kind != "table" || *r.P < tableMin {
+			continue
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		net, err := p.pageNet(ctx, TableFile, &p.table)
+		if err != nil {
+			return err
+		}
+		if net == nil {
+			return fmt.Errorf("model %s is not installed", TableFile)
+		}
+		g, err := tableStructure(net, img, r.BBox)
+		if err != nil {
+			return fmt.Errorf("table: %w", err)
+		}
+		if g != nil {
+			page.Tables = append(page.Tables, fillTable(g, i, r, page.Lines))
+		}
+	}
+	return nil
 }
 
 // Limits of the image before detection (RapidOCR's preprocessing): the longer side at most
@@ -230,8 +307,9 @@ const (
 	padMinWidth = 30
 )
 
-// read finds and reads the lines of one image.
-func (p *PPOCR) read(ctx context.Context, orig *raster, d ppocrDet) ([]Line, error) {
+// read finds and reads the text of one image: the boxes detection found, in its order, with their
+// words.
+func (p *PPOCR) read(ctx context.Context, orig *raster, d ppocrDet) ([]part, error) {
 	img, sx, sy := withinBounds(orig)
 	pad := 0
 	if float64(img.w)/float64(img.h) > padRatio || img.h <= padMinWidth {
@@ -294,7 +372,7 @@ func (p *PPOCR) read(ctx context.Context, orig *raster, d ppocrDet) ([]Line, err
 		}
 		parts = append(parts, pa)
 	}
-	return joinRows(parts), nil
+	return parts, nil
 }
 
 // withinBounds scales the image so its longer side is at most maxSide and its shorter at least

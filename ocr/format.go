@@ -11,6 +11,7 @@ package ocr
 import (
 	_ "embed"
 	"fmt"
+	"slices"
 )
 
 // Format is the version of the result format. It changes only when an old reader would misread a
@@ -46,6 +47,51 @@ type Page struct {
 	// something) before reading it and mapped the boxes back, so they are approximate.
 	Unwarped bool   `json:"unwarped,omitempty"`
 	Lines    []Line `json:"lines"`
+	// Regions are the page's blocks a layout model found, when the reading asked for structure
+	// (Options.Structure), in its reading order; nil = none was asked for or found.
+	Regions []Region `json:"regions,omitempty"`
+	// Tables are the tables a table model read in the page's table regions, with their cells.
+	Tables []Table `json:"tables,omitempty"`
+}
+
+// Region is a block of the page: text, title, table, figure, header or footer.
+type Region struct {
+	Kind  string `json:"kind"`
+	Label string `json:"label,omitempty"` // the model's own class: paragraph_title, image, footnote …
+	BBox  Box    `json:"bbox"`
+	// Order is the region's place in reading order, from 1; 0 = outside it (figures, running heads,
+	// page numbers, footers).
+	Order int      `json:"order,omitempty"`
+	Lines []int    `json:"lines,omitempty"` // indices of the page's lines in it
+	P     *float64 `json:"p,omitempty"`     // the model's confidence 0–1
+	By    string   `json:"by,omitempty"`    // what decided: "model:pp-doclayoutv4"
+}
+
+// Table is a table with its grid: Rows and Cols count it, the cells cover it (a cell spanning
+// several rows or columns once).
+type Table struct {
+	BBox   Box `json:"bbox"`
+	Region int `json:"region"` // index of its region in Page.Regions
+	Rows   int `json:"rows"`
+	Cols   int `json:"cols"`
+	// HeaderRows counts the rows of column names at its top, as the model sees them.
+	HeaderRows int      `json:"header_rows,omitempty"`
+	Cells      []Cell   `json:"cells"`
+	P          *float64 `json:"p,omitempty"`  // the model's confidence 0–1 in the table's structure
+	By         string   `json:"by,omitempty"` // what decided: "model:slanet-plus"
+}
+
+// Cell is one cell of a table, from row 0 and column 0 at the top left; its text is that of the
+// words whose middle lies in it.
+type Cell struct {
+	Row     int      `json:"row"`
+	Col     int      `json:"col"`
+	RowSpan int      `json:"rowspan,omitempty"` // left out = 1
+	ColSpan int      `json:"colspan,omitempty"` // left out = 1
+	BBox    Box      `json:"bbox,omitzero"`
+	Text    string   `json:"text"`
+	Words   [][2]int `json:"words,omitempty"` // [line, word] of each word in it, indices into the page
+	P       *float64 `json:"p,omitempty"`
 }
 
 // Line is one line of text in reading order. Engines that locate text give its box; engines that
@@ -120,6 +166,9 @@ func (r *Result) Check() error {
 		if p.Rotation%90 != 0 || p.Rotation < 0 || p.Rotation >= 360 {
 			return fmt.Errorf("page %d: rotation %d", pi, p.Rotation)
 		}
+		if err := checkStructure(p, pi, box); err != nil {
+			return err
+		}
 		for li, l := range p.Lines {
 			where := fmt.Sprintf("page %d line %d", pi, li)
 			if l.Para < 0 {
@@ -142,6 +191,73 @@ func (r *Result) Check() error {
 				if err := box(w.BBox, where); err != nil {
 					return err
 				}
+			}
+		}
+	}
+	return nil
+}
+
+// RegionKinds are the kinds of Region.
+var RegionKinds = []string{"text", "title", "table", "figure", "header", "footer"}
+
+// checkStructure checks a page's regions and tables.
+func checkStructure(p Page, pi int, box func(Box, string) error) error {
+	conf := func(c *float64, where string) error {
+		if c != nil && (*c < 0 || *c > 1) {
+			return fmt.Errorf("%s: p %v", where, *c)
+		}
+		return nil
+	}
+	for ri, r := range p.Regions {
+		where := fmt.Sprintf("page %d region %d", pi, ri)
+		if !slices.Contains(RegionKinds, r.Kind) {
+			return fmt.Errorf("%s: kind %q", where, r.Kind)
+		}
+		if r.Order < 0 {
+			return fmt.Errorf("%s: order %d", where, r.Order)
+		}
+		for _, li := range r.Lines {
+			if li < 0 || li >= len(p.Lines) {
+				return fmt.Errorf("%s: line %d of %d", where, li, len(p.Lines))
+			}
+		}
+		if err := conf(r.P, where); err != nil {
+			return err
+		}
+		if err := box(r.BBox, where); err != nil {
+			return err
+		}
+	}
+	for ti, t := range p.Tables {
+		where := fmt.Sprintf("page %d table %d", pi, ti)
+		if t.Rows < 1 || t.Cols < 1 {
+			return fmt.Errorf("%s: %d×%d", where, t.Rows, t.Cols)
+		}
+		if t.Region < 0 || t.Region >= len(p.Regions) {
+			return fmt.Errorf("%s: region %d of %d", where, t.Region, len(p.Regions))
+		}
+		if err := conf(t.P, where); err != nil {
+			return err
+		}
+		if err := box(t.BBox, where); err != nil {
+			return err
+		}
+		for ci, c := range t.Cells {
+			where := fmt.Sprintf("%s cell %d", where, ci)
+			if c.Row < 0 || c.Col < 0 || c.Row+max(c.RowSpan, 1) > t.Rows || c.Col+max(c.ColSpan, 1) > t.Cols ||
+				c.RowSpan < 0 || c.ColSpan < 0 {
+				return fmt.Errorf("%s: row %d+%d, col %d+%d of %d×%d", where, c.Row, c.RowSpan, c.Col, c.ColSpan, t.Rows, t.Cols)
+			}
+			for _, w := range c.Words {
+				if w[0] < 0 || w[0] >= len(p.Lines) || w[1] < 0 || w[1] >= len(p.Lines[w[0]].Words) {
+					return fmt.Errorf("%s: word %v", where, w)
+				}
+			}
+			if err := conf(c.P, where); err != nil {
+				return err
+			}
+			if err := box(c.BBox, where); err != nil {
+				return err
 			}
 		}
 	}

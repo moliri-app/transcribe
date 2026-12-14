@@ -40,7 +40,63 @@
           "description": "The engine flattened the page (photographed curled, at a slant or lying on something) before reading it and mapped the boxes back into the image as delivered; they are approximate. Left out = false.",
           "type": "boolean"
         },
-        "lines": { "type": "array", "items": { "$ref": "#/$defs/line" } }
+        "lines": { "type": "array", "items": { "$ref": "#/$defs/line" } },
+        "regions": {
+          "description": "The page's blocks a layout model found, when the reading asked for structure, in its reading order. Left out = none asked for or found.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/region" }
+        },
+        "tables": {
+          "description": "The tables a table model read in the page's table regions, with their cells.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/table" }
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "required": ["kind", "bbox"],
+      "properties": {
+        "kind": { "enum": ["text", "title", "table", "figure", "header", "footer"] },
+        "label": { "description": "The model's own class: paragraph_title, image, footnote …", "type": "string" },
+        "bbox": { "$ref": "#/$defs/box" },
+        "order": { "description": "Place in reading order from 1; left out for regions outside it (figures, running heads, page numbers, footers).", "type": "integer", "minimum": 0 },
+        "lines": { "description": "Indices of the page's lines in the region.", "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "p": { "description": "The model's confidence.", "$ref": "#/$defs/confidence" },
+        "by": { "description": "What decided, e.g. model:pp-doclayoutv4.", "type": "string" }
+      }
+    },
+    "table": {
+      "type": "object",
+      "required": ["bbox", "region", "rows", "cols", "cells"],
+      "properties": {
+        "bbox": { "$ref": "#/$defs/box" },
+        "region": { "description": "Index of the table's region in regions.", "type": "integer", "minimum": 0 },
+        "rows": { "type": "integer", "minimum": 1 },
+        "cols": { "type": "integer", "minimum": 1 },
+        "header_rows": { "description": "Rows of column names at the top, as the model sees them. Left out = 0.", "type": "integer", "minimum": 0 },
+        "cells": { "type": "array", "items": { "$ref": "#/$defs/cell" } },
+        "p": { "description": "The model's confidence in the table's structure.", "$ref": "#/$defs/confidence" },
+        "by": { "description": "What decided, e.g. model:slanet-plus.", "type": "string" }
+      }
+    },
+    "cell": {
+      "description": "One cell from row 0 and column 0 at the top left; a cell spanning several rows or columns comes once.",
+      "type": "object",
+      "required": ["row", "col", "text"],
+      "properties": {
+        "row": { "type": "integer", "minimum": 0 },
+        "col": { "type": "integer", "minimum": 0 },
+        "rowspan": { "description": "Left out = 1.", "type": "integer", "minimum": 1 },
+        "colspan": { "description": "Left out = 1.", "type": "integer", "minimum": 1 },
+        "bbox": { "$ref": "#/$defs/box" },
+        "text": { "description": "The words whose middle lies in the cell.", "type": "string" },
+        "words": {
+          "description": "[line, word] of each word in the cell: indices into the page's lines and that line's words.",
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 }
+        },
+        "p": { "$ref": "#/$defs/confidence" }
       }
     },
     "line": {

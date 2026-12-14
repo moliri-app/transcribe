@@ -84,11 +84,30 @@ const (
 	MatchCharErrors = 0.2
 )
 
-// LayoutOf is the layout an engine's page gives by itself: a text region per paragraph (Para), in
-// the order the lines come, and the lines as the reading; the page's orientation is how far the
-// engine turned it (Page.Rotation). Sections and tables are left out: engines do not make them yet.
+// LayoutOf is the layout an engine's page gives by itself: its regions (Page.Regions) when it found
+// any, else a text region per paragraph (Para) in the order the lines come; its tables
+// (Page.Tables); the lines as the reading; the page's orientation is how far the engine turned it
+// (Page.Rotation). Sections are left out: engines do not make them.
 func LayoutOf(p Page) Layout {
 	l := Layout{Orientation: p.Rotation, Regions: []LayoutRegion{}, Reading: []Box{}}
+	for _, t := range p.Tables {
+		lt := LayoutTable{BBox: t.BBox, Rows: t.Rows, Cols: t.Cols, HeaderRows: t.HeaderRows, Cells: []LayoutCell{}}
+		for _, c := range t.Cells {
+			lt.Cells = append(lt.Cells, LayoutCell{Row: c.Row, Col: c.Col, RowSpan: c.RowSpan, ColSpan: c.ColSpan, BBox: c.BBox, Text: c.Text})
+		}
+		l.Tables = append(l.Tables, lt)
+	}
+	if len(p.Regions) > 0 {
+		for _, line := range p.Lines {
+			if line.BBox != (Box{}) {
+				l.Reading = append(l.Reading, line.BBox)
+			}
+		}
+		for _, r := range p.Regions {
+			l.Regions = append(l.Regions, LayoutRegion{Kind: r.Kind, BBox: r.BBox, Order: r.Order})
+		}
+		return l
+	}
 	at := map[int]int{}
 	for _, line := range p.Lines {
 		if line.BBox == (Box{}) {

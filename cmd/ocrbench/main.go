@@ -17,7 +17,10 @@
 // "v5+v6-small" for the detection of one and the recognition of another). A suffix sets the
 // corrections of photographed pages (ocr.Straighten), else the engine's default: /plain reads every
 // page as delivered, /turn only turns, /unwarp only flattens, /always turns and flattens every page
-// without the test for clean scans and the thresholds ("onnx/plain", "onnx-gpu:v5/always"). PP-OCR's
+// without the test for clean scans and the thresholds ("onnx/plain", "onnx-gpu:v5/always"). A
+// suffix /structure asks for the page's regions and tables (ocr.Options.Structure), /structure@0.7
+// or /structure@0.7,0.6 with other thresholds for the regions holding their lines and for the
+// tables ("onnx-gpu/structure", "onnx/plain/structure@0.9"). PP-OCR's
 // missing files are
 // downloaded into ppocr/ as the app would. Nothing else is downloaded: a language whose model is
 // missing shows as "–". -tessdata reads Tesseract's models from another folder (one with rus, ell, jpn …
@@ -100,12 +103,12 @@ func main() {
 			}
 			label = base + "-" + model
 		}
-		straighten, ok := straightenOf(fix)
+		straighten, structure, ok := settingOf(fix)
 		if !ok || (fix != "" && base != "onnx" && base != "onnx-gpu") {
 			log.Fatalf("unknown setting %q", name)
 		}
 		if fix != "" {
-			label += "-" + fix
+			label += "-" + strings.ReplaceAll(fix, "/", "-")
 		}
 		switch base {
 		case "tesseract":
@@ -118,10 +121,10 @@ func main() {
 			rows = append(rows, ocrtest.Bench(ctx, reg, ocrtest.Setting{Name: "tesseract", Engine: "tesseract", Device: "cpu", Repeat: repeat},
 				samples, *threads, keep(*results, name))...)
 		case "onnx":
-			rows = append(rows, ppocr(ctx, *data, false, model, straighten, label, samples, *threads, keep(*results, label))...)
+			rows = append(rows, ppocr(ctx, *data, false, model, straighten, structure, label, samples, *threads, keep(*results, label))...)
 		case "onnx-gpu":
 			if *jsonOut == "-" { // the child
-				rows = append(rows, ppocr(ctx, *data, true, model, straighten, label, samples, *threads, keep(*results, label))...)
+				rows = append(rows, ppocr(ctx, *data, true, model, straighten, structure, label, samples, *threads, keep(*results, label))...)
 				break
 			}
 			child, err := gpuChild(*data, name, *only, *threads, *results)
@@ -165,7 +168,7 @@ func main() {
 // ppocr reads the samples with a PP-OCR model ("" = the default) on the app's onnxruntime, on the CPU
 // or the graphics card, with the corrections of photographed pages straighten; name is the setting's
 // name in the rows.
-func ppocr(ctx context.Context, data string, gpu bool, model string, straighten ocr.Straighten, name string, samples []ocrtest.Sample, threads int, keep func(ocrtest.Sample, *ocr.Result)) []ocrtest.Row {
+func ppocr(ctx context.Context, data string, gpu bool, model string, straighten ocr.Straighten, structure *structureSetting, name string, samples []ocrtest.Sample, threads int, keep func(ocrtest.Sample, *ocr.Result)) []ocrtest.Row {
 	lib, device := filepath.Join(data, "lib"), "cpu"
 	if gpu {
 		g := setup.DetectGPU(data)
@@ -181,7 +184,10 @@ func ppocr(ctx context.Context, data string, gpu bool, model string, straighten 
 	nets := &ort.Nets{Runtime: func(context.Context) (string, bool, error) { return lib, gpu, nil }}
 	p := &ocr.PPOCR{Nets: nets, ModelDir: setup.PPOCRDir(data), Model: func() string { return model },
 		Straighten: func() ocr.Straighten { return straighten },
-		Fetch: func(ctx context.Context, file string) error { return setup.FetchPPOCRModel(ctx, data, file) }}
+		Fetch:      func(ctx context.Context, file string) error { return setup.FetchPPOCRModel(ctx, data, file) }}
+	if structure != nil {
+		p.RegionMin, p.TableMin = structure.regionMin, structure.tableMin
+	}
 	reg := ocr.NewRegistry("bench", p)
 	set := ocrtest.Setting{Name: name, Engine: "onnx", Device: device, Repeat: repeat, Options: func(s ocrtest.Sample) ocr.Options {
 		// PP-OCR has no model of its own for Fraktur: it reads such pages with its Latin one
@@ -194,7 +200,7 @@ func ppocr(ctx context.Context, data string, gpu bool, model string, straighten 
 		if len(langs) == 0 {
 			langs = []string{"latin"}
 		}
-		return ocr.Options{Languages: strings.Join(langs, "+"), Layout: s.Layout}
+		return ocr.Options{Languages: strings.Join(langs, "+"), Layout: s.Layout, Structure: structure != nil}
 	}}
 	return ocrtest.Bench(ctx, reg, set, samples, threads, keep)
 }
@@ -278,19 +284,54 @@ func writeTimes(dir, setting string, rows []ocrtest.Row) {
 	}
 }
 
-// straightenOf reads a setting's suffix: the corrections of photographed pages to make.
-func straightenOf(fix string) (ocr.Straighten, bool) {
-	switch fix {
-	case "":
-		return ocr.DefaultStraighten, true
-	case "plain":
-		return ocr.Straighten{}, true
-	case "turn":
-		return ocr.Straighten{Turn: true}, true
-	case "unwarp":
-		return ocr.Straighten{Unwarp: true}, true
-	case "always":
-		return ocr.Straighten{Turn: true, Unwarp: true, Always: true}, true
+// structureSetting asks for the page's structure, with the engine's thresholds unless set (above 0).
+type structureSetting struct{ regionMin, tableMin float64 }
+
+// settingOf reads a setting's suffixes: the corrections of photographed pages to make (plain, turn,
+// unwarp, always; else the engine's default), and structure, asked for by "structure", with the
+// threshold of the regions holding their lines and of the tables after an @ ("structure@0.7",
+// "structure@0.7,0.6").
+func settingOf(fix string) (ocr.Straighten, *structureSetting, bool) {
+	straighten := ocr.DefaultStraighten
+	var structure *structureSetting
+	seen := false
+	for _, tok := range strings.Split(fix, "/") {
+		if tok == "" {
+			continue
+		}
+		if t, ok := strings.CutPrefix(tok, "structure"); ok {
+			structure = &structureSetting{}
+			if t, ok = strings.CutPrefix(t, "@"); ok {
+				a, b, _ := strings.Cut(t, ",")
+				if _, err := fmt.Sscanf(a, "%g", &structure.regionMin); err != nil {
+					return straighten, nil, false
+				}
+				if b != "" {
+					if _, err := fmt.Sscanf(b, "%g", &structure.tableMin); err != nil {
+						return straighten, nil, false
+					}
+				}
+			} else if t != "" {
+				return straighten, nil, false
+			}
+			continue
+		}
+		if seen {
+			return straighten, nil, false
+		}
+		seen = true
+		switch tok {
+		case "plain":
+			straighten = ocr.Straighten{}
+		case "turn":
+			straighten = ocr.Straighten{Turn: true}
+		case "unwarp":
+			straighten = ocr.Straighten{Unwarp: true}
+		case "always":
+			straighten = ocr.Straighten{Turn: true, Unwarp: true, Always: true}
+		default:
+			return straighten, nil, false
+		}
 	}
-	return ocr.Straighten{}, false
+	return straighten, structure, true
 }

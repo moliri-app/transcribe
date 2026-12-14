@@ -32,7 +32,9 @@ func (f *ocrFake) Info() ocr.Info {
 }
 
 func (f *ocrFake) Clean(o ocr.Options) (ocr.Options, error) {
-	return ocr.Clean(o, []string{"deu", "eng"})
+	c, err := ocr.Clean(o, []string{"deu", "eng"})
+	c.Structure = o.Structure // as an engine that finds structure (onnx)
+	return c, err
 }
 
 func (f *ocrFake) Read(_ context.Context, path string, o ocr.Options, _ int) (*ocr.Result, error) {
@@ -66,6 +68,21 @@ func TestOCRReadRaw(t *testing.T) {
 	}
 	if string(f.image) != "jpeg bytes" || f.options != (ocr.Options{Languages: "deu+eng", Layout: "block"}) {
 		t.Errorf("engine got %q %+v", f.image, f.options)
+	}
+}
+
+func TestOCRReadAsksForStructure(t *testing.T) {
+	s, f := newOCRServer(t)
+	w := do(s, "POST", "/api/ocr?structure=1", "jpeg bytes", map[string]string{"Content-Type": "image/jpeg"})
+	if w.Code != 200 || !f.options.Structure {
+		t.Fatalf("%d %s, engine got %+v", w.Code, w.Body, f.options)
+	}
+	if n := s.Live.Notes(); len(n) != 1 || !strings.Contains(n[0].Request, "\nStruktur: Regionen und Tabellen") {
+		t.Errorf("logged: %+v", n)
+	}
+	do(s, "POST", "/api/ocr?structure=0", "jpeg bytes", map[string]string{"Content-Type": "image/jpeg"})
+	if f.options.Structure {
+		t.Errorf("structure=0 asked for structure")
 	}
 }
 

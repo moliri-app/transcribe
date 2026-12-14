@@ -191,7 +191,8 @@ func TestSchema(t *testing.T) {
 	if strings.Join(s.Required, ",") != "format,engine,pages" || string(s.Properties["format"]) != `{ "const": 1 }` {
 		t.Errorf("top: %v %s", s.Required, s.Properties["format"])
 	}
-	for def, want := range map[string]string{"page": "width,height,lines", "line": "text,para", "word": "w"} {
+	for def, want := range map[string]string{"page": "width,height,lines", "line": "text,para", "word": "w",
+		"region": "kind,bbox", "table": "bbox,region,rows,cols,cells", "cell": "row,col,text"} {
 		if got := strings.Join(s.Defs[def].Required, ","); got != want {
 			t.Errorf("%s requires %s, want %s", def, got, want)
 		}

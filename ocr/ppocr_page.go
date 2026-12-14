@@ -176,6 +176,21 @@ func (f pageFix) mapLines(lines []Line) {
 	}
 }
 
+// mapPage maps the boxes of a page's lines, words, regions and tables back to the delivered image.
+func (f pageFix) mapPage(p *Page) {
+	f.mapLines(p.Lines)
+	for i := range p.Regions {
+		p.Regions[i].BBox = f.mapBox(p.Regions[i].BBox)
+	}
+	for i := range p.Tables {
+		t := &p.Tables[i]
+		t.BBox = f.mapBox(t.BBox)
+		for k := range t.Cells {
+			t.Cells[k].BBox = f.mapBox(t.Cells[k].BBox)
+		}
+	}
+}
+
 // fixPage turns and flattens the page as s allows and returns the image to read.
 func (p *PPOCR) fixPage(ctx context.Context, img *raster, s Straighten) (*raster, pageFix, error) {
 	fix := pageFix{w: img.w, h: img.h}

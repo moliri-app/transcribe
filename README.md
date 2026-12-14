@@ -183,7 +183,10 @@ herunter (etwa 6 MB, dazu je Sprache 2–11 MB), unter Linux und macOS liest das
 auch Handschrift und fotografierte Seiten besser, auf der Grafikkarte noch schneller; seine Modelle
 (31 MB) kommen ebenfalls erst beim ersten Lesen. Fotografierte Seiten dreht es vorher aufrecht und
 entzerrt sie, wenn sie gewölbt, schräg oder auf einem Tisch liegend aufgenommen sind (zwei weitere
-Modelle, 38 MB); saubere Scans liest es, wie sie sind. In den Einstellungen lässt sich stattdessen
+Modelle, 38 MB); saubere Scans liest es, wie sie sind. Fragt ein Programm nach der Struktur der Seite
+(`structure=1`), findet PP-OCR mit zwei weiteren Modellen (145 MB, beim ersten Mal geladen) ihre
+Regionen (Text, Überschrift, Tabelle, Bild, Kopf- und Fußzeile) samt Lesereihenfolge und die Zellen
+ihrer Tabellen; zwei Spalten nebeneinander liest es dann nacheinander statt quer. In den Einstellungen lässt sich stattdessen
 PP-OCRv5 (13 MB) oder PP-OCRv6 tiny oder medium wählen. Unter Windows liest auf
 Wunsch auch die Texterkennung von Windows selbst, mit den dort installierten Sprachen: sofort da und
 sehr schnell, aber ohne Fraktur und Handschrift. Mit einem eigenen Schlüssel liest außerdem ein
