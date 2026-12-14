@@ -421,7 +421,8 @@ func (p *PPOCR) read(ctx context.Context, orig *raster, d ppocrDet, groups []rec
 				c[k] = toOrig(crops[i].point(c[k]))
 			}
 			p := math.Round(w.p*1000) / 1000
-			pa.words = append(pa.words, Word{W: w.text, BBox: boundingBox(c[:]), P: &p})
+			// within: the crop's corners map back onto the line's only up to rounding
+			pa.words = append(pa.words, Word{W: w.text, BBox: within(boundingBox(c[:]), pa.box), P: &p})
 		}
 		parts = append(parts, pa)
 		if crops[i].turned {

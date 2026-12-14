@@ -166,14 +166,27 @@ func (f pageFix) mapBox(b Box) Box {
 	return boundingBox(ps)
 }
 
-// mapLines maps the boxes of lines and words back to the delivered image.
+// mapLines maps the boxes of lines and words back to the delivered image. A flattened page maps
+// each box by its corners and middles, so a word at the edge of its line can come out a pixel or
+// two beyond the line's box: it is cut back to the line.
 func (f pageFix) mapLines(lines []Line) {
 	for i := range lines {
 		lines[i].BBox = f.mapBox(lines[i].BBox)
 		for k := range lines[i].Words {
-			lines[i].Words[k].BBox = f.mapBox(lines[i].Words[k].BBox)
+			w := &lines[i].Words[k]
+			w.BBox = f.mapBox(w.BBox)
+			if f.grid != nil && w.BBox != (Box{}) {
+				w.BBox = within(w.BBox, lines[i].BBox)
+			}
 		}
 	}
+}
+
+// within cuts b to the box outer; a box wholly outside shrinks to outer's nearest edge.
+func within(b, outer Box) Box {
+	x0, y0 := min(max(b[0], outer[0]), outer[0]+outer[2]), min(max(b[1], outer[1]), outer[1]+outer[3])
+	x1, y1 := max(min(b[0]+b[2], outer[0]+outer[2]), x0), max(min(b[1]+b[3], outer[1]+outer[3]), y0)
+	return Box{x0, y0, x1 - x0, y1 - y0}
 }
 
 // mapPage maps the boxes of a page's lines, words, regions and tables back to the delivered image.

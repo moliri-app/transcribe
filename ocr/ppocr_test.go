@@ -61,3 +61,35 @@ func TestTestSetPPOCR(t *testing.T) {
 	}
 	ocrtest.RunCases(t, ocr.NewRegistry("test", p), "onnx", cases)
 }
+
+// TestPPOCRWordsWithinLines reads the unruled table with its structure (when the runtime and the
+// models are given, as TestTestSetPPOCR): every word's box stays within its line's. The single
+// digits of its second column, each detected as a narrow box of its own and read turned, had boxes
+// reaching two lines down.
+func TestPPOCRWordsWithinLines(t *testing.T) {
+	lib, dir := os.Getenv("TRANSCRIBE_ORT_LIB"), os.Getenv("TRANSCRIBE_OCR_MODELS")
+	if lib == "" || dir == "" {
+		t.Skip("TRANSCRIBE_ORT_LIB and TRANSCRIBE_OCR_MODELS not set")
+	}
+	cuda := os.Getenv("TRANSCRIBE_ORT_CUDA") != ""
+	nets := &ort.Nets{Runtime: func(context.Context) (string, bool, error) { return lib, cuda, nil }}
+	model, _ := ocr.PPOCRModelOf(os.Getenv("TRANSCRIBE_OCR_MODEL"))
+	p := &ocr.PPOCR{Nets: nets, ModelDir: dir, Model: func() string { return model.ID }}
+	res, err := p.Read(context.Background(), "../testdata/ocr/table-unruled.jpg", ocr.Options{Languages: "deu", Layout: "auto", Structure: true}, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	words := 0
+	for _, l := range res.Pages[0].Lines {
+		b := l.BBox
+		for _, w := range l.Words {
+			words++
+			if w.BBox[0] < b[0] || w.BBox[0]+w.BBox[2] > b[0]+b[2] || w.BBox[1] < b[1] || w.BBox[1]+w.BBox[3] > b[1]+b[3] {
+				t.Errorf("%q: word %q has the box %v beyond its line's %v", l.Text, w.W, w.BBox, b)
+			}
+		}
+	}
+	if words < 40 {
+		t.Errorf("only %d words read", words)
+	}
+}

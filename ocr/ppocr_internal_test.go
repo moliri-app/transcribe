@@ -368,7 +368,7 @@ func TestDecodeNarrowSpace(t *testing.T) {
 		for _, r := range rows {
 			prob = append(prob, r[:]...)
 		}
-		return p.decode(prob, len(rows), classes, 8).text
+		return p.decode(prob, len(rows), classes, 8, float64(8*len(rows))).text
 	}
 	r, pp := [classes]float32{0.05, 0.9, 0.02, 0.03}, [classes]float32{0.05, 0.02, 0.9, 0.03}
 	blank := func(space float32) [classes]float32 { return [classes]float32{1 - space, 0, 0, space} }
@@ -387,5 +387,48 @@ func TestDecodeNarrowSpace(t *testing.T) {
 	// nothing before the first character
 	if got := read(blank(0.45), blank(0.45), r); got != "r" {
 		t.Errorf("leading: got %q", got)
+	}
+}
+
+// A word's box stays within its line, also when the line is narrower than the batch it was read
+// in: a single "2" in a table column, its narrow box read turned and padded with wider lines to 40
+// columns, got a box of the whole padded width (110 px down a line 44 px high).
+func TestDecodeWordWithinLine(t *testing.T) {
+	p := reader{chars: []string{"", "2", "a", "b", " "}}
+	const classes, steps, colWidth = 5, 40, 8.0
+	read := func(width float64, cols map[int]int) []recWord {
+		prob := make([]float32, steps*classes)
+		for t := range steps {
+			c, ok := cols[t]
+			if !ok {
+				c = 0
+			}
+			prob[t*classes+c] = 0.9
+		}
+		return p.decode(prob, steps, classes, colWidth, width).words
+	}
+	// the line covers 6 of the 40 columns, 46 px: "2" alone gets at most the line
+	ws := read(46, map[int]int{2: 1})
+	if len(ws) != 1 || ws[0].x0 < 0 || ws[0].x1 > 46 || ws[0].x1 <= ws[0].x0 {
+		t.Errorf("single character: %+v", ws)
+	}
+	// "ab 2" in a line of 120 px: the words stay inside, the "2" as wide as a character of "ab"
+	ws = read(120, map[int]int{2: 2, 4: 3, 7: 4, 10: 1})
+	if len(ws) != 2 || ws[1].x1 > 120 || ws[1].x1-ws[1].x0 > 2*colWidth+1 {
+		t.Errorf("words: %+v", ws)
+	}
+}
+
+func TestWithin(t *testing.T) {
+	line := Box{100, 50, 200, 40}
+	for _, c := range []struct{ in, want Box }{
+		{Box{120, 52, 30, 36}, Box{120, 52, 30, 36}}, // inside: unchanged
+		{Box{120, 48, 30, 44}, Box{120, 50, 30, 40}}, // a pixel or two beyond: cut
+		{Box{290, 60, 30, 20}, Box{290, 60, 10, 20}}, // beyond the right end
+		{Box{400, 60, 30, 20}, Box{300, 60, 0, 20}},  // wholly outside: at the edge
+	} {
+		if got := within(c.in, line); got != c.want {
+			t.Errorf("within(%v) = %v, want %v", c.in, got, c.want)
+		}
 	}
 }

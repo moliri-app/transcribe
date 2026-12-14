@@ -273,7 +273,8 @@ keeps the reading whose letters belong to its script, of those the most confiden
 little longer than one script. Results name the scripts in `language` (`latin+cyrillic`). They run on the ONNX Runtime that comes with speech recognition (`<data>/lib`, or
 `<data>/lib-cuda` on the graphics card), called through its C API with purego (`ort`);
 pre- and post-processing are RapidOCR's, in Go (`ocr/ppocr*.go`). Detection finds the
-lines, recognition reads them, the columns where its characters fall give the word boxes. Pieces of
+lines, recognition reads them, the columns where its characters fall give the word boxes, each
+within its line's box. Pieces of
 one row (a label and its value on an index card) become one line; a larger gap between lines starts
 a paragraph. The layout option makes no difference to it.
 

@@ -88,8 +88,8 @@ func readCrops(crops []crop, groups []recGroup, check func() error) ([]recLine, 
 	read := make([]bool, len(crops))
 	fits := make([]int, len(crops))
 	for _, g := range groups {
-		err := recognise(g.rec, crops, check, func(i int, prob []float32, steps, classes int, colWidth float64) {
-			l := g.pick(prob, steps, classes, colWidth)
+		err := recognise(g.rec, crops, check, func(i int, prob []float32, steps, classes int, colWidth, width float64) {
+			l := g.pick(prob, steps, classes, colWidth, width)
 			f := scriptFit(l.text, l.script)
 			if !read[i] || f > fits[i] || f == fits[i] && l.score > out[i].score {
 				out[i], read[i], fits[i] = l, true, f
@@ -105,19 +105,19 @@ func readCrops(crops []crop, groups []recGroup, check func() error) ([]recLine, 
 // pick reads one line with the readers of a model. Latin and Japanese share PP-OCRv6: the line is
 // read with the whole alphabet, and again with only the Latin part when that holds no Japanese
 // (latinText), so a Latin line gets no full-width comma.
-func (g recGroup) pick(prob []float32, steps, classes int, colWidth float64) recLine {
+func (g recGroup) pick(prob []float32, steps, classes int, colWidth, width float64) recLine {
 	var best recLine
 	for k, r := range g.readers {
 		if r.allowed != nil && len(g.readers) > 1 {
 			continue // the Latin reader of a shared model: below
 		}
-		if l := r.decode(prob, steps, classes, colWidth); k == 0 || l.score > best.score {
+		if l := r.decode(prob, steps, classes, colWidth, width); k == 0 || l.score > best.score {
 			best = l
 		}
 	}
 	for _, r := range g.readers {
 		if r.allowed != nil && len(g.readers) > 1 && latinText(best.text) {
-			best = r.decode(prob, steps, classes, colWidth)
+			best = r.decode(prob, steps, classes, colWidth, width)
 		}
 	}
 	return best
@@ -125,8 +125,9 @@ func (g recGroup) pick(prob []float32, steps, classes int, colWidth float64) rec
 
 // recognise runs the recognition model over the crops, recBatch at a time, those of similar width
 // together, and hands use the probabilities of each (steps × classes) with the width of one column
-// in pixels of the crop.
-func recognise(rec *recModel, crops []crop, check func() error, use func(i int, prob []float32, steps, classes int, colWidth float64)) error {
+// and the width of the crop, both in pixels of the crop: the batch is padded to its widest line, so
+// the columns past the crop's width cover only padding.
+func recognise(rec *recModel, crops []crop, check func() error, use func(i int, prob []float32, steps, classes int, colWidth, width float64)) error {
 	idx := make([]int, len(crops))
 	ratio := make([]float64, len(crops))
 	for i, c := range crops {
@@ -161,15 +162,19 @@ func recognise(rec *recModel, crops []crop, check func() error, use func(i int, 
 		for k, i := range batch {
 			// the columns that cover the line, not the padding
 			cover := float64(steps) * ratio[i] / maxRatio
-			use(i, res[k*steps*classes:(k+1)*steps*classes], steps, classes, float64(crops[i].img.w)/cover)
+			w := float64(crops[i].img.w)
+			use(i, res[k*steps*classes:(k+1)*steps*classes], steps, classes, w/cover, w)
 		}
 	}
 	return nil
 }
 
 // decode reads the characters of one line from its probabilities (steps × classes), greedily, and
-// places the words; colWidth is the width of one column in pixels of the crop.
-func (p reader) decode(prob []float32, steps, classes int, colWidth float64) recLine {
+// places the words; colWidth is the width of one column and width the width of the line (the crop,
+// without the padding of its batch), both in pixels of the crop. Every word's box stays within the
+// line: a word of a single character on a line of its own (a "2" in a table column, whose narrow
+// box is read turned) gets at most the line's width, not the padded batch's.
+func (p reader) decode(prob []float32, steps, classes int, colWidth, width float64) recLine {
 	type char struct {
 		s   string
 		col int
@@ -259,7 +264,7 @@ func (p reader) decode(prob []float32, steps, classes int, colWidth float64) rec
 			widths = append(widths, float64(w[len(w)-1].col-w[0].col)*colWidth/float64(len(w)-1))
 		}
 	}
-	lineWidth := colWidth * float64(steps)
+	lineWidth := min(width, colWidth*float64(steps))
 	charWidth := lineWidth / float64(len(chars))
 	if len(widths) > 0 {
 		charWidth = 0
