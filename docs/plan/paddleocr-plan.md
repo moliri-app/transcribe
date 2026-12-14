@@ -621,6 +621,18 @@ Layout from the engine's lines on the photographs: orientation right 50 % → 10
   left column first; that is reading order, W4's. photo-label-dim reads the two-column label across
   the same way (as the flat label-bilingual, 76.3 %), but finds 94 % of the words instead of 12 %.
   etikett loses one space („Pewterplate“, 0.0 % → 0.8 %).
+- The lost space (2026-12-14): etikett lies askew on a background and is flattened on the CPU and
+  the graphics card alike (UVDoc moves it by 11.9 % on both, far above the threshold; the decision
+  does not differ). Flattened, the narrow italic space of „Pewter plate“ loses to the blank by
+  0.504 to 0.496 in its column (0.181 in the next), and the last digits of the two devices decided
+  which way it fell: the CPU dropped it, the graphics card kept it. The greedy reading now puts a
+  space between two characters where the blank columns between them more likely hold one than not
+  (`spaceWithin`, the chance that none of them is a space below 0.5). PP-OCRv6 small, CPU and
+  graphics card the same: etikett 0.8 % / 88 % → 0.0 % / 100 %, typed-letter-maudson
+  0.9 % / 94 % → 0.8 % / 95 %, fraktur-sagenschatz 4.2 % / 77 % → 4.1 % / 78 %, the two Kurrent
+  letters a few tenths better; the photographs and every other page read exactly as before.
+  PP-OCRv5: three handwritten letters within ±0.6 points (robinson 13.7 % → 13.9 %), the rest
+  unchanged. The Cyrillic, Greek and Japanese samples (W5) read exactly as before.
 - Found on the way: `joinRows` put a label that sits a little lower than its value after the value
   („Zinn teller Titel:“); it now goes in front.
 

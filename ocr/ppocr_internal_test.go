@@ -356,3 +356,36 @@ func TestWithSpaces(t *testing.T) {
 		t.Errorf("got %q", text(got))
 	}
 }
+
+// decode puts a space between two characters where the blank columns between them together more
+// likely hold one than not, also when the space loses to the blank in each of them, and nowhere else.
+func TestDecodeNarrowSpace(t *testing.T) {
+	p := reader{chars: []string{"", "r", "p", " "}}
+	const classes = 4
+	// rows: blank, r, p, space
+	read := func(rows ...[classes]float32) string {
+		prob := make([]float32, 0, len(rows)*classes)
+		for _, r := range rows {
+			prob = append(prob, r[:]...)
+		}
+		return p.decode(prob, len(rows), classes, 8).text
+	}
+	r, pp := [classes]float32{0.05, 0.9, 0.02, 0.03}, [classes]float32{0.05, 0.02, 0.9, 0.03}
+	blank := func(space float32) [classes]float32 { return [classes]float32{1 - space, 0, 0, space} }
+	// the italic "r p" of the label, flattened: 0.496 and 0.181 in two blank columns
+	if got := read(r, blank(0.496), blank(0.181), pp); got != "r p" {
+		t.Errorf("narrow space: got %q", got)
+	}
+	// a gap with a little space in it stays a gap
+	if got := read(r, blank(0.2), blank(0.15), blank(0.05), pp); got != "rp" {
+		t.Errorf("no space: got %q", got)
+	}
+	// a space the model read stays the only one
+	if got := read(r, blank(0.4), [classes]float32{0.1, 0, 0, 0.9}, blank(0.4), pp); got != "r p" {
+		t.Errorf("read space: got %q", got)
+	}
+	// nothing before the first character
+	if got := read(blank(0.45), blank(0.45), r); got != "r" {
+		t.Errorf("leading: got %q", got)
+	}
+}

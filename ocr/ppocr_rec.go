@@ -16,13 +16,18 @@ import (
 
 // Text recognition of PP-OCR (SVTR with CTC; the export of PP-OCRv6 has only its CTC head, not NRTR): each line, cut out and scaled to 48 pixels high,
 // gives a probability per character of the model's alphabet for each 8-pixel column; the most
-// likely character per column, repeats and blanks dropped, is the text. Where its characters fall
+// likely character per column, repeats and blanks dropped, is the text, with the spaces that the
+// blank columns between two characters hold together (spaceWithin). Where its characters fall
 // gives the boxes of the words (RapidOCR's cal_rec_boxes).
 const (
 	recHeight    = 48
 	recMinWidth  = 320 // lines are padded to at least this width
 	recBatch     = 6
 	recTextScore = 0.5 // lines read with less confidence are dropped
+	// spaceWithin: a space goes between two characters when the probability that none of the blank
+	// columns between them is a space falls below this, also where no single column has the space
+	// as its most likely class.
+	spaceWithin = 0.5
 )
 
 // crop is one detected line cut out of the image, upright.
@@ -172,6 +177,13 @@ func (p reader) decode(prob []float32, steps, classes int, colWidth float64) rec
 	}
 	var chars []char
 	prev := -1
+	// The blank columns since the last character: the probability that none of them is a space,
+	// and the one most likely to be.
+	space := -1
+	if n := len(p.chars); n > 0 && p.chars[n-1] == " " && n == classes {
+		space = n - 1
+	}
+	noSpace, spaceP, spaceCol := 1.0, 0.0, -1
 	for t := 0; t < steps; t++ {
 		row := prob[t*classes : (t+1)*classes]
 		best := 0
@@ -188,8 +200,24 @@ func (p reader) decode(prob []float32, steps, classes int, colWidth float64) rec
 				}
 			}
 		}
+		if best == 0 && space > 0 {
+			ps := float64(row[space])
+			noSpace *= 1 - ps
+			if ps > spaceP {
+				spaceP, spaceCol = ps, t
+			}
+		}
 		if best != prev && best != 0 {
+			// A narrow space (an italic "r p") can lose to the blank in each of two or three
+			// columns although together they more likely hold one than not: the space the greedy
+			// reading drops between two characters (spaceWithin).
+			if best != space && noSpace < spaceWithin && len(chars) > 0 && chars[len(chars)-1].s != " " {
+				chars = append(chars, char{" ", spaceCol, 1 - noSpace})
+			}
 			chars = append(chars, char{p.chars[best], t, float64(row[best])})
+		}
+		if best != 0 {
+			noSpace, spaceP, spaceCol = 1, 0, -1
 		}
 		prev = best
 	}
