@@ -632,7 +632,7 @@ Layout from the engine's lines on the photographs: orientation right 50 % → 10
   0.9 % / 94 % → 0.8 % / 95 %, fraktur-sagenschatz 4.2 % / 77 % → 4.1 % / 78 %, the two Kurrent
   letters a few tenths better; the photographs and every other page read exactly as before.
   PP-OCRv5: three handwritten letters within ±0.6 points (robinson 13.7 % → 13.9 %), the rest
-  unchanged.
+  unchanged. The Cyrillic, Greek and Japanese samples (W5) read exactly as before.
 - Found on the way: `joinRows` put a label that sits a little lower than its value after the value
   („Zinn teller Titel:“); it now goes in front.
 

@@ -360,7 +360,7 @@ func TestWithSpaces(t *testing.T) {
 // decode puts a space between two characters where the blank columns between them together more
 // likely hold one than not, also when the space loses to the blank in each of them, and nowhere else.
 func TestDecodeNarrowSpace(t *testing.T) {
-	p := &PPOCR{chars: []string{"", "r", "p", " "}}
+	p := reader{chars: []string{"", "r", "p", " "}}
 	const classes = 4
 	// rows: blank, r, p, space
 	read := func(rows ...[classes]float32) string {
