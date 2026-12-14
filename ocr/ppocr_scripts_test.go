@@ -101,11 +101,11 @@ func TestPickLatinOrJapanese(t *testing.T) {
 	}
 	// A then "，" (0.6, the comma of the Latin part 0.0) then A
 	latin := probs([]float32{0, .9, 0, 0, 0}, []float32{.4, 0, .6, 0, 0}, []float32{0, .9, 0, 0, 0})
-	if l := g.pick(latin, 3, 5, 8); l.text != "AA" {
+	if l := g.pick(latin, 3, 5, 8, 24); l.text != "AA" {
 		t.Errorf("latin line: %q", l.text)
 	}
 	japanese := probs([]float32{0, 0, 0, .9, 0}, []float32{.4, 0, .6, 0, 0}, []float32{0, .9, 0, 0, 0})
-	if l := g.pick(japanese, 3, 5, 8); l.text != "日，A" {
+	if l := g.pick(japanese, 3, 5, 8, 24); l.text != "日，A" {
 		t.Errorf("japanese line: %q", l.text)
 	}
 }
