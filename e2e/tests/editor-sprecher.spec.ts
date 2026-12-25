@@ -108,7 +108,8 @@ test.describe('Sprache pro Sprecher oder Stelle', () => {
     await word(page, 'Sommer').click();
     await expect(bar).toContainText('Englisch');
     await word(page, 'Gespräch.').click();
-    await expect(bar).toContainText('Deutsch');
+    await expect(bar).toContainText('Sprecher');
+    await expect(bar).not.toContainText('Sprache');
   });
 });
 

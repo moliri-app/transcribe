@@ -15,7 +15,7 @@
      Portiert aus web/editor.html. -->
 <script>
 	import { untrack } from 'svelte';
-	import { anchorBounds, cueName, fmt, langName, runs, wordLang } from './model.js';
+	import { anchorBounds, cueName, fmt, langName, langRuns, runs, wordLang } from './model.js';
 
 	/** @type {{ ed: import('./editor.svelte.js').Editor }} */
 	let { ed } = $props();
@@ -51,9 +51,11 @@
 	const LABEL_W = 108;
 	const RULER = 26; // Zeile des Zeitlineals, darin links die Zoomtasten
 
-	// Spuren ohne jede Marke (keine Regie, kein Zweifel, keine Korrektur) entfallen: die Höhe gehört dem Text
+	const languages = $derived(langRuns(ed.words, ed.ann, ed.ownLang));
+	// Spuren ohne jede Marke (keine bekannte Sprache, keine Regie, kein Zweifel, keine Korrektur) entfallen: die Höhe gehört dem Text
 	const active = $derived(
 		LANES.filter(([n]) => {
+			if (n === 'Sprache') return languages.length > 0;
 			if (n === 'Regie') return (ed.final?.events || []).length > 0;
 			if (n === 'Zweifel') return ed.words.some((w) => !w.edited && (w.fill || w.redone || (w.p !== undefined && w.p < 0.6)));
 			if (n === 'Rotstift') return ed.ann.spans.length + ed.ann.edits.length > 0;
@@ -207,17 +209,10 @@
 			for (const r of runs(ed.words, (w) => (w.speaker == null ? null : { k: w.speaker })))
 				bar(r.start, r.end, y, h, css(`--spk${r.k % 8}`), ed.spkName(r.k), ed.hidden.has(r.k) ? { alpha: 0.2, ink: css('--ink-3') } : {});
 		}
-		{
+		if (languages.length) {
 			const [y, h] = laneY('Sprache');
-			for (const r of runs(
-				ed.words,
-				(w) => {
-					const L = wordLang(w, ed.ann);
-					return { k: L.lang + '|' + L.by, lang: L.lang, by: L.by };
-				},
-				2
-			)) {
-				if (r.lang === 'de' && r.by === 'standard') bar(r.start, r.end, y, h, css('--desk'), langName('de'), { ink: css('--ink-2') });
+			for (const r of languages) {
+				if (r.by === 'standard') bar(r.start, r.end, y, h, css('--desk'), langName(r.lang), { ink: css('--ink-2') });
 				else
 					bar(r.start, r.end, y, h, r.lang === 'de' ? css('--ink-3') : css(`--lang-${['en', 'fr', 'nl', 'it', 'es'].includes(r.lang) ? r.lang : 'x'}`), langName(r.lang) + (r.by === 'maschine' ? ` (${/* @wc-include */ 'recognised'})` : ''), {
 						outline: r.by === 'mensch' ? css('--red') : null
@@ -592,7 +587,7 @@
 		const seg = words.slice(i0, Math.max(i0 + 1, i1));
 		const w0 = words.find((w) => w.start <= t && w.end >= t - 1),
 			ev = (ed.final.events || []).find((/** @type {any} */ v) => v.start <= t && v.end >= t);
-		const L = w0 ? wordLang(w0, ed.ann) : null;
+		const L = w0 ? wordLang(w0, ed.ann, ed.ownLang).lang : '';
 		let k = seg.findIndex((w) => w.end >= t);
 		if (k < 0) k = seg.length - 1;
 		const w = seg[k],
@@ -600,7 +595,7 @@
 		tip = {
 			x: Math.max(8, Math.min(e.clientX - 220, innerWidth - 448)),
 			y: e.clientY + 20,
-			head: `${fmt(t)}${w0?.speaker != null ? ' · ' + ed.spkName(w0.speaker) : ''}${L && L.lang !== 'de' ? ' · ' + langName(L.lang) : ''}${ev ? ' · ' + cueName(ev.label) : ''}`,
+			head: `${fmt(t)}${w0?.speaker != null ? ' · ' + ed.spkName(w0.speaker) : ''}${L && L !== ed.ownLang ? ' · ' + langName(L) : ''}${ev ? ' · ' + cueName(ev.label) : ''}`,
 			words: seg.map((w) => ({ w: w.fill ? `(${w.w})` : w.w, c: w.speaker != null ? `var(--spk${w.speaker % 8})` : undefined, red: !!w.edited })),
 			k: t >= w.start ? k : -1,
 			off: t >= w.start ? off : 0

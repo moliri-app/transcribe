@@ -243,18 +243,43 @@ export function buildWords(/** @type {any} */ final, /** @type {Annotationen} */
 }
 
 /**
- * Sprache je Wort: von Hand gesetzt > neu erkannt > von der Maschine erkannt > Deutsch
+ * Eigene Sprache des Transkripts: die eine, mit der transkribiert wurde. Leer, wo sie niemand kennt:
+ * „auto“, keine Angabe oder mehrere zur Wahl („de,en“).
+ */
+export function ownLang(/** @type {any} */ final) {
+	const l = String(final?.language ?? '').trim().toLowerCase();
+	return l !== 'auto' && /^[a-z]{2,3}$/.test(l) ? l : '';
+}
+
+/**
+ * Sprache je Wort: von Hand gesetzt > neu erkannt > von der Maschine erkannt > eigene des Transkripts
+ * (own aus ownLang). lang ist leer, wo keine davon bekannt ist.
  * @returns {{ lang: string, by: 'mensch' | 'maschine' | 'standard' }}
  */
-export function wordLang(/** @type {Wort} */ w, /** @type {Annotationen} */ ann) {
+export function wordLang(/** @type {Wort} */ w, /** @type {Annotationen} */ ann, /** @type {string} */ own) {
 	const m = mid(w);
 	const span = ann.spans.find((s) => s.language && s.start <= m && m <= s.end);
 	if (span?.language) return { lang: span.language, by: 'mensch' };
 	const sl = w.speaker != null ? ann.speakers[w.speaker]?.language : null;
 	if (sl) return { lang: sl, by: 'mensch' };
 	if (w.lang) return { lang: w.lang, by: 'mensch' };
-	if (w.lid && w.lid !== 'de' && w.lid !== '?') return { lang: w.lid, by: 'maschine' };
-	return { lang: 'de', by: 'standard' };
+	if (w.lid && w.lid !== own && w.lid !== '?') return { lang: w.lid, by: 'maschine' };
+	return { lang: own, by: 'standard' };
+}
+
+/**
+ * Balken der Sprachspur; Wörter ohne bekannte Sprache bekommen keinen
+ * @returns {{ lang: string, by: 'mensch' | 'maschine' | 'standard', start: number, end: number }[]}
+ */
+export function langRuns(/** @type {Wort[]} */ words, /** @type {Annotationen} */ ann, /** @type {string} */ own) {
+	return runs(
+		words,
+		(w) => {
+			const L = wordLang(w, ann, own);
+			return L.lang ? { k: L.lang + '|' + L.by, ...L } : null;
+		},
+		2
+	);
 }
 
 /** @param {Wort[]} words */

@@ -30,7 +30,9 @@ test.describe('Abspielen und Mitlesen', () => {
     const bar = page.getByRole('toolbar', { name: 'Stelle im Text' });
     await expect(bar).toBeVisible();
     await expect(bar).toContainText('Sprecher 2');
-    await expect(bar).toContainText('Deutsch');
+    // transkribiert mit „auto“: die Sprache kennt niemand, also steht dort keine
+    await expect(bar).toContainText('Sicherheit');
+    await expect(bar).not.toContainText('Sprache');
 
     await bar.getByRole('button', { name: 'Ab hier' }).click();
     await waitHeard(page, 'Papiermaschine.');

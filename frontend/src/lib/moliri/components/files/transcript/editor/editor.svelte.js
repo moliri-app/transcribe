@@ -24,7 +24,7 @@
 // Code (`@wc-include`), übersetzt in src/locales/*.po.
 
 import { getLocale } from '$lib/moliri/i18n/locale.js';
-import { buildBlocks, buildItems, buildWords, defaultTitle, playRanges, r3, rangeText, speakerIds } from './model.js';
+import { buildBlocks, buildItems, buildWords, defaultTitle, ownLang, playRanges, r3, rangeText, speakerIds } from './model.js';
 import { recognizable } from './sprachen.js';
 
 /** @typedef {import('./model.js').Annotationen} Annotationen */
@@ -189,6 +189,11 @@ export class Editor {
 	/** der Speicher braucht „Neu berechnen“ für Sprache und Zusammenlegen (sonst wirken sie von selbst) */
 	get recomputes() {
 		return !!this.store.recompute;
+	}
+
+	/** eigene Sprache des Transkripts, leer wenn unbekannt */
+	get ownLang() {
+		return ownLang(this.final);
 	}
 
 	duration() {
