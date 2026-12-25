@@ -200,6 +200,8 @@ msgstr "<0/>Masquer"
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Stimmen.svelte
+#: src/lib/library/JobState.svelte
+#: src/lib/library/TranscribeAgain.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/image/+page.svelte
@@ -216,11 +218,7 @@ msgstr "Enregistrer"
 
 #: src/lib/Beschriften.svelte
 #: src/lib/Bibliothek.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/image/+page.svelte
-#: src/routes/image/+page.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "Name and tags"
 msgstr "Nom et étiquettes"
 
@@ -395,9 +393,8 @@ msgstr "Transcription"
 msgid "What is in the file (length, format) cannot be read right now."
 msgstr "Le contenu du fichier (durée, format) ne peut pas être lu pour le moment."
 
-#: src/lib/Dateiinfo.svelte
-msgid "<0/>Open in editor"
-msgstr "<0/>Ouvrir dans l’éditeur"
+#~ msgid "<0/>Open in editor"
+#~ msgstr "<0/>Ouvrir dans l’éditeur"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
@@ -549,6 +546,7 @@ msgstr "Plus tard"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Einrichtung.svelte
+#: src/routes/recording/+page.svelte
 msgid "Transcribe"
 msgstr "Transcrire"
 
@@ -700,12 +698,16 @@ msgid "“{0}” is saved."
 msgstr "« {0} » est enregistré."
 
 #. 0: title
+#. 0: title
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "“{0}” is hidden. The file stays where it is; you can show it again under “Hidden” on the left."
 msgstr "« {0} » est masqué. Le fichier reste où il est ; vous pouvez le réafficher sous « Masqués » à gauche."
 
 #. 0: title
+#. 0: title
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "“{0}” is shown again."
 msgstr "« {0} » est de nouveau affiché."
 
@@ -740,6 +742,7 @@ msgid "Listen to {0}"
 msgstr "Écouter {0}"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "File details"
 msgstr "Détails du fichier"
 
@@ -800,6 +803,7 @@ msgid "<0/> Add files <1/>"
 msgstr "<0/> Ajouter des fichiers <1/>"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Undo"
 msgstr "Annuler"
@@ -846,9 +850,8 @@ msgstr "Connecter un dossier"
 msgid "No, thanks"
 msgstr "Non, merci"
 
+#: src/lib/library/OpenedHead.svelte
 #: src/lib/library/Sidebar.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/image/+page.svelte
 msgid "Tags"
 msgstr "Étiquettes"
 
@@ -913,6 +916,7 @@ msgid "Cancel all"
 msgstr "Tout annuler"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "In progress"
 msgstr "En cours"
@@ -1069,6 +1073,7 @@ msgid "Open {0} in the editor"
 msgstr "Ouvrir {0} dans l’éditeur"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "All with this tag"
 msgstr "Tous avec cette étiquette"
 
@@ -2227,7 +2232,7 @@ msgstr "Fusionner"
 msgid "“Speaker 2” and “Mr Berger” are the same person. Merge?"
 msgstr "« Locuteur 2 » et « M. Berger » sont la même personne. Fusionner ?"
 
-#. 0: recordingName(file)
+#. 0: recording.title
 #: src/routes/editor/+page.svelte
 msgid "{0} · Editor · Transcribe by Moliri"
 msgstr "{0} · Éditeur · Transcribe by Moliri"
@@ -2236,22 +2241,17 @@ msgstr "{0} · Éditeur · Transcribe by Moliri"
 msgid "Editor · Transcribe by Moliri"
 msgstr "Éditeur · Transcribe by Moliri"
 
-#: src/routes/editor/+page.svelte
-msgid "The list of recordings could not be loaded."
-msgstr "Impossible de charger la liste des enregistrements."
+#~ msgid "The list of recordings could not be loaded."
+#~ msgstr "Impossible de charger la liste des enregistrements."
 
-#: src/routes/editor/+page.svelte
-msgid "The corrections could not be saved. The recording was not switched."
-msgstr "Les corrections n’ont pas pu être enregistrées. L’enregistrement n’a donc pas été changé."
+#~ msgid "The corrections could not be saved. The recording was not switched."
+#~ msgstr "Les corrections n’ont pas pu être enregistrées. L’enregistrement n’a donc pas été changé."
 
-#. 0: recordingName(f)
-#: src/routes/editor/+page.svelte
-msgid "“{0}” could not be loaded."
-msgstr "Impossible de charger « {0} »."
+#~ msgid "“{0}” could not be loaded."
+#~ msgstr "Impossible de charger « {0} »."
 
-#: src/routes/editor/+page.svelte
-msgid "Choose recording"
-msgstr "Choisir un enregistrement"
+#~ msgid "Choose recording"
+#~ msgstr "Choisir un enregistrement"
 
 #: src/routes/editor/+page.svelte
 msgid "Loading the transcript…"
@@ -2514,6 +2514,7 @@ msgstr "Dossiers connectés"
 msgid "Live and dictation"
 msgstr "Live et dictée"
 
+#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recording"
@@ -3174,6 +3175,7 @@ msgstr "Configurer le GPU"
 msgid "Check again"
 msgstr "Vérifier à nouveau"
 
+#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Technical details"
@@ -3303,7 +3305,9 @@ msgstr "Emplacements de stockage"
 #. 0: a.title
 #. 0: a.title
 #. 0: a.title
+#. 0: a.title
 #. 0: name
+#: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
@@ -3311,6 +3315,7 @@ msgstr "Emplacements de stockage"
 msgid "Open {0}"
 msgstr "Ouvrir {0}"
 
+#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open"
 msgstr "Ouvrir"
@@ -3407,6 +3412,7 @@ msgstr "Une version de développement ne recherche pas de mises à jour. Les ver
 msgid "What’s new?"
 msgstr "Quoi de neuf ?"
 
+#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
 msgstr "Réessayer"
@@ -4222,17 +4228,14 @@ msgstr "avec locuteurs et repères temporels"
 msgid "Subtitles (.vtt)"
 msgstr "Sous-titres (.vtt)"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "for video players"
-msgstr "pour lecteurs vidéo"
+#~ msgid "for video players"
+#~ msgstr "pour lecteurs vidéo"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "HTML (Word, MAXQDA)"
-msgstr "HTML (Word, MAXQDA)"
+#~ msgid "HTML (Word, MAXQDA)"
+#~ msgstr "HTML (Word, MAXQDA)"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "for further editing"
-msgstr "pour retravailler le texte"
+#~ msgid "for further editing"
+#~ msgstr "pour retravailler le texte"
 
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
@@ -4292,6 +4295,8 @@ msgstr "Recalculer"
 msgid "Recognise the recording once more; the corrections stay"
 msgstr "Faire reconnaître à nouveau l’enregistrement ; les corrections restent"
 
+#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/TranscribeAgain.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Transcribe again"
 msgstr "Transcrire à nouveau"
@@ -4372,9 +4377,8 @@ msgctxt "te_help_timeline_t"
 msgid "Timeline"
 msgstr "Frise chronologique"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "“Export” at the bottom: text, subtitles or HTML for Word and MAXQDA."
-msgstr "« Exporter » en bas : texte, sous-titres ou HTML pour Word et MAXQDA."
+#~ msgid "“Export” at the bottom: text, subtitles or HTML for Word and MAXQDA."
+#~ msgstr "« Exporter » en bas : texte, sous-titres ou HTML pour Word et MAXQDA."
 
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Space starts and stops, the arrow keys jump 5 seconds."
@@ -4465,6 +4469,7 @@ msgid "Until you choose one, Transcribe follows the language of Windows."
 msgstr "Tant que vous n’en choisissez pas, Transcribe suit la langue de Windows."
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/OpenedHead.svelte
 msgctxt "library_hide"
 msgid "Show again"
 msgstr "Réafficher"
@@ -5392,15 +5397,14 @@ msgstr "Mise en page"
 msgid "not recognised yet"
 msgstr "pas encore reconnu"
 
-#: src/lib/Dateiinfo.svelte
-msgid "<0/>Open text"
-msgstr "<0/>Ouvrir le texte"
+#~ msgid "<0/>Open text"
+#~ msgstr "<0/>Ouvrir le texte"
 
 #: src/lib/Einrichtung.svelte
 msgid "No audio, video or image file found."
 msgstr "Aucun fichier audio, vidéo ou image trouvé."
 
-#. 0: bild.title
+#. 0: recording?.title ?? bild.title
 #: src/routes/image/+page.svelte
 msgid "{0} · Text · Transcribe by Moliri"
 msgstr "{0} · Texte · Transcribe by Moliri"
@@ -5418,10 +5422,8 @@ msgstr "La correction n’a pas pu être enregistrée : {0}"
 msgid "Copying to the clipboard did not work."
 msgstr "La copie dans le presse-papiers a échoué."
 
-#: src/routes/editor/+page.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/image/+page.svelte
-#: src/routes/image/+page.svelte
+#: src/lib/library/OpenedBack.svelte
+#: src/lib/library/OpenedBack.svelte
 msgid "Back to the library"
 msgstr "Retour à la bibliothèque"
 
@@ -5467,6 +5469,7 @@ msgstr "Télécharger en fichier texte"
 msgid "Waiting in the queue…"
 msgstr "En attente dans la file…"
 
+#: src/lib/library/JobState.svelte
 #: src/routes/image/+page.svelte
 msgid "Paused, like all transcriptions in the library."
 msgstr "En pause, comme toutes les transcriptions de la bibliothèque."
@@ -5720,10 +5723,12 @@ msgstr "Message"
 msgid "Paused"
 msgstr "En pause"
 
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Waiting for the live recording"
 msgstr "Attend la fin du direct"
 
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Starting soon"
 msgstr "Démarre bientôt"
@@ -5800,3 +5805,134 @@ msgstr[0] "# intervenant masqué"
 msgstr[1] "# d’intervenants masqués"
 msgstr[2] "# intervenants masqués"
 
+#: src/lib/Dateiinfo.svelte
+msgid "Open text"
+msgstr "Ouvrir le texte"
+
+#: src/lib/Dateiinfo.svelte
+msgid "Open in editor"
+msgstr "Ouvrir dans l’éditeur"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "Word (.docx)"
+msgstr "Word (.docx)"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "to read, print and edit"
+msgstr "pour lire, imprimer et modifier"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "Markdown (.md)"
+msgstr "Markdown (.md)"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for notes and websites"
+msgstr "pour les notes et les sites web"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "Subtitles (.srt)"
+msgstr "Sous-titres (.srt)"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for video editing and most players"
+msgstr "pour le montage vidéo et la plupart des lecteurs"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for videos on websites"
+msgstr "pour les vidéos sur des sites web"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "HTML (.html)"
+msgstr "HTML (.html)"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for MAXQDA and Word, with time marks"
+msgstr "pour MAXQDA et Word, avec repères temporels"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "“Export” at the bottom saves the transcript as a file, with speakers and corrections: as text or subtitles."
+msgstr "« Exporter », en bas, enregistre la transcription dans un fichier, avec les locuteurs et les corrections : en texte ou en sous-titres."
+
+#: src/lib/library/JobState.svelte
+msgid "Cancelling…"
+msgstr "Annulation…"
+
+#: src/lib/library/JobState.svelte
+msgid "Waiting for the recordings before it"
+msgstr "En attente des enregistrements précédents"
+
+#: src/lib/library/OpenedHead.svelte
+msgid "What can be done with it"
+msgstr "Ce que l’on peut en faire"
+
+#. 0: x.title
+#: src/lib/library/OpenedHead.svelte
+msgid "More for {0}"
+msgstr "Plus pour {0}"
+
+#~ msgid "<0/>Transcribe again"
+#~ msgstr ""
+
+#~ msgid "<0/>Name and tags"
+#~ msgstr ""
+
+#~ msgid "<0/>File details"
+#~ msgstr ""
+
+#: src/lib/library/TranscribeAgain.svelte
+msgid "The corrections could not be saved. The recording is not transcribed again."
+msgstr "Les corrections n’ont pas pu être enregistrées. L’enregistrement n’est pas transcrit à nouveau."
+
+#. 0: r.title
+#: src/lib/library/TranscribeAgain.svelte
+msgid "Transcribe “{0}” again"
+msgstr "Transcrire à nouveau « {0} »"
+
+#: src/lib/library/TranscribeAgain.svelte
+msgid "For example with another number of speakers or other languages. Your corrections are kept."
+msgstr "Par exemple avec un autre nombre de locuteurs ou d’autres langues. Vos corrections sont conservées."
+
+#: src/routes/editor/+page.svelte
+msgid "The new transcript is ready."
+msgstr "La nouvelle transcription est prête."
+
+#: src/routes/editor/+page.svelte
+msgid "Show it"
+msgstr "L’afficher"
+
+#. 0: meldung(j.errorMsg, j.error ?? '')
+#: src/routes/editor/+page.svelte
+msgid "Transcribing again failed; this is the earlier transcript. {0}"
+msgstr "La nouvelle transcription a échoué ; voici la précédente. {0}"
+
+#: src/routes/editor/+page.svelte
+msgid "The corrections could not be saved. The earlier transcript stays open."
+msgstr "Les corrections n’ont pas pu être enregistrées. La transcription précédente reste ouverte."
+
+#: src/routes/editor/+page.svelte
+msgid "This is the new transcript. Your corrections are kept."
+msgstr "Voici la nouvelle transcription. Vos corrections ont été conservées."
+
+#: src/routes/editor/+page.svelte
+#: src/routes/recording/+page.svelte
+msgid "Recording not found"
+msgstr "Enregistrement introuvable"
+
+#: src/routes/editor/+page.svelte
+#: src/routes/recording/+page.svelte
+msgid "This recording is not (or no longer) in the library. <0>Go to library</0>"
+msgstr "Cet enregistrement n’est pas (ou plus) dans la bibliothèque. <0>Aller à la bibliothèque</0>"
+
+#. 0: meldung(job.errorMsg, job.error ?? '')
+#: src/routes/recording/+page.svelte
+msgid "This recording could not be transcribed: {0}"
+msgstr "Cet enregistrement n’a pas pu être transcrit : {0}"
+
+#: src/routes/recording/+page.svelte
+msgid "There is no transcript yet. “Transcribe” writes down what is said and who says it."
+msgstr "Il n’y a pas encore de transcription. « Transcrire » met par écrit ce qui est dit et qui le dit."
+
+#: src/lib/library/OpenedHead.svelte
+msgctxt "library_hide"
+msgid "Hide"
+msgstr "Masquer"

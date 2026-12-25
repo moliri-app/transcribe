@@ -10,6 +10,7 @@
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import Abspielen from '$lib/live/Abspielen.svelte';
 	import { dauer, getJSON, groesse } from '$lib/api.js';
+	import { recordingUrl } from '$lib/library/store.svelte.js';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 	import plural from '../locales/plural.js';
 
@@ -18,11 +19,11 @@
 	/** @typedef {{ file: string, path: string, size: number, modified: number, created?: number, media?: Medium,
 	 *   image?: { width: number, height: number, format: string } }} Info */
 	/** @typedef {{ name: string, stem: string, title: string, video: boolean, sidecar?: boolean, image?: boolean, view?: string,
-	 *   summary?: { duration: number, speakers: unknown[], edits: number, clips: number, done: number, lines?: number } }} Zeigbar */
+	 *   summary?: { duration: number, preview: string, speakers: import('$lib/library/store.svelte.js').Speaker[], edits: number, clips: number, done: number, lines?: number } }} Zeigbar */
 
-	/** oneditor: die Aufnahme im Editor öffnen (die Bibliothek merkt sie sich dafür)
-	 * @type {{ oneditor?: (a: Zeigbar) => void }} */
-	let { oneditor } = $props();
+	/** editor: unten den Weg zu ihrer Seite anbieten (nicht, wo sie schon offen ist)
+	 * @type {{ editor?: boolean }} */
+	let { editor = false } = $props();
 
 	/** @type {HTMLDialogElement} */
 	let dlg;
@@ -196,14 +197,9 @@
 			{/if}
 		{/if}
 		<div class="fuss">
-			{#if a.image}
-				<a class="editor" href="/image?stem={encodeURIComponent(a.stem)}">
-					<IconMaterialSymbolsEditOutlineRounded aria-hidden="true" />Open text
-				</a>
-			{:else if a.summary && oneditor}
-				{@const z = a}
-				<a class="editor" href="/editor" onclick={() => oneditor(z)}>
-					<IconMaterialSymbolsEditOutlineRounded aria-hidden="true" />Open in editor
+			{#if editor && (a.image || a.summary)}
+				<a class="editor" href={recordingUrl(a)}>
+					<IconMaterialSymbolsEditOutlineRounded aria-hidden="true" />{a.image ? /* @wc-include */ 'Open text' : /* @wc-include */ 'Open in editor'}
 				</a>
 			{/if}
 			<span class="platz"></span>

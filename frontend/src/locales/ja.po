@@ -198,6 +198,8 @@ msgstr "<0/>非表示"
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Stimmen.svelte
+#: src/lib/library/JobState.svelte
+#: src/lib/library/TranscribeAgain.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/image/+page.svelte
@@ -214,11 +216,7 @@ msgstr "保存"
 
 #: src/lib/Beschriften.svelte
 #: src/lib/Bibliothek.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/image/+page.svelte
-#: src/routes/image/+page.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "Name and tags"
 msgstr "名前とタグ"
 
@@ -387,9 +385,8 @@ msgstr "文字起こし"
 msgid "What is in the file (length, format) cannot be read right now."
 msgstr "ファイルの内容（長さ、形式）を現在読み取れません。"
 
-#: src/lib/Dateiinfo.svelte
-msgid "<0/>Open in editor"
-msgstr "<0/>エディターで開く"
+#~ msgid "<0/>Open in editor"
+#~ msgstr "<0/>エディターで開く"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
@@ -539,6 +536,7 @@ msgstr "後で"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Einrichtung.svelte
+#: src/routes/recording/+page.svelte
 msgid "Transcribe"
 msgstr "文字起こし"
 
@@ -686,12 +684,16 @@ msgid "“{0}” is saved."
 msgstr "「{0}」を保存しました。"
 
 #. 0: title
+#. 0: title
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "“{0}” is hidden. The file stays where it is; you can show it again under “Hidden” on the left."
 msgstr "「{0}」を非表示にしました。ファイルはそのまま残ります。左側の「非表示」から再表示できます。"
 
 #. 0: title
+#. 0: title
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "“{0}” is shown again."
 msgstr "「{0}」を再表示しました。"
 
@@ -726,6 +728,7 @@ msgid "Listen to {0}"
 msgstr "{0} を再生"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "File details"
 msgstr "ファイルの詳細"
 
@@ -786,6 +789,7 @@ msgid "<0/> Add files <1/>"
 msgstr "<0/> ファイルを追加 <1/>"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Undo"
 msgstr "元に戻す"
@@ -830,9 +834,8 @@ msgstr "フォルダーを接続"
 msgid "No, thanks"
 msgstr "いいえ"
 
+#: src/lib/library/OpenedHead.svelte
 #: src/lib/library/Sidebar.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/image/+page.svelte
 msgid "Tags"
 msgstr "タグ"
 
@@ -897,6 +900,7 @@ msgid "Cancel all"
 msgstr "すべてキャンセル"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "In progress"
 msgstr "処理中"
@@ -1051,6 +1055,7 @@ msgid "Open {0} in the editor"
 msgstr "{0} をエディターで開く"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "All with this tag"
 msgstr "このタグのものをすべて表示"
 
@@ -2193,7 +2198,7 @@ msgstr "統合"
 msgid "“Speaker 2” and “Mr Berger” are the same person. Merge?"
 msgstr "「話者 2」と「ベルガーさん」は同一人物です。統合しますか？"
 
-#. 0: recordingName(file)
+#. 0: recording.title
 #: src/routes/editor/+page.svelte
 msgid "{0} · Editor · Transcribe by Moliri"
 msgstr "{0} · エディター · Transcribe by Moliri"
@@ -2202,22 +2207,17 @@ msgstr "{0} · エディター · Transcribe by Moliri"
 msgid "Editor · Transcribe by Moliri"
 msgstr "エディター · Transcribe by Moliri"
 
-#: src/routes/editor/+page.svelte
-msgid "The list of recordings could not be loaded."
-msgstr "録音の一覧を読み込めませんでした。"
+#~ msgid "The list of recordings could not be loaded."
+#~ msgstr "録音の一覧を読み込めませんでした。"
 
-#: src/routes/editor/+page.svelte
-msgid "The corrections could not be saved. The recording was not switched."
-msgstr "修正を保存できませんでした。録音は切り替えていません。"
+#~ msgid "The corrections could not be saved. The recording was not switched."
+#~ msgstr "修正を保存できませんでした。録音は切り替えていません。"
 
-#. 0: recordingName(f)
-#: src/routes/editor/+page.svelte
-msgid "“{0}” could not be loaded."
-msgstr "「{0}」を読み込めませんでした。"
+#~ msgid "“{0}” could not be loaded."
+#~ msgstr "「{0}」を読み込めませんでした。"
 
-#: src/routes/editor/+page.svelte
-msgid "Choose recording"
-msgstr "録音を選択"
+#~ msgid "Choose recording"
+#~ msgstr "録音を選択"
 
 #: src/routes/editor/+page.svelte
 msgid "Loading the transcript…"
@@ -2480,6 +2480,7 @@ msgstr "接続したフォルダー"
 msgid "Live and dictation"
 msgstr "Live と音声入力"
 
+#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recording"
@@ -3138,6 +3139,7 @@ msgstr "GPU をセットアップ"
 msgid "Check again"
 msgstr "再確認"
 
+#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Technical details"
@@ -3267,7 +3269,9 @@ msgstr "保存場所"
 #. 0: a.title
 #. 0: a.title
 #. 0: a.title
+#. 0: a.title
 #. 0: name
+#: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
@@ -3275,6 +3279,7 @@ msgstr "保存場所"
 msgid "Open {0}"
 msgstr "{0} を開く"
 
+#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open"
 msgstr "開く"
@@ -3371,6 +3376,7 @@ msgstr "開発版はアップデートを確認しません。正式版は <0>Re
 msgid "What’s new?"
 msgstr "新機能"
 
+#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
 msgstr "再試行"
@@ -4186,17 +4192,14 @@ msgstr "話者とタイムスタンプ付き"
 msgid "Subtitles (.vtt)"
 msgstr "字幕（.vtt）"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "for video players"
-msgstr "動画プレーヤー用"
+#~ msgid "for video players"
+#~ msgstr "動画プレーヤー用"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "HTML (Word, MAXQDA)"
-msgstr "HTML（Word、MAXQDA）"
+#~ msgid "HTML (Word, MAXQDA)"
+#~ msgstr "HTML（Word、MAXQDA）"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "for further editing"
-msgstr "さらに編集する場合に"
+#~ msgid "for further editing"
+#~ msgstr "さらに編集する場合に"
 
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
@@ -4256,6 +4259,8 @@ msgstr "再計算"
 msgid "Recognise the recording once more; the corrections stay"
 msgstr "録音をもう一度認識します。修正は残ります"
 
+#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/TranscribeAgain.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Transcribe again"
 msgstr "もう一度文字起こし"
@@ -4336,9 +4341,8 @@ msgctxt "te_help_timeline_t"
 msgid "Timeline"
 msgstr "タイムライン"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "“Export” at the bottom: text, subtitles or HTML for Word and MAXQDA."
-msgstr "下部の「エクスポート」：テキスト、字幕、または Word と MAXQDA 用の HTML。"
+#~ msgid "“Export” at the bottom: text, subtitles or HTML for Word and MAXQDA."
+#~ msgstr "下部の「エクスポート」：テキスト、字幕、または Word と MAXQDA 用の HTML。"
 
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Space starts and stops, the arrow keys jump 5 seconds."
@@ -4429,6 +4433,7 @@ msgid "Until you choose one, Transcribe follows the language of Windows."
 msgstr "選択するまでは、Windows の言語で表示されます。"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/OpenedHead.svelte
 msgctxt "library_hide"
 msgid "Show again"
 msgstr "再表示"
@@ -5346,15 +5351,14 @@ msgstr "レイアウト"
 msgid "not recognised yet"
 msgstr "未認識"
 
-#: src/lib/Dateiinfo.svelte
-msgid "<0/>Open text"
-msgstr "<0/>テキストを開く"
+#~ msgid "<0/>Open text"
+#~ msgstr "<0/>テキストを開く"
 
 #: src/lib/Einrichtung.svelte
 msgid "No audio, video or image file found."
 msgstr "音声・動画・画像ファイルが見つかりません。"
 
-#. 0: bild.title
+#. 0: recording?.title ?? bild.title
 #: src/routes/image/+page.svelte
 msgid "{0} · Text · Transcribe by Moliri"
 msgstr "{0} · テキスト · Transcribe by Moliri"
@@ -5372,10 +5376,8 @@ msgstr "修正を保存できませんでした: {0}"
 msgid "Copying to the clipboard did not work."
 msgstr "クリップボードにコピーできませんでした。"
 
-#: src/routes/editor/+page.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/image/+page.svelte
-#: src/routes/image/+page.svelte
+#: src/lib/library/OpenedBack.svelte
+#: src/lib/library/OpenedBack.svelte
 msgid "Back to the library"
 msgstr "ライブラリに戻る"
 
@@ -5421,6 +5423,7 @@ msgstr "テキストファイルとしてダウンロード"
 msgid "Waiting in the queue…"
 msgstr "キューで待機中…"
 
+#: src/lib/library/JobState.svelte
 #: src/routes/image/+page.svelte
 msgid "Paused, like all transcriptions in the library."
 msgstr "ライブラリのすべての文字起こしと同じく一時停止中です。"
@@ -5670,10 +5673,12 @@ msgstr "お知らせ"
 msgid "Paused"
 msgstr "一時停止中"
 
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Waiting for the live recording"
 msgstr "ライブ録音の終了待ち"
 
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Starting soon"
 msgstr "まもなく開始"
@@ -5742,3 +5747,134 @@ msgid "# speaker hidden"
 msgid_plural "# speakers hidden"
 msgstr[0] "# 人の話者を非表示"
 
+#: src/lib/Dateiinfo.svelte
+msgid "Open text"
+msgstr "テキストを開く"
+
+#: src/lib/Dateiinfo.svelte
+msgid "Open in editor"
+msgstr "エディターで開く"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "Word (.docx)"
+msgstr "Word（.docx）"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "to read, print and edit"
+msgstr "閲覧・印刷・編集用"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "Markdown (.md)"
+msgstr "Markdown（.md）"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for notes and websites"
+msgstr "メモやウェブサイト用"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "Subtitles (.srt)"
+msgstr "字幕（.srt）"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for video editing and most players"
+msgstr "動画編集とほとんどのプレーヤー用"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for videos on websites"
+msgstr "ウェブサイトの動画用"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "HTML (.html)"
+msgstr "HTML（.html）"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for MAXQDA and Word, with time marks"
+msgstr "MAXQDA と Word 用、タイムスタンプ付き"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "“Export” at the bottom saves the transcript as a file, with speakers and corrections: as text or subtitles."
+msgstr "下部の「エクスポート」で、話者と修正を含む文字起こしをテキストまたは字幕のファイルとして保存します。"
+
+#: src/lib/library/JobState.svelte
+msgid "Cancelling…"
+msgstr "キャンセルしています…"
+
+#: src/lib/library/JobState.svelte
+msgid "Waiting for the recordings before it"
+msgstr "前の録音の終了を待っています"
+
+#: src/lib/library/OpenedHead.svelte
+msgid "What can be done with it"
+msgstr "できる操作"
+
+#. 0: x.title
+#: src/lib/library/OpenedHead.svelte
+msgid "More for {0}"
+msgstr "{0} のその他の操作"
+
+#~ msgid "<0/>Transcribe again"
+#~ msgstr ""
+
+#~ msgid "<0/>Name and tags"
+#~ msgstr ""
+
+#~ msgid "<0/>File details"
+#~ msgstr ""
+
+#: src/lib/library/TranscribeAgain.svelte
+msgid "The corrections could not be saved. The recording is not transcribed again."
+msgstr "修正を保存できませんでした。録音はもう一度文字起こしされません。"
+
+#. 0: r.title
+#: src/lib/library/TranscribeAgain.svelte
+msgid "Transcribe “{0}” again"
+msgstr "「{0}」をもう一度文字起こし"
+
+#: src/lib/library/TranscribeAgain.svelte
+msgid "For example with another number of speakers or other languages. Your corrections are kept."
+msgstr "たとえば話者の人数や言語を変えられます。修正内容は保持されます。"
+
+#: src/routes/editor/+page.svelte
+msgid "The new transcript is ready."
+msgstr "新しい文字起こしができました。"
+
+#: src/routes/editor/+page.svelte
+msgid "Show it"
+msgstr "表示する"
+
+#. 0: meldung(j.errorMsg, j.error ?? '')
+#: src/routes/editor/+page.svelte
+msgid "Transcribing again failed; this is the earlier transcript. {0}"
+msgstr "もう一度の文字起こしに失敗しました。これは以前の文字起こしです。{0}"
+
+#: src/routes/editor/+page.svelte
+msgid "The corrections could not be saved. The earlier transcript stays open."
+msgstr "修正を保存できませんでした。以前の文字起こしを開いたままにします。"
+
+#: src/routes/editor/+page.svelte
+msgid "This is the new transcript. Your corrections are kept."
+msgstr "新しい文字起こしです。修正内容は保持されています。"
+
+#: src/routes/editor/+page.svelte
+#: src/routes/recording/+page.svelte
+msgid "Recording not found"
+msgstr "録音が見つかりません"
+
+#: src/routes/editor/+page.svelte
+#: src/routes/recording/+page.svelte
+msgid "This recording is not (or no longer) in the library. <0>Go to library</0>"
+msgstr "この録音はライブラリにありません（または削除されました）。<0>ライブラリへ</0>"
+
+#. 0: meldung(job.errorMsg, job.error ?? '')
+#: src/routes/recording/+page.svelte
+msgid "This recording could not be transcribed: {0}"
+msgstr "この録音を文字起こしできませんでした: {0}"
+
+#: src/routes/recording/+page.svelte
+msgid "There is no transcript yet. “Transcribe” writes down what is said and who says it."
+msgstr "文字起こしはまだありません。「文字起こし」を押すと、発言の内容と話者を書き起こします。"
+
+#: src/lib/library/OpenedHead.svelte
+msgctxt "library_hide"
+msgid "Hide"
+msgstr "非表示"
