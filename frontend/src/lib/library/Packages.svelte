@@ -96,7 +96,7 @@
 					{#if x.installed}<span class="path">{x.path}</span>{/if}
 				</div>
 				<span class="size">
-					{#if x.installed}{groesse(x.size)}{:else if x.weight}{groesse(x.weight)}, not downloaded{:else}not downloaded{/if}
+					{#if x.installed}{x.size ? groesse(x.size) : ''}{:else if x.weight}{groesse(x.weight)}, not downloaded{:else}not downloaded{/if}
 				</span>
 				{#if x.name === 'whisper-turbo' && !x.installed && p.state === 'ready' && !p.unneeded}
 					{@const turbo = packages.get('whisper-turbo')}
