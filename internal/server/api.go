@@ -388,8 +388,15 @@ func clipFileName(title string) string {
 
 func (s *Server) queueList(w http.ResponseWriter, r *http.Request) {
 	// paused: by the user until they go on; live: while a live transcription runs
+	// recording: started by hand and running, which the sidebar shows on every page
 	paused, live := s.Queue.Paused()
-	writeJSON(w, 200, map[string]any{"jobs": s.Queue.List(), "paused": paused, "live": live})
+	out := map[string]any{"jobs": s.Queue.List(), "paused": paused, "live": live}
+	if s.Live != nil {
+		if rec := s.Live.Recording(); rec != nil {
+			out["recording"] = rec
+		}
+	}
+	writeJSON(w, 200, out)
 }
 
 func readBody(r *http.Request) ([]byte, error) {

@@ -33,7 +33,7 @@ sherpa-onnx-Laufzeit, FFmpeg und die Sprach-, Sprecher- und Geräuschmodelle (zu
 Megabyte bis wenige Gigabyte, je nach gewählter Qualität). Danach arbeitet sie ohne Internet.
 
 Beim Start und danach einmal am Tag fragt die App bei GitHub nach, ob es ein neueres Release gibt.
-Wenn ja, zeigt sie es in der App-Leiste, in den Einstellungen („Über Transcribe“) und im Menü des
+Wenn ja, zeigt sie es in der Seitenleiste, in den Einstellungen („Über Transcribe“) und im Menü des
 Symbols im Infobereich. Erst ein Klick auf „Jetzt aktualisieren“ lädt die neue EXE, legt sie an die
 Stelle der alten (die bis zum nächsten Start als `transcribe.old.exe` daneben liegt) und startet die
 App neu, sobald keine Aufträge und Aufnahmen mehr laufen. Die Daten bleiben dabei unberührt. Selbst
@@ -116,10 +116,10 @@ Läuft die App schon, holt ein zweiter Start ihr offenes Fenster nach vorn (auch
 
 ### Ordner verbinden
 
-Links in der Bibliothek stehen die Bereiche: alle Aufnahmen, die hochgeladenen (ins Fenster gezogen
-oder hinzugefügt; sie werden in den Datenordner kopiert), die Live-Aufnahmen und die verbundenen
-Ordner. Unter „Ordner verbinden“ wählt man einen Ordner (oder fügt seinen Pfad ein); alle Aufnahmen
-darin und in seinen Unterordnern stehen dann in der Bibliothek, ohne kopiert zu werden, und neue
+Die Seitenleiste links steht auf jeder Seite. Sie führt zu allen Aufnahmen, zu Live, zu den
+verbundenen Ordnern und zu den Schlagworten; in einem schmalen Fenster öffnet sie sich über „Menü“.
+Ins Fenster gezogene oder hinzugefügte Aufnahmen kopiert die App in ihren Datenordner. Das Plus neben
+„Ordner“ verbindet dagegen einen Ordner (auswählen oder seinen Pfad einfügen); alle Aufnahmen darin und in seinen Unterordnern stehen dann in der Bibliothek, ohne kopiert zu werden, und neue
 kommen von selbst dazu. Liegen neben der EXE Aufnahmen, schlägt die Bibliothek vor, diesen Ordner zu
 verbinden. Trennen nimmt einen Ordner nur aus der Bibliothek; Transcribe löscht darin nie etwas.
 

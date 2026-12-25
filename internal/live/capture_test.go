@@ -288,7 +288,14 @@ func TestStopDauerTellsTheLivePageLast(t *testing.T) {
 		}
 		_, updates, cancel := h.Subscribe()
 		time.Sleep(300 * time.Millisecond)
+		// the button every page has knows of it while it runs
+		if r := h.Recording(); r == nil || r.ID != h.micState().Dauer || r.Started.IsZero() {
+			t.Fatalf("recording: %+v", r)
+		}
 		h.StopDauer()
+		if r := h.Recording(); r != nil {
+			t.Fatalf("still recording %+v once stopped", r)
+		}
 		if d := h.micState().Dauer; d != "" {
 			t.Fatalf("still recording %s once stopped", d)
 		}

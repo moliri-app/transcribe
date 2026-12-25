@@ -7,12 +7,23 @@
 	import '@fontsource-variable/atkinson-hyperlegible-mono';
 	import '../app.scss';
 	import { onMount } from 'svelte';
-	import AppBar from '$lib/AppBar.svelte';
 	import Einrichtung from '$lib/Einrichtung.svelte';
 	import Zugriff from '$lib/Zugriff.svelte';
+	import ConnectFolder from '$lib/library/ConnectFolder.svelte';
+	import Notice from '$lib/library/Notice.svelte';
+	import Sidebar from '$lib/library/Sidebar.svelte';
+	import { frame } from '$lib/library/frame.svelte.js';
+	import { library } from '$lib/library/store.svelte.js';
+	import { beobachteUpdate } from '$lib/update.svelte.js';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 
 	let { children } = $props();
+
+	/** @type {HTMLElement} */
+	let content;
+
+	onMount(() => library.start());
+	onMount(beobachteUpdate);
 
 	// A heartbeat to the EXE as the old pages send it (web/setup.js): without it, the EXE ends once
 	// the window is closed (server.WindowGone). It also says whether the window is in sight: if not,
@@ -38,7 +49,61 @@
 	});
 </script>
 
-<AppBar />
-{@render children()}
-<Einrichtung />
-<Zugriff />
+<!-- the first stop of the Tab key: past the sidebar, however many folders and tags it lists -->
+<button class="skip" type="button" onclick={() => content.focus()}>Skip to the page</button>
+<div class="app" class:drawer={frame.drawer}>
+	<Sidebar />
+	<div class="content" bind:this={content} tabindex="-1" inert={frame.open}>
+		{@render children()}
+	</div>
+	<ConnectFolder />
+	<Einrichtung />
+	<Zugriff />
+	<Notice />
+</div>
+
+<style>
+	/* The frame hands its measures on: --frame-left is what stands to the left of the page (the
+	   sidebar), --frame-top what stands above it (the bar of a narrow window), --notice-bottom how high
+	   the notice floats. A page that fills the window is calc(100dvh - var(--frame-top)) high, and one
+	   with a bar of its own at the bottom carries data-bottom-bar, so the notice floats above that. */
+	.app {
+		--frame-left: 15.5rem;
+		--frame-top: 0px;
+		--notice-bottom: 1.25rem;
+		display: grid;
+		grid-template-columns: var(--frame-left) minmax(0, 1fr);
+	}
+	.app.drawer {
+		--frame-left: 0px;
+		--frame-top: 3.5rem;
+		display: block;
+	}
+	.app:has(:global([data-bottom-bar])) {
+		--notice-bottom: 5.75rem;
+	}
+	.content {
+		min-width: 0;
+	}
+	.content:focus-visible {
+		outline: none;
+	}
+	.skip {
+		position: fixed;
+		left: 0.75rem;
+		top: 0.5rem;
+		z-index: 70;
+		min-height: var(--hit);
+		padding: 0 1.25rem;
+		border-radius: 2rem;
+		background: hsl(var(--color-neutral-100));
+		color: hsl(var(--color-neutral-0));
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.skip:not(:focus-visible) {
+		opacity: 0;
+		pointer-events: none;
+		translate: 0 -200%;
+	}
+</style>

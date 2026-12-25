@@ -1,30 +1,33 @@
 <!-- This Source Code Form is subject to the terms of the Mozilla Public
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-<!-- Bibliothek, die Startseite. Links die Bereiche: alle Aufnahmen, hochgeladene, Live-Aufnahmen
-     und die verbundenen Ordner, deren Aufnahmen bleiben, wo sie sind (ihr Transkript liegt als
-     „….transcribe.json“ daneben, internal/sidecar). Rechts für den Bereich: was gerade transkribiert
-     wird oder gescheitert ist, die Aufnahmen ohne Transkript zum Einreihen und die transkribierten
-     als Liste, jede mit dem Anfang ihres Transkripts, wer spricht und wie viel schon von Hand
-     korrigiert ist; ein Klick öffnet sie im Editor. Jede Aufnahme lässt sich benennen und
-     verschlagworten (Beschriften.svelte); die Schlagworte stehen links als Bereiche. Ausgeblendete
-     verschwinden aus allen Bereichen und stehen nur unter „Ausgeblendet“; so lässt sich auch in einem
-     verbundenen Ordner aufräumen, in dem Transcribe nichts löscht. Jede Aufnahme, mit Transkript
-     oder ohne, lässt sich vorn in ihrer Zeile anhören; dann klebt unten eine Abspielleiste. Das
-     i-Symbol öffnet ihre Details (Dateiinfo.svelte). Bilder stehen hier wie Aufnahmen: statt des
-     Anhörens ein kleines Bild, statt des Transkripts ihr erkannter Text; eingereiht wird ihr Lesen
-     (Leseoptionen.svelte), und ein Klick öffnet sie mit dem OCR-Editor (/image). Steht unter / und, für
-     alte Lesezeichen, unter /queue. -->
+<!-- Bibliothek, die Startseite, im Rahmen aus Seitenleiste und Hinweis (routes/+layout.svelte). Welcher
+     Bereich zu sehen ist, steht in der Adresse (?in=…, library/store.svelte.js): alle Aufnahmen, ein
+     verbundener Ordner, dessen Aufnahmen bleiben, wo sie sind (ihr Transkript liegt als
+     „….transcribe.json“ daneben, internal/sidecar), ein Schlagwort oder die ausgeblendeten. Für den
+     Bereich: was gerade transkribiert wird oder gescheitert ist, die Aufnahmen ohne Transkript zum
+     Einreihen und die transkribierten als Liste, jede mit dem Anfang ihres Transkripts, wer spricht
+     und wie viel schon von Hand korrigiert ist; ein Klick öffnet sie im Editor. Jede Aufnahme lässt
+     sich benennen und verschlagworten (Beschriften.svelte). Ausgeblendete verschwinden aus allen
+     Bereichen und stehen nur unter „Ausgeblendet“; so lässt sich auch in einem verbundenen Ordner
+     aufräumen, in dem Transcribe nichts löscht. Jede Aufnahme, mit Transkript oder ohne, lässt sich
+     vorn in ihrer Zeile anhören; dann klebt unten eine Abspielleiste. Das i-Symbol öffnet ihre Details
+     (Dateiinfo.svelte). Bilder stehen hier wie Aufnahmen: statt des Anhörens ein kleines Bild, statt
+     des Transkripts ihr erkannter Text; eingereiht wird ihr Lesen (Leseoptionen.svelte), und ein Klick
+     öffnet sie mit dem OCR-Editor (/image). Steht unter / und, für alte Lesezeichen, unter /queue. -->
 <script>
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import AuftragsOptionen from '$lib/AuftragsOptionen.svelte';
 	import Beschriften from '$lib/Beschriften.svelte';
 	import Dateiinfo from '$lib/Dateiinfo.svelte';
 	import Leseoptionen from '$lib/Leseoptionen.svelte';
 	import Abspielen from '$lib/live/Abspielen.svelte';
-	import { auftraege, geaendert } from '$lib/auftraege.svelte.js';
-	import { ANNEHMEN, BILD, beschriften, dauer, einreihen, einzeln, getJSON, groesse, post, upload, verbindung, vorgaben } from '$lib/api.js';
+	import { notice } from '$lib/library/notice.svelte.js';
+	import { ACTIVE as LAUFEND, inSection, library, sectionUrl } from '$lib/library/store.svelte.js';
+	import { ANNEHMEN, BILD, beschriften, dauer, einreihen, groesse, post, upload, vorgaben } from '$lib/api.js';
 	import { sprachname } from '$lib/live/stand.svelte.js';
 	import { meldung as serverText, schritt } from '$lib/meldungen.js';
 	import MoliriLogo from '$lib/MoliriLogo.svelte';
@@ -32,22 +35,9 @@
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 	import plural from '../locales/plural.js';
 
-	/** @typedef {{ id: number, name: string }} Sprecher */
-	/** lines: bei einem Bild die Zeilen seines Textes
-	 * @typedef {{ duration: number, speakers: Sprecher[], preview: string, edits: number, clips: number, done: number, lines?: number }} Inhalt */
-	/** was ffprobe über die Datei sagt (der Server fragt es im Hintergrund und merkt es sich): Länge in Sekunden, Format und Ton in
-	 * Worten, wann aufgenommen (RFC 3339, wie die Datei es nennt)
-	 * @typedef {{ duration: number, format: string, codec: string, recorded: string }} Medium */
-	/** title: der Name in Transcribe (sonst der der Datei), file: der Name der Datei ohne Endung, size: Bytes, added: zuletzt
-	 * geändert, created: angelegt (Sekunden)
-	 * @typedef {{ name: string, stem: string, title: string, file: string, tags: string[], hidden: boolean, video: boolean, added: number, created?: number,
-	 *   size: number, media?: Medium, summary?: Inhalt, source: 'upload' | 'live' | 'folder', folder?: string, dir?: string, path?: string, sidecar?: boolean,
-	 *   image?: boolean, view?: string }} Aufnahme */
-	/** @typedef {{ id: string, audio: string, stem: string, status: string, progress: number, step: string | null,
-	 *   log: string[] | null, started: number | null, finished: number | null, error: string | null, note: string | null,
-	 *   options: { preset: string, speakers: number | null, language?: string, engine?: string, ocr?: import('$lib/api.js').Lesen } }} Auftrag */
-	/** @typedef {{ path: string, name: string, exists: boolean }} Ordner */
-	/** @typedef {{ folders: Ordner[], sidecar: boolean, pick: boolean, hint?: { path: string, name: string, count: number } }} Ordnerstand */
+	/** @typedef {import('$lib/library/store.svelte.js').Recording} Aufnahme */
+	/** @typedef {import('$lib/library/store.svelte.js').Summary} Inhalt */
+	/** @typedef {import('$lib/library/store.svelte.js').Job} Auftrag */
 
 	const STATUS = /** @type {Record<string, string>} */ ({
 		queued: /* @wc-include */ 'waiting',
@@ -56,7 +46,6 @@
 		canceling: /* @wc-include */ 'cancelling',
 		error: /* @wc-include */ 'Error'
 	});
-	const LAUFEND = ['queued', 'running', 'paused', 'canceling'];
 
 	const SORTEN = /** @type {const} */ ([
 		{ wert: 'zuletzt', name: /* @wc-include */ 'Last edited' },
@@ -64,24 +53,13 @@
 		{ wert: 'laenge', name: /* @wc-include */ 'Length' }
 	]);
 
-	/** die Bereiche ohne die Ordner; ein Ordner ist sein Pfad */
-	const BEREICHE = /** @type {const} */ ([
-		{ b: 'alle', name: /* @wc-include */ 'All recordings' },
-		{ b: 'upload', name: /* @wc-include */ 'Uploaded' },
-		{ b: 'live', name: /* @wc-include */ 'Live recordings' }
-	]);
-
-	// Was die Bibliothek zuletzt zeigte, steht beim Öffnen sofort da; was der Server dann sagt, ersetzt es.
-	/** @type {Aufnahme[] | null} */
-	let aufnahmen = $state(vorrat('aufnahmen'));
-	/** @type {Auftrag[] | null} */
-	let jobs = $state(vorrat('auftraege'));
-	/** @type {Ordnerstand} */
-	let ordner = $state(vorrat('ordner') ?? { folders: [], sidecar: true, pick: false });
-	let offline = $state(false);
-	/** die Transkriptionen ruhen: von Hand pausiert (bis „Fortsetzen“), oder solange live transkribiert wird */
-	let angehalten = $state(false);
-	let liveHaelt = $state(false);
+	const aufnahmen = $derived(library.recordings);
+	const ordner = $derived(library.folders);
+	const offline = $derived(library.offline);
+	const angehalten = $derived(library.paused);
+	const liveHaelt = $derived(library.liveHolds);
+	/** the section from the address: 'all', 'hidden', the path of a folder or 'tag:…' */
+	const bereich = $derived(page.url.searchParams.get('in') ?? 'all');
 	let schaltet = $state(false);
 	/** Namen der angekreuzten Aufnahmen */
 	let gewaehlt = $state(/** @type {string[]} */ ([]));
@@ -92,21 +70,10 @@
 	let lesen = $state({ engine: '', languages: 'deu', layout: 'auto' });
 	/** wo erkannt wird (Einstellungen): local, api oder both */
 	let erkennung = $state('local');
-	let meldung = $state('');
 	let laedtHoch = $state(false);
 	let reiht = $state(false);
 	let suche = $state('');
 	let sorte = $state(/** @type {'zuletzt' | 'name' | 'laenge'} */ ('zuletzt'));
-	/** der gewählte Bereich: alle, upload, live oder der Pfad eines Ordners */
-	let bereich = $state(gemerkt());
-	/** „Ordner verbinden“ ist offen, als Dialog über dem Bereich, der gewählt bleibt */
-	let verbinden = $state(false);
-	/** @type {HTMLDialogElement} */
-	let verbindenDialog;
-	/** was beim Verbinden schiefging, im Dialog gezeigt */
-	let verbindenFehler = $state('');
-	let pfad = $state('');
-	let waehlt = $state(false);
 	/** Uhr für die Laufzeit laufender Aufträge, in Sekunden */
 	let jetzt = $state(Date.now() / 1000);
 	/** die Aufnahme, nach deren Löschen gerade gefragt wird */
@@ -116,8 +83,6 @@
 	let rueckfrage;
 	/** @type {Beschriften} */
 	let beschrifter;
-	/** „Rückgängig“ neben der Meldung, solange sie steht */
-	let zurueck = $state(/** @type {{ meldung: string, tun: () => void } | null} */ (null));
 	/** die Aufnahme in der Abspielleiste, und ob sie gerade steht */
 	let spielt = $state(/** @type {Aufnahme | null} */ (null));
 	let pausiert = $state(true);
@@ -126,70 +91,12 @@
 	/** @type {Dateiinfo} */
 	let details;
 
-	/** was die Bibliothek beim letzten Mal unter k zeigte
-	 * @param {string} k */
-	function vorrat(k) {
-		try {
-			return JSON.parse(localStorage.getItem('bib:vorrat:' + k) ?? 'null');
-		} catch {
-			return null;
-		}
-	}
+	/** the search field */
+	let suchfeld = $state(/** @type {HTMLInputElement | undefined} */ (undefined));
 
-	/** @type {Record<string, string>} */
-	const gemerkteTexte = {};
-	/** @param {string} k @param {unknown} v */
-	function merke(k, v) {
-		try {
-			const t = JSON.stringify(v);
-			if (gemerkteTexte[k] === t) return;
-			gemerkteTexte[k] = t;
-			localStorage.setItem('bib:vorrat:' + k, t);
-		} catch {
-			// voll oder ohne Speicher: dann wartet die Bibliothek beim nächsten Öffnen auf den Server
-		}
-	}
-
-	function gemerkt() {
-		try {
-			return localStorage.getItem('bib:bereich') || 'alle';
-		} catch {
-			return 'alle';
-		}
-	}
-
-	/** @param {string} b */
-	function zeige(b) {
-		bereich = b;
-		schliesseVerbinden();
-		gewaehlt = [];
-		suche = '';
-		try {
-			localStorage.setItem('bib:bereich', b);
-		} catch {
-			// ohne Speicher beginnt die Bibliothek wieder bei allen Aufnahmen
-		}
-	}
-
-	/** Gehört die Aufnahme in den Bereich? Ausgeblendete nur unter „Ausgeblendet“; ein Schlagwort ist „tag:…“.
-	 * @param {Aufnahme} a @param {string} b */
-	const gehoert = (a, b) =>
-		b === 'versteckt'
-			? a.hidden
-			: !a.hidden &&
-				(b === 'alle' ||
-					a.source === b ||
-					(a.source === 'folder' && a.folder === b) ||
-					(b.startsWith('tag:') && a.tags.includes(b.slice(4))));
-
-	const nachName = $derived(new Map((aufnahmen ?? []).map((a) => [a.name, a])));
-	/** je Aufnahme ihr jüngster Auftrag (die Warteschlange führt sie in der Reihenfolge des Einreihens) */
-	const letzter = $derived(new Map((jobs ?? []).map((j) => [j.audio, j])));
-	/** die Schlagworte der sichtbaren Aufnahmen, nach dem Alphabet */
-	const schlagworte = $derived(
-		[...new Set((aufnahmen ?? []).filter((a) => !a.hidden).flatMap((a) => a.tags))].sort((x, y) => x.localeCompare(y, getLocale()))
-	);
-	/** alle vergebenen, auch an ausgeblendeten, zum Antippen beim Beschriften */
+	const nachName = $derived(library.byName);
+	const letzter = $derived(library.jobOf);
+	/** all tags in use, on hidden recordings too, to pick from when tagging */
 	const alleSchlagworte = $derived([...new Set((aufnahmen ?? []).flatMap((a) => a.tags))]);
 	/** der gewählte Ordner, wenn einer gewählt ist */
 	const imOrdner = $derived(ordner.folders.find((o) => o.path === bereich) ?? null);
@@ -198,29 +105,20 @@
 		[...letzter.values()].filter((j) => {
 			if (!LAUFEND.includes(j.status) && j.status !== 'error') return false;
 			const a = nachName.get(j.audio);
-			return a ? gehoert(a, bereich) : bereich === 'alle';
+			return a ? inSection(a, bereich) : bereich === 'all';
 		})
 	);
 	const laufend = $derived(inArbeit.filter((j) => LAUFEND.includes(j.status)));
-	const imBereich = $derived((aufnahmen ?? []).filter((a) => gehoert(a, bereich)));
+	const imBereich = $derived((aufnahmen ?? []).filter((a) => inSection(a, bereich)));
 	/** Aufnahmen ohne Transkript, die auch nicht gerade in Arbeit sind */
 	const neu = $derived(imBereich.filter((a) => !a.summary && !inArbeit.some((j) => j.audio === a.name)));
 	const fertig = $derived(imBereich.filter((a) => a.summary));
+	/** the one filled button of the page: the step most likely next (DESIGN.md, Buttons) */
+	const gefuellt = $derived(ordner.hint ? 'verbinden' : neu.length ? 'transkribieren' : aufnahmen?.length ? 'hinzufuegen' : 'waehlen');
 	/** was unter den angekreuzten (sonst unter den neuen) ist: Aufnahmen, Bilder; danach richten sich die Optionen und der Knopf */
 	const wahl = $derived(gewaehlt.length ? gewaehlt.map((n) => nachName.get(n)).filter((a) => !!a) : neu);
 	const mitAufnahmen = $derived(wahl.some((a) => !a.image));
 	const mitBildern = $derived(wahl.some((a) => a.image));
-
-	/** wie viele Aufnahmen ein Bereich hat, und wie viele davon noch kein Transkript */
-	const zahlen = $derived.by(() => {
-		/** @type {Record<string, { alle: number, offen: number }>} */
-		const z = {};
-		for (const b of [...BEREICHE.map((x) => x.b), ...ordner.folders.map((o) => o.path), ...schlagworte.map((t) => 'tag:' + t), 'versteckt']) {
-			const in_ = (aufnahmen ?? []).filter((a) => gehoert(a, b));
-			z[b] = { alle: in_.length, offen: in_.filter((a) => !a.summary).length };
-		}
-		return z;
-	});
 
 	const regal = $derived.by(() => {
 		const q = suche.trim().toLowerCase();
@@ -247,9 +145,9 @@
 	 * allen Aufnahmen, ihr Ordner
 	 * @param {Aufnahme} a */
 	function ort(a) {
-		if (a.source !== 'folder') return bereich === 'alle' && a.source === 'live' ? /* @wc-include */ 'Live' : '';
+		if (a.source !== 'folder') return bereich === 'all' && a.source === 'live' ? /* @wc-include */ 'Live' : '';
 		const name = ordner.folders.find((o) => o.path === a.folder)?.name ?? '';
-		return [bereich === 'alle' ? name : '', a.dir ?? ''].filter(Boolean).join(' / ');
+		return [bereich === 'all' ? name : '', a.dir ?? ''].filter(Boolean).join(' / ');
 	}
 
 	/** wann, so kurz wie möglich: heute um 14:05, gestern, 12. Okt. oder 12. Okt. 2025
@@ -343,160 +241,36 @@
 		return j?.status === 'done' && !!j.finished && jetzt - j.finished < 86400;
 	}
 
-	/** @type {ReturnType<typeof setTimeout> | undefined} */
-	let nachProbe;
-
-	/** zählt die Abfragen der Liste: eine ältere, die erst nach einer neueren ankommt, gilt nicht mehr */
-	let abfrage = 0;
-
-	async function ladeAufnahmen() {
-		const diese = ++abfrage;
-		let probt = 0;
+	/** Connects the folder next to the EXE as suggested, or turns the suggestion down.
+	 * @param {boolean} ja @param {string} path */
+	async function vorschlag(ja, path) {
 		try {
-			const r = await fetch('/api/index');
-			if (!r.ok) throw new Error(r.statusText);
-			probt = Number(r.headers.get('X-Probing')) || 0;
-			/** @type {(Aufnahme & Record<string, unknown>)[]} */
-			const liste = await r.json();
-			if (diese !== abfrage) return;
-			aufnahmen = liste.map(({ engines: _e, speakers: _s, events: _v, url: _u, ...a }) => /** @type {Aufnahme} */ (a));
-		} catch {
-			aufnahmen ??= [];
-			return;
-		}
-		merke('aufnahmen', aufnahmen);
-		// der Server liest Länge und Format neuer Dateien noch: gleich noch einmal fragen
-		clearTimeout(nachProbe);
-		if (probt) nachProbe = setTimeout(ladeAufnahmen, 1500);
-		// ein Schlagwort, das keine Aufnahme mehr trägt, und „Ausgeblendet“ ohne Aufnahme sind keine Bereiche mehr
-		if ((bereich.startsWith('tag:') || bereich === 'versteckt') && !zahlen[bereich]?.alle) zeige('alle');
-	}
-
-	async function ladeOrdner() {
-		try {
-			ordner = await getJSON('/api/folders');
-			merke('ordner', ordner);
-		} catch {
-			// bleibt, wie es war
-		}
-		// ein Ordner, der nicht mehr verbunden ist, ist kein Bereich mehr
-		if (!['alle', 'upload', 'live'].includes(bereich) && !ordner.folders.some((o) => o.path === bereich)) zeige('alle');
-	}
-
-	const server = verbindung();
-	let fragt = false;
-
-	async function ladeAuftraege() {
-		// ein langsamer Server bekommt keine zweite Frage, solange die erste offen ist
-		if (fragt) return;
-		fragt = true;
-		const vorher = laufend.length;
-		try {
-			const q = await getJSON('/api/queue', { signal: AbortSignal.timeout(8000) });
-			jobs = q.jobs;
-			merke('auftraege', q.jobs.map((/** @type {Auftrag} */ j) => ({ ...j, log: null })));
-			angehalten = !!q.paused;
-			liveHaelt = !!q.live;
-			server.ok();
-			offline = false;
+			await (ja ? library.connect(path) : library.changeFolders('decline', path));
 		} catch (e) {
-			offline = server.fehler(e);
-			return;
-		} finally {
-			fragt = false;
-		}
-		// ein Auftrag ist fertig geworden: sein Transkript steht jetzt in der Liste
-		if (laufend.length < vorher) ladeAufnahmen();
-	}
-
-	/** Einen Ordner verbinden (action add) oder trennen (remove), den Vorschlag ablehnen (decline).
-	 * @param {'add' | 'remove' | 'decline'} action @param {string} path */
-	async function ordnerAendern(action, path) {
-		try {
-			ordner = await post('/api/folders', { action, path });
-		} catch (e) {
-			meldeVerbinden(/** @type {Error} */ (e).message);
-			return false;
-		}
-		await ladeAufnahmen();
-		return true;
-	}
-
-	function oeffneVerbinden() {
-		verbindenFehler = '';
-		verbinden = true;
-		verbindenDialog.showModal();
-	}
-
-	function schliesseVerbinden() {
-		if (verbindenDialog?.open) verbindenDialog.close();
-		verbinden = false;
-	}
-
-	/** Steht der Dialog offen, gehört ein Fehler dorthin, sonst in die Meldung.
-	 * @param {string} text */
-	function meldeVerbinden(text) {
-		if (verbinden) verbindenFehler = text;
-		else meldung = text;
-	}
-
-	/** @param {string} path */
-	async function verbinde(path) {
-		verbindenFehler = '';
-		if (!path.trim()) {
-			meldeVerbinden(/* @wc-include */ 'Please choose a folder or paste its path.');
-			return;
-		}
-		if (!(await ordnerAendern('add', path))) return;
-		const neuer = ordner.folders.at(-1);
-		pfad = '';
-		if (neuer) {
-			zeige(neuer.path);
-			const n = zahlen[neuer.path]?.alle ?? 0;
-			const anzahl = plural(n, ['one recording', '# recordings']);
-			meldung = /* @wc-include */ `“${neuer.name}” is connected: ${anzahl}.`;
-		}
-	}
-
-	/** Den Ordner im Dialog von Windows wählen und gleich verbinden. */
-	async function waehlen() {
-		waehlt = true;
-		try {
-			const { path } = await post('/api/folders/pick', { title: /* @wc-include */ 'Connect a folder with recordings' });
-			if (path) await verbinde(path);
-		} catch (e) {
-			meldeVerbinden(/** @type {Error} */ (e).message);
-		} finally {
-			waehlt = false;
-		}
-	}
-
-	/** @param {Ordner} o */
-	async function trennen(o) {
-		if (await ordnerAendern('remove', o.path)) {
-			zeige('alle');
-			meldung = /* @wc-include */ `“${o.name}” is disconnected. The recordings and transcripts in it stay where they are.`;
+			notice.fail(e);
 		}
 	}
 
 	async function transkribieren() {
 		if (!gewaehlt.length) {
-			meldung = /* @wc-include */ 'Please choose at least one recording.';
+			notice.say(/* @wc-include */ 'Please choose at least one recording.');
 			return;
 		}
 		reiht = true;
 		try {
 			const nurBilder = gewaehlt.every((g) => nachName.get(g)?.image);
 			const n = await einreihen(gewaehlt, optionen, mitBildern ? { ...lesen } : undefined);
-			meldung = !n
-				? /* @wc-include */ 'Already in progress.'
-				: nurBilder
-					? plural(n, ['The text of one image is being recognised.', 'The text of # images is being recognised.'])
-					: plural(n, ['One recording is being transcribed.', '# recordings are being transcribed.']);
+			notice.say(
+				!n
+					? /* @wc-include */ 'Already in progress.'
+					: nurBilder
+						? plural(n, ['The text of one image is being recognised.', 'The text of # images is being recognised.'])
+						: plural(n, ['One recording is being transcribed.', '# recordings are being transcribed.'])
+			);
 			gewaehlt = [];
-			geaendert();
+			library.refresh();
 		} catch (e) {
-			meldung = /** @type {Error} */ (e).message;
+			notice.fail(e);
 		} finally {
 			reiht = false;
 		}
@@ -507,14 +281,16 @@
 	async function neuTranskribieren(a) {
 		try {
 			const n = await einreihen([a.name], optionen);
-			meldung = !n
-				? /* @wc-include */ 'Already in progress.'
-				: a.image
-					? /* @wc-include */ `The text of “${a.title}” is being recognised again. Your corrections are kept.`
-					: /* @wc-include */ `“${a.title}” is being transcribed again. Your corrections are kept.`;
-			geaendert();
+			notice.say(
+				!n
+					? /* @wc-include */ 'Already in progress.'
+					: a.image
+						? /* @wc-include */ `The text of “${a.title}” is being recognised again. Your corrections are kept.`
+						: /* @wc-include */ `“${a.title}” is being transcribed again. Your corrections are kept.`
+			);
+			library.refresh();
 		} catch (e) {
-			meldung = /** @type {Error} */ (e).message;
+			notice.fail(e);
 		}
 	}
 
@@ -523,32 +299,25 @@
 		try {
 			await post(`/api/queue/${j.id}/${was}`);
 		} catch (e) {
-			meldung = /** @type {Error} */ (e).message;
+			notice.fail(e);
 		}
-		geaendert();
+		library.refresh();
 	}
 
 	/** Von Hand pausieren oder fortsetzen; die laufende Transkription bleibt dabei an ihrer Stelle. */
 	async function pause() {
 		schaltet = true;
-		try {
-			await post(angehalten ? '/api/queue/resume' : '/api/queue/pause');
-			angehalten = !angehalten;
-		} catch (e) {
-			meldung = /** @type {Error} */ (e).message;
-		} finally {
-			schaltet = false;
-		}
-		geaendert();
+		await library.pause();
+		schaltet = false;
 	}
 
 	async function alleAbbrechen() {
 		try {
 			await post('/api/queue/cancel-all');
 		} catch (e) {
-			meldung = /** @type {Error} */ (e).message;
+			notice.fail(e);
 		}
-		geaendert();
+		library.refresh();
 	}
 
 	/** @param {Event & { currentTarget: HTMLInputElement }} e */
@@ -558,23 +327,28 @@
 		try {
 			const namen = [];
 			for (const f of input.files ?? []) {
-				meldung = /* @wc-include */ `Uploading ${f.name}…`;
+				notice.say(/* @wc-include */ `Uploading ${f.name}…`, { stay: true });
 				try {
 					namen.push(await upload(f));
 				} catch (err) {
-					meldung = `${f.name}: ${/** @type {Error} */ (err).message}`;
+					notice.say(`${f.name}: ${/** @type {Error} */ (err).message}`, { error: true });
 					return;
 				}
 			}
 			input.value = '';
-			meldung =
+			notice.say(
 				namen.length === 1
 					? /* @wc-include */ 'Uploaded. It is now under “Not transcribed yet”.'
-					: /* @wc-include */ 'Uploaded.';
-			// Hochgeladenes steht unter „Hochgeladen“ und ist gleich angekreuzt, ein Klick auf „Transkribieren“ genügt
-			if (bereich !== 'alle' && bereich !== 'upload') zeige('upload');
+					: /* @wc-include */ 'Uploaded.'
+			);
+			// Hochgeladenes gehört zu keinem Ordner: es steht unter allen Aufnahmen und ist gleich angekreuzt, ein
+			// Klick auf „Transkribieren“ genügt
+			if (bereich !== 'all') {
+				await goto('/');
+				await tick();
+			}
 			gewaehlt = [...new Set([...gewaehlt, ...namen])];
-			ladeAufnahmen();
+			library.loadRecordings();
 		} finally {
 			laedtHoch = false;
 		}
@@ -600,17 +374,16 @@
 		loescht = true;
 		try {
 			await post(`/api/delete?name=${encodeURIComponent(a.name)}`);
-			meldung = /* @wc-include */ `“${a.title}” has been deleted.`;
+			notice.say(/* @wc-include */ `“${a.title}” has been deleted.`);
 			gewaehlt = gewaehlt.filter((n) => n !== a.name);
 			if (spielt?.name === a.name) spielt = null;
 		} catch (e) {
-			meldung = /** @type {Error} */ (e).message;
+			notice.fail(e);
 		} finally {
 			loescht = false;
 			rueckfrage.close();
 		}
-		ladeAufnahmen();
-		geaendert();
+		library.refresh();
 	}
 
 	/** @param {Aufnahme} a */
@@ -636,10 +409,10 @@
 	 * @param {{ stem: string }} a @param {{ title: string, tags: string[], hidden: boolean }} stand */
 	function beschriftet(a, stand) {
 		const warVersteckt = aufnahmen?.find((x) => x.stem === a.stem)?.hidden;
-		for (const x of aufnahmen ?? []) if (x.stem === a.stem) Object.assign(x, stand);
+		library.patch(a.stem, stand);
 		if (warVersteckt !== undefined && stand.hidden !== warVersteckt) sichtbarGemacht(a.stem, stand.title, stand.hidden);
-		else meldung = /* @wc-include */ `“${stand.title}” is saved.`;
-		ladeAufnahmen();
+		else notice.say(/* @wc-include */ `“${stand.title}” is saved.`);
+		library.loadRecordings();
 	}
 
 	/** Ausblenden oder wieder einblenden, ohne Dialog, mit „Rückgängig“.
@@ -647,22 +420,24 @@
 	async function ausblenden(a, hidden) {
 		try {
 			const stand = await beschriften(a.stem, { hidden });
-			for (const x of aufnahmen ?? []) if (x.stem === a.stem) Object.assign(x, stand);
+			library.patch(a.stem, stand);
 			sichtbarGemacht(a.stem, stand.title, hidden);
 		} catch (e) {
-			meldung = /** @type {Error} */ (e).message;
+			notice.fail(e);
 		}
 		gewaehlt = gewaehlt.filter((n) => n !== a.name);
-		ladeAufnahmen();
+		library.loadRecordings();
 	}
 
 	/** @param {string} stem @param {string} title @param {boolean} hidden */
 	function sichtbarGemacht(stem, title, hidden) {
-		meldung = hidden
-			? /* @wc-include */ `“${title}” is hidden. The file stays where it is; you can show it again under “Hidden” on the left.`
-			: /* @wc-include */ `“${title}” is shown again.`;
 		const a = aufnahmen?.find((x) => x.stem === stem);
-		zurueck = a ? { meldung, tun: () => ausblenden(a, !hidden) } : null;
+		notice.say(
+			hidden
+				? /* @wc-include */ `“${title}” is hidden. The file stays where it is; you can show it again under “Hidden” on the left.`
+				: /* @wc-include */ `“${title}” is shown again.`,
+			{ actions: a ? [{ label: /* @wc-include */ 'Undo', run: () => ausblenden(a, !hidden) }] : [] }
+		);
 	}
 
 	/** was von Hand am Transkript getan wurde: „2 Korrekturen von Hand und 1 Clip“
@@ -688,61 +463,50 @@
 		return dauer((j.finished || jetzt) - j.started);
 	}
 
-	// eine Meldung geht nach einer Weile von selbst, damit sie nicht über der Liste stehen bleibt
+	// another section: selection and search belong to the one before
 	$effect(() => {
-		if (!meldung) return;
-		const t = setTimeout(() => (meldung = ''), 12000);
-		return () => clearTimeout(t);
+		bereich;
+		gewaehlt = [];
+		suche = '';
 	});
 
-	// Nach dem Ablegen von Dateien im Fenster (Einrichtung.svelte) oder einer eigenen Aktion sofort neu laden
+	// a disconnected folder, a tag no recording has any more, and "Hidden" without a recording are no
+	// sections any more
 	$effect(() => {
-		auftraege.stand;
-		// nur auftraege.stand löst aus: was die beiden lesen (laufend, die Aufnahmen), ändern sie selbst
-		untrack(() => {
-			ladeAufnahmen();
-			ladeAuftraege();
-		});
+		if (!library.exists(bereich)) goto('/', { replaceState: true });
+	});
+
+	// where "back" from an opened recording leads
+	$effect(() => library.setBack(sectionUrl(bereich)));
+
+	// "Search" in the sidebar leads into the search field
+	$effect(() => {
+		if (!library.searchWanted || !suchfeld) return;
+		library.searchWanted = false;
+		suchfeld.scrollIntoView({ block: 'center' });
+		suchfeld.focus({ preventScroll: true });
 	});
 
 	onMount(() => {
-		ladeOrdner();
+		library.watched = true;
+		library.look();
+		library.loadJobs();
 		vorgaben()
 			.then(({ dropMode: _, erkennung: e, ...o }) => {
 				optionen = o;
 				erkennung = e;
 			})
 			.catch(() => {});
-		const t = setInterval(() => {
-			ladeAuftraege();
-			jetzt = Date.now() / 1000;
-		}, 2000);
-		// neue Aufnahmen in den Ordnern, und was andere dort transkribiert oder korrigiert haben
-		const nachsehen = einzeln(ladeAufnahmen);
-		const o = setInterval(() => {
-			if (ordner.folders.length && !document.hidden) nachsehen();
-		}, 10000);
+		const t = setInterval(() => (jetzt = Date.now() / 1000), 2000);
 		return () => {
 			clearInterval(t);
-			clearInterval(o);
-			clearTimeout(nachProbe);
+			library.watched = false;
+			library.searchWanted = false;
 		};
 	});
 </script>
 
 <svelte:head><title>Library · Transcribe by Moliri</title></svelte:head>
-
-{#snippet bereichsknopf(/** @type {string} */ b, /** @type {string} */ name, /** @type {any} */ Icon, /** @type {string} */ hinweis)}
-	{@const z = zahlen[b]}
-	<li>
-		<button type="button" class="bereich" aria-current={bereich === b ? 'page' : undefined} title={hinweis || undefined} onclick={() => zeige(b)}>
-			<Icon aria-hidden="true" />
-			<span class="bname">{name}</span>
-			{#if z?.offen}<span class="offen" title="{z.offen} without a transcript">{z.offen}</span>{/if}
-			<span class="bzahl">{z?.alle ?? 0}</span>
-		</button>
-	</li>
-{/snippet}
 
 <!-- vorn in jeder Zeile: anhören, in Signalgrün, solange sie spielt -->
 {#snippet abspielknopf(/** @type {Aufnahme} */ a)}
@@ -817,19 +581,12 @@
 			<h1>Library</h1>
 			<p>Your recordings and images with their transcripts and texts. You can also simply drag new files and whole folders into the window.</p>
 		</div>
-		<label class="hinzufuegen" class:laedt={laedtHoch}>
+		<label class="hinzufuegen" class:gefuellt={gefuellt === 'hinzufuegen'} class:laedt={laedtHoch}>
 			{#if laedtHoch}<IconEosIconsLoading aria-hidden="true" />{:else}<IconMaterialSymbolsUploadRounded aria-hidden="true" />{/if}
 			Add files
 			<input class="sr" type="file" accept={ANNEHMEN} multiple onchange={hochladen} />
 		</label>
 	</header>
-
-	<p class="meldung" class:voll={!!meldung} role="status">
-		{meldung}
-		{#if zurueck && zurueck.meldung === meldung}
-			<button type="button" class="zurueck" onclick={() => zurueck?.tun()}>Undo</button>
-		{/if}
-	</p>
 
 	{#if offline}
 		<p class="leer fehler" role="alert">
@@ -856,405 +613,348 @@
 				</p>
 			</div>
 			<div class="vtun">
-				<Button type="primary" size="large" onclick={() => verbinde(h.path)}>Connect folder</Button>
-				<Button type="tertiary" size="large" onclick={() => ordnerAendern('decline', h.path)}>No, thanks</Button>
+				<Button type="primary" size="large" onclick={() => vorschlag(true, h.path)}>Connect folder</Button>
+				<Button type="tertiary" size="large" onclick={() => vorschlag(false, h.path)}>No, thanks</Button>
 			</div>
 		</aside>
 	{/if}
 
-	<div class="rahmen">
-		<nav class="bereiche" aria-label="Library sections">
-			<ul>
-				{@render bereichsknopf(
-					'alle',
-					/* @wc-include */ 'All recordings',
-					IconMaterialSymbolsLibraryMusicOutlineRounded,
-					''
-				)}
-				{@render bereichsknopf(
-					'upload',
-					/* @wc-include */ 'Uploaded',
-					IconMaterialSymbolsUploadFileOutlineRounded,
-					/* @wc-include */ 'Dragged into the window or added; stored in Transcribe’s data folder'
-				)}
-				{#if zahlen.live?.alle}
-					{@render bereichsknopf(
-						'live',
-						/* @wc-include */ 'Live recordings',
-						IconMaterialSymbolsMicOutlineRounded,
-						/* @wc-include */ 'Recordings saved on the Live page'
-					)}
-				{/if}
-			</ul>
-			{#if schlagworte.length}
-				<h2 class="bkopf">Tags</h2>
-				<ul>
-					{#each schlagworte as t (t)}
-						{@render bereichsknopf('tag:' + t, t, IconMaterialSymbolsSellOutline, '')}
-					{/each}
-				</ul>
-			{/if}
-			<h2 class="bkopf">Folders</h2>
-			{#if ordner.folders.length}
-				<ul>
-					{#each ordner.folders as o (o.path)}
-						{@render bereichsknopf(o.path, o.name, o.exists ? IconMaterialSymbolsFolderOutlineRounded : IconMaterialSymbolsFolderOffOutlineRounded, o.exists ? o.path : /* @wc-include */ `${o.path} (not reachable)`)}
-					{/each}
-				</ul>
-			{/if}
-			<button type="button" class="bereich verbinden" aria-haspopup="dialog" onclick={oeffneVerbinden}>
-				<IconMaterialSymbolsCreateNewFolderOutlineRounded aria-hidden="true" />
-				<span class="bname">Connect folder</span>
-			</button>
-			{#if zahlen.versteckt?.alle}
-				<ul class="unten">
-					{@render bereichsknopf(
-						'versteckt',
-						/* @wc-include */ 'Hidden',
-						IconMaterialSymbolsVisibilityOffOutlineRounded,
-						/* @wc-include */ 'Recordings you have hidden; nothing has been deleted'
-					)}
-				</ul>
-			{/if}
-		</nav>
-
-		<div class="inhalt">
-			{#if imOrdner}
-				<div class="ordnerkopf">
-					<div>
-						<h2>{imOrdner.name}</h2>
-						<p class="ordnerpfad">{imOrdner.path}</p>
-						<p class="ordnerinfo">
-							{#if !imOrdner.exists}
-								<span class="fehler">The folder can’t be reached right now.</span>
-							{:else if ordner.sidecar}
-								<IconMaterialSymbolsDescriptionOutlineRounded aria-hidden="true" />
-								Transcripts are saved as files next to the recordings, for everyone who shares the folder.
-							{:else}
-								Transcripts stay in Transcribe only (Settings, Folders).
-							{/if}
-						</p>
-					</div>
-					<Button type="tertiary" size="large" onclick={() => trennen(imOrdner)}>
-						{#snippet iconLeft()}<IconMaterialSymbolsLinkOffRounded />{/snippet}
-						Disconnect folder
-					</Button>
-				</div>
-			{/if}
-
-			{#if bereich === 'versteckt'}
-				<div class="ordnerkopf">
-					<div>
-						<h2>Hidden</h2>
-						<p class="ordnerinfo">These recordings don’t appear in any other section. Nothing has been deleted, not even their transcripts.</p>
-					</div>
-				</div>
-			{:else if bereich.startsWith('tag:')}
-				<div class="ordnerkopf">
-					<div>
-						<h2><IconMaterialSymbolsSellOutline aria-hidden="true" />{bereich.slice(4)}</h2>
-						<p class="ordnerinfo">All recordings with this tag.</p>
-					</div>
-				</div>
-			{/if}
-
-			{#if inArbeit.length}
-				<section class="blatt" aria-labelledby="h-arbeit">
-					<div class="zeile">
-						<h2 id="h-arbeit">In progress</h2>
-						{#if laufend.length}<span class="zaehler">{laufend.length}</span>{/if}
-						<span class="platz"></span>
-						{#if laufend.length && !offline}
-							<Button type="secondary" size="large" disabled={schaltet} onclick={pause}>
-								{#snippet iconLeft()}{#if angehalten}<IconMaterialSymbolsPlayArrowRounded />{:else}<IconMaterialSymbolsPauseRounded />{/if}{/snippet}
-								{angehalten ? /* @wc-include */ 'Resume' : /* @wc-include */ 'Pause'}
-							</Button>
+	<div class="inhalt">
+		{#if imOrdner}
+			<div class="ordnerkopf">
+				<div>
+					<h2>{imOrdner.name}</h2>
+					<p class="ordnerpfad">{imOrdner.path}</p>
+					<p class="ordnerinfo">
+						{#if !imOrdner.exists}
+							<span class="fehler">The folder can’t be reached right now.</span>
+						{:else if ordner.sidecar}
+							<IconMaterialSymbolsDescriptionOutlineRounded aria-hidden="true" />
+							Transcripts are saved as files next to the recordings, for everyone who shares the folder.
+						{:else}
+							Transcripts stay in Transcribe only (Settings, Folders).
 						{/if}
-						{#if laufend.length > 1}
-							<Button type="secondary" size="large" onclick={alleAbbrechen}>Cancel all</Button>
-						{/if}
-					</div>
-					{#if laufend.length && !offline && (angehalten || liveHaelt)}
-						<p class="pausenhinweis" role="status">
-							<IconMaterialSymbolsPauseCircleOutlineRounded aria-hidden="true" />
-							{#if angehalten && liveHaelt}
-								Paused until you resume, even across a restart. The running transcription stays where it is; a live transcription is
-								also running right now.
-							{:else if angehalten}
-								Paused until you resume, even across a restart. The running transcription stays where it is.
-							{:else}
-								Paused while a live transcription is running. Afterwards it continues on its own from the same point.
-							{/if}
-						</p>
+					</p>
+				</div>
+				<Button type="tertiary" size="large" onclick={() => library.disconnect(imOrdner)}>
+					{#snippet iconLeft()}<IconMaterialSymbolsLinkOffRounded />{/snippet}
+					Disconnect folder
+				</Button>
+			</div>
+		{/if}
+
+		{#if bereich === 'hidden'}
+			<div class="ordnerkopf">
+				<div>
+					<h2>Hidden</h2>
+					<p class="ordnerinfo">These recordings don’t appear in any other section. Nothing has been deleted, not even their transcripts.</p>
+				</div>
+			</div>
+		{:else if bereich.startsWith('tag:')}
+			<div class="ordnerkopf">
+				<div>
+					<h2><IconMaterialSymbolsSellOutline aria-hidden="true" />{bereich.slice(4)}</h2>
+					<p class="ordnerinfo">All recordings with this tag.</p>
+				</div>
+			</div>
+		{/if}
+
+		{#if inArbeit.length}
+			<section class="blatt" aria-labelledby="h-arbeit">
+				<div class="zeile">
+					<h2 id="h-arbeit">In progress</h2>
+					{#if laufend.length}<span class="zaehler">{laufend.length}</span>{/if}
+					<span class="platz"></span>
+					{#if laufend.length && !offline}
+						<Button type="secondary" size="large" disabled={schaltet} onclick={pause}>
+							{#snippet iconLeft()}{#if angehalten}<IconMaterialSymbolsPlayArrowRounded />{:else}<IconMaterialSymbolsPauseRounded />{/if}{/snippet}
+							{angehalten ? /* @wc-include */ 'Resume' : /* @wc-include */ 'Pause'}
+						</Button>
 					{/if}
-					<ul class="auftraege" aria-label="Jobs">
-						{#each inArbeit as j (j.id)}
-							{@const pct = Math.round((j.progress || 0) * 100)}
-							{@const laeuft = LAUFEND.includes(j.status)}
-							<li class="auftrag">
-								<div class="kopfzeile">
-									<div class="was">
-										<span class="name">{titel(j.audio)}</span>
-										{#if offline && laeuft}
-											<span class="status unbekannt">unknown</span>
-										{:else}
-											<span class="status {j.status}">{STATUS[j.status] || j.status}</span>
-										{/if}
-										<span class="meta">{wie(j)}{#if j.started && !(offline && laeuft)}&nbsp;· <span class="zeit">{laufzeit(j)}</span>{/if}</span>
-									</div>
-									<div class="tun">
-										{#if laeuft}
-											<Button type="secondary" size="large" disabled={offline || j.status === 'canceling'} onclick={() => aktion(j, 'cancel')}>Cancel</Button>
-										{:else}
-											<Button type="secondary" size="large" onclick={() => aktion(j, 'retry')}>
-												{#snippet iconLeft()}<IconMaterialSymbolsRefreshRounded />{/snippet}
-												Retry
-											</Button>
-											<Button type="tertiary" size="large" onclick={() => aktion(j, 'remove')}>Remove</Button>
-										{/if}
-									</div>
-								</div>
-								{#if (j.status === 'running' || j.status === 'paused') && !offline}
-									<div class="balken" class:ruht={j.status === 'paused'} role="progressbar" aria-label="Progress of {titel(j.audio)}" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100">
-										<i style:width="{pct}%"></i>
-									</div>
-									<p class="schritt">{j.step ? schritt(j.step) : /* @wc-include */ 'starting…'} ({pct} %)</p>
-								{/if}
-								{#if j.note}<p class="schritt">{serverText(j.noteMsg, j.note)}</p>{/if}
-								{#if j.error}<p class="fehler">{serverText(j.errorMsg, j.error)}</p>{/if}
-								{#if j.log?.length && j.status === 'error'}
-									<details>
-										<summary>Log</summary>
-										<pre>{j.log.join('\n')}</pre>
-									</details>
-								{/if}
-							</li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
-
-			{#if neu.length}
-				<section class="blatt" aria-labelledby="h-neu">
-					<div class="zeile">
-						<h2 id="h-neu">Not transcribed yet</h2>
-						<span class="anzahl">{neu.length}</span>
-					</div>
-					<div class="aufnahmen" role="group" aria-label="Recordings without a transcript">
-						{#each neu as a (a.name)}
-							{@const wo = ort(a)}
-							{@const [wannEntstanden, wasEntstanden] = entstanden(a)}
-							<div class="aufnahme" class:gewaehlt={gewaehlt.includes(a.name)}>
-								{@render abspielknopf(a)}
-								<label title={a.path}>
-									<input type="checkbox" value={a.name} bind:group={gewaehlt} />
-									<span class="name">{a.title !== a.file ? a.title : a.source === 'folder' ? a.name.replace(/^~[0-9a-f]{10}~/, '') : a.name}</span>
-									{#if wo}<span class="wo">{wo}</span>{/if}
-									{#each a.tags as t (t)}<span class="marke">{t}</span>{/each}
-									{#if a.video}
-										<span class="art" title="Video"><IconMaterialSymbolsMovieOutlineRounded aria-hidden="true" /><span class="sr">Video</span></span>
-									{:else if a.image}
-										<span class="art" title="Image"><IconMaterialSymbolsImageOutlineRounded aria-hidden="true" /><span class="sr">Image</span></span>
+					{#if laufend.length > 1}
+						<Button type="secondary" size="large" onclick={alleAbbrechen}>Cancel all</Button>
+					{/if}
+				</div>
+				{#if laufend.length && !offline && (angehalten || liveHaelt)}
+					<p class="pausenhinweis" role="status">
+						<IconMaterialSymbolsPauseCircleOutlineRounded aria-hidden="true" />
+						{#if angehalten && liveHaelt}
+							Paused until you resume, even across a restart. The running transcription stays where it is; a live transcription is
+							also running right now.
+						{:else if angehalten}
+							Paused until you resume, even across a restart. The running transcription stays where it is.
+						{:else}
+							Paused while a live transcription is running. Afterwards it continues on its own from the same point.
+						{/if}
+					</p>
+				{/if}
+				<ul class="auftraege" aria-label="Jobs">
+					{#each inArbeit as j (j.id)}
+						{@const pct = Math.round((j.progress || 0) * 100)}
+						{@const laeuft = LAUFEND.includes(j.status)}
+						<li class="auftrag">
+							<div class="kopfzeile">
+								<div class="was">
+									<span class="name">{titel(j.audio)}</span>
+									{#if offline && laeuft}
+										<span class="status unbekannt">unknown</span>
+									{:else}
+										<span class="status {j.status}">{STATUS[j.status] || j.status}</span>
 									{/if}
-									<span class="eckdaten">
-										<span class="laenge">{a.media ? dauer(a.media.duration) : ''}</span>
-										<span class="format" title={formatInWorten(a)}>{endung(a.name)}</span>
-										<span class="groesse">{a.size ? groesse(a.size) : ''}</span>
-										<span class="datum" title={entstandenAm(wasEntstanden, wannEntstanden)}>{wann(wannEntstanden)}</span>
+									<span class="meta">{wie(j)}{#if j.started && !(offline && laeuft)}&nbsp;· <span class="zeit">{laufzeit(j)}</span>{/if}</span>
+								</div>
+								<div class="tun">
+									{#if laeuft}
+										<Button type="secondary" size="large" disabled={offline || j.status === 'canceling'} onclick={() => aktion(j, 'cancel')}>Cancel</Button>
+									{:else}
+										<Button type="secondary" size="large" onclick={() => aktion(j, 'retry')}>
+											{#snippet iconLeft()}<IconMaterialSymbolsRefreshRounded />{/snippet}
+											Retry
+										</Button>
+										<Button type="tertiary" size="large" onclick={() => aktion(j, 'remove')}>Remove</Button>
+									{/if}
+								</div>
+							</div>
+							{#if (j.status === 'running' || j.status === 'paused') && !offline}
+								<div class="balken" class:ruht={j.status === 'paused'} role="progressbar" aria-label="Progress of {titel(j.audio)}" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100">
+									<i style:width="{pct}%"></i>
+								</div>
+								<p class="schritt">{j.step ? schritt(j.step) : /* @wc-include */ 'starting…'} ({pct} %)</p>
+							{/if}
+							{#if j.note}<p class="schritt">{serverText(j.noteMsg, j.note)}</p>{/if}
+							{#if j.error}<p class="fehler">{serverText(j.errorMsg, j.error)}</p>{/if}
+							{#if j.log?.length && j.status === 'error'}
+								<details>
+									<summary>Log</summary>
+									<pre>{j.log.join('\n')}</pre>
+								</details>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+
+		{#if neu.length}
+			<section class="blatt" aria-labelledby="h-neu">
+				<div class="zeile">
+					<h2 id="h-neu">Not transcribed yet</h2>
+					<span class="anzahl">{neu.length}</span>
+				</div>
+				<div class="aufnahmen" role="group" aria-label="Recordings without a transcript">
+					{#each neu as a (a.name)}
+						{@const wo = ort(a)}
+						{@const [wannEntstanden, wasEntstanden] = entstanden(a)}
+						<div class="aufnahme" class:gewaehlt={gewaehlt.includes(a.name)}>
+							{@render abspielknopf(a)}
+							<label title={a.path}>
+								<input type="checkbox" value={a.name} bind:group={gewaehlt} />
+								<span class="name">{a.title !== a.file ? a.title : a.source === 'folder' ? a.name.replace(/^~[0-9a-f]{10}~/, '') : a.name}</span>
+								{#if wo}<span class="wo">{wo}</span>{/if}
+								{#each a.tags as t (t)}<span class="marke">{t}</span>{/each}
+								{#if a.video}
+									<span class="art" title="Video"><IconMaterialSymbolsMovieOutlineRounded aria-hidden="true" /><span class="sr">Video</span></span>
+								{:else if a.image}
+									<span class="art" title="Image"><IconMaterialSymbolsImageOutlineRounded aria-hidden="true" /><span class="sr">Image</span></span>
+								{/if}
+								<span class="eckdaten">
+									<span class="laenge">{a.media ? dauer(a.media.duration) : ''}</span>
+									<span class="format" title={formatInWorten(a)}>{endung(a.name)}</span>
+									<span class="groesse">{a.size ? groesse(a.size) : ''}</span>
+									<span class="datum" title={entstandenAm(wasEntstanden, wannEntstanden)}>{wann(wannEntstanden)}</span>
+								</span>
+							</label>
+							{@render knoepfe(a)}
+						</div>
+					{/each}
+				</div>
+				{#if mitAufnahmen}<AuftragsOptionen bind:optionen {erkennung} />{/if}
+				{#if mitBildern}
+					<div class="lesen">
+						{#if mitAufnahmen}<h3>Images</h3>{/if}
+						<Leseoptionen bind:lesen />
+					</div>
+				{/if}
+				<div class="handeln">
+					<Button type={gefuellt === 'transkribieren' ? 'primary' : 'secondary'} size="large" loading={reiht} onclick={transkribieren}>
+						{#snippet iconLeft()}{#if mitAufnahmen}<IconMaterialSymbolsGraphicEqRounded />{:else}<IconMaterialSymbolsDocumentScannerOutlineRounded />{/if}{/snippet}
+						{#if !mitAufnahmen}
+							{gewaehlt.length > 1
+								? plural(gewaehlt.length, ['Recognise the text of # image', 'Recognise the text of # images'])
+								: /* @wc-include */ 'Recognise text'}
+						{:else if mitBildern}
+							{gewaehlt.length > 1
+								? plural(gewaehlt.length, ['Transcribe and recognise # file', 'Transcribe and recognise # files'])
+								: /* @wc-include */ 'Transcribe and recognise'}
+						{:else}
+							{gewaehlt.length > 1
+								? plural(gewaehlt.length, ['Transcribe # recording', 'Transcribe # recordings'])
+								: /* @wc-include */ 'Transcribe'}
+						{/if}
+					</Button>
+					{#if neu.length > 1}
+						<button
+							class="alle"
+							type="button"
+							onclick={() => (gewaehlt = gewaehlt.length === neu.length ? [] : neu.map((a) => a.name))}
+						>
+							{gewaehlt.length === neu.length ? /* @wc-include */ 'Select none' : /* @wc-include */ 'Select all'}
+						</button>
+					{/if}
+				</div>
+			</section>
+		{/if}
+
+		<section class="regal" aria-labelledby="h-fertig">
+			<div class="regalkopf">
+				<h2 id="h-fertig">Transcribed</h2>
+				{#if fertig.length}<span class="anzahl">{fertig.length}</span>{/if}
+				<span class="platz"></span>
+				{#if aufnahmen?.length}
+					<label class="suche">
+						<IconMaterialSymbolsSearchRounded aria-hidden="true" />
+						<span class="sr">Search transcripts</span>
+						<input class="feld" type="search" placeholder="Name, speaker or text" bind:value={suche} bind:this={suchfeld} />
+					</label>
+				{/if}
+				{#if fertig.length > 1}
+					<label class="sortieren">
+						<span class="sr">Sort by</span>
+						<select class="feld" bind:value={sorte}>
+							{#each SORTEN as s (s.wert)}<option value={s.wert}>{s.name}</option>{/each}
+						</select>
+					</label>
+				{/if}
+			</div>
+
+			{#if aufnahmen === null}
+				<p class="leer">Loading the library…</p>
+			{:else if !aufnahmen.length}
+				<div class="willkommen">
+					<IconMaterialSymbolsLibraryMusicOutlineRounded aria-hidden="true" />
+					<strong>No recordings yet</strong>
+					<span>
+						Drag audio or video files into this window, choose them, or connect a folder they are in. Transcribe writes down
+						who says what.
+					</span>
+					<div class="wkn">
+						<label class="knopf" class:hell={gefuellt !== 'waehlen'}>
+							Choose files
+							<input class="sr" type="file" accept={ANNEHMEN} multiple onchange={hochladen} />
+						</label>
+						<button type="button" class="knopf hell" onclick={() => (library.connecting = true)}>Connect folder</button>
+					</div>
+				</div>
+				<!-- wer Transcribe neu hat: woher es kommt und dass es auch ohne Moliri ganz da ist -->
+				<aside class="moliri" aria-labelledby="h-moliri">
+					<MoliriLogo class="moliri-zeichen" />
+					<div>
+						<h3 id="h-moliri">Transcribe by Moliri</h3>
+						<p>
+							Transcribe runs on its own on your computer, without an account, and your recordings stay here. It is
+							also the companion app to the museum database Moliri: once connected, you dictate into Moliri’s text
+							fields, and Transcribe reads the text from scans.
+						</p>
+						<ul class="moliri-wege">
+							<li><a href={HANDBUCH} target="_blank" rel="noopener">Read the manual</a></li>
+							<li><a href={MIT_MOLIRI} target="_blank" rel="noopener">Connect to Moliri</a></li>
+							<li><a href={MOLIRI} target="_blank" rel="noopener">Get to know Moliri</a></li>
+						</ul>
+					</div>
+				</aside>
+			{:else if !fertig.length}
+				<p class="leer">
+					{imBereich.length
+						? /* @wc-include */ 'No transcript is ready here yet. What you transcribe above will show up here afterwards.'
+						: /* @wc-include */ 'There are no recordings here.'}
+				</p>
+			{:else if !regal.length}
+				<p class="leer">{/* @wc-context: library_search */ /* @wc-include */ `Nothing found for “${suche}”.`}</p>
+			{:else}
+				<ul class="liste" aria-label="Transcribed recordings">
+					{#each regal as a (a.name)}
+						{@const s = /** @type {Inhalt} */ (a.summary)}
+						{@const j = letzter.get(a.name)}
+						{@const arbeitet = !!j && LAUFEND.includes(j.status)}
+						{@const erster = s.speakers[0]}
+						{@const wo = ort(a)}
+						{@const [wannEntstanden, wasEntstanden] = entstanden(a)}
+						<li class="eintrag" class:arbeitet>
+							{@render abspielknopf(a)}
+							<div class="haupt">
+								<h3 class="titel">
+									{#if a.image}
+										<a href="/image?stem={encodeURIComponent(a.stem)}" title="Open {a.title}">{a.title}</a>
+									{:else}
+										<a href="/editor" onclick={() => imEditor(a.stem)} title="Open {a.title} in the editor">{a.title}</a>
+									{/if}
+								</h3>
+								{#if wo}<span class="wo">{wo}</span>{/if}
+								{#each a.tags as t (t)}
+									<a class="marke" href={sectionUrl('tag:' + t)} title="All with this tag">{t}</a>
+								{/each}
+								{#if a.sidecar}
+									<span class="neben" title="The transcript is saved as a file next to the recording">
+										<IconMaterialSymbolsDescriptionOutlineRounded aria-hidden="true" /><span class="sr">Transcript next to the recording</span>
 									</span>
-								</label>
+								{/if}
+								{#if arbeitet}
+									<span class="status running">{a.image ? /* @wc-include */ 'being recognised again' : /* @wc-include */ 'being transcribed again'}</span>
+								{:else if frisch(a)}
+									<span class="status done">new</span>
+								{/if}
+								<p class="auszug">
+									{#if erster}<span class="wer" style:--c="var(--spk{erster.id % 8})">{erster.name}</span>{/if}
+									{s.preview || /* @wc-include */ 'No text recognised.'}
+								</p>
+							</div>
+							<ul class="stimmen" aria-label="Speakers">
+								{#each s.speakers.slice(0, 3) as p (p.id)}
+									<li><span class="punkt" style:--c="var(--spk{p.id % 8})" aria-hidden="true"></span>{p.name}</li>
+								{/each}
+								{#if s.speakers.length > 3}<li class="mehr">+{s.speakers.length - 3}</li>{/if}
+							</ul>
+							<p class="stand">
+								{#if a.image}
+									<span class="zeit"><IconMaterialSymbolsImageOutlineRounded aria-label="Image" /> <span class="format">{endung(a.name)}</span></span>
+									<span class="sr">,</span>
+									<span class="leise">{plural(s.lines ?? 0, ['# line', '# lines'])}</span>
+								{:else}
+									{#if a.video}<IconMaterialSymbolsMovieOutlineRounded aria-label="Video" />{/if}
+									<span class="zeit">{dauer(s.duration)} <span class="format" title={formatInWorten(a)}>{endung(a.name)}</span></span>
+									<span class="sr">,</span>
+									<span class="leise">{plural(s.speakers.length, ['# speaker', '# speakers'])}</span>
+								{/if}
+							</p>
+							<p class="arbeit">
+								{#if s.edits}<span title="Corrected by hand"><IconMaterialSymbolsEditOutlineRounded aria-hidden="true" />{plural(s.edits, ['# correction', '# corrections'])}</span>{/if}
+								{#if s.clips}<span title="Clips"><IconMaterialSymbolsContentCutRounded aria-hidden="true" />{plural(s.clips, ['# clip', '# clips'])}</span>{/if}
+							</p>
+							<p class="wann" title={a.image ? erkanntAm(s.done) : transkribiertAm(s.done, wasEntstanden, wannEntstanden)}>{wann(s.done)}</p>
+							<div class="knoepfe-zeile">
+								<button
+									class="neu-tx"
+									type="button"
+									disabled={arbeitet}
+									title={a.image
+										? /* @wc-include */ 'Recognise the text again; corrections made by hand are kept'
+										: /* @wc-include */ 'Transcribe again; corrections made by hand are kept'}
+									aria-label={a.image ? /* @wc-include */ `Recognise the text of ${a.title} again` : /* @wc-include */ `Transcribe ${a.title} again`}
+									onclick={() => neuTranskribieren(a)}
+								>
+									<IconMaterialSymbolsRefreshRounded aria-hidden="true" />
+								</button>
 								{@render knoepfe(a)}
 							</div>
-						{/each}
-					</div>
-					{#if mitAufnahmen}<AuftragsOptionen bind:optionen {erkennung} />{/if}
-					{#if mitBildern}
-						<div class="lesen">
-							{#if mitAufnahmen}<h3>Images</h3>{/if}
-							<Leseoptionen bind:lesen />
-						</div>
-					{/if}
-					<div class="handeln">
-						<Button type="primary" size="large" loading={reiht} onclick={transkribieren}>
-							{#snippet iconLeft()}{#if mitAufnahmen}<IconMaterialSymbolsGraphicEqRounded />{:else}<IconMaterialSymbolsDocumentScannerOutlineRounded />{/if}{/snippet}
-							{#if !mitAufnahmen}
-								{gewaehlt.length > 1
-									? plural(gewaehlt.length, ['Recognise the text of # image', 'Recognise the text of # images'])
-									: /* @wc-include */ 'Recognise text'}
-							{:else if mitBildern}
-								{gewaehlt.length > 1
-									? plural(gewaehlt.length, ['Transcribe and recognise # file', 'Transcribe and recognise # files'])
-									: /* @wc-include */ 'Transcribe and recognise'}
-							{:else}
-								{gewaehlt.length > 1
-									? plural(gewaehlt.length, ['Transcribe # recording', 'Transcribe # recordings'])
-									: /* @wc-include */ 'Transcribe'}
-							{/if}
-						</Button>
-						{#if neu.length > 1}
-							<button
-								class="alle"
-								type="button"
-								onclick={() => (gewaehlt = gewaehlt.length === neu.length ? [] : neu.map((a) => a.name))}
-							>
-								{gewaehlt.length === neu.length ? /* @wc-include */ 'Select none' : /* @wc-include */ 'Select all'}
-							</button>
-						{/if}
-					</div>
-				</section>
+						</li>
+					{/each}
+				</ul>
 			{/if}
-
-			<section class="regal" aria-labelledby="h-fertig">
-				<div class="regalkopf">
-					<h2 id="h-fertig">Transcribed</h2>
-					{#if fertig.length}<span class="anzahl">{fertig.length}</span>{/if}
-					<span class="platz"></span>
-					{#if fertig.length > 3}
-						<label class="suche">
-							<IconMaterialSymbolsSearchRounded aria-hidden="true" />
-							<span class="sr">Search transcripts</span>
-							<input class="feld" type="search" placeholder="Name, speaker or text" bind:value={suche} />
-						</label>
-					{/if}
-					{#if fertig.length > 1}
-						<label class="sortieren">
-							<span class="sr">Sort by</span>
-							<select class="feld" bind:value={sorte}>
-								{#each SORTEN as s (s.wert)}<option value={s.wert}>{s.name}</option>{/each}
-							</select>
-						</label>
-					{/if}
-				</div>
-
-				{#if aufnahmen === null}
-					<p class="leer">Loading the library…</p>
-				{:else if !aufnahmen.length}
-					<div class="willkommen">
-						<IconMaterialSymbolsLibraryMusicOutlineRounded aria-hidden="true" />
-						<strong>No recordings yet</strong>
-						<span>
-							Drag audio or video files into this window, choose them, or connect a folder they are in. Transcribe writes down
-							who says what.
-						</span>
-						<div class="wkn">
-							<label class="knopf">
-								Choose files
-								<input class="sr" type="file" accept={ANNEHMEN} multiple onchange={hochladen} />
-							</label>
-							<button type="button" class="knopf hell" onclick={oeffneVerbinden}>Connect folder</button>
-						</div>
-					</div>
-					<!-- wer Transcribe neu hat: woher es kommt und dass es auch ohne Moliri ganz da ist -->
-					<aside class="moliri" aria-labelledby="h-moliri">
-						<MoliriLogo class="moliri-zeichen" />
-						<div>
-							<h3 id="h-moliri">Transcribe by Moliri</h3>
-							<p>
-								Transcribe runs on its own on your computer, without an account, and your recordings stay here. It is
-								also the companion app to the museum database Moliri: once connected, you dictate into Moliri’s text
-								fields, and Transcribe reads the text from scans.
-							</p>
-							<ul class="moliri-wege">
-								<li><a href={HANDBUCH} target="_blank" rel="noopener">Read the manual</a></li>
-								<li><a href={MIT_MOLIRI} target="_blank" rel="noopener">Connect to Moliri</a></li>
-								<li><a href={MOLIRI} target="_blank" rel="noopener">Get to know Moliri</a></li>
-							</ul>
-						</div>
-					</aside>
-				{:else if !fertig.length}
-					<p class="leer">
-						{imBereich.length
-							? /* @wc-include */ 'No transcript is ready here yet. What you transcribe above will show up here afterwards.'
-							: /* @wc-include */ 'There are no recordings here.'}
-					</p>
-				{:else if !regal.length}
-					<p class="leer">{/* @wc-context: library_search */ /* @wc-include */ `Nothing found for “${suche}”.`}</p>
-				{:else}
-					<ul class="liste" aria-label="Transcribed recordings">
-						{#each regal as a (a.name)}
-							{@const s = /** @type {Inhalt} */ (a.summary)}
-							{@const j = letzter.get(a.name)}
-							{@const arbeitet = !!j && LAUFEND.includes(j.status)}
-							{@const erster = s.speakers[0]}
-							{@const wo = ort(a)}
-							{@const [wannEntstanden, wasEntstanden] = entstanden(a)}
-							<li class="eintrag" class:arbeitet>
-								{@render abspielknopf(a)}
-								<div class="haupt">
-									<h3 class="titel">
-										{#if a.image}
-											<a href="/image?stem={encodeURIComponent(a.stem)}" title="Open {a.title}">{a.title}</a>
-										{:else}
-											<a href="/editor" data-sveltekit-reload onclick={() => imEditor(a.stem)} title="Open {a.title} in the editor">{a.title}</a>
-										{/if}
-									</h3>
-									{#if wo}<span class="wo">{wo}</span>{/if}
-									{#each a.tags as t (t)}
-										<button type="button" class="marke" title="All with this tag" onclick={() => zeige('tag:' + t)}>{t}</button>
-									{/each}
-									{#if a.sidecar}
-										<span class="neben" title="The transcript is saved as a file next to the recording">
-											<IconMaterialSymbolsDescriptionOutlineRounded aria-hidden="true" /><span class="sr">Transcript next to the recording</span>
-										</span>
-									{/if}
-									{#if arbeitet}
-										<span class="status running">{a.image ? /* @wc-include */ 'being recognised again' : /* @wc-include */ 'being transcribed again'}</span>
-									{:else if frisch(a)}
-										<span class="status done">new</span>
-									{/if}
-									<p class="auszug">
-										{#if erster}<span class="wer" style:--c="var(--spk{erster.id % 8})">{erster.name}</span>{/if}
-										{s.preview || /* @wc-include */ 'No text recognised.'}
-									</p>
-								</div>
-								<ul class="stimmen" aria-label="Speakers">
-									{#each s.speakers.slice(0, 3) as p (p.id)}
-										<li><span class="punkt" style:--c="var(--spk{p.id % 8})" aria-hidden="true"></span>{p.name}</li>
-									{/each}
-									{#if s.speakers.length > 3}<li class="mehr">+{s.speakers.length - 3}</li>{/if}
-								</ul>
-								<p class="stand">
-									{#if a.image}
-										<span class="zeit"><IconMaterialSymbolsImageOutlineRounded aria-label="Image" /> <span class="format">{endung(a.name)}</span></span>
-										<span class="sr">,</span>
-										<span class="leise">{plural(s.lines ?? 0, ['# line', '# lines'])}</span>
-									{:else}
-										{#if a.video}<IconMaterialSymbolsMovieOutlineRounded aria-label="Video" />{/if}
-										<span class="zeit">{dauer(s.duration)} <span class="format" title={formatInWorten(a)}>{endung(a.name)}</span></span>
-										<span class="sr">,</span>
-										<span class="leise">{plural(s.speakers.length, ['# speaker', '# speakers'])}</span>
-									{/if}
-								</p>
-								<p class="arbeit">
-									{#if s.edits}<span title="Corrected by hand"><IconMaterialSymbolsEditOutlineRounded aria-hidden="true" />{plural(s.edits, ['# correction', '# corrections'])}</span>{/if}
-									{#if s.clips}<span title="Clips"><IconMaterialSymbolsContentCutRounded aria-hidden="true" />{plural(s.clips, ['# clip', '# clips'])}</span>{/if}
-								</p>
-								<p class="wann" title={a.image ? erkanntAm(s.done) : transkribiertAm(s.done, wasEntstanden, wannEntstanden)}>{wann(s.done)}</p>
-								<div class="knoepfe-zeile">
-									<button
-										class="neu-tx"
-										type="button"
-										disabled={arbeitet}
-										title={a.image
-											? /* @wc-include */ 'Recognise the text again; corrections made by hand are kept'
-											: /* @wc-include */ 'Transcribe again; corrections made by hand are kept'}
-										aria-label={a.image ? /* @wc-include */ `Recognise the text of ${a.title} again` : /* @wc-include */ `Transcribe ${a.title} again`}
-										onclick={() => neuTranskribieren(a)}
-									>
-										<IconMaterialSymbolsRefreshRounded aria-hidden="true" />
-									</button>
-									{@render knoepfe(a)}
-								</div>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</section>
-		</div>
+		</section>
 	</div>
 
 	{#if spielt}
-		<div class="leiste" role="region" aria-label="Playback">
+		<div class="leiste" role="region" data-bottom-bar aria-label="Playback">
 			<div class="spielt">
 				<strong>{spielt.title}</strong>
 				{#if spielt.title !== spielt.file}<span class="leise">{spielt.file}</span>{/if}
@@ -1268,42 +968,6 @@
 
 	<Beschriften bind:this={beschrifter} vorhanden={alleSchlagworte} ondone={beschriftet} />
 	<Dateiinfo bind:this={details} oneditor={(a) => imEditor(a.stem)} />
-
-	<dialog class="verbinden-dialog" bind:this={verbindenDialog} aria-labelledby="h-verbinden" onclose={() => (verbinden = false)}>
-		<div class="zeile">
-			<h2 id="h-verbinden">Connect folder</h2>
-			<span class="platz"></span>
-			<button type="button" class="zu" aria-label="Close" onclick={schliesseVerbinden}><IconMaterialSymbolsCloseRounded /></button>
-		</div>
-		<p class="erklaert">
-			All recordings in the folder and its subfolders then show up here, without being copied. New ones are added on
-			their own. {#if ordner.sidecar}Transcribe saves each transcript as a file next to its recording (“Interview.mp3.transcribe.json”):
-				anyone who shares the folder with you, for example via Nextcloud, sees the same transcripts and corrections.{:else}Transcripts
-				stay in Transcribe only; you can have them saved next to the recordings in the settings.{/if}
-		</p>
-		<div class="wege">
-			{#if ordner.pick}
-				<Button type="primary" size="large" loading={waehlt} onclick={waehlen}>
-					{#snippet iconLeft()}<IconMaterialSymbolsFolderOpenOutlineRounded />{/snippet}
-					Choose folder…
-				</Button>
-				<span class="oder">or</span>
-			{/if}
-			<div class="pfad">
-				<label class="sr" for="pfad">Folder path</label>
-				<input
-					id="pfad"
-					class="feld"
-					type="text"
-					placeholder="Paste a path, e.g. C:\Nextcloud\Interviews"
-					bind:value={pfad}
-					onkeydown={(e) => e.key === 'Enter' && verbinde(pfad)}
-				/>
-				<Button type="secondary" size="large" onclick={() => verbinde(pfad)}>Connect</Button>
-			</div>
-		</div>
-		{#if verbindenFehler}<p class="fehler" role="alert">{verbindenFehler}</p>{/if}
-	</dialog>
 
 	<dialog class="rueckfrage" bind:this={rueckfrage} aria-labelledby="h-loeschen" onclose={() => (loeschen = null)}>
 		{#if loeschen}
@@ -1369,7 +1033,7 @@
 		max-width: 60ch;
 	}
 
-	/* Hinzufügen: der Hauptweg in die Bibliothek, als Tintenpille wie Moliris primärer Knopf */
+	/* Add files: outlined like Moliri's secondary button, filled when nothing else is next */
 	.hinzufuegen {
 		display: inline-flex;
 		align-items: center;
@@ -1377,14 +1041,18 @@
 		min-height: 3rem;
 		padding: 0 1.4rem 0 1.1rem;
 		border-radius: 2rem;
-		background: hsl(var(--color-neutral-100));
-		color: hsl(var(--color-neutral-0));
+		box-shadow: inset 0 0 0 3px hsl(var(--color-neutral-100));
 		font-weight: 600;
 		letter-spacing: 0.05em;
 		cursor: pointer;
-		transition: background-color 0.2s;
+		transition: background-color 0.2s, color 0.2s;
 	}
-	.hinzufuegen:hover {
+	.hinzufuegen:hover,
+	.hinzufuegen.gefuellt {
+		background: hsl(var(--color-neutral-100));
+		color: hsl(var(--color-neutral-0));
+	}
+	.hinzufuegen.gefuellt:hover {
 		background: color-mix(in oklab, hsl(var(--color-neutral-100)) 80%, hsl(var(--color-neutral-0)));
 	}
 	.hinzufuegen:focus-within {
@@ -1398,31 +1066,6 @@
 	.hinzufuegen.laedt {
 		pointer-events: none;
 		opacity: 0.7;
-	}
-
-	.meldung {
-		min-height: 1.5em;
-		margin: -1rem 0 -0.5rem;
-		color: hsl(var(--color-text-secondary));
-	}
-	.meldung:empty {
-		margin-bottom: -1.5rem;
-	}
-	/* eine Meldung klebt unter der App-Leiste: wer weiter unten etwas tut (ausblenden), sieht sie
-	   samt „Rückgängig“, ohne hochzuscrollen */
-	.meldung.voll {
-		position: sticky;
-		top: 4.5rem;
-		z-index: 20;
-		justify-self: center;
-		max-width: 100%;
-		padding: 0.5rem 1.125rem;
-		border-radius: 1.5rem;
-		background: hsl(var(--color-bg-primary));
-		color: hsl(var(--color-text-primary));
-		box-shadow:
-			0 1px 2px hsl(var(--color-neutral-100) / 0.08),
-			0 14px 30px -10px hsl(var(--color-neutral-100) / 0.3);
 	}
 
 	.blatt {
@@ -1470,127 +1113,10 @@
 		font-weight: 600;
 	}
 
-	/* ---- Bereiche: links wie das Menü der Einstellungen, rechts ihr Inhalt ---- */
-	/* the column of sections is 15rem wide and grows when counters of four digits need the room: up to
-	   22rem, enough for "All recordings" in every language, less in a narrow window; past that a
-	   long name is cut, never the counters */
-	.rahmen {
-		display: grid;
-		grid-template-columns: fit-content(min(22rem, 30vw)) minmax(0, 1fr);
-		gap: 2rem;
-		align-items: start;
-	}
 	.inhalt {
 		display: grid;
 		gap: 1.5rem;
 		min-width: 0;
-	}
-	.bereiche {
-		position: sticky;
-		top: calc(60px + 1.5rem);
-		min-width: 15rem;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.25rem;
-	}
-	.bereiche ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.125rem;
-	}
-	.bkopf {
-		margin: 1rem 0 0.25rem 1rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: hsl(var(--color-text-tertiary));
-	}
-	.bereich {
-		width: 100%;
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		min-height: var(--hit);
-		padding: 0 0.9rem;
-		border-radius: 2rem;
-		font-weight: 600;
-		text-align: left;
-		color: hsl(var(--color-text-secondary));
-		cursor: pointer;
-		transition: background-color 0.15s, color 0.15s;
-	}
-	.bereich:hover {
-		background: hsl(var(--color-bg-primary));
-		color: hsl(var(--color-text-primary));
-	}
-	.bereich :global(svg) {
-		flex: none;
-		width: 1.25rem;
-		height: 1.25rem;
-		margin: 0;
-	}
-	/* wo man ist: Tintenpille wie der aktive Tab der App-Leiste, umgekehrt */
-	.bereich[aria-current='page'] {
-		background: hsl(var(--color-neutral-100));
-		color: hsl(var(--color-neutral-0));
-	}
-	.bname {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.bzahl {
-		font-size: 0.875rem;
-		font-variant-numeric: tabular-nums;
-		opacity: 0.75;
-	}
-	/* ohne Transkript: eine grüne Zahl, die zum Transkribieren einlädt */
-	.offen {
-		min-width: 1.4rem;
-		padding: 0 0.4rem;
-		border-radius: 999px;
-		background: hsl(var(--color-green-100));
-		color: hsl(var(--color-neutral-100));
-		font-size: 0.8125rem;
-		font-weight: 700;
-		text-align: center;
-		font-variant-numeric: tabular-nums;
-	}
-	.verbinden {
-		margin-top: 0.25rem;
-		color: hsl(var(--color-text-primary));
-	}
-	/* „Ausgeblendet“ abgesetzt unter allem: ein Bereich, in den man selten schaut */
-	.unten {
-		margin-top: 1.25rem;
-		padding-top: 0.75rem;
-		border-top: 1px solid hsl(var(--color-border-primary));
-	}
-
-	/* ---- Ordner verbinden ---- */
-	.verbinden-dialog {
-		width: min(44rem, calc(100vw - 2rem));
-		margin: auto;
-		padding: 1.5rem 1.75rem 1.75rem;
-		border: 0;
-		border-radius: 0.75rem;
-		background: hsl(var(--color-bg-primary));
-		color: hsl(var(--color-text-primary));
-		box-shadow: 0 24px 64px -24px hsl(var(--color-neutral-100) / 0.5);
-	}
-	.verbinden-dialog[open] {
-		display: grid;
-		gap: 1.25rem;
-	}
-	.verbinden-dialog::backdrop {
-		background: hsl(var(--color-neutral-100) / 0.3);
-		backdrop-filter: blur(4px);
 	}
 	.zu {
 		width: var(--hit);
@@ -1606,29 +1132,6 @@
 		background: hsl(var(--color-bg-secondary));
 		color: hsl(var(--color-text-primary));
 	}
-	.erklaert {
-		max-width: 64ch;
-		color: hsl(var(--color-text-secondary));
-	}
-	.wege {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem 1rem;
-	}
-	.oder {
-		color: hsl(var(--color-text-tertiary));
-	}
-	.pfad {
-		flex: 1 1 24rem;
-		display: flex;
-		gap: 0.5rem;
-	}
-	.pfad .feld {
-		flex: 1;
-		min-width: 0;
-	}
-
 	.ordnerkopf {
 		display: flex;
 		flex-wrap: wrap;
@@ -2274,24 +1777,15 @@
 		font-weight: 600;
 		white-space: nowrap;
 	}
-	button.marke {
+	a.marke {
 		position: relative;
 		z-index: 1;
 		cursor: pointer;
 		transition: background-color 0.15s, color 0.15s;
 	}
-	button.marke:hover {
+	a.marke:hover {
 		background: hsl(var(--color-neutral-100));
 		color: hsl(var(--color-neutral-0));
-	}
-
-	.zurueck {
-		margin-left: 0.5rem;
-		font-weight: 600;
-		color: hsl(var(--color-text-primary));
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-		cursor: pointer;
 	}
 
 	/* Löschen: leise, bis man darauf zeigt; in der Zeile am Ende, über ihrem Link */
@@ -2522,34 +2016,6 @@
 			gap: 0.5rem;
 			text-align: left;
 			white-space: nowrap;
-		}
-	}
-
-	@media (max-width: 900px) {
-		.rahmen {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 1rem;
-		}
-		.bereiche {
-			position: static;
-			min-width: 0;
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.25rem;
-		}
-		.bereiche ul {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.25rem;
-		}
-		.bkopf {
-			display: none;
-		}
-		.bereich {
-			width: auto;
-		}
-		.verbinden {
-			margin-top: 0;
 		}
 	}
 

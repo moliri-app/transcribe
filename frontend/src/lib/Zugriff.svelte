@@ -96,14 +96,14 @@
 				{#if weitere}
 					<p class="klein">
 						{plural(weitere, ['One more site is asking', '# more sites are asking'])}, next here or under
-						<a href="/settings#zugriff" data-sveltekit-reload>Settings › Apps</a>.
+						<a href="/settings#zugriff">Settings › Apps</a>.
 					</p>
 				{/if}
 			</div>
 		{:else if erlaubt}
 			<div class="teil">
 				<h2 id="h-zugriff-frage"><IconMaterialSymbolsCheckRounded aria-hidden="true" />{name(erlaubt)} can now use Transcribe</h2>
-				<p>Try again there. You can take this back under <a href="/settings#zugriff" data-sveltekit-reload>Settings › Apps</a>.</p>
+				<p>Try again there. You can take this back under <a href="/settings#zugriff">Settings › Apps</a>.</p>
 			</div>
 		{/if}
 
@@ -127,7 +127,7 @@
 			<div class="teil" class:darunter={frage || erlaubt}>
 				<p role="status">
 					Transcribe now starts with Windows and keeps running in the background. You can change this under
-					<a href="/settings#bereit" data-sveltekit-reload>Settings › Apps</a>.
+					<a href="/settings#bereit">Settings › Apps</a>.
 				</p>
 			</div>
 		{/if}
@@ -137,14 +137,14 @@
 {/if}
 
 <style>
-	/* Papier über der Seite, oben rechts unter der App-Leiste, wie das Fenster „Einrichten“ */
+	/* Papier über der Seite, oben rechts wie das Fenster „Einrichten“ */
 	.zugriff {
 		position: fixed;
-		top: calc(60px + 0.75rem);
+		top: calc(var(--frame-top) + 0.75rem);
 		right: 0.75rem;
 		z-index: 40;
 		width: min(26rem, calc(100vw - 1.5rem));
-		max-height: calc(100dvh - 60px - 1.5rem);
+		max-height: calc(100dvh - var(--frame-top) - 1.5rem);
 		overflow-y: auto;
 		display: grid;
 		padding: 1.125rem 1.25rem 1.25rem;

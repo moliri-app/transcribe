@@ -250,6 +250,10 @@
 	/** der Ort, an den die Daten gerade ziehen; bis die App dort neu gestartet ist */
 	let ortUnterwegs = $state('');
 	let ortFertig = $state('');
+
+	/** System offers several steps at once; only the first of them has the filled button: moving the
+	 * data, which was asked for just now, before an update, before the GPU */
+	const hauptschritt = $derived(ortZiel ? 'move' : ['available', 'failed'].includes(update.stand?.state ?? '') ? 'update' : 'gpu');
 	let ortFehler = $state('');
 	let ortEingabe = $state('');
 	let ortLaeuft = $state('');
@@ -857,7 +861,7 @@
 			ladeStand(),
 			ladeGpu()
 		]);
-		// mit #kategorie oder #abschnitt geöffnet (das Update in der App-Leiste, das Menü im Infobereich,
+		// mit #kategorie oder #abschnitt geöffnet (das Update in der Seitenleiste, das Menü im Infobereich,
 		// „Programme verbinden“ auf der Seite Live): die Kategorie gleich, den Sprung zum Abschnitt erst,
 		// wenn die Abschnitte darüber geladen sind, sonst landet er zu weit oben
 		const anker = () => decodeURIComponent(location.hash.slice(1));
@@ -1145,7 +1149,7 @@
 						<div class="fragen">
 							<h3 class="teil">Want to use Transcribe</h3>
 							<ul class="liste" aria-label="Want to use Transcribe">
-								{#each live.abgelehnt as z (z.origin)}
+								{#each live.abgelehnt as z, i (z.origin)}
 									<li class="eintrag">
 										<div class="was">
 											<span class="name">{z.origin === 'null' ? /* @wc-include */ 'A file or embedded page' : z.origin}</span>
@@ -1155,7 +1159,7 @@
 										</div>
 										<span></span>
 										<div class="tun">
-											<Button type="primary" size="large" onclick={() => live.freigeben(z.origin, true)}>Allow</Button>
+											<Button type={i ? 'secondary' : 'primary'} size="large" onclick={() => live.freigeben(z.origin, true)}>Allow</Button>
 											<Button type="secondary" size="large" onclick={() => live.freigeben(z.origin, false)}>Deny</Button>
 										</div>
 									</li>
@@ -1697,7 +1701,7 @@ ws.onmessage = (e) => {
 							</p>
 							<div class="handeln">
 								<Button
-									type="primary"
+									type={hauptschritt === 'gpu' ? 'primary' : 'secondary'}
 									size="large"
 									loading={fordert.includes('nvidia')}
 									onclick={() => (gpu?.installed ? herunterladen('nvidia') : gpuLaden())}
@@ -1747,7 +1751,7 @@ ws.onmessage = (e) => {
 							processor.
 						</p>
 						<div class="handeln">
-							<Button type="primary" size="large" onclick={gpuLaden}>
+							<Button type={hauptschritt === 'gpu' ? 'primary' : 'secondary'} size="large" onclick={gpuLaden}>
 								{#snippet iconLeft()}<IconMaterialSymbolsDownloadRounded />{/snippet}
 								Download the GPU runtime
 							</Button>
@@ -1984,7 +1988,7 @@ ws.onmessage = (e) => {
 								{#if u.page}<a href={u.page} target="_blank" rel="noreferrer">What’s new?</a>{/if}
 							</p>
 							<div class="handeln">
-								<Button type="primary" size="large" loading={updateLaeuft === 'install'} onclick={() => updateTun('install')}>
+								<Button type={hauptschritt === 'update' ? 'primary' : 'secondary'} size="large" loading={updateLaeuft === 'install'} onclick={() => updateTun('install')}>
 									{#snippet iconLeft()}<IconMaterialSymbolsUpgradeRounded />{/snippet}
 									{u.state === 'failed' ? /* @wc-include */ 'Try again' : /* @wc-include */ 'Update now'}
 								</Button>
@@ -2058,7 +2062,7 @@ ws.onmessage = (e) => {
 	}
 	.menue {
 		position: sticky;
-		top: calc(60px + 1.5rem);
+		top: calc(var(--frame-top) + 1.5rem);
 	}
 	.menue ul {
 		list-style: none;
@@ -2083,10 +2087,11 @@ ws.onmessage = (e) => {
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
 	}
-	/* die offene Kategorie: Tintenpille wie der aktive Tab der App-Leiste, umgekehrt */
+	/* the open category: paper on the mist like the sidebar's active entry */
 	.menue a[aria-current='page'] {
-		background: hsl(var(--color-neutral-100));
-		color: hsl(var(--color-neutral-0));
+		background: hsl(var(--color-bg-primary));
+		color: hsl(var(--color-text-primary));
+		font-weight: 700;
 	}
 	/* ihre Abschnitte darunter, eingerückt an einer Linie; der, wo man ist, kräftig mit grüner Marke */
 	.menue .unter {
@@ -2113,7 +2118,7 @@ ws.onmessage = (e) => {
 		max-width: 56rem;
 	}
 	.abschnitte > section {
-		scroll-margin-top: calc(60px + 1.5rem);
+		scroll-margin-top: calc(var(--frame-top) + 1.5rem);
 	}
 	h3.teil {
 		margin-top: 0.75rem;
@@ -2681,7 +2686,7 @@ ws.onmessage = (e) => {
 			gap: 1rem;
 		}
 		.menue {
-			top: 60px;
+			top: var(--frame-top);
 			z-index: 2;
 			margin: 0 -1.5rem;
 			padding: 0.5rem 1.5rem;
@@ -2697,7 +2702,7 @@ ws.onmessage = (e) => {
 			display: none;
 		}
 		.abschnitte > section {
-			scroll-margin-top: calc(60px + 4.5rem);
+			scroll-margin-top: calc(var(--frame-top) + 4.5rem);
 		}
 	}
 

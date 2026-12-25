@@ -11,7 +11,7 @@
 <main class="sheet">
 	{#if page.status === 404}
 		<h1>This page does not exist</h1>
-		<p>There is nothing at this address. <a href="/editor" data-sveltekit-reload>Go to the editor</a></p>
+		<p>There is nothing at this address. <a href="/">Go to library</a></p>
 	{:else}
 		<h1>Something went wrong</h1>
 		<p>{page.error?.message ?? /* @wc-include */ `Error ${page.status}`}</p>

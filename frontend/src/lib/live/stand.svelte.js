@@ -350,6 +350,8 @@ class Live {
 	/** @type {string[]} */
 	erlaubt = $state([]);
 	verbunden = $state(true);
+	/** how many pages listen right now: only then what is kept here is up to date */
+	offen = $state(0);
 	/** je Aufnahme, was die Erkennung gehört und noch nicht als Text hat
 	 * @type {Record<string, Gehoert>} */
 	gehoert = $state({});
@@ -505,6 +507,7 @@ class Live {
 			es.onerror = () => (this.verbunden = false);
 		};
 		auf();
+		this.offen++;
 		try {
 			this.speichern = localStorage.getItem('live:speichern') !== '0';
 		} catch {
@@ -514,6 +517,7 @@ class Live {
 		return () => {
 			es?.close();
 			clearInterval(uhr);
+			this.offen--;
 		};
 	}
 

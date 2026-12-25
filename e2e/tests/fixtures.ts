@@ -53,6 +53,13 @@ export { expect };
 export const INTERVIEW = 'Papierfabrik Interview';
 export const KORRIGIERT = 'Papierfabrik mit Korrekturen';
 const FIRST_SPEAKER: Record<string, string> = { [INTERVIEW]: 'Sprecher 1', [KORRIGIERT]: 'Interviewerin' };
+
+// ---- frame ----
+/** the sidebar beside every page; in a narrow window it opens over the page */
+export const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Hauptnavigation' });
+/** the one notice at the bottom, with its actions and "Schließen" */
+export const notice = (page: Page) => page.getByRole('group', { name: 'Hinweis' });
+
 export const annotationsOf = (app: App, stem: string) => app.json(`results/${stem}/_annotations.json`);
 
 // ---- editor ----

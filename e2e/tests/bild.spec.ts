@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../app.mjs';
-import { expect, test } from './fixtures';
+import { expect, notice, test } from './fixtures';
 
 /** the corrections saved of the image, none before the first */
 const corrections = (app: { json: (rel: string) => any }) => {
@@ -37,7 +37,7 @@ test.describe('Bilder', () => {
     test.skip(!engines.engines.some((e: any) => e.id === 'os' && e.ready), 'no Windows text recognition here');
     await page.getByRole('combobox', { name: 'Texterkennung' }).selectOption('os');
     await start.click();
-    await expect(page.getByRole('status')).toHaveText('Der Text eines Bildes wird erkannt.');
+    await expect(notice(page)).toContainText('Der Text eines Bildes wird erkannt.');
 
     const shelf = page.getByRole('list', { name: 'Transkribierte Aufnahmen' });
     const card = shelf.locator(':scope > li').filter({ has: page.getByRole('heading', { name: 'Etikett', exact: true }) });

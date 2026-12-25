@@ -124,21 +124,31 @@ spacing:
   sidebar: "21.25rem"
   sheet-max: "1040px"
 components:
-  appbar:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
+  sidebar:
+    backgroundColor: "{colors.mist}"
+    textColor: "{colors.ink}"
     typography: "{typography.nav}"
-    height: "60px"
-  appbar-tab:
+    width: "15.5rem"
+  sidebar-entry:
     backgroundColor: "transparent"
-    textColor: "{colors.paper}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
-    padding: "0 1rem"
+    padding: "0 0.75rem"
     height: "{spacing.hit}"
-  appbar-tab-active:
+  sidebar-entry-active:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
+  sidebar-record:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    height: "3rem"
+  notice:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "1rem"
+    height: "3.5rem"
   badge:
     backgroundColor: "{colors.signal}"
     textColor: "{colors.ink}"
@@ -244,7 +254,7 @@ components:
 
 **Creative North Star: "Das Sendemanuskript im Moliri-Look"**
 
-Das Transkript bleibt ein Manuskript, an dem eine Redaktion arbeitet. Es trägt jetzt die Kleider von Moliri: helles Papier (`paper`) liegt auf Nebelgrau (`mist`), Tinte (`ink`) ist die einzige dunkle Fläche und rahmt die Arbeit oben ein (App-Leiste). Was gerade läuft, ist Signalgrün: der Abspielknopf, der Kopf der Zeitleiste, das gesprochene Wort, ein laufender Auftrag. Darunter liegen unverändert die redaktionellen Bedeutungen: Rotstift für die menschliche Hand, Regie-Blau für Musik und Applaus, Zweifel-Gelb für unsichere Wörter, acht Sprecherfarben.
+Das Transkript bleibt ein Manuskript, an dem eine Redaktion arbeitet. Es trägt jetzt die Kleider von Moliri: helles Papier (`paper`) liegt auf Nebelgrau (`mist`), Tinte (`ink`) ist die einzige dunkle Fläche und bleibt dem gefüllten Knopf und den schwebenden Leisten; der Rahmen um die Arbeit (die Seitenleiste) ist selbst Nebelgrau. Was gerade läuft, ist Signalgrün: der Abspielknopf, der Kopf der Zeitleiste, das gesprochene Wort, ein laufender Auftrag. Darunter liegen unverändert die redaktionellen Bedeutungen: Rotstift für die menschliche Hand, Regie-Blau für Musik und Applaus, Zweifel-Gelb für unsichere Wörter, acht Sprecherfarben.
 
 Die Oberfläche ist dicht, aber nicht eng. Im Editor gehört jede Zeile Höhe dem Text: Titel und Stand stehen auf einer Zeile, leere Spuren der Zeitleiste entfallen, auf niedrigen Bildschirmen rücken die Spuren zusammen, das Abspielen sitzt oben im Kopf, gleich über der Zeitleiste, die es bewegt, und die seltener gebrauchten Werkzeuge (Suche, Rückgängig, Neu berechnen, Export, Bedienung) liegen in einer Leiste am unteren Rand. Der Lesetext ist groß (20 px, Zeilenhöhe 1,75), denn die Nutzer sind oft ältere Ehrenamtliche und arbeiten lange am Stück. Moliri-Komponenten werden übernommen, wo sie passen; wo Moliri kleiner oder kontrastärmer ist als PRODUCT.md verlangt (Klickziele ab 44 px, Bedienschrift ab 16 px, deutlicher Fokus), gewinnen diese Pflichten.
 
@@ -258,7 +268,7 @@ Abgelehnt bleibt der Standard-Editor mit grauer Fläche, blauem Allzweck-Akzent 
 **Die früheren Seiten:** Die statischen Seiten unter `web/` mit tintenblauem Kopf und eigenen Farbwerten sind entfernt; ihre Adressen (`/editor.html` …) leiten auf die neuen Seiten weiter. Neue Arbeit richtet sich nur nach dieser Datei.
 
 **Key Characteristics:**
-- Papier auf Nebelgrau; Tinte nur als Rahmen (App-Leiste) und für schwebende Leisten (Wortleiste, Laufband).
+- Papier auf Nebelgrau; Tinte nur für den einen gefüllten Knopf und für schwebende Leisten (Wortleiste, Laufband).
 - Pillen: Knöpfe, Tabs, Schalter und Leisten sind voll gerundet (2rem), Abspielknöpfe sind Kreise.
 - Signalgrün heißt „läuft“: Abspielen, gesprochenes Wort, aktiver Auftrag, Fortschritt.
 - Redaktionsrot im Editor ausschließlich für die menschliche Hand, in Text und Zeitleiste.
@@ -272,7 +282,7 @@ Abgelehnt bleibt der Standard-Editor mit grauer Fläche, blauem Allzweck-Akzent 
 Moliris ruhige Papier-Tinte-Nebel-Palette mit einem Signalgrün, darauf vier redaktionelle Farben, die je genau eine Bedeutung tragen. Die Editor-Rollen heißen wie in der Tabelle unten und liegen auf Moliri-Stufen; nur Sprecher- und Sprachfarben sind eigene Hex-Werte.
 
 ### Primary
-- **Signalgrün** (`signal`, Moliri `green-100`): was gerade läuft. Abspielknopf im Editor-Kopf, „Ab hier“ in der Wortleiste, gespielter Teil des Positionsreglers, Punkt am Kopf des Abspielkopfs, Badge der aktiven Aufträge, laufender Auftrag, Fortschrittsbalken, Punkt vor dem gespeicherten Stand, das Wortsignal im Laufband, eingeschalteter Schalter, Fokusring auf Tinte. Immer mit Tinte als Schrift, nie selbst als Schrift auf Papier (1,5:1).
+- **Signalgrün** (`signal`, Moliri `green-100`): was gerade läuft. Abspielknopf im Editor-Kopf, „Ab hier“ in der Wortleiste, gespielter Teil des Positionsreglers, Punkt am Kopf des Abspielkopfs, laufende Aufnahme in der Seitenleiste, Punkt am wartenden Update, laufender Auftrag, Fortschrittsbalken, Punkt vor dem gespeicherten Stand, das Wortsignal im Laufband, eingeschalteter Schalter, Fokusring auf Tinte. Immer mit Tinte als Schrift, nie selbst als Schrift auf Papier (1,5:1).
 - **Textmarker** (`marker`, `green-50`): das gerade gesprochene Wort im Manuskript und die Textauswahl im Editor (`::selection`).
 - **Signal-Hauch** (`signal-soft`, `green-10`): angekreuzte Aufnahme in der Bibliothek, Fläche hinter „fertig“ und „neu“.
 - **Signal als Schrift** (`signal-text`, `green-300`, als `--color-text-success`): „fertig“ und andere Erfolgsmeldungen in Schrift auf Papier.
@@ -295,7 +305,7 @@ Moliris ruhige Papier-Tinte-Nebel-Palette mit einem Signalgrün, darauf vier red
 - **Sprachfarben** (`lang-en`, `lang-fr`, `lang-nl`, `lang-it`, `lang-es`, `lang-x`): Balken der Sprache-Spur für Fremdsprachen. Deutsch erscheint neutral (`mist` als Standard, `ink-3` wenn erkannt oder festgelegt).
 
 ### Neutral
-- **Tinte** (`ink`, `neutral-100`, als `--color-text-primary` und `--color-bg-inverse`): Text, gesprochene Wörter, App-Leiste, Wortleiste, Laufband, primärer Knopf, Abspielkopf.
+- **Tinte** (`ink`, `neutral-100`, als `--color-text-primary` und `--color-bg-inverse`): Text, gesprochene Wörter, Wortleiste, Laufband, primärer Knopf, Abspielkopf.
 - **Papier** (`paper`, `neutral-0`): Blätter, Kopf des Editors, Zeitleiste, Seitenspalte, Menüs; Schrift auf Tinte.
 - **Nebelgrau** (`mist`, `neutral-10`): Seitenfläche (`--page-bg`), Hover-Fläche, Haarlinien (`--rule`), ausgeblendete Stellen im Manuskript, Grund der Übersicht. Auf Tinte gedämpfte Schrift (`--head-ink-2`, 14,6:1).
 - **Schiefer** (`slate`, `neutral-50`): Feldrahmen (`--color-border-secondary`), noch nicht gespielte Welle. Nie als Schrift auf Papier (2,9:1).
@@ -329,7 +339,7 @@ Moliris ruhige Papier-Tinte-Nebel-Palette mit einem Signalgrün, darauf vier red
 - **Manuskript** (400, 1,25rem, Zeilenhöhe 1,75; unter 720 px 1,1875rem): der Transkripttext, Spalte höchstens 42rem, `text-wrap: pretty`.
 - **Body** (400, 1rem, 1,6): Grundschrift der Oberfläche. Abschnittsüberschriften `h2` 700, 1,25rem.
 - **Bedienung** (600, 1rem, Sperrung 0,05em): Moliri-Knöpfe in Größe `large`; Pillen des Editors 600 bis 700 ohne Sperrung.
-- **Navigation** (600, 0,9375rem): Tabs der App-Leiste. Wortmarke 700, 1,0625rem; „by Moliri“ 500 in Nebelgrau.
+- **Navigation** (500, 1rem, where one is 700): entries of the sidebar. Its headings „Ordner“ and „Schlagworte“ 600, 1rem in `ink-2`; the wordmark 700, 1.0625rem; „by Moliri“ 500, 1rem in `ink-2`.
 - **Meta** (400, 0,9375rem, `ink-2`, Werte 600 in Tinte mit Tabellenziffern): Stand unter dem Titel, Wortleiste, Hinweise.
 - **Regie** (400 kursiv, 1rem, Sperrung 0,01em, Regie-Blau): Regiezeilen; die Gattung davor 700, 0,8125rem, Versalien, Sperrung 0,1em, aufrecht.
 - **Sprecher-Label** (700, 0,875rem, 1,3, Sperrung 0,08em, Versalien): Sprechername in der Randspalte in Sprecherfarbe, Sprecher im Player. Das Sprachkürzel daneben 500, Sperrung 0,02em, in `ink-3`, nicht versal.
@@ -349,17 +359,21 @@ Moliris ruhige Papier-Tinte-Nebel-Palette mit einem Signalgrün, darauf vier red
 
 ## Layout
 
-Jede Seite liegt unter der App-Leiste (60 px, sticky). Editor und Live füllen die Höhe darunter (siehe Komponenten). Einfache Seiten (Bibliothek, Einstellungen) sind eine zentrierte Spalte von höchstens 76rem mit 2rem/1,5rem Innenabstand, darin Blätter im Abstand von 1,5rem. Die Einstellungen teilen sie in ein Menü (14rem, klebt beim Scrollen) und die Abschnitte der offenen Kategorie (höchstens 56rem); unter 900 px wird das Menü eine seitlich scrollende Leiste der Kategorien oben.
+Every page stands beside the sidebar (15.5rem, sticky, as high as the window). In a narrow window there is a bar above the page instead (3.5rem) and the sidebar opens over it. The frame (`routes/+layout.svelte`) hands its measures on as variables: `--frame-left` what stands to the left of the page, `--frame-top` what stands above it, `--notice-bottom` how high the notice floats. A page never writes 248 or 56 px itself; one that fills the window is `calc(100dvh - var(--frame-top))` high, one with a bar of its own at the bottom carries `data-bottom-bar`.
 
-Der Editor füllt die Höhe darunter (`100dvh − 60px`) als Raster in vier Zeilen: Kopf (mit dem Abspielen), Zeitleiste, Arbeitsfläche, Werkzeugleiste. Die Arbeitsfläche teilt sich in Manuskript (flexibel, scrollt) und Seitenspalte (21,25rem). Die Zeitleiste besteht aus Übersicht (34 px, mit Video-Vorschau 58 px) und Spuren mit einer Beschriftungsspalte von 108 px, in deren Zeitlineal-Zeile (26 px) die Zoomtasten sitzen. Spurreihenfolge und Grundhöhen: Welle 70, Text 26, Sprecher 30, Sprache 24, Regie 22, Zweifel 12, Rotstift 18, Clips 22, Abstand 6 px. Regie, Zweifel, Rotstift und Clips entfallen, solange sie leer sind. Bis 920 px Fensterhöhe schrumpfen die Spuren auf 85 %, bis 820 px Höhe oder 720 px Breite auf 70 %, jede aber nicht unter 16 px.
+Narrow begins at 1148 px, so a page beside the sidebar always has at least 900 px and its own narrow layout only ever comes together with the bar. The editor has a column of its own beside the text and gives up the sidebar at 1360 px already (`frame.svelte.js`).
+
+Editor und Live füllen die Höhe des Fensters (siehe Komponenten). Einfache Seiten (Bibliothek, Einstellungen) sind eine zentrierte Spalte von höchstens 76rem mit 2rem/1,5rem Innenabstand, darin Blätter im Abstand von 1,5rem. Die Einstellungen teilen sie in ein Menü (14rem, klebt beim Scrollen) und die Abschnitte der offenen Kategorie (höchstens 56rem); unter 900 px wird das Menü eine seitlich scrollende Leiste der Kategorien oben.
+
+Der Editor füllt die Höhe darunter (`100dvh − var(--frame-top)`) als Raster in vier Zeilen: Kopf (mit dem Abspielen), Zeitleiste, Arbeitsfläche, Werkzeugleiste. Die Arbeitsfläche teilt sich in Manuskript (flexibel, scrollt) und Seitenspalte (21,25rem). Die Zeitleiste besteht aus Übersicht (34 px, mit Video-Vorschau 58 px) und Spuren mit einer Beschriftungsspalte von 108 px, in deren Zeitlineal-Zeile (26 px) die Zoomtasten sitzen. Spurreihenfolge und Grundhöhen: Welle 70, Text 26, Sprecher 30, Sprache 24, Regie 22, Zweifel 12, Rotstift 18, Clips 22, Abstand 6 px. Regie, Zweifel, Rotstift und Clips entfallen, solange sie leer sind. Bis 920 px Fensterhöhe schrumpfen die Spuren auf 85 %, bis 820 px Höhe oder 720 px Breite auf 70 %, jede aber nicht unter 16 px.
 
 Das Manuskriptblatt ist höchstens 1040 px breit und zentriert (Innenabstand 1rem/2,75rem/3rem, auf dem Tisch 0,75rem/2rem). Jeder Absatz ist ein Zweispalter: Randspalte 10,5rem rechtsbündig (Name, Zeitmarke, gegebenenfalls Video-Bildchen), Abstand 1,75rem, Text bis 42rem. Ein Sprecherwechsel trennt eine Haarlinie in Nebelgrau mit 0,75rem Luft darüber und darunter; Fortsetzungen desselben Sprechers rücken auf 0,5rem heran, Regiezeilen stehen eng. Unter dem Text liegt ein Abstandhalter von 40vh (unter 1180 px 30vh), damit die letzten Zeilen auf Lesehöhe scrollen.
 
-Responsiv: Unter 1180 px wird die Seitenspalte ein aufklappbarer Block unter dem Manuskript (höchstens 42vh). Unter 720 px steht die Randspalte als Zeile über dem Text, das Blatt hat 1,125rem/1rem Innenabstand, Video-Bildchen entfallen, der Kopf bricht um, Mitlaufen und die Knöpfe der Werkzeugleiste zeigen nur ihr Symbol, die App-Leiste nur das Wellensymbol (ab 760 px).
+Responsiv: Unter 1180 px wird die Seitenspalte ein aufklappbarer Block unter dem Manuskript (höchstens 42vh). Unter 720 px steht die Randspalte als Zeile über dem Text, das Blatt hat 1,125rem/1rem Innenabstand, Video-Bildchen entfallen, der Kopf bricht um, Mitlaufen und die Knöpfe der Werkzeugleiste zeigen nur ihr Symbol.
 
 ## Elevation & Depth
 
-Weitgehend flach; Tiefe kommt aus dem Papierbild und aus den beiden Tintenrahmen. Blätter liegen mit einem kaum sichtbaren, weiten Schatten auf Nebelgrau. Die Zeitleiste wirft einen weichen Schatten nach unten, weil das Manuskript darunter hindurchscrollt. Schwebende Teile heben sich deutlich ab, auf Papier hell (Menü, Hilfe), als Tinte dunkel (Wortleiste, Laufband).
+Weitgehend flach; Tiefe kommt aus dem Papierbild und aus den schwebenden Tintenleisten. Blätter liegen mit einem kaum sichtbaren, weiten Schatten auf Nebelgrau. Die Zeitleiste wirft einen weichen Schatten nach unten, weil das Manuskript darunter hindurchscrollt. Schwebende Teile heben sich deutlich ab, auf Papier hell (Menü, Hilfe), als Tinte dunkel (Wortleiste, Laufband).
 
 ### Shadow Vocabulary
 - **Blatt** (`box-shadow: 0 1px 2px hsl(var(--color-neutral-100) / 0.05), 0 12px 32px -20px hsl(var(--color-neutral-100) / 0.2)`): Manuskriptblatt; auf einfachen Seiten mit 0,25 im zweiten Teil.
@@ -388,13 +402,14 @@ Moliris Knopf (`$lib/moliri/components/ui/Button.svelte`): Pille mit 4 px Rahmen
 - **Secondary:** Tintenrahmen, transparent; Hover gefüllt.
 - **Tertiary:** ohne Rahmen; Hover Nebelgrau.
 - **Positive:** Signalgrün mit Tinte. **Negative:** `red-200` mit Papierschrift (Löschen, Abbrechen außerhalb des Editors). **Inverse:** für Tintengrund.
+- **One filled button (The One Button Rule).** A screen has at most one filled button: the step most people take next. Everything else has an ink outline or no outline. The page decides which one it is and changes it with its state (library: connect the suggested folder, else „Transkribieren“, else „Dateien hinzufügen“); in the settings the first step of a category that waits has it. „Aufnehmen“ in the sidebar is on every page and therefore outlined. A dialog, a menu and the request of a website lie over the page and count for themselves; play buttons are circles and do not count.
 - **Disabled:** Deckkraft 0,5. **Loading:** Spinner über dem Knopf, Beschriftung behält ihren Platz.
 - **Focus:** 2 px Ring in Archivcyan mit 2 px Abstand; auf Tinte in Signalgrün.
 - **Eigene Pillen:** wo der Moliri-Knopf nicht passt (Datei-Eingabe zum Hochladen, Bedienung im Editor-Kopf), ahmen sie ihn nach: `--hit` hoch, 2 bis 4 px Tintenrahmen, Hover invertiert.
 
 ### Chips
 - **Status-Pille** (Bibliothek): 999px, 700, 0,875rem. Wartet Nebelgrau mit `ink-2`, läuft Signalgrün mit Tinte, fertig Signal-Hauch mit `signal-text`, Fehler `red-10` mit `red-200`, bricht ab Orange-Hauch mit Moliris Warnorange (`--color-text-warning`).
-- **Badge:** Signalgrün mit Tinte, 1,5rem hoch, Tabellenziffern; in der App-Leiste die Zahl aktiver Aufträge.
+- **Badge:** Signalgrün mit Tinte, 1,5rem hoch, Tabellenziffern; an der Live-Seite die Zahl abgewiesener Webseiten.
 - **Filter-Chip** (Editor-Kopf): Signal-Hauch mit Tinte, mit „alle zeigen“ als Pille darin. Erklärt, warum das Abspielen springt.
 - **Pillen-Schalter:** `aria-pressed`, gedrückt Papier auf Tinte (Mitlaufen) oder Tinte auf Papier mit Signal-Symbol (Auge und Zielscheibe der Seitenspalte).
 
@@ -412,7 +427,21 @@ Moliris Knopf (`$lib/moliri/components/ui/Button.svelte`): Pille mit 4 px Rahmen
 - **Aufnahmetitel:** ein randloses `<select>` in Titelgröße mit eigenem Pfeil, Hover Nebelgrau.
 
 ### Navigation
-- **App-Leiste:** 60 px, Tinte, sticky. Marke links (vier Wellenbalken in Papier, der zweite in Signalgrün; „Transcribe“ 700, „by Moliri“ 500 in Nebelgrau). Tabs als Pillen, 600 / 0,9375rem in Papier, Hover Tinte mit 18 % Papier, aktiv Papier-Pille mit Tinte. „Einstellungen“ rechts abgesetzt. Fokus Signalgrün, nach innen versetzt. Jeder Eintrag lädt die Seite vom Server neu; so speichert der Editor beim Verlassen, was noch aussteht.
+- **Sidebar** (`$lib/library/Sidebar.svelte`, on every page): mist with a hairline on the right, 0.75rem inside. From top to bottom: the brand (four wave bars, the second in signal green; „Transcribe“, „by Moliri“), „Aufnehmen“, „Suchen“, then the sections, which scroll on their own when there are many: „Alle Aufnahmen“, „Live“, under „Ordner“ the connected folders (a circle with a plus connects one), under „Schlagworte“ the tags. At the foot, always in sight: what is at work, an update that waits (signal dot), „Ausgeblendet“ if anything is hidden, „Einstellungen“. No counters, except for what is running.
+- **Entry:** a pill, `--hit` high, symbol 1.375rem in `ink-2`, name on one line (cut off with an ellipsis, in full in the title). Hover ink at 6 %. Where one is: paper pill, 700, symbol in ink, `aria-current="page"`; exactly one entry has it, or none in the editor and on the page of an image, which lead back with an arrow at the front of their head to the section one came from.
+- **Aufnehmen:** paper pill with a 2 px ink outline, 3rem high; hover ink. While a recording runs it is signal green on every page, „Beenden“ with the clock in tabular figures.
+- **In Arbeit:** what happens in one or two words (600), below how many more wait, on the right pause or resume as a circle; under it a bar of 0.375rem in signal green, slate while it rests.
+- **Narrow:** a bar in mist (3.5rem) with „Menü“, the brand and, while recording, „Beenden“. „Menü“ opens the sidebar over the page (18rem at most, a veil of ink at 30 %); the focus goes to „Menü schließen“, Esc, the veil or choosing an entry closes it, and the focus returns to „Menü“. The page below is `inert` meanwhile.
+- **Keyboard:** the first Tab stop on every page is „Zum Inhalt der Seite“ and jumps past the sidebar.
+
+### Notice
+One notice at a time, at the bottom over every page (`notice.say`, `$lib/library/notice.svelte.js`): what just happened, in one sentence. Paper, 1rem round, at least 3.5rem high and at most 44rem wide, floating light, centred beside the sidebar and above a bar at the bottom of the page. Behind the sentence at most two actions (700, signal underline), then „Schließen“ as a circle. It goes by itself after 8 seconds, after 12 with an action, but not under the mouse or while it has the focus; an error (`red-200`, with a symbol) stays until it is closed. It survives moving to another page. Screen readers read it out politely. A state that lasts (saved, paused) is not a notice and stands where it belongs.
+
+### Rows, menus and selection bar
+Rules for lists of recordings. The library follows them once its shelf has become one list (`docs/plan/ui-overhaul-plan.md`, W2); new lists follow them right away.
+- **Row:** 72 px high, 0.75rem round, two lines: name (600) and length at the end, below in `ink-2` the first words, the progress, or what is missing or went wrong. In front a picture or symbol of 2.75rem on mist that becomes the checkbox. The whole row opens the recording. Hover mist at 55 %, selected signal-soft with the checkbox in ink. No buttons of its own except „…“, a circle of `--hit` that is always visible, not only on hover.
+- **Menu:** opens from „…“ and with the right mouse button, with the same entries. Paper, 0.875rem round, floating light, 0.375rem inside, at least 15rem wide. Entries `--hit` high, 1rem, symbol 1.375rem, hover and focus mist; a hairline before what removes something, which is in `red-200` and comes last. Arrow keys move, Esc closes and returns the focus. It stays inside the window.
+- **Selection bar:** appears at the bottom once something is selected, in the place of the notice, as an ink pill with paper text: the number selected, the actions as pills, at the end „Auswahl aufheben“. In a narrow window it wraps onto a second line. Esc clears the selection.
 
 ### Editor-Kopf mit Abspielen (Signatur)
 Papierband mit Haarlinie darunter, eine Zeile, gleich über der Zeitleiste, die es bewegt.
@@ -457,17 +486,17 @@ Canvas auf Papier, Spurnamen links in der Beschriftungsspalte. Welle in Schiefer
 Papier mit Haarlinie links, 1,375rem Innenabstand. Oben das Video (klebt beim Scrollen, bei Audio unsichtbar). Darunter „Sprecher“ als Objektschilder (siehe unten), dann „Clips“: Schlagworte als Filter-Pillen (gewählt in Tinte), je Clip ein Häkchen, der Titel mit der Klammer darüber (springt zum Clip), Zeit und Dauer, Schlagworte als Nebel-Marken und drei 44-px-Kreise (nur ihn abspielen, exportieren, bearbeiten); ab zwei Clips eine Nebel-Fläche mit „alle auswählen“, „Nacheinander abspielen“ und „Zusammenschnitt exportieren“ als Tintenpille. Danach die Korrekturen. „Sprecher“ als Objektschilder: 0,75rem-Punkt in Sprecherfarbe, Name 600 / 1rem (öffnet das Sprechermenü), Sprechdauer als Zeitmarke, zwei 44-px-Kreisschalter (Zielscheibe: nur diesen zeigen, Auge: ausblenden), Haarlinie darunter. Ausgeblendet: Punkt hohl, Name durchgestrichen in `ink-3`. Am Ende „Zeichen im Text“ als Legende der Linienarten, des Ankers und des Textmarkers.
 
 ### Live
-Füllt die Höhe unter der App-Leiste wie der Editor, als Raster aus Seitenleiste (22rem), Hauptfläche und Aufnahmeleiste. Unter 900 px eine Spalte: Liste oder Aufnahme, mit „Alle Aufnahmen“ zurück.
-- **Seitenleiste:** Papier mit Haarlinie rechts. Oben das Suchfeld (unscharf mit fuzzysort, Wort für Wort über alle Sätze, Namen und Arten; Strg+F oder „/“ springt hinein, Esc leert), darunter die Herkunft als Umschalter in einer Nebel-Pille (Alle, Von Hand, Per API, je mit Zahl; gewählt in Tinte), dann Anzahl und Sortierung (randlose Auswahl; beim Suchen „Beste Treffer“). Die Liste gruppiert nach Tagen unter Abschnitts-Labels, die beim Scrollen kleben. Ein Eintrag: Herkunft mit Symbol (Hand für von Hand, Kabel für per API) und Name, Uhrzeit rechts, zwei Zeilen Vorschau (beim Suchen der getroffene Satz, Treffer im Textmarker), darunter Dauer, Quelle und ein Speichern-Symbol. Gewählt im Signal-Hauch mit feinem Signal-Rand. Unten „Programme verbinden“ als ganze Zeile, ein Verweis auf Einstellungen › Programme (Pfeil rechts), mit Signal-Badge, wenn Webseiten abgewiesen wurden.
+Füllt die Höhe des Fensters wie der Editor, als Raster aus der Liste der Aufnahmen (22rem), Hauptfläche und Aufnahmeleiste. Unter 900 px eine Spalte: Liste oder Aufnahme, mit „Alle Aufnahmen“ zurück; „Live“ in der Seitenleiste zeigt dann wieder die Liste.
+- **Liste:** Papier mit Haarlinie rechts. Oben das Suchfeld (unscharf mit fuzzysort, Wort für Wort über alle Sätze, Namen und Arten; Strg+F oder „/“ springt hinein, Esc leert), darunter die Herkunft als Umschalter in einer Nebel-Pille (Alle, Von Hand, Per API, je mit Zahl; gewählt in Tinte), dann Anzahl und Sortierung (randlose Auswahl; beim Suchen „Beste Treffer“). Die Liste gruppiert nach Tagen unter Abschnitts-Labels, die beim Scrollen kleben. Ein Eintrag: Herkunft mit Symbol (Hand für von Hand, Kabel für per API) und Name, Uhrzeit rechts, zwei Zeilen Vorschau (beim Suchen der getroffene Satz, Treffer im Textmarker), darunter Dauer, Quelle und ein Speichern-Symbol. Gewählt im Signal-Hauch mit feinem Signal-Rand. Unten „Programme verbinden“ als ganze Zeile, ein Verweis auf Einstellungen › Programme (Pfeil rechts), mit Signal-Badge, wenn Webseiten abgewiesen wurden.
 - **Aufnahme:** Kopf wie der Editor-Kopf (Papierband, Haarlinie): Tag und Uhrzeit als Aufnahmetitel, Stand (Herkunft, Länge, Quelle, Sprache, beim Suchen die Zahl der Sätze mit Treffer), rechts Pillen wie „Bedienung“ (Vollständig transkribieren als Tintenpille, Text kopieren, Teilen, Löschen ohne Rand). Darunter das Blatt auf Nebel: Satz für Satz im Zweispalter, Randspalte 7,5rem mit Zeitmarke und beim Quellenwechsel der Quelle als Sprecher-Label (Mikrofon `spk0`, Systemaudio `spk1`), Text in Manuskriptgröße. Der Satz, der gerade gesprochen wird, steht in `ink-2` mit atmendem Signalpunkt; der Text scrollt mit, solange man unten ist.
 - **Aufnahmeleiste (Signatur):** Tintenleiste unten. Aufnehmen ist der Signalkreis (3,25rem, Mikrofon in Tinte) mit Beschriftung und dem eingestellten Stand darunter; läuft die Aufnahme, Papierpille „Beenden“ und die Laufzeit mit Signalpunkt. Pegel als 0,5rem-Balken in Signalgrün auf Papier 16 %, ohne Aufnahme gedämpft. Rechts „Einrichten“ wie die Tempo-Pille; es öffnet über der Leiste ein Papierfenster (1rem, Schwebend hell) mit der Quelle als drei Zeilen zum Wählen, Mikrofon, Speichern und Sprachen, unten nach einer Haarlinie der Verweis auf alle Einstellungen für Live (Signal-Unterstreichung). Dieselben Bausteine stehen in den Einstellungen unter „Live und Diktieren“.
 
 ### Einfache Seiten
 Bibliothek, Einstellungen und Lizenzen: Seitentitel mit Einleitung in `ink-2` (höchstens 60ch), darunter Blätter. Listen als Zeilen mit Haarlinien in Nebelgrau, jede Zeile ein ganzes Klickziel; Fortschritt als 0,5rem-Balken in Signalgrün auf Nebelgrau. Die Leiste der Ersteinrichtung liegt als Tintenband unten (beim Fehler `red-200`).
 
-- **Bibliothek:** rechts vom Seitentitel „Dateien hinzufügen“ als Tintenpille. Darunter, nur wenn es sie gibt, das Blatt „In Arbeit“ (laufende und gescheiterte Aufträge) und das Blatt „Noch nicht transkribiert“ (Aufnahmen zum Ankreuzen, Sprecher und Sprachen, „Transkribieren“). Dann das Regal „Transkribiert“ (Überschrift 1,5rem, Suche und Sortierung rechts): ein Raster aus Blättern (ab 21rem breit, Abstand 1,25rem), jedes ein kleines Manuskript. Titel 700 / 1,1875rem, darunter Länge, Sprecherzahl und Datum als Meta, nach einer Haarlinie der Anfang des Transkripts in `ink-2` (vier Zeilen), davor der erste Sprecher als Sprecher-Label in seiner Farbe; unten die Sprecher mit Punkt und die Arbeit von Hand (Korrekturen, Clips) mit Symbol. Das ganze Blatt öffnet den Editor; beim Überfahren hebt es sich um 2 px mit weiterem Schatten und der Titel bekommt die Signal-Unterstreichung. „Neu transkribieren“ ist ein 44-px-Kreis oben rechts. Ein Blatt, das gerade neu transkribiert wird, trägt einen 2-px-Signalrand. Jede Aufnahme hat einen 44-px-Kreis mit Etikett-Symbol für Name und Schlagworte (ein Papierdialog wie die Löschrückfrage: Name mit dem Dateinamen als Platzhalter, Schlagworte mit Komma getrennt und die vergebenen als Pillen-Schalter wie bei den Clips, unten links „Ausblenden“). Schlagworte stehen hinter dem Titel als Nebel-Marken (Hover Tinte, ein Klick zeigt alle mit ihnen) und links als eigene Bereiche unter „Schlagworte“. In verbundenen Ordnern, wo Transcribe nichts löscht, steht statt Löschen „Ausblenden“ (Auge durchgestrichen); ausgeblendete Aufnahmen verschwinden aus allen Bereichen und stehen nur unter „Ausgeblendet“, abgesetzt mit einer Haarlinie am Ende der Bereiche; die Meldung danach bietet „Rückgängig“. Vorn in jeder Zeile, mit Transkript oder ohne, steht „Anhören“ als 44-px-Kreis mit feinem Tintenrand (spielt sie, Signalgrün mit Tintensymbol); dann klebt unten eine Abspielleiste, ein Papierband (2rem rund, Schwebend-hell) mit Titel, dem Abspielen der Live-Seite (Tintenkreis, Zeit, Stelle, Länge) und Schließen. Ein 44-px-Kreis mit i-Symbol öffnet die Details der Datei, ein Papierdialog wie die Löschrückfrage: oben das Abspielen, darunter nach einer Haarlinie die Angaben als Zweispalter (Name in `ink-2`, Wert in Tinte): Dateiname, Ort, Größe, Länge, Aufgenommen (laut Datei), Erstellt, Geändert, Format, Ton, Bild, Transkript; unten links „Im Editor öffnen“. Neben dem Datum einer Aufnahme ohne Transkript steht ihre Größe.
-- **Einstellungen:** fünf Kategorien (Transkribieren, Live und Diktieren, Programme, Texterkennung, System), zu sehen ist immer eine. Das Menü zeigt die Kategorien als Pillen (600, `ink-2`, Hover Papier), die offene als Tintenpille mit Papierschrift; darunter ihre Abschnitte eingerückt an einer Haarlinie (500), der Abschnitt im Blick kräftig in Tinte mit 3-px-Signalmarke links. Schmal bleibt nur die Leiste der Kategorien. Unter Programme › Zugriff stehen Webseiten, die fragen, zuoberst auf Signal-Hauch.
-- **Anfrage einer Webseite:** auf jeder Seite oben rechts unter der App-Leiste ein Papierfenster (1rem, Schwebend hell) mit 2-px-Signalrand: „Darf <Adresse> Transcribe nutzen?“, ein Satz, was sie dann darf, Erlauben als Tintenpille, Ablehnen mit Rand. Startet Transcribe nicht mit Windows, folgt nach einer Haarlinie der Vorschlag, das und das Weiterlaufen im Hintergrund einzuschalten (Einschalten, „Nein, danke“ ohne Rand); ohne Anfrage steht der Vorschlag allein, sobald ein Programm Transcribe genutzt hat.
+- **Bibliothek:** the section comes from the address (`/` all, `/?in=…` a folder, a tag or what is hidden) and is chosen in the sidebar; the page has no column of its own for it. Rechts vom Seitentitel „Dateien hinzufügen“ als Pille mit Tintenrand (gefüllt, wenn es nichts zu transkribieren gibt). Darunter, nur wenn es sie gibt, das Blatt „In Arbeit“ (laufende und gescheiterte Aufträge) und das Blatt „Noch nicht transkribiert“ (Aufnahmen zum Ankreuzen, Sprecher und Sprachen, „Transkribieren“). Dann das Regal „Transkribiert“ (Überschrift 1,5rem, Suche und Sortierung rechts): ein Raster aus Blättern (ab 21rem breit, Abstand 1,25rem), jedes ein kleines Manuskript. Titel 700 / 1,1875rem, darunter Länge, Sprecherzahl und Datum als Meta, nach einer Haarlinie der Anfang des Transkripts in `ink-2` (vier Zeilen), davor der erste Sprecher als Sprecher-Label in seiner Farbe; unten die Sprecher mit Punkt und die Arbeit von Hand (Korrekturen, Clips) mit Symbol. Das ganze Blatt öffnet den Editor; beim Überfahren hebt es sich um 2 px mit weiterem Schatten und der Titel bekommt die Signal-Unterstreichung. „Neu transkribieren“ ist ein 44-px-Kreis oben rechts. Ein Blatt, das gerade neu transkribiert wird, trägt einen 2-px-Signalrand. Jede Aufnahme hat einen 44-px-Kreis mit Etikett-Symbol für Name und Schlagworte (ein Papierdialog wie die Löschrückfrage: Name mit dem Dateinamen als Platzhalter, Schlagworte mit Komma getrennt und die vergebenen als Pillen-Schalter wie bei den Clips, unten links „Ausblenden“). Schlagworte stehen hinter dem Titel als Nebel-Marken (Hover Tinte, ein Klick zeigt alle mit ihnen) und in der Seitenleiste unter „Schlagworte“. In verbundenen Ordnern, wo Transcribe nichts löscht, steht statt Löschen „Ausblenden“ (Auge durchgestrichen); ausgeblendete Aufnahmen verschwinden aus allen Bereichen und stehen nur unter „Ausgeblendet“ am Fuß der Seitenleiste; der Hinweis danach bietet „Rückgängig“. Vorn in jeder Zeile, mit Transkript oder ohne, steht „Anhören“ als 44-px-Kreis mit feinem Tintenrand (spielt sie, Signalgrün mit Tintensymbol); dann klebt unten eine Abspielleiste, ein Papierband (2rem rund, Schwebend-hell) mit Titel, dem Abspielen der Live-Seite (Tintenkreis, Zeit, Stelle, Länge) und Schließen. Ein 44-px-Kreis mit i-Symbol öffnet die Details der Datei, ein Papierdialog wie die Löschrückfrage: oben das Abspielen, darunter nach einer Haarlinie die Angaben als Zweispalter (Name in `ink-2`, Wert in Tinte): Dateiname, Ort, Größe, Länge, Aufgenommen (laut Datei), Erstellt, Geändert, Format, Ton, Bild, Transkript; unten links „Im Editor öffnen“. Neben dem Datum einer Aufnahme ohne Transkript steht ihre Größe.
+- **Einstellungen:** fünf Kategorien (Transkribieren, Live und Diktieren, Programme, Texterkennung, System), zu sehen ist immer eine. Das Menü zeigt die Kategorien als Pillen (600, `ink-2`, Hover Papier), die offene als Papierpille (700) wie der aktive Eintrag der Seitenleiste; darunter ihre Abschnitte eingerückt an einer Haarlinie (500), der Abschnitt im Blick kräftig in Tinte mit 3-px-Signalmarke links. Schmal bleibt nur die Leiste der Kategorien. Unter Programme › Zugriff stehen Webseiten, die fragen, zuoberst auf Signal-Hauch.
+- **Anfrage einer Webseite:** auf jeder Seite oben rechts ein Papierfenster (1rem, Schwebend hell) mit 2-px-Signalrand: „Darf <Adresse> Transcribe nutzen?“, ein Satz, was sie dann darf, Erlauben als Tintenpille, Ablehnen mit Rand. Startet Transcribe nicht mit Windows, folgt nach einer Haarlinie der Vorschlag, das und das Weiterlaufen im Hintergrund einzuschalten (Einschalten, „Nein, danke“ ohne Rand); ohne Anfrage steht der Vorschlag allein, sobald ein Programm Transcribe genutzt hat.
 
 ## Do's and Don'ts
 
@@ -480,7 +509,7 @@ Bibliothek, Einstellungen und Lizenzen: Seitentitel mit Einleitung in `ink-2` (h
 - **Do** Moliri-Komponenten aus `$lib/moliri` nehmen, wo es sie gibt, und Abweichungen für PRODUCT.md in `app.scss` vornehmen, nicht in der gespiegelten Datei.
 - **Do** Zeiten mit Tabellenziffern setzen (The Ziffern-Heißt-Zeit Rule).
 - **Do** Zustände durch Linienart unterscheiden: durchgezogen für Feststehendes, gepunktet für Zweifel, gestrichelt für Eingeklapptes.
-- **Do** für neue Seiten dieselbe App-Leiste, Papier auf Nebelgrau und Pillen verwenden; Editor-Seiten tragen Tinte nur als schwebende Leisten.
+- **Do** für neue Seiten denselben Rahmen (Seitenleiste, Hinweis), Papier auf Nebelgrau und Pillen verwenden; Editor-Seiten tragen Tinte nur als schwebende Leisten.
 
 ### Don't:
 - **Don't** Redaktionsrot im Editor für Fehler, Warnungen, Löschen ohne menschlichen Bezug oder Hervorhebung einsetzen.

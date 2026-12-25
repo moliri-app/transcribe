@@ -805,6 +805,25 @@ func (h *Hub) micState() MicState {
 	return s
 }
 
+// Recording is the recording started by hand that runs now, for the button every page has.
+type Recording struct {
+	ID      string    `json:"id"` // its note
+	Started time.Time `json:"started"`
+}
+
+// Recording returns the recording started by hand that runs now, nil if none does.
+func (h *Hub) Recording() *Recording {
+	h.micMu.Lock()
+	t := h.dauer
+	h.micMu.Unlock()
+	if t == nil {
+		return nil
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return &Recording{ID: t.note.ID, Started: t.note.Started}
+}
+
 func (h *Hub) sendMic() {
 	h.sendMicMu.Lock()
 	defer h.sendMicMu.Unlock()
