@@ -24,6 +24,7 @@
 	import StimmeWahl from '$lib/live/StimmeWahl.svelte';
 	import { live, LOESCHEN, uhrzeit } from '$lib/live/stand.svelte.js';
 	import MoliriLogo from '$lib/MoliriLogo.svelte';
+	import Stimmen from '$lib/Stimmen.svelte';
 	import Oberflaechensprache from '$lib/Oberflaechensprache.svelte';
 	import { HANDBUCH, MOLIRI } from '$lib/moliri-links.js';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
@@ -644,6 +645,10 @@
 				[
 					'ordner',
 					/* @wc-include */ 'Connected folders'
+				],
+				[
+					'stimmen',
+					/* @wc-include */ 'Remembered voices'
 				]
 			]
 		},
@@ -1110,6 +1115,11 @@
 						onclick={() => verbundenAendern({ action: 'sidecar', on: nebenAn })}
 					/>
 				</div>
+			</section>
+
+			<section id="stimmen" class="blatt" aria-labelledby="h-stimmen">
+				<h2 id="h-stimmen">Remembered voices</h2>
+				<Stimmen />
 			</section>
 			{/if}
 

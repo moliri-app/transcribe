@@ -10,6 +10,8 @@ package results
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -120,6 +122,52 @@ func Inputs(dataDir, stem string) (*annotate.Annotations, map[string]json.RawMes
 		return nil, nil, fmt.Errorf("_retranscribed.json: %w", err)
 	}
 	return ann, cache, nil
+}
+
+// Run names the transcription a stem's machine result comes from: what was found out about it (which
+// speaker sounds like whom, internal/voices) holds only as long as no other took its place, here or
+// from a sidecar. "" without one.
+func Run(dataDir, stem string) string {
+	b, err := os.ReadFile(filepath.Join(Dir(dataDir, stem), "_machine.json"))
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:8])
+}
+
+// Words are the words of a stem as they stand with every correction, also those of who speaks, that
+// Apply has not written yet.
+func Words(dataDir, stem string) ([]model.Word, *annotate.Annotations, error) {
+	raw, err := os.ReadFile(filepath.Join(Dir(dataDir, stem), "_machine.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil, ErrNoTranscript
+	} else if err != nil {
+		return nil, nil, err
+	}
+	ann, cache, err := Inputs(dataDir, stem)
+	if err != nil {
+		return nil, nil, err
+	}
+	final, _, err := annotate.Apply(context.Background(), annotate.Input{Machine: raw, Annotations: ann, Retranscribed: cache}, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	b, err := json.Marshal(final)
+	if err != nil {
+		return nil, nil, err
+	}
+	var f struct {
+		Segments []model.Segment `json:"segments"`
+	}
+	if err := json.Unmarshal(b, &f); err != nil {
+		return nil, nil, err
+	}
+	var words []model.Word
+	for _, s := range f.Segments {
+		words = append(words, s.Words...)
+	}
+	return words, ann, nil
 }
 
 // Load reads the final transcript and the annotations of a stem.

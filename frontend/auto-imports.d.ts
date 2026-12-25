@@ -61,6 +61,7 @@ declare global {
   const IconMaterialSymbolsPlayArrowRounded: typeof import('~icons/material-symbols/play-arrow-rounded').default
   const IconMaterialSymbolsPlaylistAddRounded: typeof import('~icons/material-symbols/playlist-add-rounded').default
   const IconMaterialSymbolsPlaylistPlayRounded: typeof import('~icons/material-symbols/playlist-play-rounded').default
+  const IconMaterialSymbolsRecordVoiceOverOutlineRounded: typeof import('~icons/material-symbols/record-voice-over-outline-rounded').default
   const IconMaterialSymbolsRedoRounded: typeof import('~icons/material-symbols/redo-rounded').default
   const IconMaterialSymbolsRefreshRounded: typeof import('~icons/material-symbols/refresh-rounded').default
   const IconMaterialSymbolsRemoveRounded: typeof import('~icons/material-symbols/remove-rounded').default

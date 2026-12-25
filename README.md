@@ -129,6 +129,18 @@ So arbeiten mehrere Menschen über einen geteilten Ordner (etwa Nextcloud) an de
 Abschalten lässt sich das in den **Einstellungen** unter „Transkribieren › Verbundene Ordner“. Das Format steht in
 [docs/sidecar.md](docs/sidecar.md).
 
+### Stimmen wiedererkennen
+
+Hat ein Sprecher im Editor einen Namen, merkt sich die App mit **Diese Stimme merken** (im Dialog am
+Sprechernamen), wie er klingt. In neuen Transkripten vergleicht sie die Stimmen und schlägt den Namen
+vor („Klingt wie Anna Berger“); von selbst setzt sie nie einen. Sie schlägt nur vor, wenn sie sich
+sicher ist, und braucht dafür mindestens zehn Sekunden Sprache. Klingt jemand am Telefon anders als
+im Raum, lernt sie die Stimme aus einer zweiten Aufnahme dazu. Die Stimmprofile sind persönliche
+Daten: Sie liegen nur in `voices.json` im Datenordner, nie in einem Transkript, neben einer Aufnahme
+im geteilten Ordner, in einem Export oder in der API für Programme. In den **Einstellungen** unter
+„Transkribieren › Gemerkte Stimmen“ lassen sie sich einzeln oder alle löschen. Wie sicher der
+Vergleich ist, steht in [docs/voices.md](docs/voices.md).
+
 ### Mit Windows starten, im Hintergrund weiterlaufen
 
 In den **Einstellungen** unter „Programme › Im Hintergrund“:
@@ -278,7 +290,7 @@ andere Programme importieren können. Moliris Server-Dienst nimmt sie so, fest a
 
 | Paket | Inhalt |
 |---|---|
-| `pipeline` | eine Aufnahme erkennen: Geräusche, Sprecher, Text, Korrekturen (`Runner.Run`); Stellen neu erkennen (`Retranscribe`); Live-Streams (`OpenLive`) |
+| `pipeline` | eine Aufnahme erkennen: Geräusche, Sprecher, Text, Korrekturen (`Runner.Run`); Stellen neu erkennen (`Retranscribe`); Live-Streams (`OpenLive`); Stimmprofile, nur auf Anfrage (`Profiles`) |
 | `annotate` | die Korrekturen auf das Maschinenergebnis legen (`Apply`) |
 | `export` | TXT, VTT, HTML und der Text von Clips |
 | `model` | die JSON-Formen (`_machine.json`, `_final.json`, `model.Result`) |

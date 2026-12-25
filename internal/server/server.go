@@ -47,6 +47,9 @@ type Config struct {
 	FilterModel  string
 	FilterSizeMB int
 	FilterFetch  func(ctx context.Context) error
+	// Voices listens to a speaker of a transcript, to remember the voice (may be nil: the app
+	// remembers none).
+	Voices Listener
 }
 
 type Server struct {
@@ -172,6 +175,8 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/api/ocr/schema", s.ocrSchema)
 	m.HandleFunc("/api/embed", s.embedAPI)
 	m.HandleFunc("/api/embed/download", s.embedDownload)
+	m.HandleFunc("/api/voices", s.voicesList)
+	m.HandleFunc("/api/voices/", s.voicesAction)
 	m.HandleFunc("/api/filter", s.filterAPI)
 	m.HandleFunc("/api/filter/cancel", s.filterCancel)
 	m.HandleFunc("/api/filter/download", s.filterDownload)

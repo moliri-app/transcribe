@@ -30,8 +30,10 @@
 	 *  compact: little room (Moliri's file window), so a one-line head and a smaller timeline until
 	 *  fullscreen; false where the editor is the whole page (transcribe-go).
 	 *  title: shown in the head beside the play button (transcribe-go: the choice of recording).
-	 *  @type {{ ed: import('./editor.svelte.js').Editor, onrerun?: () => void, rerunOpen?: boolean, start?: { time: number | null, query: string } | null, compact?: boolean, title?: import('svelte').Snippet }} */
-	let { ed, onrerun, rerunOpen = false, start = null, compact = true, title } = $props();
+	 *  speakerExtra, speakerNote: what the page offers for a speaker, in the speaker dialog (with the
+	 *  name typed there) and below the speaker in the side column (transcribe-go: remembered voices).
+	 *  @type {{ ed: import('./editor.svelte.js').Editor, onrerun?: () => void, rerunOpen?: boolean, start?: { time: number | null, query: string } | null, compact?: boolean, title?: import('svelte').Snippet, speakerExtra?: import('svelte').Snippet<[number, string]>, speakerNote?: import('svelte').Snippet<[number]> }} */
+	let { ed, onrerun, rerunOpen = false, start = null, compact = true, title, speakerExtra, speakerNote } = $props();
 
 	let help = $state(false);
 	/** @type {HTMLButtonElement | undefined} */ let helpBtn = $state();
@@ -258,12 +260,12 @@
 
 	<main class="arbeit">
 		<Manuskript {ed} />
-		<Seitenspalte {ed} />
+		<Seitenspalte {ed} {speakerNote} />
 	</main>
 
 	<footer class="werkzeug">{@render tools()}</footer>
 	<!-- schwebend, aber im Editor: sie brauchen dessen Farben (und erscheinen im Vollbild) -->
-	<SprecherMenue {ed} />
+	<SprecherMenue {ed} extra={speakerExtra} />
 	<Bereich {ed} />
 	<Clip {ed} />
 

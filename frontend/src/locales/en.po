@@ -219,6 +219,7 @@ msgstr "<0/>Hide"
 #: src/lib/Beschriften.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
+#: src/lib/Stimmen.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/image/+page.svelte
@@ -820,6 +821,7 @@ msgid "Being transcribed right now; cancel first, then delete"
 msgstr "Being transcribed right now; cancel first, then delete"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/Stimmen.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Delete"
 msgstr "Delete"
@@ -1873,6 +1875,7 @@ msgid_plural "# requests"
 msgstr[0] "# request"
 msgstr[1] "# requests"
 
+#: src/lib/Stimmen.svelte
 #: src/lib/live/Liste.svelte
 msgid "# recording"
 msgid_plural "# recordings"
@@ -5595,7 +5598,6 @@ msgstr "Greek script"
 msgid "Japanese, also written vertically"
 msgstr "Japanese, also written vertically"
 
-
 #: src/lib/Leseoptionen.svelte
 msgid "Russian"
 msgstr "Russian"
@@ -5615,3 +5617,120 @@ msgstr "Japanese"
 #: src/routes/settings/+page.svelte
 msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. Also reads Cyrillic, Greek and Japanese, Japanese far better than Tesseract; for Fraktur, Cyrillic and Greek with old accents, Tesseract is better."
 msgstr "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. Also reads Cyrillic, Greek and Japanese, Japanese far better than Tesseract; for Fraktur, Cyrillic and Greek with old accents, Tesseract is better."
+
+#: src/lib/meldungen.js
+msgid "This speaker says too little here to recognize the voice later."
+msgstr "This speaker says too little here to recognize the voice later."
+
+#: src/lib/meldungen.js
+msgid "This recording has no transcript yet."
+msgstr "This recording has no transcript yet."
+
+#. 0: a.error
+#: src/lib/meldungen.js
+msgid "The voice could not be remembered: {0}"
+msgstr "The voice could not be remembered: {0}"
+
+#: src/lib/meldungen.js
+msgid "comparing with remembered voices"
+msgstr "comparing with remembered voices"
+
+#. 0: (e).message
+#: src/lib/Stimmen.svelte
+msgid "The remembered voices could not be read: {0}"
+msgstr "The remembered voices could not be read: {0}"
+
+#. 0: (e).message
+#: src/lib/Stimmen.svelte
+msgid "Not deleted: {0}"
+msgstr "Not deleted: {0}"
+
+#: src/lib/Stimmen.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+msgid "Remembered voices"
+msgstr "Remembered voices"
+
+#~ msgid "since {0}, from {1}"
+#~ msgstr "since {0}, from {1}"
+
+#. 0: v.name
+#: src/lib/Stimmen.svelte
+msgid "Delete the voice of {0}"
+msgstr "Delete the voice of {0}"
+
+#: src/lib/Stimmen.svelte
+msgid "No voice is remembered."
+msgstr "No voice is remembered."
+
+#: src/lib/Stimmen.svelte
+msgid "Delete all remembered voices? This cannot be undone."
+msgstr "Delete all remembered voices? This cannot be undone."
+
+#: src/lib/Stimmen.svelte
+msgid "Yes, delete all"
+msgstr "Yes, delete all"
+
+#: src/lib/Stimmen.svelte
+msgid "Delete all voices"
+msgstr "Delete all voices"
+
+#: src/lib/Stimmen.svelte
+msgid "Name a speaker in a transcript and choose “Remember this voice”. New transcripts then suggest the name where the voice is recognized; you decide. Voice profiles stay on this computer and are never part of a transcript or an export."
+msgstr "Name a speaker in a transcript and choose “Remember this voice”. New transcripts then suggest the name where the voice is recognized; you decide. Voice profiles stay on this computer and are never part of a transcript or an export."
+
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Sounds like <0/>."
+msgstr "Sounds like <0/>."
+
+#. 0: voice.name
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Voice remembered. New transcripts will suggest “{0}”. <0>Manage voices</0>"
+msgstr "Voice remembered. New transcripts will suggest “{0}”. <0>Manage voices</0>"
+
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Listening…"
+msgstr "Listening…"
+
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Learn the voice from this recording too"
+msgstr "Learn the voice from this recording too"
+
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Remember this voice"
+msgstr "Remember this voice"
+
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Enter a name first."
+msgstr "Enter a name first."
+
+#. 0: voice.name
+#: src/lib/editor/StimmeMerken.svelte
+msgid "“{0}” is already remembered."
+msgstr "“{0}” is already remembered."
+
+#. 0: name
+#: src/lib/editor/StimmeMerken.svelte
+msgid "New transcripts will suggest “{0}”. The voice profile stays on this computer."
+msgstr "New transcripts will suggest “{0}”. The voice profile stays on this computer."
+
+#: src/lib/editor/StimmeVorschlag.svelte
+msgid "Suggested name"
+msgstr "Suggested name"
+
+#: src/lib/editor/StimmeVorschlag.svelte
+msgid "Use this name"
+msgstr "Use this name"
+
+#: src/lib/editor/StimmeVorschlag.svelte
+msgid "Someone else"
+msgstr "Someone else"
+
+#: src/lib/editor/StimmeVorschlag.svelte
+msgid "Sounds like <0/>"
+msgstr "Sounds like <0/>"
+
+#. 0: day(v.added); 1: plural(v.recordings, ['# recording', '# recordings'])
+#: src/lib/Stimmen.svelte
+msgid "since {0} · {1}"
+msgstr "since {0} · {1}"

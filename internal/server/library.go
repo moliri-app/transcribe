@@ -23,6 +23,7 @@ import (
 	"github.com/moliri-app/transcribe/internal/msg"
 	"github.com/moliri-app/transcribe/internal/queue"
 	"github.com/moliri-app/transcribe/internal/shelf"
+	"github.com/moliri-app/transcribe/internal/voices"
 	"github.com/moliri-app/transcribe/model"
 )
 
@@ -178,6 +179,7 @@ func (s *Server) removeRecording(name string) error {
 	s.kept().Delete("summary:" + stem)
 	s.kept().Delete("image:" + stem)
 	_ = shelf.Forget(s.cfg.DataDir, stem)
+	_ = voices.ForgetRecording(s.cfg.DataDir, stem)
 	return os.RemoveAll(rdir)
 }
 
