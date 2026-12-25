@@ -1471,11 +1471,12 @@
 	}
 
 	/* ---- Bereiche: links wie das Menü der Einstellungen, rechts ihr Inhalt ---- */
-	/* the column of sections is 15rem wide and grows, up to 19rem, when counters of four digits need
-	   the room; past that a long name is cut, never the counters */
+	/* the column of sections is 15rem wide and grows when counters of four digits need the room: up to
+	   22rem, enough for "All recordings" in every language, less in a narrow window; past that a
+	   long name is cut, never the counters */
 	.rahmen {
 		display: grid;
-		grid-template-columns: fit-content(19rem) minmax(0, 1fr);
+		grid-template-columns: fit-content(min(22rem, 30vw)) minmax(0, 1fr);
 		gap: 2rem;
 		align-items: start;
 	}
