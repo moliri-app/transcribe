@@ -97,7 +97,8 @@ test.describe('Geöffnete Aufnahme', () => {
     await selectWord(page, 'Gespräch.');
     await page.keyboard.type('Interview.');
     await page.goBack();
-    await expect.poll(() => JSON.stringify(annotationsOf(app, INTERVIEW))).toContain('Interview.');
+    // until the first save there is no file with corrections, which expect.poll would take for a failure
+    await expect(() => expect(JSON.stringify(annotationsOf(app, INTERVIEW))).toContain('Interview.')).toPass({ timeout: 8000 });
     await expect(page).toHaveURL('/');
   });
 });

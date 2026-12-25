@@ -5960,7 +5960,7 @@ msgstr "Запис не знайдено"
 msgid "This recording is not (or no longer) in the library. <0>Go to library</0>"
 msgstr "Цього запису немає (вже немає) в бібліотеці. <0>До бібліотеки</0>"
 
-#. 0: meldung(job.errorMsg, job.error ?? '')
+#. 0: reason
 #: src/routes/recording/+page.svelte
 msgid "This recording could not be transcribed: {0}"
 msgstr "Не вдалося транскрибувати цей запис: {0}"
@@ -5977,3 +5977,7 @@ msgstr "Приховати"
 #: src/lib/library/OpenedHead.svelte
 msgid "Tags of this recording"
 msgstr "Мітки цього запису"
+
+#: src/routes/recording/+page.svelte
+msgid "This recording could not be transcribed. The file may be damaged or hold no sound."
+msgstr "Не вдалося транскрибувати цей запис. Можливо, файл пошкоджений або не містить звуку."

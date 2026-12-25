@@ -5902,7 +5902,7 @@ msgstr "Aufnahme nicht gefunden"
 msgid "This recording is not (or no longer) in the library. <0>Go to library</0>"
 msgstr "Diese Aufnahme gibt es in der Bibliothek nicht (mehr). <0>Zur Bibliothek</0>"
 
-#. 0: meldung(job.errorMsg, job.error ?? '')
+#. 0: reason
 #: src/routes/recording/+page.svelte
 msgid "This recording could not be transcribed: {0}"
 msgstr "Diese Aufnahme ließ sich nicht transkribieren: {0}"
@@ -5919,3 +5919,7 @@ msgstr "Ausblenden"
 #: src/lib/library/OpenedHead.svelte
 msgid "Tags of this recording"
 msgstr "Schlagworte dieser Aufnahme"
+
+#: src/routes/recording/+page.svelte
+msgid "This recording could not be transcribed. The file may be damaged or hold no sound."
+msgstr "Diese Aufnahme ließ sich nicht transkribieren. Vielleicht ist die Datei beschädigt oder enthält keinen Ton."

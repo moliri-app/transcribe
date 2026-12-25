@@ -447,7 +447,7 @@ Editor, image page (`/image`) and the page of a file without a transcript (`/rec
 - **Back:** an arrow as a circle of `--hit` at the far left. It leads to the section one came from, at the same place in the list, with the focus on the row one had opened.
 - **Name:** the recording title as `h1`, on one line with an ellipsis, in full in the title. It is not a control; next to it the date and, where it is not in the playback line, the length in `ink-2`.
 - **Tags:** mist chips, each a link to the section of the tag.
-- **„…“:** the menu of „Rows, menus and selection bar“ with what can be done with the recording: „Name und Schlagworte“, details of the file, „Neu transkribieren“, „Ausblenden“ or „Wieder anzeigen“. Nothing of it is a button of its own in the head.
+- **„…“:** the menu of „Rows, menus and selection bar“ with what can be done with the recording: „Name und Schlagworte“, details of the file, „Neu transkribieren“, „Ausblenden“ or „Wieder einblenden“. Nothing of it is a button of its own in the head.
 - **Without a transcript:** playback, speakers and languages and one ink-filled „Transkribieren“ on a sheet. While it runs, the sheet shows step, percentage and bar (`JobState.svelte`) with „Abbrechen“; when it is done, the page becomes the editor. A failure says why in plain words, with „Erneut versuchen“. When a recording is transcribed anew, the editor keeps the old text readable below a slim line with the same progress.
 - **Narrow (below 720 px):** the name gets a line of its own beside the arrow and „…“; the playback buttons follow below.
 

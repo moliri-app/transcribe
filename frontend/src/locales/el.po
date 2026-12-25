@@ -5902,7 +5902,7 @@ msgstr "Η εγγραφή δεν βρέθηκε"
 msgid "This recording is not (or no longer) in the library. <0>Go to library</0>"
 msgstr "Αυτή η εγγραφή δεν υπάρχει (πλέον) στη βιβλιοθήκη. <0>Στη βιβλιοθήκη</0>"
 
-#. 0: meldung(job.errorMsg, job.error ?? '')
+#. 0: reason
 #: src/routes/recording/+page.svelte
 msgid "This recording could not be transcribed: {0}"
 msgstr "Δεν ήταν δυνατή η απομαγνητοφώνηση αυτής της εγγραφής: {0}"
@@ -5919,3 +5919,7 @@ msgstr "Απόκρυψη"
 #: src/lib/library/OpenedHead.svelte
 msgid "Tags of this recording"
 msgstr "Λέξεις-κλειδιά αυτής της εγγραφής"
+
+#: src/routes/recording/+page.svelte
+msgid "This recording could not be transcribed. The file may be damaged or hold no sound."
+msgstr "Δεν ήταν δυνατή η απομαγνητοφώνηση αυτής της εγγραφής. Το αρχείο ίσως είναι κατεστραμμένο ή δεν περιέχει ήχο."

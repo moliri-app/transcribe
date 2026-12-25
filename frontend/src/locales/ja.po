@@ -5873,7 +5873,7 @@ msgstr "録音が見つかりません"
 msgid "This recording is not (or no longer) in the library. <0>Go to library</0>"
 msgstr "この録音はライブラリにありません（または削除されました）。<0>ライブラリへ</0>"
 
-#. 0: meldung(job.errorMsg, job.error ?? '')
+#. 0: reason
 #: src/routes/recording/+page.svelte
 msgid "This recording could not be transcribed: {0}"
 msgstr "この録音を文字起こしできませんでした: {0}"
@@ -5890,3 +5890,7 @@ msgstr "非表示"
 #: src/lib/library/OpenedHead.svelte
 msgid "Tags of this recording"
 msgstr "この録音のタグ"
+
+#: src/routes/recording/+page.svelte
+msgid "This recording could not be transcribed. The file may be damaged or hold no sound."
+msgstr "この録音を文字起こしできませんでした。ファイルが壊れているか、音声が含まれていない可能性があります。"
