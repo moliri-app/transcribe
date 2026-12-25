@@ -30,11 +30,12 @@
 	 *  the match at the time is the one shown, the player stands there.
 	 *  compact: little room (Moliri's file window), so a one-line head and a smaller timeline until
 	 *  fullscreen; false where the editor is the whole page (transcribe-go).
-	 *  title: shown in the head beside the play button (transcribe-go: the choice of recording).
+	 *  title: shown in the head beside the play button (transcribe-go: name, date and tags of the recording).
+	 *  lead: shown at the very front of the head (transcribe-go: the way back to the list).
 	 *  speakerExtra, speakerNote: what the page offers for a speaker, in the speaker dialog (with the
 	 *  name typed there) and below the speaker in the side column (transcribe-go: remembered voices).
-	 *  @type {{ ed: import('./editor.svelte.js').Editor, onrerun?: () => void, rerunOpen?: boolean, start?: { time: number | null, query: string } | null, compact?: boolean, title?: import('svelte').Snippet, speakerExtra?: import('svelte').Snippet<[number, string]>, speakerNote?: import('svelte').Snippet<[number]> }} */
-	let { ed, onrerun, rerunOpen = false, start = null, compact = true, title, speakerExtra, speakerNote } = $props();
+	 *  @type {{ ed: import('./editor.svelte.js').Editor, onrerun?: () => void, rerunOpen?: boolean, start?: { time: number | null, query: string } | null, compact?: boolean, title?: import('svelte').Snippet, lead?: import('svelte').Snippet, speakerExtra?: import('svelte').Snippet<[number, string]>, speakerNote?: import('svelte').Snippet<[number]> }} */
+	let { ed, onrerun, rerunOpen = false, start = null, compact = true, title, lead, speakerExtra, speakerNote } = $props();
 
 	let help = $state(false);
 	/** @type {HTMLButtonElement | undefined} */ let helpBtn = $state();
@@ -46,11 +47,16 @@
 	$effect.pre(() => {
 		ed.compact = eng;
 	});
+	/** every format the editor can name; the menu offers those the store writes (Speicher.formats) */
 	const FORMATS = $derived([
-		['txt', (/* @wc-include */ 'Text (.txt)'), (/* @wc-include */ 'with speakers and time marks')],
-		['vtt', (/* @wc-include */ 'Subtitles (.vtt)'), (/* @wc-include */ 'for video players')],
-		['html', (/* @wc-include */ 'HTML (Word, MAXQDA)'), (/* @wc-include */ 'for further editing')]
+		{ id: 'docx', label: /* @wc-include */ 'Word (.docx)', note: /* @wc-include */ 'to read, print and edit' },
+		{ id: 'txt', label: /* @wc-include */ 'Text (.txt)', note: /* @wc-include */ 'with speakers and time marks' },
+		{ id: 'md', label: /* @wc-include */ 'Markdown (.md)', note: /* @wc-include */ 'for notes and websites' },
+		{ id: 'srt', label: /* @wc-include */ 'Subtitles (.srt)', note: /* @wc-include */ 'for video editing and most players' },
+		{ id: 'vtt', label: /* @wc-include */ 'Subtitles (.vtt)', note: /* @wc-include */ 'for videos on websites' },
+		{ id: 'html', label: /* @wc-include */ 'HTML (.html)', note: /* @wc-include */ 'for MAXQDA and Word, with time marks' }
 	]);
+	const formats = $derived(FORMATS.filter((f) => (ed.store.formats ?? ['txt', 'vtt', 'html']).includes(f.id)));
 
 	// ---- Suche ----
 	let query = $state('');
@@ -231,13 +237,13 @@
 		</button>
 		{#if exportOpen}
 			<ul class="formate" id="export-formate" aria-label="Formats">
-				{#each FORMATS as [f, label, note] (f)}
+				{#each formats as { id, label, note } (id)}
 					<li>
 						<button
 							type="button"
 							onclick={() => {
 								exportOpen = false;
-								ed.exportTranscript(f);
+								ed.exportTranscript(id);
 							}}><b>{label}</b><span>{note}</span></button
 						>
 					</li>
@@ -255,7 +261,7 @@
 
 <div class="editor" class:vollbild={fullscreen} class:eng bind:this={root}>
 	<header class="kopf">
-		<Player {ed} {title} />
+		<Player {ed} {title} {lead} />
 	</header>
 
 	<Zeitleiste {ed} />
@@ -286,7 +292,7 @@
 					<dd>Mark a passage and choose “As clip”. The side column plays and exports clips.</dd>
 				{/if}
 				<dt><!-- @wc-context: transcript_export -->Export</dt>
-				<dd>“Export” at the bottom: text, subtitles or HTML for Word and MAXQDA.</dd>
+				<dd>“Export” at the bottom saves the transcript as a file, with speakers and corrections: as text or subtitles.</dd>
 				{#if ed.canEdit}
 					<dt>Saving</dt>
 					<dd>{ed.recomputes ? /* @wc-include */ 'happens by itself. “Recompute” applies languages and merges. Ctrl + Z undoes the last correction.' : /* @wc-include */ 'happens by itself. Ctrl + Z undoes the last correction.'}</dd>
@@ -604,7 +610,7 @@
 		right: 0;
 		top: calc(100% + 0.5rem);
 		z-index: 46;
-		width: 19rem;
+		width: 21rem;
 		margin: 0;
 		padding: 0.375rem;
 		list-style: none;

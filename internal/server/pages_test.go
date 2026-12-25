@@ -26,7 +26,7 @@ func TestPages(t *testing.T) {
 		"PLATZHALTER.txt":           {Data: []byte("x")},
 		"_app/version.json":         {Data: []byte("{}")},
 	})
-	for _, p := range []string{"/", "/queue", "/settings", "/einstellungen", "/editor", "/editor?neu", "/lizenzen", "/bausteine"} {
+	for _, p := range []string{"/", "/queue", "/settings", "/einstellungen", "/editor", "/editor?neu", "/recording?stem=x", "/lizenzen", "/bausteine"} {
 		if w := do(s, "GET", p, "", nil); w.Code != 200 || !strings.Contains(w.Body.String(), "<!-- neu -->") {
 			t.Errorf("%s: %d %q", p, w.Code, w.Body.String())
 		}

@@ -12,6 +12,8 @@ erschließen.
   Neu berechnen überschreibt sie nie.
 - **Hören und Mitlesen.** Der Editor spielt die Aufnahme ab und markiert die gesprochene Stelle; Sprecher
   benennen und zusammenlegen, Text ersetzen, Clips markieren und exportieren.
+- **Weiterverwenden.** Das Transkript geht mit Sprechern und Korrekturen als Word-Datei, Text, Markdown,
+  Untertitel (SRT, VTT) oder HTML hinaus.
 
 Die Oberfläche spricht die Sprachen von Moliri: Deutsch, Englisch, Spanisch, Französisch, Japanisch,
 Ukrainisch und Griechisch (Einstellungen › System › Sprache; ohne Wahl die Sprache von Windows).
@@ -292,7 +294,7 @@ andere Programme importieren können. Moliris Server-Dienst nimmt sie so, fest a
 |---|---|
 | `pipeline` | eine Aufnahme erkennen: Geräusche, Sprecher, Text, Korrekturen (`Runner.Run`); Stellen neu erkennen (`Retranscribe`); Live-Streams (`OpenLive`); Stimmprofile, nur auf Anfrage (`Profiles`) |
 | `annotate` | die Korrekturen auf das Maschinenergebnis legen (`Apply`) |
-| `export` | TXT, VTT, HTML und der Text von Clips |
+| `export` | Word (`.docx`), TXT, Markdown, SRT, VTT, HTML und der Text von Clips |
 | `model` | die JSON-Formen (`_machine.json`, `_final.json`, `model.Result`) |
 | `models` | Modelle und Laufzeit finden und laden; `Set.Offline` lädt nie nach |
 | `sherpa` | sherpa-onnx über purego |
@@ -325,6 +327,9 @@ Frontend-Build geht).
   gleicht sie an, `pnpm sync:check` meldet Abweichungen; beides braucht einen Moliri-Checkout
   (`MOLIRI_SRC`). Woher der Editor seine Daten hat und wohin er speichert, sagt sein Speicher in
   `frontend/src/lib/editor/speicher.js` (die API der EXE); die Seite `/editor` verbindet beides.
+- **Geöffnete Aufnahme:** Welche offen ist, steht in der Adresse: `/editor?stem=…` mit Transkript,
+  `/image?stem=…` für ein Bild, `/recording?stem=…` ohne Transkript; `recordingUrl` in
+  `frontend/src/lib/library/store.svelte.js` wählt die richtige.
 - **Lizenzen** der mitgelieferten Pakete, Icons und Schriften zeigt die Seite `/lizenzen`; die
   Liste entsteht bei jedem Build (`pnpm licenses:generate`).
 

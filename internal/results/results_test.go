@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/moliri-app/transcribe/internal/shelf"
 	"github.com/moliri-app/transcribe/model"
 )
 
@@ -130,5 +131,13 @@ func TestExport(t *testing.T) {
 	body, ctype, name, err := Export(d, "talk", "txt")
 	if err != nil || !strings.Contains(string(body), "Bonjour") || !strings.HasPrefix(ctype, "text/plain") || name != "talk.txt" {
 		t.Errorf("export: %v %q %q %q", err, body, ctype, name)
+	}
+	// the name people gave the recording stands in the file too, not only on it
+	if _, err := shelf.Update(d, "talk", func(e *shelf.Entry) { e.Title = "Talk with Ms Kern: part 1" }); err != nil {
+		t.Fatal(err)
+	}
+	body, _, name, err = Export(d, "talk", "md")
+	if err != nil || !strings.HasPrefix(string(body), "# Talk with Ms Kern: part 1\n") || name != "Talk with Ms Kern_ part 1.md" {
+		t.Errorf("export with a title: %v %q %q", err, body, name)
 	}
 }

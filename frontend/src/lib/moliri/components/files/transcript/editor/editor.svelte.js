@@ -36,6 +36,7 @@ import plural from '$lib/moliri/i18n/plural.js';
  * @property {() => Promise<{ peaks: number[], step: number, duration: number } | null>} peaks
  * @property {() => Promise<{ meta: { count: number, step: number, cols: number, rows: number, w: number, h: number }, url: string } | null>} thumbs
  * @property {(format: string) => Promise<string | null>} exportTranscript gibt eine Fehlermeldung zurück, sonst null
+ * @property {string[]} [formats] welche Formate exportTranscript schreiben kann (TranscriptEditor.svelte, FORMATS); fehlt es: txt, vtt und html
  * @property {(clips: import('./model.js').Clip[], format: string, status: (text: string) => void) => Promise<string | null>} exportClips
  * @property {Neuberechnen} [recompute] nur, wo der Server Sprache und Zusammenlegen nicht von selbst rechnet
  */

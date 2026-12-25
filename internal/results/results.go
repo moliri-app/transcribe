@@ -170,7 +170,7 @@ func Words(dataDir, stem string) ([]model.Word, *annotate.Annotations, error) {
 	return words, ann, nil
 }
 
-// Load reads the final transcript and the annotations of a stem.
+// Load reads the final transcript, under the name people gave the recording, and the annotations of a stem.
 func Load(dataDir, stem string) (*export.Final, *annotate.Annotations, error) {
 	var final export.Final
 	if err := fileutil.ReadJSON(filepath.Join(Dir(dataDir, stem), "_final.json"), &final); err != nil {
@@ -183,6 +183,7 @@ func Load(dataDir, stem string) (*export.Final, *annotate.Annotations, error) {
 	if err != nil {
 		return nil, nil, err
 	}
+	final.Title = shelf.Title(dataDir, stem)
 	return &final, ann, nil
 }
 

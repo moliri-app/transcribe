@@ -40,6 +40,19 @@ export const ACTIVE = ['queued', 'running', 'paused', 'canceling'];
  * @param {string} section */
 export const sectionUrl = (section) => (section === 'all' ? '/' : `/?in=${encodeURIComponent(section)}`);
 
+/** The page that opens a recording: an image with its text, a transcript in the editor, and a file
+ * without a transcript the page that makes one.
+ * @param {Pick<Recording, 'stem' | 'image' | 'summary'>} r */
+export const recordingUrl = (r) => `/${r.image ? 'image' : r.summary ? 'editor' : 'recording'}?stem=${encodeURIComponent(r.stem)}`;
+
+/** When a recording was made, in seconds: as the file itself says, else the earlier of created and
+ * modified (a copied file is newly created, but not newly modified).
+ * @param {Recording} r */
+export function madeAt(r) {
+	const t = r.media?.recorded ? Date.parse(r.media.recorded) / 1000 : NaN;
+	return isNaN(t) ? Math.min(r.created || r.added, r.added) : t;
+}
+
 /** Whether a recording belongs to a section; a hidden one only to 'hidden'.
  * @param {Recording} r @param {string} section */
 export const inSection = (r, section) =>
@@ -109,6 +122,8 @@ class Library {
 	connecting = $state(false);
 
 	/** @type {Map<string, Recording>} */
+	byStem = $derived(new Map((this.recordings ?? []).map((r) => [r.stem, r])));
+	/** @type {Map<string, Recording>} */
 	byName = $derived(new Map((this.recordings ?? []).map((r) => [r.name, r])));
 	/** per recording its latest job (the queue has them in the order they were added)
 	 * @type {Map<string, Job>} */
@@ -149,7 +164,18 @@ class Library {
 	/** counts the requests for the list: an older one that arrives after a newer one no longer counts */
 	#asked = 0;
 
+	#latest = /** @type {Promise<void> | undefined} */ (undefined);
+
+	/** Asks for the list; done once the newest request is, also when others were made meanwhile. */
 	async loadRecordings() {
+		this.#latest = this.#loadRecordings();
+		let p;
+		do {
+			p = this.#latest;
+			await p;
+		} while (p !== this.#latest);
+	}
+	async #loadRecordings() {
 		const mine = ++this.#asked;
 		let probing = 0;
 		try {

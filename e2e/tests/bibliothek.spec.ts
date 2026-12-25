@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TESTDATA } from '../app.mjs';
-import { expect, INTERVIEW, KORRIGIERT, notice, sidebar, test, transcript } from './fixtures';
+import { expect, INTERVIEW, KORRIGIERT, notice, recordingName, sidebar, test, transcript } from './fixtures';
 
 type Page = import('@playwright/test').Page;
 const jobs = (page: Page) => page.getByRole('list', { name: 'Aufträge' }).getByRole('listitem');
@@ -28,10 +28,9 @@ test.describe('Bibliothek', () => {
     await expect(page.getByRole('checkbox', { name: new RegExp(KORRIGIERT) })).toHaveCount(0);
 
     await korrigiert.getByRole('link').click();
-    await expect(page).toHaveURL(/\/editor$/);
+    await expect(page).toHaveURL(`/editor?stem=${encodeURIComponent(KORRIGIERT)}`);
     await expect(transcript(page).getByRole('button', { name: 'Interviewerin', exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Aufnahme wählen' }).getByRole('option', { name: KORRIGIERT, exact: true }))
-      .toHaveJSProperty('selected', true);
+    await expect(recordingName(page, KORRIGIERT)).toBeVisible();
   });
 
   test('in Arbeit steht nur, was läuft oder gescheitert ist', async ({ page }) => {
@@ -149,9 +148,8 @@ test.describe('Bibliothek', () => {
 
     // the editor names it so, with its tags beside the title
     await berger.getByRole('link', { name: 'Herr Berger erzählt', exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Aufnahme wählen' }).getByRole('option', { name: 'Herr Berger erzählt', exact: true }))
-      .toHaveJSProperty('selected', true);
-    await expect(page.getByRole('button', { name: 'Zeitzeugen' })).toBeVisible();
+    await expect(recordingName(page, 'Herr Berger erzählt')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Schlagworte dieser Aufnahme' }).getByRole('link', { name: 'Zeitzeugen' })).toBeVisible();
   });
 
   test('ein langer Name mit Schlagworten bleibt in jedem Fenster lesbar, nie Buchstabe für Buchstabe', async ({ page }) => {

@@ -11,9 +11,10 @@
 
 	/** datei: der Name unter /audio/; titel: wie die Seite sie nennt (sonst datei); zeit: die Stelle in
 	 * Sekunden; gespielt: es lief schon einmal (dann zeigt die Aufnahme den Satz dazu); pause: steht
-	 * gerade; sofort: beginnt gleich zu spielen
-	 * @type {{ datei: string, titel?: string, zeit?: number, gespielt?: boolean, pause?: boolean, sofort?: boolean }} */
-	let { datei, titel = datei, zeit = $bindable(0), gespielt = $bindable(false), pause = $bindable(true), sofort = false } = $props();
+	 * gerade; sofort: beginnt gleich zu spielen;
+	 * quiet: a file the window cannot play shows nothing, because the page says already that something is wrong with it
+	 * @type {{ datei: string, titel?: string, zeit?: number, gespielt?: boolean, pause?: boolean, sofort?: boolean, quiet?: boolean }} */
+	let { datei, titel = datei, zeit = $bindable(0), gespielt = $bindable(false), pause = $bindable(true), sofort = false, quiet = false } = $props();
 
 	/** @type {HTMLAudioElement | undefined} */
 	let el = $state();
@@ -55,7 +56,7 @@
 	}
 </script>
 
-{#if fehlt === 'format'}
+{#if fehlt === 'format' && quiet}{:else if fehlt === 'format'}
 	<p class="fehlt">
 		<IconMaterialSymbolsInfoOutlineRounded aria-hidden="true" />“{titel}” can't be played here: the window can't play this
 		format. You can still transcribe it.
