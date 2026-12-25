@@ -12,14 +12,15 @@
      die Clips mit Filter nach Schlagwort, Abspielen, Exportieren und Bearbeiten, abgehakt nacheinander
      abspielen oder als Zusammenschnitt exportieren; die Korrekturen;
      dazu die Zeichen im Text und die Modelle, mit denen transkribiert wurde (CC BY 4.0 verlangt ihre
-     Nennung). Unter 1180 px wird sie ein aufklappbarer Block unter dem Manuskript. -->
+     Nennung). Unter einem Sprecher ist Platz für das, was die Seite drumherum zu ihm sagt (speakerNote;
+     transcribe-go schlägt dort den Namen einer gemerkten Stimme vor). Unter 1180 px wird sie ein aufklappbarer Block unter dem Manuskript. -->
 <script>
 	import { onMount } from 'svelte';
 	import { describeEdit, fmt, fmtDur, langName, speakingTime } from './model.js';
 	import { spkColor } from './editor.svelte.js';
 
-	/** @type {{ ed: import('./editor.svelte.js').Editor }} */
-	let { ed } = $props();
+	/** @type {{ ed: import('./editor.svelte.js').Editor, speakerNote?: import('svelte').Snippet<[number]> }} */
+	let { ed, speakerNote } = $props();
 
 	/** @type {HTMLVideoElement} */ let video;
 	let open = $state(true);
@@ -114,6 +115,7 @@
 						</button>
 					{/if}
 					{#if sub}<span class="sub">{sub}</span>{/if}
+					{#if speakerNote && ed.canEdit}<div class="notiz">{@render speakerNote(k)}</div>{/if}
 				</div>
 			{:else}
 				<p class="leer">No speakers recognised.</p>
@@ -348,6 +350,9 @@
 		font-size: 0.875rem;
 		color: var(--ink-3);
 		padding-bottom: 0.25rem;
+	}
+	.notiz {
+		grid-column: 2 / 6;
 	}
 	.sw {
 		border: 0;

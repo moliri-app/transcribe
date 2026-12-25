@@ -160,7 +160,17 @@ func (r *Runner) cudaLib() string {
 // results/<stem>/: _machine.json, _final.json and the re-recognition cache.
 // Errors of the engine come back as messages the interface translates (internal/msg).
 func (r *Runner) Run(ctx context.Context, dataDir, audioFile string, o jobs.Options, p jobs.Progress) error {
-	return explain(r.run(ctx, dataDir, audioFile, o, p))
+	voicesToFind := r.findsVoices(dataDir)
+	if voicesToFind {
+		p = oneMoreStep(p)
+	}
+	if err := r.run(ctx, dataDir, audioFile, o, p); err != nil {
+		return explain(err)
+	}
+	if voicesToFind {
+		r.findVoices(ctx, dataDir, audioFile, p)
+	}
+	return nil
 }
 
 // explain turns the engine's errors that people see into messages.

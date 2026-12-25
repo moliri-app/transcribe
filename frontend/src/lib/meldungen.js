@@ -112,6 +112,14 @@ function text(m) {
 		case 'job.localOff':
 			return /* @wc-include */ 'Recognition on this computer is turned off (Settings, Recognition: external API only).';
 
+		// remembered voices
+		case 'voices.tooShort':
+			return /* @wc-include */ 'Too little of this voice alone is heard here to recognize it later.';
+		case 'voices.noTranscript':
+			return /* @wc-include */ 'This recording has no transcript yet.';
+		case 'voices.failed':
+			return /* @wc-include */ `The voice could not be remembered: ${a.error}`;
+
 		// speech recognition services
 		case 'api.noURL':
 			return /* @wc-include */ 'The address of the API is missing (Settings, Recognition).';
@@ -356,6 +364,8 @@ export function schritt(step) {
 			return /* @wc-include */ 'transcribing';
 		case 'annotate':
 			return /* @wc-include */ 'putting it together';
+		case 'compare voices':
+			return /* @wc-include */ 'comparing with remembered voices';
 		case 'recognize text':
 			return /* @wc-include */ 'recognising the text';
 	}

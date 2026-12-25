@@ -126,14 +126,14 @@ test.describe('Einstellungen', () => {
     await expect(page.getByText('Beim Start mit')).toContainText('festgelegt');
     await expect(page.getByRole('button', { name: 'Anderen Ort wählen …' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Modelle und Komponenten' })).toBeVisible();
-    for (const label of ['Erkennungs-Runtime (sherpa-onnx)', 'Spracherkennung (Parakeet v3)', 'Sprechertrennung (pyannote)']) {
+    for (const label of ['Erkennungs-Laufzeit (sherpa-onnx)', 'Spracherkennung (Parakeet v3)', 'Sprechertrennung (pyannote)']) {
       await expect(page.getByText(label, { exact: true })).toBeVisible();
     }
     await expect(page.getByText('installiert', { exact: true }).first()).toBeVisible();
-    // Whisper turbo, Kroko (German live) and the PP-OCRv5 models are only fetched when needed; row by row,
+    // Whisper turbo, Kroko (German live) and the PP-OCR models are only fetched when needed; row by row,
     // since which rows there are depends on the platform (Tesseract) and on the graphics card (CUDA)
     const liste = page.getByRole('list', { name: 'Modelle und Komponenten' });
-    for (const label of ['Fremdsprachen (Whisper turbo)', 'Deutsch live (Kroko)', 'Texterkennung (PP-OCRv5)']) {
+    for (const label of ['Fremdsprachen (Whisper turbo)', 'Deutsch live (Kroko)', 'Texterkennung (PP-OCR)']) {
       await expect(liste.getByRole('listitem').filter({ hasText: label })).toContainText('bei Bedarf');
     }
     await expect(liste.getByRole('listitem').filter({ hasText: 'Spracherkennung (Parakeet v3)' })).toContainText('installiert');

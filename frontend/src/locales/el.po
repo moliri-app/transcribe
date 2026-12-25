@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -219,6 +225,7 @@ msgstr "<0/>Απόκρυψη"
 #: src/lib/Beschriften.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
+#: src/lib/Stimmen.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/image/+page.svelte
@@ -820,6 +827,7 @@ msgid "Being transcribed right now; cancel first, then delete"
 msgstr "Απομαγνητοφωνείται αυτή τη στιγμή· ακυρώστε πρώτα και μετά διαγράψτε"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/Stimmen.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Delete"
 msgstr "Διαγραφή"
@@ -1873,6 +1881,7 @@ msgid_plural "# requests"
 msgstr[0] "# αίτημα"
 msgstr[1] "# αιτήματα"
 
+#: src/lib/Stimmen.svelte
 #: src/lib/live/Liste.svelte
 msgid "# recording"
 msgid_plural "# recordings"
@@ -5595,7 +5604,6 @@ msgstr "Ελληνική γραφή"
 msgid "Japanese, also written vertically"
 msgstr "Ιαπωνικά, και σε κάθετη γραφή"
 
-
 #: src/lib/Leseoptionen.svelte
 msgid "Russian"
 msgstr "Ρωσικά"
@@ -5615,3 +5623,121 @@ msgstr "Ιαπωνικά"
 #: src/routes/settings/+page.svelte
 msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. Also reads Cyrillic, Greek and Japanese, Japanese far better than Tesseract; for Fraktur, Cyrillic and Greek with old accents, Tesseract is better."
 msgstr "Διαβάζει πολύ ακριβώς τυπωμένη λατινική γραφή, και καρτέλες και λίστες, και ξέρει πού βρίσκεται κάθε λέξη· γρήγορο στην κάρτα γραφικών. Διαβάζει επίσης κυριλλικά, ελληνικά και ιαπωνικά, τα ιαπωνικά πολύ καλύτερα από το Tesseract· για Fraktur, κυριλλικά και ελληνικά με πολυτονικό, το Tesseract είναι καλύτερο."
+
+#: src/lib/meldungen.js
+msgid "Too little of this voice alone is heard here to recognize it later."
+msgstr "Εδώ ακούγεται πολύ λίγο αυτή η φωνή μόνη της για να αναγνωριστεί αργότερα."
+
+#: src/lib/meldungen.js
+msgid "This recording has no transcript yet."
+msgstr "Αυτή η ηχογράφηση δεν έχει ακόμη απομαγνητοφώνηση."
+
+#. 0: a.error
+#: src/lib/meldungen.js
+msgid "The voice could not be remembered: {0}"
+msgstr "Δεν ήταν δυνατή η απομνημόνευση της φωνής: {0}"
+
+#: src/lib/meldungen.js
+msgid "comparing with remembered voices"
+msgstr "σύγκριση με αποθηκευμένες φωνές"
+
+#. 0: (e).message
+#: src/lib/Stimmen.svelte
+msgid "The remembered voices could not be read: {0}"
+msgstr "Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων φωνών: {0}"
+
+#. 0: (e).message
+#: src/lib/Stimmen.svelte
+msgid "Not deleted: {0}"
+msgstr "Δεν διαγράφηκε: {0}"
+
+#: src/lib/Stimmen.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+msgid "Remembered voices"
+msgstr "Αποθηκευμένες φωνές"
+
+#~ msgid "since {0}, from {1}"
+#~ msgstr "από {0}, από {1}"
+
+#. 0: v.name
+#: src/lib/Stimmen.svelte
+msgid "Delete the voice of {0}"
+msgstr "Διαγραφή της φωνής: {0}"
+
+#: src/lib/Stimmen.svelte
+msgid "No voice is remembered."
+msgstr "Δεν υπάρχει αποθηκευμένη φωνή."
+
+#: src/lib/Stimmen.svelte
+msgid "Delete all remembered voices? This cannot be undone."
+msgstr "Διαγραφή όλων των αποθηκευμένων φωνών; Η ενέργεια δεν αναιρείται."
+
+#: src/lib/Stimmen.svelte
+msgid "Yes, delete all"
+msgstr "Ναι, διαγραφή όλων"
+
+#: src/lib/Stimmen.svelte
+msgid "Delete all voices"
+msgstr "Διαγραφή όλων των φωνών"
+
+#: src/lib/Stimmen.svelte
+msgid "Name a speaker in a transcript and choose “Remember this voice”. New transcripts then suggest the name where the voice is recognized; you decide. Voice profiles stay on this computer and are never part of a transcript or an export."
+msgstr "Δώστε όνομα σε έναν ομιλητή σε μια απομαγνητοφώνηση και επιλέξτε «Απομνημόνευση αυτής της φωνής». Οι νέες απομαγνητοφωνήσεις προτείνουν τότε το όνομα όπου αναγνωρίζεται η φωνή· εσείς αποφασίζετε. Τα προφίλ φωνής μένουν σε αυτόν τον υπολογιστή και δεν περιλαμβάνονται ποτέ σε απομαγνητοφώνηση ή εξαγωγή."
+
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Sounds like <0/>."
+msgstr "Μοιάζει με τη φωνή: <0/>."
+
+#. 0: voice.name
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Voice remembered. New transcripts will suggest “{0}”. <0>Manage voices</0>"
+msgstr "Η φωνή αποθηκεύτηκε. Οι νέες απομαγνητοφωνήσεις θα προτείνουν «{0}». <0>Διαχείριση φωνών</0>"
+
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Listening…"
+msgstr "Ακρόαση…"
+
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Learn the voice from this recording too"
+msgstr "Εκμάθηση της φωνής και από αυτή την ηχογράφηση"
+
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Remember this voice"
+msgstr "Απομνημόνευση αυτής της φωνής"
+
+#: src/lib/editor/StimmeMerken.svelte
+msgid "Enter a name first."
+msgstr "Εισαγάγετε πρώτα ένα όνομα."
+
+#. 0: voice.name
+#: src/lib/editor/StimmeMerken.svelte
+msgid "“{0}” is already remembered."
+msgstr "Η φωνή «{0}» είναι ήδη αποθηκευμένη."
+
+#. 0: name
+#: src/lib/editor/StimmeMerken.svelte
+msgid "New transcripts will suggest “{0}”. The voice profile stays on this computer."
+msgstr "Οι νέες απομαγνητοφωνήσεις θα προτείνουν «{0}». Το προφίλ φωνής μένει σε αυτόν τον υπολογιστή."
+
+#: src/lib/editor/StimmeVorschlag.svelte
+msgid "Suggested name"
+msgstr "Προτεινόμενο όνομα"
+
+#: src/lib/editor/StimmeVorschlag.svelte
+msgid "Use this name"
+msgstr "Χρήση αυτού του ονόματος"
+
+#: src/lib/editor/StimmeVorschlag.svelte
+msgid "Someone else"
+msgstr "Κάποιος άλλος"
+
+#: src/lib/editor/StimmeVorschlag.svelte
+msgid "Sounds like <0/>"
+msgstr "Μοιάζει με τη φωνή: <0/>"
+
+#. 0: day(v.added); 1: plural(v.recordings, ['# recording', '# recordings'])
+#: src/lib/Stimmen.svelte
+msgid "since {0} · {1}"
+msgstr "από {0} · {1}"
+

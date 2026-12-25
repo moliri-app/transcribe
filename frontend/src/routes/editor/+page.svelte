@@ -4,18 +4,24 @@
 <!-- Der Editor: der aus Moliri gespiegelte Transkript-Editor als ganze Seite, mit dem Speicher für die
      API der EXE ($lib/editor/speicher.js). Oben links die Wahl der Aufnahme; solange keine offen ist,
      steht an der Stelle des Editors, warum (wird geladen, noch keine, Fehler). Neben der Wahl benennt
-     und verschlagwortet man die Aufnahme (Beschriften.svelte); ausgeblendete stehen nicht zur Wahl. -->
+     und verschlagwortet man die Aufnahme (Beschriften.svelte); ausgeblendete stehen nicht zur Wahl. An den
+     Sprechern bietet die Seite an, sich die Stimme zu merken, und schlägt den Namen einer gemerkten
+     vor (Stimmen, StimmeMerken.svelte, StimmeVorschlag.svelte). -->
 <script>
 	import { onMount } from 'svelte';
 	import { Editor } from '$lib/moliri/components/files/transcript/editor/editor.svelte.js';
 	import TranscriptEditor from '$lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte';
 	import { loadRecording, merken, recordingName, transcribeStore } from '$lib/editor/speicher.js';
+	import { Stimmen } from '$lib/editor/stimmen.svelte.js';
+	import StimmeMerken from '$lib/editor/StimmeMerken.svelte';
+	import StimmeVorschlag from '$lib/editor/StimmeVorschlag.svelte';
 	import Beschriften from '$lib/Beschriften.svelte';
 
 	/** @type {import('$lib/editor/speicher.js').Datei[]} */
 	let files = $state.raw([]);
 	/** @type {string | null} */ let stem = $state(null);
 	/** @type {Editor | null} */ let ed = $state.raw(null);
+	/** @type {Stimmen | null} */ let stimmen = $state.raw(null);
 	/** 'laden' | 'leer' (noch kein Ergebnis) | 'fehler' | 'bereit' */
 	let phase = $state('laden');
 	let error = $state('');
@@ -74,6 +80,7 @@
 		stem = next;
 		merken.set('stem', next);
 		ed = next_;
+		stimmen = new Stimmen(next_, next);
 		phase = 'bereit';
 	}
 </script>
@@ -108,6 +115,13 @@
 	</div>
 {/snippet}
 
+{#snippet speakerExtra(/** @type {number} */ k, /** @type {string} */ name)}
+	{#if stimmen}<StimmeMerken {stimmen} {k} {name} />{/if}
+{/snippet}
+{#snippet speakerNote(/** @type {number} */ k)}
+	{#if stimmen}<StimmeVorschlag {stimmen} {k} />{/if}
+{/snippet}
+
 <Beschriften
 	bind:this={beschrifter}
 	vorhanden={[...new Set(files.flatMap((f) => f.tags))]}
@@ -119,7 +133,7 @@
 <div class="seite">
 	{#if ed && phase === 'bereit'}
 		{#key ed}
-			<TranscriptEditor {ed} compact={false} title={wahl} />
+			<TranscriptEditor {ed} compact={false} title={wahl} {speakerExtra} {speakerNote} />
 		{/key}
 	{:else}
 		<header class="kopf">{@render wahl()}</header>

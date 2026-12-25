@@ -13,7 +13,9 @@
      vermerkt es, Abbrechen, Esc oder ein Klick daneben lässt alles, wie es war. Zusammenlegen wendet
      Moliris Server gleich beim Speichern an; eine Sprache, die er kennt, erkennt er von selbst neu (in
      transcribe-go wirkt beides erst nach „Neu berechnen“). Wer
-     nicht korrigieren darf, sieht nur die Ansicht. -->
+     nicht korrigieren darf, sieht nur die Ansicht. Unter den Feldern ist Platz für das, was die Seite
+     drumherum zum Sprecher anbietet (extra, bekommt Sprecher und getippten Namen): transcribe-go
+     merkt sich dort die Stimme, Moliri lässt ihn leer. -->
 <script>
 	import { untrack } from 'svelte';
 	import { fmt, speakingTime } from './model.js';
@@ -21,8 +23,8 @@
 	import Sprachwahl from './Sprachwahl.svelte';
 	import { langName, recognizable } from './sprachen.js';
 
-	/** @type {{ ed: import('./editor.svelte.js').Editor }} */
-	let { ed } = $props();
+	/** @type {{ ed: import('./editor.svelte.js').Editor, extra?: import('svelte').Snippet<[number, string]> }} */
+	let { ed, extra } = $props();
 
 	/** @type {HTMLDivElement | undefined} */ let box = $state();
 	/** @type {HTMLInputElement | undefined} */ let nameField = $state();
@@ -171,6 +173,7 @@
 							>
 						</p>
 					{/if}
+					{@render extra?.(m.k, name.trim())}
 				</div>
 
 				<div class="fuss">

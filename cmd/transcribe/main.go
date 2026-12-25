@@ -148,7 +148,7 @@ func main() {
 	go media.LinkedIn(*data) // the first walk of the connected folders, before the library asks for it
 	pl := runner.New(*data)
 	upd := newUpdater(exe)
-	srv := server.New(server.Config{DataDir: *data, Runner: pl.Run, Retranscriber: pl, Threads: *threads, Live: pl.OpenLive, Warmer: pl,
+	srv := server.New(server.Config{DataDir: *data, Runner: pl.Run, Retranscriber: pl, Threads: *threads, Live: pl.OpenLive, Warmer: pl, Voices: pl,
 		OCR: ocrEngines(*data, pl), Updater: upd, Embed: embedModel(*data, pl, *threads),
 		EmbedFetch: func(ctx context.Context) error { return setup.FetchEmbedModel(ctx, *data) },
 		Filter: filterModel(*data), FilterModel: setup.LLMModelName, FilterSizeMB: setup.LLMSizeMB,
