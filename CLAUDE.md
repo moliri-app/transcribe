@@ -10,7 +10,8 @@ A plan for work across several packages goes into `docs/plan/` as `<topic>-plan.
 not in a subfolder: Obeya reads the `*.md` directly in `docs/plan/` and shows a plan with a
 `## Goal` paragraph and a `## Workstreams` checklist (`- [ ] **W1:** Title. Details`) as a project.
 A workstream that lands ticks its box and adds a short landing note to its line. API descriptions
-and other notes stay in `docs/`. Current plans: [OCR with PaddleOCR](docs/plan/paddleocr-plan.md).
+and other notes stay in `docs/`. Current plans: [OCR with PaddleOCR](docs/plan/paddleocr-plan.md),
+[interface overhaul](docs/plan/ui-overhaul-plan.md).
 
 ## The engine is a module of its own
 
