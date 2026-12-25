@@ -52,6 +52,7 @@ declare global {
   const IconMaterialSymbolsMailOutlineRounded: typeof import('~icons/material-symbols/mail-outline-rounded').default
   const IconMaterialSymbolsManageSearchRounded: typeof import('~icons/material-symbols/manage-search-rounded').default
   const IconMaterialSymbolsMemoryOutlineRounded: typeof import('~icons/material-symbols/memory-outline-rounded').default
+  const IconMaterialSymbolsMenuRounded: typeof import('~icons/material-symbols/menu-rounded').default
   const IconMaterialSymbolsMicOutlineRounded: typeof import('~icons/material-symbols/mic-outline-rounded').default
   const IconMaterialSymbolsMicRounded: typeof import('~icons/material-symbols/mic-rounded').default
   const IconMaterialSymbolsMovieOutlineRounded: typeof import('~icons/material-symbols/movie-outline-rounded').default
@@ -71,6 +72,7 @@ declare global {
   const IconMaterialSymbolsSearch: typeof import('~icons/material-symbols/search').default
   const IconMaterialSymbolsSearchRounded: typeof import('~icons/material-symbols/search-rounded').default
   const IconMaterialSymbolsSellOutline: typeof import('~icons/material-symbols/sell-outline').default
+  const IconMaterialSymbolsSettingsOutlineRounded: typeof import('~icons/material-symbols/settings-outline-rounded').default
   const IconMaterialSymbolsShareOutline: typeof import('~icons/material-symbols/share-outline').default
   const IconMaterialSymbolsSpeedRounded: typeof import('~icons/material-symbols/speed-rounded').default
   const IconMaterialSymbolsSpellcheckRounded: typeof import('~icons/material-symbols/spellcheck-rounded').default

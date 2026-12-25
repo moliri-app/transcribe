@@ -24,7 +24,8 @@ Starke Automatik ohne Zutun, gekoppelt an eine Korrekturschicht, die von der Mas
 
 ## Operating Context
 
-- Go-App „Transcribe by Moliri“ (`cmd/transcribe`, portable Windows-EXE mit eingebetteter Oberfläche); läuft lokal bzw. auf einem CPU-vServer, Oberfläche im Browser bzw. App-Fenster: Bibliothek (Startseite, mit den laufenden Aufträgen), Editor, Live und Einstellungen als SvelteKit-Oberfläche aus `frontend/`.
+- Go-App „Transcribe by Moliri“ (`cmd/transcribe`, portable Windows-EXE mit eingebetteter Oberfläche); läuft lokal bzw. auf einem CPU-vServer, Oberfläche im Browser bzw. App-Fenster als SvelteKit-Oberfläche aus `frontend/`.
+- Structure: a sidebar stands beside every page and is the only navigation: Record, Search, the sections of the library (all recordings, connected folders, tags, hidden ones), Live, what is at work, Settings. The library is the start page. The editor (a transcript) and the page of an image are no places of their own: they are an opened recording and lead back to the section one came from. In a narrow window the sidebar opens over the page. What just happened is said by one notice at the bottom.
 - Pipeline in Go (`pipeline`, einmalig per `cmd/tx`) mit `--speakers`, `--language`, `--quality` und Presets (auto, interview, gespraech, vortrag, musik), die nur die Sprecherzahl festlegen; die Oberfläche bietet deshalb nur Sprecher und Sprachen an.
 - Ergebnisse je Aufnahme in `results/<datei>/`: `_machine.json` (Maschine), `_annotations.json` (Menschen), `_final.json` (zusammengeführt), Versionen in `_annotations_history/`.
 - Material: lange Aufnahmen (bis über 75 Minuten), Mundart, Plattdeutsch, mehrsprachige Passagen, Musik und Applaus.
@@ -41,7 +42,7 @@ Starke Automatik ohne Zutun, gekoppelt an eine Korrekturschicht, die von der Mas
 
 ## Brand Commitments
 
-Moliri-Look: Name „Transcribe by Moliri“ in App-Leiste und Fenstertitel, Moliri-Tokens (Schrift, Grautöne, Signalgrün, Radien) und, wo sinnvoll, dieselben Komponenten wie Moliri. Kein Haus-Design eines Museums: Das Werkzeug soll für viele Häuser taugen. Wo Moliris Gestaltung kleiner oder kontrastärmer ist als die Pflichten unter „Accessibility & Inclusion“, gewinnen diese.
+Moliri-Look: Name „Transcribe by Moliri“ in Seitenleiste und Fenstertitel, Moliri-Tokens (Schrift, Grautöne, Signalgrün, Radien) und, wo sinnvoll, dieselben Komponenten wie Moliri. Kein Haus-Design eines Museums: Das Werkzeug soll für viele Häuser taugen. Wo Moliris Gestaltung kleiner oder kontrastärmer ist als die Pflichten unter „Accessibility & Inclusion“, gewinnen diese.
 
 ## Evidence on Hand
 

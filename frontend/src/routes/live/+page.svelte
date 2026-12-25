@@ -53,7 +53,11 @@
 	// replaceState geht erst, wenn der Router fertig ist; davor bricht es das Einhängen der Seite ab.
 	// afterNavigate kommt beim Laden kurz davor, der Effekt läuft danach.
 	let bereit = $state(false);
-	afterNavigate(() => (bereit = true));
+	afterNavigate(() => {
+		bereit = true;
+		// „Live“ in der Seitenleiste führt auch von einer offenen Aufnahme zurück zur Liste
+		if (!page.url.searchParams.has('aufnahme')) liste = true;
+	});
 
 	// Die Wahl steht in der Adresse, damit Neuladen dieselbe Aufnahme zeigt. Andere Teile der Adresse
 	// (etwa „?neu“) bleiben, wie sie sind.
@@ -100,20 +104,20 @@
 				</p>
 				<p>
 					Or let apps like Moliri send speech through the
-					<a class="link" href="/settings#programme" data-sveltekit-reload>live API</a>. Each request
+					<a class="link" href="/settings#programme">live API</a>. Each request
 					{live.apiSpeichern ? /* @wc-include */ 'stays on the left as a recording.' : /* @wc-include */ 'shows on the left while it runs.'}
 				</p>
 			</div>
 		{/if}
 	</div>
 
-	<div class="unten"><Aufnahmeleiste /></div>
+	<div class="unten" data-bottom-bar><Aufnahmeleiste /></div>
 </main>
 
 <style>
-	/* füllt die Höhe unter der App-Leiste wie der Editor: Seitenleiste, Hauptfläche, Aufnahmeleiste */
+	/* füllt die Höhe wie der Editor: Seitenleiste, Hauptfläche, Aufnahmeleiste */
 	.live {
-		height: calc(100dvh - 60px);
+		height: calc(100dvh - var(--frame-top));
 		display: grid;
 		grid-template-columns: 22rem minmax(0, 1fr);
 		grid-template-rows: minmax(0, 1fr) auto;

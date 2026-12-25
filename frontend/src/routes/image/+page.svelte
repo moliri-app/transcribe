@@ -11,6 +11,7 @@
 <script>
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
+	import { library } from '$lib/library/store.svelte.js';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import OcrEditor from '$lib/moliri/components/ocrEditor/OcrEditor.svelte';
 	import { OcrEditorState } from '$lib/moliri/components/ocrEditor/ocrEditorState.svelte.js';
@@ -252,7 +253,7 @@
 
 <div class="seite">
 	<header class="kopf">
-		<a class="zurueck" href="/" title="Back to the library" aria-label="Back to the library">
+		<a class="zurueck" href={library.backUrl} title="Back to the library" aria-label="Back to the library">
 			<IconMaterialSymbolsArrowBackRounded aria-hidden="true" />
 		</a>
 		<div class="wahlzeile">
@@ -394,7 +395,7 @@
 
 <style>
 	.seite {
-		height: calc(100dvh - 60px);
+		height: calc(100dvh - var(--frame-top));
 		display: flex;
 		flex-direction: column;
 		background: hsl(var(--color-bg-primary));

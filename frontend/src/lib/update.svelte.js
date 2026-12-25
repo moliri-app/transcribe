@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 // Ob es eine neuere Version der App gibt und wie weit ihr Update ist (internal/update), für die
-// App-Leiste und die Einstellungen. Nach dem Neustart lädt jede offene Seite neu: Die neue EXE
+// Seitenleiste und die Einstellungen. Nach dem Neustart lädt jede offene Seite neu: Die neue EXE
 // bringt ihre eigene Oberfläche mit.
 
 import { getJSON, post } from '$lib/api.js';
@@ -73,7 +73,7 @@ function bald() {
 
 let laeuft = false;
 
-/** Fragt die App regelmäßig; einmal pro Seite (die App-Leiste startet es). */
+/** Fragt die App regelmäßig; einmal pro Seite (der Rahmen startet es, routes/+layout.svelte). */
 export function beobachteUpdate() {
 	if (laeuft) return () => {};
 	laeuft = true;

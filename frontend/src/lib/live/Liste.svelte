@@ -256,7 +256,7 @@
 		{/each}
 	</div>
 
-	<a class="verbinden" href="/settings#programme" data-sveltekit-reload>
+	<a class="verbinden" href="/settings#programme">
 		<IconMaterialSymbolsCableRounded aria-hidden="true" />
 		<span>Connect apps</span>
 		{#if live.abgelehnt.length}

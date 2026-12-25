@@ -18,7 +18,8 @@
 	import Modal from '$lib/moliri/components/ui/Modal.svelte';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import AuftragsOptionen from '$lib/AuftragsOptionen.svelte';
-	import { geaendert } from '$lib/auftraege.svelte.js';
+	import { library } from '$lib/library/store.svelte.js';
+	import { notice } from '$lib/library/notice.svelte.js';
 	import { inBibliothek, einreihen, getJSON, post, upload, vorgaben } from '$lib/api.js';
 	import plural from '../locales/plural.js';
 	import { komponente, meldung } from '$lib/meldungen.js';
@@ -105,31 +106,14 @@
 		try {
 			await post(ja ? '/api/gpu/enable' : '/api/gpu/dismiss');
 			if (ja) {
-				sagen({
-					text: /* @wc-include */ 'The GPU runtime is being downloaded. You can follow the progress below and in',
-					link: { href: '/settings', text: /* @wc-include */ 'Settings' }
+				notice.say(/* @wc-include */ 'The GPU runtime is being downloaded.', {
+					actions: [{ label: /* @wc-include */ 'Settings', href: '/settings#gpu' }]
 				});
 				einrichtung.neu++;
 			}
 		} catch (e) {
-			const msg = /** @type {Error} */ (e).message;
-			sagen({ text: /* @wc-include */ `Error: ${msg}` });
+			notice.fail(e);
 		}
-	}
-
-	// ---- Hinweis unten rechts ----
-	/** @type {{ text: string, link?: { href: string, text: string } } | null} */
-	let hinweis = $state(null);
-	/** @type {ReturnType<typeof setTimeout> | undefined} */
-	let hinweisUhr;
-	/**
-	 * @param {{ text: string, link?: { href: string, text: string } }} h
-	 * @param {boolean} [bleibt] stehen lassen, bis der nächste Hinweis kommt
-	 */
-	function sagen(h, bleibt = false) {
-		hinweis = h;
-		clearTimeout(hinweisUhr);
-		if (!bleibt) hinweisUhr = setTimeout(() => (hinweis = null), 6000);
 	}
 
 	// ---- Ablegen ----
@@ -195,12 +179,15 @@
 		}
 	}
 
+	/** der Weg zur Bibliothek neben dem Hinweis, wenn man nicht schon dort ist */
+	const zurBibliothek = () => (['/', '/queue'].includes(page.url.pathname) ? [] : [{ label: /* @wc-include */ 'Go to library', href: '/' }]);
+
 	/** @param {{ entry: FileSystemEntry | null, file: File | null }[]} wurzeln */
 	async function abgelegt(wurzeln) {
 		/** @type {File[]} */
 		const dateien = [];
 		const stats = { skipped: 0 };
-		sagen({ text: /* @wc-include */ 'Reading files…' }, true);
+		notice.say(/* @wc-include */ 'Reading files…', { stay: true });
 		for (const w of wurzeln) {
 			if (w.entry) await durchgehen(w.entry, dateien, stats);
 			else if (w.file) {
@@ -208,37 +195,36 @@
 				else stats.skipped++;
 			}
 		}
-		if (!dateien.length) return sagen({ text: /* @wc-include */ 'No audio, video or image file found.' });
+		if (!dateien.length) return notice.say(/* @wc-include */ 'No audio, video or image file found.');
 		/** @type {string[]} */
 		const namen = [];
 		try {
 			for (const [i, f] of dateien.entries()) {
 				const nr = i + 1;
 				const name = f.name;
-				sagen({ text: /* @wc-include */ `Uploading (${nr}/${dateien.length}): ${name}…` }, true);
+				notice.say(/* @wc-include */ `Uploading (${nr}/${dateien.length}): ${name}…`, { stay: true });
 				namen.push(await upload(f));
 			}
-			hinweis = null;
-			geaendert();
+			notice.hush();
+			library.refresh();
 			const { dropMode, erkennung, ...o } = await vorgaben();
 			/** @type {import('$lib/api.js').Optionen | null} */
 			let optionen = o;
 			if (dropMode !== 'auto') {
 				optionen = await nachfragen(namen, o, stats.skipped, erkennung);
-				if (!optionen) return sagen({ text: /* @wc-include */ `${namen.length} file(s) uploaded. You can transcribe them in the library.` });
+				if (!optionen) return notice.say(/* @wc-include */ `${namen.length} file(s) uploaded. You can transcribe them in the library.`, { actions: zurBibliothek() });
 			}
 			const n = await einreihen(namen, optionen);
 			const skipped = stats.skipped;
-			sagen({
-				text: skipped
+			notice.say(
+				skipped
 					? /* @wc-include */ `${n} file(s) are being transcribed (${skipped} skipped).`
 					: /* @wc-include */ `${n} file(s) are being transcribed.`,
-				link: ['/', '/queue'].includes(page.url.pathname) ? undefined : { href: '/', text: /* @wc-include */ 'Go to library' }
-			});
-			geaendert();
+				{ actions: zurBibliothek() }
+			);
+			library.refresh();
 		} catch (err) {
-			const msg = /** @type {Error} */ (err).message;
-			sagen({ text: /* @wc-include */ `Error: ${msg}` });
+			notice.fail(err);
 		}
 	}
 
@@ -286,21 +272,14 @@
 	</div>
 {/if}
 
-{#if hinweis}
-	<div class="hinweis" aria-live="polite">
-		{hinweis.text}
-		{#if hinweis.link}<a href={hinweis.link.href} data-sveltekit-reload>{hinweis.link.text}</a>{/if}
-	</div>
-{/if}
-
 {#if stand}
-	<div class="einrichtung" class:fehler={stand.fehler} role="region" aria-label="First-time setup" aria-live="polite">
+	<div class="einrichtung" class:fehler={stand.fehler} data-bottom-bar role="region" aria-label="First-time setup" aria-live="polite">
 		<div class="inhalt">
 			{#if stand.fehler}
 				<IconMaterialSymbolsErrorOutlineRounded class="symbol" aria-hidden="true" />
 				<p>
 					{stand.text} – Restart the app or download again in
-					<a href="/settings" data-sveltekit-reload>Settings</a>.
+					<a href="/settings#speicher">Settings</a>.
 				</p>
 			{:else}
 				<IconMaterialSymbolsDownloadRounded class="symbol" aria-hidden="true" />
@@ -413,19 +392,6 @@
 		color: hsl(var(--color-green-100));
 	}
 
-	.hinweis {
-		position: fixed;
-		right: 1rem;
-		bottom: 5.5rem;
-		z-index: 10000;
-		max-width: min(26rem, calc(100vw - 2rem));
-		padding: 0.85rem 1.1rem;
-		border-radius: 0.75rem;
-		background: hsl(var(--color-bg-inverse));
-		color: hsl(var(--color-text-inverse));
-		box-shadow: 0 2px 4px hsl(var(--color-neutral-100) / 0.15), 0 16px 32px -12px hsl(var(--color-neutral-100) / 0.45);
-	}
-	.hinweis a,
 	.einrichtung a {
 		font-weight: 700;
 		text-decoration: underline;
@@ -436,10 +402,10 @@
 
 	.einrichtung {
 		position: fixed;
-		left: 0;
+		left: var(--frame-left); /* neben der Seitenleiste */
 		right: 0;
 		bottom: 0;
-		z-index: 9999;
+		z-index: 45;
 		padding: 0.85rem 1.5rem 1rem;
 		background: hsl(var(--color-bg-inverse));
 		color: hsl(var(--color-text-inverse));

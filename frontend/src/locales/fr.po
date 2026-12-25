@@ -7,12 +7,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3\n"
 "X-Plurals-Order: one, many, other\n"
-"Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: \n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -144,63 +138,42 @@ msgstr "inséré :"
 msgid "replaced:"
 msgstr "remplacé :"
 
-#: src/lib/AppBar.svelte
 #: src/lib/Bibliothek.svelte
 msgid "Library"
 msgstr "Bibliothèque"
 
-#: src/lib/AppBar.svelte
-msgid "Editor"
-msgstr "Éditeur"
-
-#: src/lib/AppBar.svelte
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Live"
 msgstr "Live"
 
-#: src/lib/AppBar.svelte
 #: src/lib/Einrichtung.svelte
+#: src/lib/library/Sidebar.svelte
 #: src/routes/settings/+page.svelte
 msgid "Settings"
 msgstr "Paramètres"
 
-#: src/lib/AppBar.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Main navigation"
 msgstr "Navigation principale"
 
-#: src/lib/AppBar.svelte
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Transcribe, home page"
 msgstr "Transcribe, page d’accueil"
 
-#: src/lib/AppBar.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Moliri, the museum database: open website"
 msgstr "Moliri, la base de données muséale : ouvrir le site web"
 
-#: src/lib/AppBar.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "by <0/> Moliri<1>(opens Moliri’s website)</1>"
 msgstr "by <0/> Moliri<1>(ouvre le site web de Moliri)</1>"
 
-#. 0: versionText(neu)
-#: src/lib/AppBar.svelte
+#. 0: versionText(newer)
+#: src/lib/library/Sidebar.svelte
 msgid "Version {0} is available: install it in Settings"
 msgstr "La version {0} est disponible : installez-la dans les Paramètres"
-
-#: src/lib/AppBar.svelte
-msgid "<0/>Update"
-msgstr "<0/>Mise à jour"
-
-#. 0: active
-#: src/lib/AppBar.svelte
-msgid "{0} active jobs"
-msgstr "{0} tâches actives"
-
-#: src/lib/AppBar.svelte
-msgid "active jobs"
-msgstr "tâches actives"
-
-#: src/lib/AppBar.svelte
-msgid "More<0/>"
-msgstr "Plus<0/>"
 
 #. 0: (e).message
 #: src/lib/Beschriften.svelte
@@ -427,8 +400,11 @@ msgid "<0/>Open in editor"
 msgstr "<0/>Ouvrir dans l’éditeur"
 
 #: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/library/ConnectFolder.svelte
+#: src/lib/library/ConnectFolder.svelte
+#: src/lib/library/Notice.svelte
+#: src/lib/library/Notice.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
@@ -459,17 +435,6 @@ msgstr "Première configuration ({0}/{1}) : téléchargement de {2} – {3} / {
 #: src/lib/Einrichtung.svelte
 msgid "First-time setup ({0}/{1}): downloading {2}"
 msgstr "Première configuration ({0}/{1}) : téléchargement de {2}"
-
-#: src/lib/Einrichtung.svelte
-msgid "The GPU runtime is being downloaded. You can follow the progress below and in"
-msgstr "Le runtime GPU est en cours de téléchargement. Vous pouvez suivre la progression ci-dessous et dans"
-
-#. 0: msg
-#. 0: msg
-#: src/lib/Einrichtung.svelte
-#: src/lib/Einrichtung.svelte
-msgid "Error: {0}"
-msgstr "Erreur : {0}"
 
 #: src/lib/Einrichtung.svelte
 msgid "Reading files…"
@@ -619,20 +584,9 @@ msgstr "Dernière modification"
 msgid "Name"
 msgstr "Nom"
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "All recordings"
 msgstr "Tous les enregistrements"
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-msgid "Uploaded"
-msgstr "Importés"
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-msgid "Live recordings"
-msgstr "Enregistrements Live"
 
 #. 0: uhrzeit
 #: src/lib/Bibliothek.svelte
@@ -681,24 +635,24 @@ msgstr "Locuteurs : automatique"
 msgid "via the API"
 msgstr "via l’API"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
 msgid "Please choose a folder or paste its path."
 msgstr "Veuillez choisir un dossier ou coller son chemin."
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/store.svelte.js
 msgid "one recording"
 msgid_plural "# recordings"
 msgstr[0] "un enregistrement"
 msgstr[1] "# enregistrements"
 msgstr[2] "# enregistrements"
 
-#. 0: neuer.name; 1: anzahl
-#: src/lib/Bibliothek.svelte
+#. 0: folder.name; 1: count
+#: src/lib/library/store.svelte.js
 msgid "“{0}” is connected: {1}."
 msgstr "« {0} » est connecté : {1}."
 
-#. 0: o.name
-#: src/lib/Bibliothek.svelte
+#. 0: f.name
+#: src/lib/library/store.svelte.js
 msgid "“{0}” is disconnected. The recordings and transcripts in it stay where they are."
 msgstr "« {0} » est déconnecté. Les enregistrements et transcriptions qu’il contient restent où ils sont."
 
@@ -764,11 +718,6 @@ msgstr "{0} et {1}"
 #: src/lib/Bibliothek.svelte
 msgid "Library · Transcribe by Moliri"
 msgstr "Bibliothèque · Transcribe by Moliri"
-
-#. 0: z.offen
-#: src/lib/Bibliothek.svelte
-msgid "{0} without a transcript"
-msgstr "{0} sans transcription"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/live/Abspielen.svelte
@@ -887,8 +836,9 @@ msgstr "Dans le dossier « {0} » et ses sous-dossiers. Une fois le dossier 
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Connect folder"
 msgstr "Connecter un dossier"
 
@@ -897,41 +847,29 @@ msgstr "Connecter un dossier"
 msgid "No, thanks"
 msgstr "Non, merci"
 
-#: src/lib/Bibliothek.svelte
-msgid "Library sections"
-msgstr "Sections de la bibliothèque"
-
-#: src/lib/Bibliothek.svelte
-msgid "Dragged into the window or added; stored in Transcribe’s data folder"
-msgstr "Glissés dans la fenêtre ou ajoutés ; stockés dans le dossier de données de Transcribe"
-
-#: src/lib/Bibliothek.svelte
-msgid "Recordings saved on the Live page"
-msgstr "Enregistrements sauvegardés sur la page Live"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Sidebar.svelte
 #: src/routes/editor/+page.svelte
 #: src/routes/image/+page.svelte
 msgid "Tags"
 msgstr "Étiquettes"
 
-#. 0: o.path
 #. 0: f.path
-#: src/lib/Bibliothek.svelte
+#. 0: f.path
+#: src/lib/library/Sidebar.svelte
 #: src/routes/settings/+page.svelte
 msgid "{0} (not reachable)"
 msgstr "{0} (inaccessible)"
 
 #: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Hidden"
 msgstr "Masqués"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Recordings you have hidden; nothing has been deleted"
 msgstr "Enregistrements que vous avez masqués ; rien n’a été supprimé"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Folders"
 msgstr "Dossiers"
 
@@ -960,10 +898,14 @@ msgid "All recordings with this tag."
 msgstr "Tous les enregistrements avec cette étiquette."
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Resume"
 msgstr "Reprendre"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Pause"
 msgstr "Mettre en pause"
 
@@ -972,6 +914,7 @@ msgid "Cancel all"
 msgstr "Tout annuler"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "In progress"
 msgstr "En cours"
 
@@ -1011,6 +954,7 @@ msgid "Progress of {0}"
 msgstr "Progression de {0}"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/Sidebar.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/image/+page.svelte
 msgid "starting…"
@@ -1196,35 +1140,35 @@ msgstr "Lecture"
 msgid "Close playback"
 msgstr "Fermer la lecture"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
 msgid "Transcribe saves each transcript as a file next to its recording (“Interview.mp3.transcribe.json”): anyone who shares the folder with you, for example via Nextcloud, sees the same transcripts and corrections."
 msgstr "Transcribe enregistre chaque transcription dans un fichier à côté de son enregistrement (« Interview.mp3.transcribe.json ») : quiconque partage le dossier avec vous, par exemple via Nextcloud, voit les mêmes transcriptions et corrections."
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
 msgid "Transcripts stay in Transcribe only; you can have them saved next to the recordings in the settings."
 msgstr "Les transcriptions restent uniquement dans Transcribe ; vous pouvez les faire enregistrer à côté des enregistrements dans les paramètres."
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
 msgid "Choose folder…"
 msgstr "Choisir un dossier…"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
 msgid "or"
 msgstr "ou"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
 msgid "Paste a path, e.g. C:\\Nextcloud\\Interviews"
 msgstr "Collez un chemin, p. ex. C:\\Nextcloud\\Interviews"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
 msgid "Folder path"
 msgstr "Chemin du dossier"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
 msgid "Connect"
 msgstr "Connecter"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
 msgid "All recordings in the folder and its subfolders then show up here, without being copied. New ones are added on their own. <0/>"
 msgstr "Tous les enregistrements du dossier et de ses sous-dossiers apparaissent alors ici, sans être copiés. Les nouveaux s’ajoutent d’eux-mêmes. <0/>"
 
@@ -1393,10 +1337,6 @@ msgstr "Transcribe démarre désormais avec Windows et continue de fonctionner e
 #: src/routes/+error.svelte
 msgid "This page does not exist"
 msgstr "Cette page n’existe pas"
-
-#: src/routes/+error.svelte
-msgid "There is nothing at this address. <0>Go to the editor</0>"
-msgstr "Il n’y a rien à cette adresse. <0>Aller à l’éditeur</0>"
 
 #: src/routes/+error.svelte
 msgid "Something went wrong"
@@ -1604,6 +1544,7 @@ msgstr "<0/>Arrêt…"
 msgid "<0/>Stop"
 msgstr "<0/>Arrêter"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "Starting…"
 msgstr "Démarrage…"
@@ -2549,6 +2490,7 @@ msgstr "Dispersé, comme des inscriptions sur des objets"
 msgid "Copying didn’t work."
 msgstr "La copie n’a pas fonctionné."
 
+#: src/lib/library/Sidebar.svelte
 #: src/routes/settings/+page.svelte
 msgid "Transcribing"
 msgstr "Transcription"
@@ -5074,7 +5016,7 @@ msgstr "Ctrl + Maj + Espace"
 msgid "Ctrl + Alt + D"
 msgstr "Ctrl + Alt + D"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/ConnectFolder.svelte
 msgid "Connect a folder with recordings"
 msgstr "Connecter un dossier d’enregistrements"
 
@@ -5486,6 +5428,8 @@ msgstr "La correction n’a pas pu être enregistrée : {0}"
 msgid "Copying to the clipboard did not work."
 msgstr "La copie dans le presse-papiers a échoué."
 
+#: src/routes/editor/+page.svelte
+#: src/routes/editor/+page.svelte
 #: src/routes/image/+page.svelte
 #: src/routes/image/+page.svelte
 msgid "Back to the library"
@@ -5766,3 +5710,77 @@ msgstr "On dirait la voix de <0/>"
 msgid "since {0} · {1}"
 msgstr "depuis le {0} · {1}"
 
+#: src/lib/Einrichtung.svelte
+msgid "The GPU runtime is being downloaded."
+msgstr "L’environnement GPU est en cours de téléchargement."
+
+#: src/routes/+layout.svelte
+msgid "Skip to the page"
+msgstr "Aller au contenu de la page"
+
+#: src/routes/+error.svelte
+msgid "There is nothing at this address. <0>Go to library</0>"
+msgstr "Il n’y a rien à cette adresse. <0>Aller à la bibliothèque</0>"
+
+#: src/lib/library/Notice.svelte
+msgid "Notice"
+msgstr "Message"
+
+#: src/lib/library/Sidebar.svelte
+msgid "Paused"
+msgstr "En pause"
+
+#: src/lib/library/Sidebar.svelte
+msgid "Waiting for the live recording"
+msgstr "Attend la fin du direct"
+
+#: src/lib/library/Sidebar.svelte
+msgid "Starting soon"
+msgstr "Démarre bientôt"
+
+#: src/lib/library/Sidebar.svelte
+msgid "Reading text"
+msgstr "Lecture du texte"
+
+#: src/lib/library/Sidebar.svelte
+msgid "Stopping…"
+msgstr "Arrêt…"
+
+#: src/lib/library/Sidebar.svelte
+msgid "Stop <0/>"
+msgstr "Arrêter <0/>"
+
+#: src/lib/library/Sidebar.svelte
+msgctxt "sidebar_record"
+msgid "Record"
+msgstr "Enregistrer"
+
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Menu"
+msgstr "Menu"
+
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Close menu"
+msgstr "Fermer le menu"
+
+#: src/lib/library/Sidebar.svelte
+msgctxt "sidebar_search"
+msgid "Search"
+msgstr "Rechercher"
+
+#: src/lib/library/Sidebar.svelte
+msgid "one more waiting"
+msgid_plural "# more waiting"
+msgstr[0] "encore un en attente"
+msgstr[1] "encore # en attente"
+msgstr[2] "encore # en attente"
+
+#: src/lib/library/Sidebar.svelte
+msgid "Update"
+msgstr "Mettre à jour"
+
+#: src/routes/editor/+page.svelte
+msgid "The corrections could not be saved. The editor stays open."
+msgstr "Les corrections n’ont pas pu être enregistrées. L’éditeur reste ouvert."

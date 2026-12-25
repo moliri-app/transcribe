@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { expect, INTERVIEW, test, word } from './fixtures';
+import { expect, INTERVIEW, notice, test, word } from './fixtures';
 
 const jobs = (page: import('@playwright/test').Page) => page.getByRole('list', { name: 'Aufträge' }).getByRole('listitem');
 // exact: „Texterkennung“ (OCR) is a region of its own, with its own AI service, address and key
@@ -85,7 +85,7 @@ test.describe('Erkennung', () => {
     await expect(page.getByRole('combobox', { name: 'Erkennung' })).toHaveCount(0);
     await page.getByRole('checkbox', { name: /^Neue Aufnahme\.mp3/ }).check();
     await page.getByRole('button', { name: 'Transkribieren', exact: true }).click();
-    await expect(page.getByRole('status')).toContainText('noch kein Schlüssel');
+    await expect(notice(page)).toContainText('noch kein Schlüssel');
 
     await page.goto('/settings');
     const schluessel = erkennung(page).getByLabel('API-Schlüssel');

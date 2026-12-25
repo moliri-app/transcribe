@@ -27,7 +27,7 @@
 	/** @type {HTMLDialogElement} */
 	let dlg;
 	/** @type {Zeigbar | null} */
-	let a = $state(null);
+	let a = $state.raw(null);
 	/** @type {Info | null} */
 	let info = $state(null);
 	let fehler = $state('');
@@ -202,7 +202,7 @@
 				</a>
 			{:else if a.summary && oneditor}
 				{@const z = a}
-				<a class="editor" href="/editor" data-sveltekit-reload onclick={() => oneditor(z)}>
+				<a class="editor" href="/editor" onclick={() => oneditor(z)}>
 					<IconMaterialSymbolsEditOutlineRounded aria-hidden="true" />Open in editor
 				</a>
 			{/if}

@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TESTDATA } from '../app.mjs';
-import { expect, INTERVIEW, KORRIGIERT, test, transcript } from './fixtures';
+import { expect, INTERVIEW, KORRIGIERT, notice, sidebar, test, transcript } from './fixtures';
 
 type Page = import('@playwright/test').Page;
 const jobs = (page: Page) => page.getByRole('list', { name: 'Aufträge' }).getByRole('listitem');
@@ -51,7 +51,7 @@ test.describe('Bibliothek', () => {
     await expect(page.getByRole('spinbutton', { name: 'Threads' })).toHaveCount(0);
     await page.getByRole('combobox', { name: 'Sprecher' }).selectOption('2');
     await page.getByRole('button', { name: 'Transkribieren', exact: true }).click();
-    await expect(page.getByRole('status')).toHaveText('Eine Aufnahme wird transkribiert.');
+    await expect(notice(page)).toContainText('Eine Aufnahme wird transkribiert.');
 
     const job = jobs(page).filter({ hasText: 'Neue Aufnahme' });
     await expect(job).toHaveCount(1);
@@ -66,7 +66,7 @@ test.describe('Bibliothek', () => {
   test('ohne Auswahl wird nichts transkribiert', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Transkribieren', exact: true }).click();
-    await expect(page.getByRole('status')).toHaveText('Bitte mindestens eine Aufnahme wählen.');
+    await expect(notice(page)).toContainText('Bitte mindestens eine Aufnahme wählen.');
     await expect(jobs(page)).toHaveCount(1);
   });
 
@@ -75,7 +75,7 @@ test.describe('Bibliothek', () => {
     await page.getByLabel('Dateien hinzufügen').setInputFiles({
       name: 'Hochgeladen Test.mp3', mimeType: 'audio/mpeg', buffer: readFileSync(join(TESTDATA, 'audio', 'Neue Aufnahme.mp3')),
     });
-    await expect(page.getByRole('status')).toContainText('Hochgeladen.');
+    await expect(notice(page)).toContainText('Hochgeladen.');
     await expect(page.getByRole('checkbox', { name: /^Hochgeladen Test\.mp3/ })).toBeChecked();
     expect(readFileSync(join(app.dataDir, 'audio', 'Hochgeladen Test.mp3')).length).toBeGreaterThan(1000);
   });
@@ -97,7 +97,7 @@ test.describe('Bibliothek', () => {
     await page.getByRole('button', { name: 'Neue Aufnahme löschen' }).click();
     await ask.getByRole('button', { name: 'Aufnahme löschen' }).click();
     await expect(ask).toBeHidden();
-    await expect(page.getByRole('status')).toHaveText('„Neue Aufnahme“ ist gelöscht.');
+    await expect(notice(page)).toContainText('„Neue Aufnahme“ ist gelöscht.');
     await expect(row).toHaveCount(0);
     expect(existsSync(join(app.dataDir, 'audio', 'Neue Aufnahme.mp3'))).toBe(false);
   });
@@ -117,7 +117,7 @@ test.describe('Bibliothek', () => {
 
     await card(page, KORRIGIERT).getByRole('button', { name: `${KORRIGIERT} löschen` }).click();
     await ask.getByRole('button', { name: 'Aufnahme und Transkript löschen' }).click();
-    await expect(page.getByRole('status')).toHaveText(`„${KORRIGIERT}“ ist gelöscht.`);
+    await expect(notice(page)).toContainText(`„${KORRIGIERT}“ ist gelöscht.`);
     await expect(shelf(page)).toHaveCount(1);
     await expect(card(page, KORRIGIERT)).toHaveCount(0);
     expect(existsSync(join(app.dataDir, 'audio', `${KORRIGIERT}.mp3`))).toBe(false);
@@ -126,7 +126,7 @@ test.describe('Bibliothek', () => {
     expect(app.json('results/_queue.json').jobs.map((j: { audio: string }) => j.audio)).not.toContain(`${KORRIGIERT}.mp3`);
   });
 
-  test('eine Aufnahme benennen und verschlagworten; die Schlagworte stehen links als Bereiche', async ({ page, app }) => {
+  test('eine Aufnahme benennen und verschlagworten; die Schlagworte stehen in der Seitenleiste', async ({ page, app }) => {
     await page.goto('/');
     await card(page, KORRIGIERT).getByRole('button', { name: `Name und Schlagworte von ${KORRIGIERT}` }).click();
     const dlg = page.getByRole('dialog', { name: 'Name und Schlagworte' });
@@ -138,17 +138,17 @@ test.describe('Bibliothek', () => {
 
     const berger = card(page, 'Herr Berger erzählt');
     await expect(berger).toHaveCount(1);
-    await expect(berger.getByRole('button', { name: 'Zeitzeugen' })).toBeVisible();
+    await expect(berger.getByRole('link', { name: 'Zeitzeugen' })).toBeVisible();
     expect(app.json('library.json').recordings[KORRIGIERT]).toEqual({ title: 'Herr Berger erzählt', tags: ['Zeitzeugen', 'Papierfabrik'] });
 
     // a tag is an area of the library, with only its recordings
-    const areas = page.getByRole('navigation', { name: 'Bereiche der Bibliothek' });
-    await areas.getByRole('button', { name: /^Zeitzeugen/ }).click();
+    await sidebar(page).getByRole('link', { name: 'Zeitzeugen', exact: true }).click();
+    await expect(sidebar(page).getByRole('link', { name: 'Zeitzeugen', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 2, name: 'Zeitzeugen' })).toBeVisible();
     await expect(shelf(page)).toHaveCount(1);
 
     // the editor names it so, with its tags beside the title
-    await berger.getByRole('link').click();
+    await berger.getByRole('link', { name: 'Herr Berger erzählt', exact: true }).click();
     await expect(page.getByRole('combobox', { name: 'Aufnahme wählen' }).getByRole('option', { name: 'Herr Berger erzählt', exact: true }))
       .toHaveJSProperty('selected', true);
     await expect(page.getByRole('button', { name: 'Zeitzeugen' })).toBeVisible();
@@ -224,21 +224,21 @@ test.describe('Bibliothek', () => {
     await expect(shelf(page)).toHaveCount(2);
     await card(page, KORRIGIERT).getByRole('button', { name: `Name und Schlagworte von ${KORRIGIERT}` }).click();
     await page.getByRole('dialog', { name: 'Name und Schlagworte' }).getByRole('button', { name: 'Ausblenden' }).click();
-    await expect(page.getByRole('status')).toContainText(`„${KORRIGIERT}“ ist ausgeblendet.`);
+    await expect(notice(page)).toContainText(`„${KORRIGIERT}“ ist ausgeblendet.`);
     await expect(shelf(page)).toHaveCount(1);
     expect(existsSync(join(app.dataDir, 'results', KORRIGIERT, '_final.json'))).toBe(true);
 
     // undo right away
-    await page.getByRole('status').getByRole('button', { name: 'Rückgängig' }).click();
+    await notice(page).getByRole('button', { name: 'Rückgängig' }).click();
     await expect(shelf(page)).toHaveCount(2);
 
     await card(page, KORRIGIERT).getByRole('button', { name: `Name und Schlagworte von ${KORRIGIERT}` }).click();
     await page.getByRole('dialog', { name: 'Name und Schlagworte' }).getByRole('button', { name: 'Ausblenden' }).click();
-    await page.getByRole('navigation', { name: 'Bereiche der Bibliothek' }).getByRole('button', { name: /^Ausgeblendet/ }).click();
+    await sidebar(page).getByRole('link', { name: 'Ausgeblendet' }).click();
     await expect(shelf(page)).toHaveCount(1);
     await card(page, KORRIGIERT).getByRole('button', { name: `${KORRIGIERT} wieder einblenden` }).click();
     // nothing hidden any more: back to all recordings
-    await expect(page.getByRole('navigation', { name: 'Bereiche der Bibliothek' }).getByRole('button', { name: /^Ausgeblendet/ })).toHaveCount(0);
+    await expect(sidebar(page).getByRole('link', { name: 'Ausgeblendet' })).toHaveCount(0);
     await expect(shelf(page)).toHaveCount(2);
   });
 });

@@ -168,7 +168,7 @@
 
 			<AufnahmeWahl />
 			<StimmeWahl kurz />
-			<a class="mehr" href="/settings#live" data-sveltekit-reload>
+			<a class="mehr" href="/settings#live">
 				Custom words, punctuation and dictation: all settings for Live
 				<IconMaterialSymbolsArrowForwardRounded aria-hidden="true" />
 			</a>
@@ -479,7 +479,7 @@
 		right: 0.75rem;
 		bottom: calc(100% + 0.625rem);
 		width: min(27rem, calc(100vw - 1.5rem));
-		max-height: calc(100dvh - 60px - 6rem);
+		max-height: calc(100dvh - var(--frame-top) - 6rem);
 		overflow-y: auto;
 		display: grid;
 		gap: 1.125rem;

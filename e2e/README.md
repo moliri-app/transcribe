@@ -52,15 +52,17 @@ Die Namen und Rollen, über die die Tests gehen (alle Texte deutsch):
 
 | Wo | Rolle und Name |
 |---|---|
-| App-Leiste | `navigation` „Hauptnavigation“ mit Links „Editor“, „Warteschlange“, „Live“, „Modelle vergleichen“, „Einstellungen“; die aktuelle Seite trägt `aria-current="page"`; unter 560 px Breite liegen „Live“, „Modelle vergleichen“ und „Einstellungen“ im `button` „Mehr“ (`aria-expanded`) als `menuitem`s eines `menu` |
+| Sidebar (every page) | `navigation` „Hauptnavigation“: `button` „Aufnehmen“ („Beenden“ with the clock while a recording runs), `button` „Suchen“, `link`s „Alle Aufnahmen“, „Live“, one per connected folder and tag, „Ausgeblendet“ (if there are any), „Update“ (if one waits), „Einstellungen“; `button` „Ordner verbinden“; `group` „In Arbeit“ with `progressbar` and `button` „Pausieren“ / „Fortsetzen“; where one is carries `aria-current="page"`. In a narrow window `button` „Menü“ (`aria-expanded`) opens it, „Menü schließen“ and Esc close it |
+| Notice (every page) | `group` „Hinweis“ with its text, up to two actions such as „Rückgängig“, and `button` „Schließen“ |
+| Opened recording | `link` „Zurück zur Bibliothek“, to the section one came from |
 | Editor | `combobox` „Aufnahme wählen“ (Optionen: Name ohne Endung), `region` „Transkript“, Wörter als Text, Sprechernamen als `button` |
 | Abspielen | `button` „Abspielen …“ / „Anhalten …“, `combobox` „Geschwindigkeit“ (Option „2×“); das gerade gesprochene Wort trägt `aria-current="true"`; Strg+Klick auf ein Wort spielt ab dort |
 | Stelle im Text | Klick auf ein Wort zeigt `toolbar` „Stelle im Text“ mit Sprecher, Sprache, „von Hand korrigiert“ und `button` „Ab hier“ / „Anhalten“ |
 | Korrigieren | direkt in den Text tippen, Enter übernimmt, Esc verwirft; `status` mit „noch keine Korrekturen“, „Eingabe offen …“, „gespeichert …“, „Eingabe verworfen“; `button` „Rückgängig“ und Strg+Z |
-| Seitenleiste | `list` „Sprecher“, „Clips“, „Korrekturen“ mit `listitem`s; Knöpfe „S2 ausblenden“, „alle zeigen“, „Korrektur entfernen“, „<Titel> bearbeiten“, „<Titel> exportieren“, „nur diesen Clip abspielen“ / „anhalten“, Checkboxen „<Titel> auswählen“, „alle auswählen“, „Nacheinander abspielen“, „Zusammenschnitt exportieren“, Schlagworte als `button` |
+| Seitenspalte | `list` „Sprecher“, „Clips“, „Korrekturen“ mit `listitem`s; Knöpfe „S2 ausblenden“, „alle zeigen“, „Korrektur entfernen“, „<Titel> bearbeiten“, „<Titel> exportieren“, „nur diesen Clip abspielen“ / „anhalten“, Checkboxen „<Titel> auswählen“, „alle auswählen“, „Nacheinander abspielen“, „Zusammenschnitt exportieren“, Schlagworte als `button` |
 | Dialoge | `dialog` mit „Name“, `combobox` „Sprache“ (Suchfeld, dessen Vorschläge `option`s mit dem Namen vorn sind, siehe `chooseLanguage`) und „Zusammenlegen“, „Übernehmen“, „Abbrechen“; `button` „Neu berechnen“ (gesperrt, bis Sprache oder Zusammenlegen vorgemerkt ist); für eine Auswahl „Abspielen“, „Als Clip“, `combobox` „Sprecher“ und „Sprache“, „Schließen“; für Clips „Titel“, „Schlagworte“, „Ende“, „Clip anlegen“, „Löschen“, „Audio (MP3)“, „Text mit Titel und Schlagworten (.txt)“ |
 | Export | `button` „Transkript exportieren“, dann `link` „Text (.txt)“, „Untertitel (.vtt)“, „HTML …“ |
-| Warteschlange | Checkboxen je Aufnahme (Name der Datei), „Voreinstellung“, „Sprecher“, „In die Warteschlange“, „Datei hochladen“, `status`, `list` „Aufträge“ mit „Erneut“, „Entfernen“, Link „im Editor öffnen“ |
+| Library | section in the address (`/`, `/?in=<folder>`, `/?in=tag:<tag>`, `/?in=hidden`); checkboxes per recording (name of the file), „Sprecher“, „Transkribieren“, „Dateien hinzufügen“, `searchbox`, `list` „Transkribierte Aufnahmen“, `list` „Aufträge“ with „Erneut“, „Entfernen“ |
 | Einstellungen | „Voreinstellung“, „Threads“, `switch` „Sofort mit diesen Vorgaben starten“, `status` „Gespeichert.“, Überschriften „Speicherorte“, „Modelle und Komponenten“, „Programm“ |
 
 Gespeichertes prüfen die Tests in den Dateien des Datenordners (`_annotations.json`, `_final.json`,

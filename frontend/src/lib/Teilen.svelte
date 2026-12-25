@@ -54,7 +54,7 @@
 
 	const eintraege = () => /** @type {HTMLElement[]} */ ([...(menue?.querySelectorAll('[role="menuitem"]') ?? [])]);
 
-	// Offen steht der Fokus auf dem ersten Eintrag (wie das Menü „Mehr“ der App-Leiste)
+	// Offen steht der Fokus auf dem ersten Eintrag
 	$effect(() => {
 		if (offen) tick().then(() => eintraege()[0]?.focus());
 	});

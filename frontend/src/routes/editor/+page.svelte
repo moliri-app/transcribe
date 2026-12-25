@@ -2,13 +2,15 @@
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <!-- Der Editor: der aus Moliri gespiegelte Transkript-Editor als ganze Seite, mit dem Speicher für die
-     API der EXE ($lib/editor/speicher.js). Oben links die Wahl der Aufnahme; solange keine offen ist,
+     API der EXE ($lib/editor/speicher.js). Oben links der Weg zurück in die Bibliothek
+     und die Wahl der Aufnahme; solange keine offen ist,
      steht an der Stelle des Editors, warum (wird geladen, noch keine, Fehler). Neben der Wahl benennt
      und verschlagwortet man die Aufnahme (Beschriften.svelte); ausgeblendete stehen nicht zur Wahl. An den
      Sprechern bietet die Seite an, sich die Stimme zu merken, und schlägt den Namen einer gemerkten
      vor (Stimmen, StimmeMerken.svelte, StimmeVorschlag.svelte). -->
 <script>
 	import { onMount } from 'svelte';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import { Editor } from '$lib/moliri/components/files/transcript/editor/editor.svelte.js';
 	import TranscriptEditor from '$lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte';
 	import { loadRecording, merken, recordingName, transcribeStore } from '$lib/editor/speicher.js';
@@ -16,6 +18,8 @@
 	import StimmeMerken from '$lib/editor/StimmeMerken.svelte';
 	import StimmeVorschlag from '$lib/editor/StimmeVorschlag.svelte';
 	import Beschriften from '$lib/Beschriften.svelte';
+	import { notice } from '$lib/library/notice.svelte.js';
+	import { library } from '$lib/library/store.svelte.js';
 
 	/** @type {import('$lib/editor/speicher.js').Datei[]} */
 	let files = $state.raw([]);
@@ -83,12 +87,35 @@
 		stimmen = new Stimmen(next_, next);
 		phase = 'bereit';
 	}
+
+	// Wer die Seite verlässt, geht erst, wenn gespeichert ist, was noch aussteht; schlägt das fehl,
+	// bleibt der Editor offen. Beim Neuladen und Schließen speichert er selbst (TranscriptEditor).
+	beforeNavigate((nav) => {
+		if (nav.willUnload || !ed) return;
+		ed.media?.pause();
+		if (!ed.busy && !ed.editing) return;
+		nav.cancel();
+		gehen(ed, nav.to?.url ?? new URL('/', location.href), nav.type === 'popstate' ? nav.delta : 0);
+	});
+
+	/** @param {Editor} e @param {URL} ziel @param {number} schritte im Verlauf des Browsers (Zurück, Vor), 0 für einen Link */
+	async function gehen(e, ziel, schritte) {
+		if (!(await e.saveNow())) {
+			notice.say(/* @wc-include */ 'The corrections could not be saved. The editor stays open.', { error: true });
+			return;
+		}
+		if (schritte) history.go(schritte);
+		else goto(ziel);
+	}
 </script>
 
 <svelte:head><title>{title}</title></svelte:head>
 
 {#snippet wahl()}
 	<div class="wahlzeile">
+	<a class="zurueck" href={library.backUrl} title="Back to the library" aria-label="Back to the library">
+		<IconMaterialSymbolsArrowBackRounded aria-hidden="true" />
+	</a>
 	<select
 		class="datei"
 		aria-label="Choose recording"
@@ -130,7 +157,7 @@
 	}}
 />
 
-<div class="seite">
+<div class="seite" data-bottom-bar>
 	{#if ed && phase === 'bereit'}
 		{#key ed}
 			<TranscriptEditor {ed} compact={false} title={wahl} {speakerExtra} {speakerNote} />
@@ -145,7 +172,7 @@
 					<h1>No transcript yet</h1>
 					<p>
 						As soon as a recording is transcribed, it is ready here to read and play. You add recordings in the
-						<a href="/" data-sveltekit-reload>library</a>.
+						<a href="/">library</a>.
 					</p>
 				{:else}
 					<h1>That did not work</h1>
@@ -158,7 +185,7 @@
 
 <style>
 	.seite {
-		height: calc(100dvh - 60px);
+		height: calc(100dvh - var(--frame-top));
 		display: flex;
 		flex-direction: column;
 		background: hsl(var(--color-bg-secondary));
@@ -187,6 +214,24 @@
 	}
 	.datei:hover {
 		background-color: hsl(var(--color-bg-secondary));
+	}
+	.zurueck {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: var(--hit);
+		height: var(--hit);
+		margin-left: -0.5rem;
+		border-radius: 50%;
+		color: hsl(var(--color-text-secondary));
+	}
+	.zurueck:hover {
+		background: hsl(var(--color-bg-secondary));
+		color: hsl(var(--color-text-primary));
+	}
+	.zurueck :global(svg) {
+		width: 1.5rem;
+		height: 1.5rem;
 	}
 	.wahlzeile {
 		display: flex;
