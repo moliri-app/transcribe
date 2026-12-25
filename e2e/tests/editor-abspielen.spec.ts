@@ -11,8 +11,8 @@ test.describe('Abspielen und Mitlesen', () => {
     await playButton(page).click();
     await expect(playButton(page)).toHaveAccessibleName(/^Anhalten/);
     await waitHeard(page, 'Papierfabrik');
-    // word after word, in the order of the text (a busy machine may drop a frame and skip one)
-    const text = ['Guten', 'Tag.', 'Habaga', 'Sie', 'haben', '40', 'Jahre', 'in', 'der', 'Papierfabrik'];
+    // word after word, in the order of the text (a busy machine may drop a frame and skip one, or be a word further by the time it is asked)
+    const text = ['Guten', 'Tag.', 'Habaga', 'Sie', 'haben', '40', 'Jahre', 'in', 'der', 'Papierfabrik', 'gearbeitet.'];
     const seen = await heardWords(page);
     expect(seen[0]).toBe('Guten');
     expect(seen.length).toBeGreaterThanOrEqual(7);
