@@ -842,7 +842,6 @@ msgstr "Connect folder"
 msgid "No, thanks"
 msgstr "No, thanks"
 
-#: src/lib/library/OpenedHead.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Tags"
 msgstr "Tags"
@@ -2224,14 +2223,17 @@ msgstr "{0} · Editor · Transcribe by Moliri"
 msgid "Editor · Transcribe by Moliri"
 msgstr "Editor · Transcribe by Moliri"
 
-#~ msgid "The list of recordings could not be loaded."
-#~ msgstr "The list of recordings could not be loaded."
+#: src/routes/editor/+page.svelte
+msgid "The list of recordings could not be loaded."
+msgstr "The list of recordings could not be loaded."
 
 #~ msgid "The corrections could not be saved. The recording was not switched."
 #~ msgstr "The corrections could not be saved. The recording was not switched."
 
-#~ msgid "“{0}” could not be loaded."
-#~ msgstr "“{0}” could not be loaded."
+#. 0: r.title
+#: src/routes/editor/+page.svelte
+msgid "“{0}” could not be loaded."
+msgstr "“{0}” could not be loaded."
 
 #~ msgid "Choose recording"
 #~ msgstr "Choose recording"
@@ -5907,3 +5909,7 @@ msgstr "There is no transcript yet. “Transcribe” writes down what is said an
 msgctxt "library_hide"
 msgid "Hide"
 msgstr "Hide"
+
+#: src/lib/library/OpenedHead.svelte
+msgid "Tags of this recording"
+msgstr "Tags of this recording"

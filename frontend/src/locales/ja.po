@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1\n"
 "X-Plurals-Order: other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -834,7 +840,6 @@ msgstr "フォルダーを接続"
 msgid "No, thanks"
 msgstr "いいえ"
 
-#: src/lib/library/OpenedHead.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Tags"
 msgstr "タグ"
@@ -2207,14 +2212,17 @@ msgstr "{0} · エディター · Transcribe by Moliri"
 msgid "Editor · Transcribe by Moliri"
 msgstr "エディター · Transcribe by Moliri"
 
-#~ msgid "The list of recordings could not be loaded."
-#~ msgstr "録音の一覧を読み込めませんでした。"
+#: src/routes/editor/+page.svelte
+msgid "The list of recordings could not be loaded."
+msgstr "録音の一覧を読み込めませんでした。"
 
 #~ msgid "The corrections could not be saved. The recording was not switched."
 #~ msgstr "修正を保存できませんでした。録音は切り替えていません。"
 
-#~ msgid "“{0}” could not be loaded."
-#~ msgstr "「{0}」を読み込めませんでした。"
+#. 0: r.title
+#: src/routes/editor/+page.svelte
+msgid "“{0}” could not be loaded."
+msgstr "「{0}」を読み込めませんでした。"
 
 #~ msgid "Choose recording"
 #~ msgstr "録音を選択"
@@ -5878,3 +5886,7 @@ msgstr "文字起こしはまだありません。「文字起こし」を押す
 msgctxt "library_hide"
 msgid "Hide"
 msgstr "非表示"
+
+#: src/lib/library/OpenedHead.svelte
+msgid "Tags of this recording"
+msgstr "この録音のタグ"

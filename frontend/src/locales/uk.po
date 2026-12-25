@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4\n"
 "X-Plurals-Order: one, few, many, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -858,7 +864,6 @@ msgstr "Під’єднати теку"
 msgid "No, thanks"
 msgstr "Ні, дякую"
 
-#: src/lib/library/OpenedHead.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Tags"
 msgstr "Мітки"
@@ -2258,14 +2263,17 @@ msgstr "{0} · Редактор · Transcribe by Moliri"
 msgid "Editor · Transcribe by Moliri"
 msgstr "Редактор · Transcribe by Moliri"
 
-#~ msgid "The list of recordings could not be loaded."
-#~ msgstr "Не вдалося завантажити список записів."
+#: src/routes/editor/+page.svelte
+msgid "The list of recordings could not be loaded."
+msgstr "Не вдалося завантажити список записів."
 
 #~ msgid "The corrections could not be saved. The recording was not switched."
 #~ msgstr "Не вдалося зберегти виправлення. Запис не перемкнено."
 
-#~ msgid "“{0}” could not be loaded."
-#~ msgstr "Не вдалося завантажити «{0}»."
+#. 0: r.title
+#: src/routes/editor/+page.svelte
+msgid "“{0}” could not be loaded."
+msgstr "Не вдалося завантажити «{0}»."
 
 #~ msgid "Choose recording"
 #~ msgstr "Вибрати запис"
@@ -5965,3 +5973,7 @@ msgstr "Транскрипції ще немає. «Транскрибувати
 msgctxt "library_hide"
 msgid "Hide"
 msgstr "Приховати"
+
+#: src/lib/library/OpenedHead.svelte
+msgid "Tags of this recording"
+msgstr "Мітки цього запису"

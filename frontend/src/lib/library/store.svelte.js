@@ -164,7 +164,18 @@ class Library {
 	/** counts the requests for the list: an older one that arrives after a newer one no longer counts */
 	#asked = 0;
 
+	#latest = /** @type {Promise<void> | undefined} */ (undefined);
+
+	/** Asks for the list; done once the newest request is, also when others were made meanwhile. */
 	async loadRecordings() {
+		this.#latest = this.#loadRecordings();
+		let p;
+		do {
+			p = this.#latest;
+			await p;
+		} while (p !== this.#latest);
+	}
+	async #loadRecordings() {
 		const mine = ++this.#asked;
 		let probing = 0;
 		try {

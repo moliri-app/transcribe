@@ -79,7 +79,7 @@
 				>{/if}{#if length && !x.summary}<span class="length">{dauer(length)}</span>{/if}
 		</p>
 		{#if x.tags.length}
-			<ul class="tags" aria-label="Tags">
+			<ul class="tags" aria-label="Tags of this recording">
 				{#each x.tags as t (t)}<li><a href={sectionUrl('tag:' + t)} title="All with this tag">{t}</a></li>{/each}
 			</ul>
 		{/if}

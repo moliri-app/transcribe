@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -842,7 +848,6 @@ msgstr "Σύνδεση φακέλου"
 msgid "No, thanks"
 msgstr "Όχι, ευχαριστώ"
 
-#: src/lib/library/OpenedHead.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Tags"
 msgstr "Λέξεις-κλειδιά"
@@ -2224,14 +2229,17 @@ msgstr "{0} · Επεξεργαστής · Transcribe by Moliri"
 msgid "Editor · Transcribe by Moliri"
 msgstr "Επεξεργαστής · Transcribe by Moliri"
 
-#~ msgid "The list of recordings could not be loaded."
-#~ msgstr "Δεν ήταν δυνατή η φόρτωση της λίστας ηχογραφήσεων."
+#: src/routes/editor/+page.svelte
+msgid "The list of recordings could not be loaded."
+msgstr "Δεν ήταν δυνατή η φόρτωση της λίστας ηχογραφήσεων."
 
 #~ msgid "The corrections could not be saved. The recording was not switched."
 #~ msgstr "Δεν ήταν δυνατή η αποθήκευση των διορθώσεων. Η ηχογράφηση δεν άλλαξε."
 
-#~ msgid "“{0}” could not be loaded."
-#~ msgstr "Δεν ήταν δυνατή η φόρτωση του «{0}»."
+#. 0: r.title
+#: src/routes/editor/+page.svelte
+msgid "“{0}” could not be loaded."
+msgstr "Δεν ήταν δυνατή η φόρτωση του «{0}»."
 
 #~ msgid "Choose recording"
 #~ msgstr "Επιλογή ηχογράφησης"
@@ -5907,3 +5915,7 @@ msgstr "Δεν υπάρχει ακόμη απομαγνητοφώνηση. Η «
 msgctxt "library_hide"
 msgid "Hide"
 msgstr "Απόκρυψη"
+
+#: src/lib/library/OpenedHead.svelte
+msgid "Tags of this recording"
+msgstr "Λέξεις-κλειδιά αυτής της εγγραφής"

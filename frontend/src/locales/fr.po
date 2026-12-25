@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3\n"
 "X-Plurals-Order: one, many, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -850,7 +856,6 @@ msgstr "Connecter un dossier"
 msgid "No, thanks"
 msgstr "Non, merci"
 
-#: src/lib/library/OpenedHead.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Tags"
 msgstr "Étiquettes"
@@ -2241,14 +2246,17 @@ msgstr "{0} · Éditeur · Transcribe by Moliri"
 msgid "Editor · Transcribe by Moliri"
 msgstr "Éditeur · Transcribe by Moliri"
 
-#~ msgid "The list of recordings could not be loaded."
-#~ msgstr "Impossible de charger la liste des enregistrements."
+#: src/routes/editor/+page.svelte
+msgid "The list of recordings could not be loaded."
+msgstr "Impossible de charger la liste des enregistrements."
 
 #~ msgid "The corrections could not be saved. The recording was not switched."
 #~ msgstr "Les corrections n’ont pas pu être enregistrées. L’enregistrement n’a donc pas été changé."
 
-#~ msgid "“{0}” could not be loaded."
-#~ msgstr "Impossible de charger « {0} »."
+#. 0: r.title
+#: src/routes/editor/+page.svelte
+msgid "“{0}” could not be loaded."
+msgstr "Impossible de charger « {0} »."
 
 #~ msgid "Choose recording"
 #~ msgstr "Choisir un enregistrement"
@@ -5936,3 +5944,7 @@ msgstr "Il n’y a pas encore de transcription. « Transcrire » met par écrit 
 msgctxt "library_hide"
 msgid "Hide"
 msgstr "Masquer"
+
+#: src/lib/library/OpenedHead.svelte
+msgid "Tags of this recording"
+msgstr "Étiquettes de cet enregistrement"

@@ -6,7 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TESTDATA } from '../app.mjs';
-import { expect, KORRIGIERT, notice, sidebar, test, transcript } from './fixtures';
+import { expect, KORRIGIERT, notice, recordingName, sidebar, test, transcript } from './fixtures';
 
 type Page = import('@playwright/test').Page;
 const shelf = (page: Page) => page.getByRole('list', { name: 'Transkribierte Aufnahmen' }).locator(':scope > li');
@@ -53,10 +53,9 @@ test.describe('Verbundene Ordner', () => {
     expect(readdirSync(join(app.dataDir, 'audio'))).not.toContain('Berger.mp3');
 
     await berger.getByRole('link').click();
-    await expect(page).toHaveURL(/\/editor$/);
+    await expect(page).toHaveURL(/\/editor\?stem=/);
     await expect(transcript(page).getByRole('button', { name: 'Interviewerin', exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Aufnahme wählen' }).getByRole('option', { name: 'Berger', exact: true }))
-      .toHaveJSProperty('selected', true);
+    await expect(recordingName(page, 'Berger')).toBeVisible();
   });
 
   test('ein Ordner mit über tausend Dateien: die Seite bleibt so hoch wie das Sichtbare, die Seitenleiste behält ihre Breite', async ({ page }) => {

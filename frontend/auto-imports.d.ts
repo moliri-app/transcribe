@@ -12,7 +12,9 @@ declare global {
   const IconMaterialSymbolsAddRounded: typeof import('~icons/material-symbols/add-rounded').default
   const IconMaterialSymbolsArrowBackRounded: typeof import('~icons/material-symbols/arrow-back-rounded').default
   const IconMaterialSymbolsArrowForwardRounded: typeof import('~icons/material-symbols/arrow-forward-rounded').default
+  const IconMaterialSymbolsAutoAwesomeOutlineRounded: typeof import('~icons/material-symbols/auto-awesome-outline-rounded').default
   const IconMaterialSymbolsAutorenewRounded: typeof import('~icons/material-symbols/autorenew-rounded').default
+  const IconMaterialSymbolsBackHandOutlineRounded: typeof import('~icons/material-symbols/back-hand-outline-rounded').default
   const IconMaterialSymbolsCableRounded: typeof import('~icons/material-symbols/cable-rounded').default
   const IconMaterialSymbolsCallMergeRounded: typeof import('~icons/material-symbols/call-merge-rounded').default
   const IconMaterialSymbolsCheckRounded: typeof import('~icons/material-symbols/check-rounded').default
@@ -20,12 +22,14 @@ declare global {
   const IconMaterialSymbolsChevronRightRounded: typeof import('~icons/material-symbols/chevron-right-rounded').default
   const IconMaterialSymbolsCloseFullscreenRounded: typeof import('~icons/material-symbols/close-fullscreen-rounded').default
   const IconMaterialSymbolsCloseRounded: typeof import('~icons/material-symbols/close-rounded').default
+  const IconMaterialSymbolsContentCopyOutlineRounded: typeof import('~icons/material-symbols/content-copy-outline-rounded').default
   const IconMaterialSymbolsContentCutRounded: typeof import('~icons/material-symbols/content-cut-rounded').default
   const IconMaterialSymbolsCreateNewFolderOutlineRounded: typeof import('~icons/material-symbols/create-new-folder-outline-rounded').default
   const IconMaterialSymbolsDeleteOutlineRounded: typeof import('~icons/material-symbols/delete-outline-rounded').default
   const IconMaterialSymbolsDescriptionOutlineRounded: typeof import('~icons/material-symbols/description-outline-rounded').default
   const IconMaterialSymbolsDocumentScannerOutlineRounded: typeof import('~icons/material-symbols/document-scanner-outline-rounded').default
   const IconMaterialSymbolsDownloadRounded: typeof import('~icons/material-symbols/download-rounded').default
+  const IconMaterialSymbolsDriveFileMoveOutlineRounded: typeof import('~icons/material-symbols/drive-file-move-outline-rounded').default
   const IconMaterialSymbolsEditOutlineRounded: typeof import('~icons/material-symbols/edit-outline-rounded').default
   const IconMaterialSymbolsErrorOutlineRounded: typeof import('~icons/material-symbols/error-outline-rounded').default
   const IconMaterialSymbolsFilterCenterFocusRounded: typeof import('~icons/material-symbols/filter-center-focus-rounded').default
@@ -36,12 +40,18 @@ declare global {
   const IconMaterialSymbolsForward5Rounded: typeof import('~icons/material-symbols/forward5-rounded').default
   const IconMaterialSymbolsGraphicEqRounded: typeof import('~icons/material-symbols/graphic-eq-rounded').default
   const IconMaterialSymbolsHelpOutlineRounded: typeof import('~icons/material-symbols/help-outline-rounded').default
+  const IconMaterialSymbolsHome: typeof import('~icons/material-symbols/home').default
   const IconMaterialSymbolsImageOutlineRounded: typeof import('~icons/material-symbols/image-outline-rounded').default
   const IconMaterialSymbolsInfoOutlineRounded: typeof import('~icons/material-symbols/info-outline-rounded').default
+  const IconMaterialSymbolsIosShareRounded: typeof import('~icons/material-symbols/ios-share-rounded').default
   const IconMaterialSymbolsKeyboardArrowDownRounded: typeof import('~icons/material-symbols/keyboard-arrow-down-rounded').default
   const IconMaterialSymbolsKeyboardArrowUpRounded: typeof import('~icons/material-symbols/keyboard-arrow-up-rounded').default
+  const IconMaterialSymbolsKeyboardOutlineRounded: typeof import('~icons/material-symbols/keyboard-outline-rounded').default
   const IconMaterialSymbolsLibraryMusicOutlineRounded: typeof import('~icons/material-symbols/library-music-outline-rounded').default
   const IconMaterialSymbolsLinkOffRounded: typeof import('~icons/material-symbols/link-off-rounded').default
+  const IconMaterialSymbolsMailOutlineRounded: typeof import('~icons/material-symbols/mail-outline-rounded').default
+  const IconMaterialSymbolsManageSearchRounded: typeof import('~icons/material-symbols/manage-search-rounded').default
+  const IconMaterialSymbolsMemoryOutlineRounded: typeof import('~icons/material-symbols/memory-outline-rounded').default
   const IconMaterialSymbolsMenuRounded: typeof import('~icons/material-symbols/menu-rounded').default
   const IconMaterialSymbolsMicRounded: typeof import('~icons/material-symbols/mic-rounded').default
   const IconMaterialSymbolsMoreHoriz: typeof import('~icons/material-symbols/more-horiz').default
@@ -50,19 +60,25 @@ declare global {
   const IconMaterialSymbolsPauseCircleOutlineRounded: typeof import('~icons/material-symbols/pause-circle-outline-rounded').default
   const IconMaterialSymbolsPauseRounded: typeof import('~icons/material-symbols/pause-rounded').default
   const IconMaterialSymbolsPlayArrowRounded: typeof import('~icons/material-symbols/play-arrow-rounded').default
+  const IconMaterialSymbolsPlaylistAddRounded: typeof import('~icons/material-symbols/playlist-add-rounded').default
   const IconMaterialSymbolsPlaylistPlayRounded: typeof import('~icons/material-symbols/playlist-play-rounded').default
   const IconMaterialSymbolsRecordVoiceOverOutlineRounded: typeof import('~icons/material-symbols/record-voice-over-outline-rounded').default
+  const IconMaterialSymbolsRedoRounded: typeof import('~icons/material-symbols/redo-rounded').default
   const IconMaterialSymbolsRefreshRounded: typeof import('~icons/material-symbols/refresh-rounded').default
   const IconMaterialSymbolsRemoveRounded: typeof import('~icons/material-symbols/remove-rounded').default
   const IconMaterialSymbolsRepeatRounded: typeof import('~icons/material-symbols/repeat-rounded').default
   const IconMaterialSymbolsReplay5Rounded: typeof import('~icons/material-symbols/replay5-rounded').default
+  const IconMaterialSymbolsSaveOutlineRounded: typeof import('~icons/material-symbols/save-outline-rounded').default
   const IconMaterialSymbolsSearch: typeof import('~icons/material-symbols/search').default
   const IconMaterialSymbolsSearchRounded: typeof import('~icons/material-symbols/search-rounded').default
   const IconMaterialSymbolsSellOutline: typeof import('~icons/material-symbols/sell-outline').default
   const IconMaterialSymbolsSettingsOutlineRounded: typeof import('~icons/material-symbols/settings-outline-rounded').default
+  const IconMaterialSymbolsShareOutline: typeof import('~icons/material-symbols/share-outline').default
   const IconMaterialSymbolsSpeedRounded: typeof import('~icons/material-symbols/speed-rounded').default
+  const IconMaterialSymbolsSpellcheckRounded: typeof import('~icons/material-symbols/spellcheck-rounded').default
   const IconMaterialSymbolsStopRounded: typeof import('~icons/material-symbols/stop-rounded').default
   const IconMaterialSymbolsTranslateRounded: typeof import('~icons/material-symbols/translate-rounded').default
+  const IconMaterialSymbolsTuneRounded: typeof import('~icons/material-symbols/tune-rounded').default
   const IconMaterialSymbolsUndoRounded: typeof import('~icons/material-symbols/undo-rounded').default
   const IconMaterialSymbolsUpgradeRounded: typeof import('~icons/material-symbols/upgrade-rounded').default
   const IconMaterialSymbolsUploadFileOutlineRounded: typeof import('~icons/material-symbols/upload-file-outline-rounded').default
@@ -70,4 +86,6 @@ declare global {
   const IconMaterialSymbolsVerticalAlignCenterRounded: typeof import('~icons/material-symbols/vertical-align-center-rounded').default
   const IconMaterialSymbolsVisibilityOffOutlineRounded: typeof import('~icons/material-symbols/visibility-off-outline-rounded').default
   const IconMaterialSymbolsVisibilityOutlineRounded: typeof import('~icons/material-symbols/visibility-outline-rounded').default
+  const IconMaterialSymbolsZoomIn: typeof import('~icons/material-symbols/zoom-in').default
+  const IconMaterialSymbolsZoomOut: typeof import('~icons/material-symbols/zoom-out').default
 }
