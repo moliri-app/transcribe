@@ -68,7 +68,7 @@
 	<header><OpenedBack /><OpenedHead recording={r} /></header>
 	{#if r}
 		<section class="sheet" aria-label="Recording">
-			<Abspielen datei={r.name} titel={r.title} />
+			<Abspielen datei={r.name} titel={r.title} quiet={job?.status === 'error'} />
 			{#if running && job}
 				<JobState {job} />
 			{:else}
@@ -143,9 +143,6 @@
 	}
 	summary {
 		min-height: var(--hit);
-		display: list-item;
-		align-content: center;
-		cursor: pointer;
 	}
 	pre {
 		white-space: pre-wrap;
