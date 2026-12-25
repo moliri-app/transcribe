@@ -13,11 +13,23 @@
 	 * waagerecht statt übers Blatt zu laufen. Ohne `children` schaltet die Leiste nur
 	 * etwas darunter um — dann gibt es keinen (leeren) Inhaltsbereich.
 	 *
+	 * Keyboard: one tab stop; left/right select and focus the neighbouring tab, Home/End the first
+	 * and last (`tabs.js`). Each tab names the panel it shows in `aria-controls`: the built-in one
+	 * with `children`, otherwise the caller's panels through `panelId`. The tab elements' ids are
+	 * `<id>-tab-<tab id>`, so a caller's panel can point back at its tab with `aria-labelledby`.
+	 *
 	 * @typedef {{ id: string, label: string, disabled?: boolean }} Tab
 	 */
+	import { tabForKey } from './tabs.js';
 
-	/** @type {{ tabs?: Tab[], activeTab?: string, children?: import('svelte').Snippet<[string]>, onChange?: (id: string) => void }} */
+	const uid = $props.id();
+
+	/** @type {{ tabs?: Tab[], activeTab?: string, id?: string, panelId?: (tabId: string) => string, children?: import('svelte').Snippet<[string]>, onChange?: (id: string) => void }} */
 	let {
+		/** base for the tab and panel ids; unique per instance by default */
+		id = uid,
+		/** id of the caller's own panel for a tab, when the strip has no `children` */
+		panelId = undefined,
 		/** @type {Tab[]} */
 		tabs = [],
 		/** the currently active tab id (bindable) @type {string} */
@@ -38,30 +50,41 @@
 		onChange?.(id);
 	}
 
+	/** @type {HTMLDivElement | undefined} */
+	let list = $state();
+
+	const tabElementId = (/** @type {string} */ tabId) => `${id}-tab-${tabId}`;
+	const ownPanelId = $derived(`${id}-panel`);
+
+	/** @param {string} tabId */
+	function controls(tabId) {
+		if (children) return ownPanelId;
+		return panelId?.(tabId);
+	}
+
 	function onKeydown(/** @type {KeyboardEvent} */ e) {
-		if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-		const enabled = tabs.filter((t) => !t.disabled);
-		const idx = enabled.findIndex((t) => t.id === current);
-		if (idx === -1) return;
-		const next = e.key === 'ArrowRight'
-			? enabled[(idx + 1) % enabled.length]
-			: enabled[(idx - 1 + enabled.length) % enabled.length];
-		if (next) {
-			e.preventDefault();
-			select(next.id);
-		}
+		if (e.altKey || e.ctrlKey || e.metaKey) return;
+		const next = tabForKey(tabs, current, e.key);
+		if (next == null) return;
+		e.preventDefault();
+		select(next);
+		// The focus goes with the selection; before, it stayed on the tab that was left, so the
+		// next Tab key jumped from there and arrows moved on from a tab no longer selected.
+		/** @type {HTMLElement | null | undefined} */ (list?.querySelector(`#${CSS.escape(tabElementId(next))}`))?.focus();
 	}
 </script>
 
 <div class="tabs">
-	<div class="tablist" role="tablist">
+	<div class="tablist" role="tablist" bind:this={list}>
 		{#each tabs as tab (tab.id)}
 			<button
 				type="button"
 				role="tab"
+				id={tabElementId(tab.id)}
 				class="tab"
 				class:active={tab.id === current}
 				aria-selected={tab.id === current}
+				aria-controls={controls(tab.id)}
 				tabindex={tab.id === current ? 0 : -1}
 				disabled={tab.disabled}
 				onclick={() => select(tab.id)}
@@ -72,7 +95,7 @@
 		{/each}
 	</div>
 	{#if children}
-		<div class="tabpanel" role="tabpanel">
+		<div class="tabpanel" role="tabpanel" id={ownPanelId} aria-labelledby={tabElementId(current)}>
 			{@render children(current)}
 		</div>
 	{/if}
@@ -131,6 +154,12 @@
 		outline: 2px solid hsl(var(--color-border-focus));
 		/* Innen: die scrollende Leiste würde einen Ring außen abschneiden. */
 		outline-offset: -2px;
+	}
+
+	/* The arrows move the focus onto the chosen, ink-filled tab: a paper line inside the ring
+	   keeps it visible there. */
+	.tab.active:focus-visible {
+		box-shadow: inset 0 0 0 4px hsl(var(--color-neutral-0));
 	}
 
 	@media (pointer: coarse) {

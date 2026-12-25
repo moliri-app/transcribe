@@ -65,7 +65,8 @@
 	}
 </script>
 
-<svelte:window onpointerdown={outside} onkeydown={(e) => r && e.key === 'Escape' && close()} />
+<!-- preventDefault: the Escape is taken here, the dialog around it (ui/Modal) stays open. -->
+<svelte:window onpointerdown={outside} onkeydown={(e) => { if (r && e.key === 'Escape') { e.preventDefault(); close(); } }} />
 
 {#if r}
 	<div class="bereich" role="dialog" aria-label="Passage {fmt(r.a)} – {fmt(r.b)}" bind:this={box} style:left="{pos.left}px" style:top="{pos.top}px">

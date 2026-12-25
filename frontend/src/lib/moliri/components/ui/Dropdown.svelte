@@ -27,8 +27,9 @@
 </script>
 
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { onClickOutside } from 'runed';
+  import { createTypeahead, handleMenuKeydown, menuItemsIn } from './menuKeys.js';
   import { createFloatingActions } from 'svelte-floating-ui';
   import { offset, flip, shift } from 'svelte-floating-ui/dom';
   import Portal from 'svelte-portal';
@@ -113,15 +114,49 @@
      *  <button>) — skip the wrapper's role/tabindex/keydown so keyboard users
      *  get ONE working tab stop instead of a nested double one. */
     plainTrigger = false,
-    /** ARIA role of the popover content — pass 'dialog' for rich non-menu
-     *  content (settings panels etc.); 'menu' remains the default. */
-    contentRole = 'menu',
+    /** ARIA role of the popover content: 'menu' (the default) for a list of
+     *  `role="menuitem"` entries (DropdownItem), which then gets the menu
+     *  keyboard (arrows, Home/End, typeahead); 'dialog' for rich content
+     *  (settings panels, fields, filters). Hover popovers have no role unless
+     *  one is given: they are previews and hints, not menus. */
+    contentRole = undefined,
     ...restProps
   } = $props();
   let triggerElement = $state();
   let dropdownElement = $state();
   let hoverTimeout = $state(null);
   let isHoverMode = $state(false); // Track if we're showing tooltip (hover) or menu (click)
+  /** How the user opened it: 'first'/'last' item by keyboard, 'menu' by
+   *  pointer (the menu takes the focus, no item yet), null when opened from
+   *  outside (bind:isOpen) — then the caller keeps the focus. */
+  let openFocus = $state(/** @type {'first' | 'last' | 'menu' | null} */ (null));
+  const contentId = $props.id();
+  const typeahead = createTypeahead();
+
+  const role = $derived(contentRole ?? (triggerMode === 'hover' ? undefined : 'menu'));
+  /** The trigger opens the popup by click: it announces it (aria-haspopup/-expanded). */
+  const triggerOpensPopup = $derived(
+    (triggerMode === 'click' || triggerMode === 'both') && (role === 'menu' || role === 'dialog')
+  );
+
+  /** The trigger snippet rendered a control of its own (a Button, a link, a
+   *  field): that one is the tab stop, not the wrapper as well. */
+  let triggerHasControl = $state(false);
+  $effect(() => {
+    triggerHasControl = !!triggerElement?.querySelector(FOCUSABLE);
+  });
+  const isPlain = $derived(plainTrigger || triggerHasControl);
+
+  /** ARIA of the wrapper trigger (role=button); isPlain: see the effect below. */
+  const triggerAria = $derived(
+    isPlain || !triggerOpensPopup
+      ? {}
+      : {
+          'aria-haspopup': role === 'menu' ? 'menu' : 'dialog',
+          'aria-expanded': isOpen ? 'true' : 'false',
+          'aria-controls': isOpen ? contentId : undefined
+        }
+  );
 
   const isControlledTriggerMode = () => triggerMode === 'controlled' || triggerMode === 'none';
 
@@ -288,34 +323,124 @@
       event.preventDefault();
       isOpen = false;
       focusTrigger();
+      return;
     }
+
+    if (role !== 'menu' || isHoverMode || !dropdownElement) return;
+    if (event.key === 'Tab' && menuItemsIn(dropdownElement).length) {
+      // Tab leaves a menu (WAI-ARIA): close it and let the browser move on
+      // from the trigger, so the next tab stop is the one after the trigger.
+      isOpen = false;
+      focusTrigger();
+      return;
+    }
+    // A menu nested in this one (not portalled) handles its own keys.
+    if (handleMenuKeydown(event, dropdownElement, typeahead)) event.stopPropagation();
   }
 
   const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-  /** Hand focus back to the trigger. With plainTrigger the wrapper div is not
-   *  focusable, so focus the interactive element the snippet rendered. */
-  function focusTrigger() {
-    const target = plainTrigger ? triggerElement?.querySelector(FOCUSABLE) : triggerElement;
-    target?.focus?.();
+  /** The element that carries the trigger's focus: the wrapper, or with
+   *  plainTrigger the interactive element the snippet rendered. */
+  function triggerFocusTarget() {
+    return /** @type {HTMLElement | null | undefined} */ (
+      isPlain ? triggerElement?.querySelector(FOCUSABLE) : triggerElement
+    );
   }
+
+  /** The trigger is a field the user types into (a search): it keeps the focus. */
+  function typingInTrigger() {
+    const active = /** @type {HTMLElement | null} */ (document.activeElement);
+    if (!active || !triggerElement?.contains(active)) return false;
+    return active.tagName === 'TEXTAREA' || active.isContentEditable ||
+      (active.tagName === 'INPUT' && !/^(button|checkbox|radio|submit|reset|image|file|range|color)$/.test(/** @type {HTMLInputElement} */ (active).type));
+  }
+
+  /** Hand focus back to the trigger. */
+  function focusTrigger() {
+    triggerFocusTarget()?.focus?.({ preventScroll: true });
+  }
+
+  // The trigger says that it opens a menu or dialog and whether it is open.
+  // With a control of its own in the trigger, that button carries it.
+  $effect(() => {
+    if (!isPlain || !triggerOpensPopup || !triggerElement) return;
+    const target = triggerFocusTarget();
+    if (!target || !(target.tagName === 'BUTTON' || target.tagName === 'A' || target.getAttribute('role') === 'button')) return;
+    target.setAttribute('aria-haspopup', role === 'menu' ? 'menu' : 'dialog');
+    target.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (isOpen) target.setAttribute('aria-controls', contentId);
+    else target.removeAttribute('aria-controls');
+  });
 
   // Rich dialog-style popovers opened by click (settings panels) take focus so
   // keyboard users land inside, and give it back to the trigger when they close
   // — unless the user moved focus elsewhere (e.g. clicked into another field).
   $effect(() => {
-    if (!isOpen || isHoverMode || contentRole !== 'dialog' || triggerMode !== 'click') return;
+    if (!isOpen || isHoverMode || role !== 'dialog' || triggerMode !== 'click') return;
     const el = dropdownElement;
     if (!el) return;
-    /** @type {HTMLElement} */ (el.querySelector(FOCUSABLE) ?? el).focus({ preventScroll: true });
+    if (!typingInTrigger()) {
+      /** @type {HTMLElement} */ (el.querySelector(FOCUSABLE) ?? el).focus({ preventScroll: true });
+    }
     return () => {
       const active = document.activeElement;
       if (!active || active === document.body || el.contains(active)) focusTrigger();
     };
   });
 
+  // A menu the user opened takes the focus: by keyboard its first (ArrowUp:
+  // last) item, by pointer the menu itself, so the arrows work right away.
+  // Content that put the focus into itself (a search field) keeps it. Closed,
+  // the focus goes back to the trigger unless the user moved it elsewhere.
+  $effect(() => {
+    if (!isOpen || isHoverMode || role !== 'menu') return;
+    const el = dropdownElement;
+    const how = untrack(() => openFocus);
+    if (!el || !how) return;
+    const active = document.activeElement;
+    // Opened by pointer while the focus stays elsewhere on purpose (a text
+    // editor whose toolbar keeps it): leave it there.
+    const focusElsewhere = how === 'menu' && active && active !== document.body && !triggerElement?.contains(active);
+    if (!el.contains(active) && !focusElsewhere && !typingInTrigger()) {
+      const items = how === 'menu' ? [] : menuItemsIn(el);
+      /** @type {HTMLElement} */ ((how === 'last' ? items.at(-1) : items[0]) ?? el).focus({ preventScroll: true });
+    }
+    return () => {
+      const active = document.activeElement;
+      if (!active || active === document.body || el.contains(active)) focusTrigger();
+    };
+  });
+
+  $effect(() => {
+    if (!isOpen) openFocus = null;
+  });
+
+  /** ArrowDown/ArrowUp on the trigger of a menu open it at its first/last
+   *  item (or move there when it is open already).
+   *  @param {KeyboardEvent} event
+   *  @returns {boolean} whether the key was handled */
+  function handleTriggerArrows(event) {
+    if (role !== 'menu' || !triggerOpensPopup || disabled) return false;
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return false;
+    if (event.target !== triggerFocusTarget()) return false;
+    event.preventDefault();
+    const where = event.key === 'ArrowDown' ? 'first' : 'last';
+    if (isOpen && dropdownElement) {
+      const items = menuItemsIn(dropdownElement);
+      (where === 'first' ? items[0] : items.at(-1))?.focus();
+      return true;
+    }
+    if (doCloseOtherDropdowns) closeOtherDropdowns();
+    isHoverMode = false;
+    openFocus = where;
+    isOpen = true;
+    return true;
+  }
+
   /** @param {KeyboardEvent} event */
   function handleTriggerKeydown(event) {
+    if (handleTriggerArrows(event)) return;
     // A nested interactive element (native button inside the trigger snippet)
     // synthesizes its own click on Enter/Space — acting here too would
     // double-toggle (open + instantly close).
@@ -343,7 +468,9 @@
       return;
     }
 
-    if (event.altKey) {
+    // Shift + right click is the browser's own context menu (not Alt: Chrome and Edge on
+    // Windows close that menu on the held Alt key, fieldMenu/fieldMenuClick.js).
+    if (event.shiftKey) {
       isOpen = false;
       return;
     }
@@ -374,6 +501,7 @@
 
       if (!isOpen) {
         if (doCloseOtherDropdowns) closeOtherDropdowns();
+        openFocus = 'menu';
       }
       isHoverMode = false; // Right-click always shows menu content
       isOpen = !isOpen;
@@ -417,6 +545,8 @@
       // Close other dropdowns before opening this one
       if (doCloseOtherDropdowns) closeOtherDropdowns();
       isHoverMode = false; // Click mode shows menu content
+      // A click without a pointer (detail 0) came from Enter or Space.
+      openFocus = event.detail === 0 ? 'first' : 'menu';
     }
     
     isOpen = !isOpen;
@@ -434,13 +564,14 @@
            so the wrapper must not be a second tab stop) -->
       <div
         class="dropdown-trigger"
-        role={plainTrigger ? undefined : 'button'}
-        tabindex={plainTrigger ? undefined : 0}
+        role={isPlain ? undefined : 'button'}
+        tabindex={isPlain ? undefined : 0}
+        {...triggerAria}
         bind:this={triggerElement}
         use:floatingRef
         onclick={toggleDropdown}
         oncontextmenu={handleRightClick}
-        onkeydown={plainTrigger ? undefined : handleTriggerKeydown}
+        onkeydown={isPlain ? handleTriggerArrows : handleTriggerKeydown}
         onmouseenter={handleMouseEnter}
         onmouseleave={handleMouseLeave}
       >
@@ -463,7 +594,7 @@
             <div 
               bind:this={dropdownElement}
               use:floatingContent={floatingOptions}
-              role={contentRole}
+              id={contentId} {role}
               tabindex="-1"
               onclick={handleMenuClick}
               onkeydown={handleKeydown}
@@ -480,7 +611,7 @@
           <div 
             bind:this={dropdownElement}
             use:floatingContent={floatingOptions}
-            role={contentRole}
+            id={contentId} {role}
             tabindex="-1"
             onclick={handleMenuClick}
             onkeydown={handleKeydown}
@@ -497,13 +628,14 @@
     {:else}
       <!-- Mouse-based positioning -->
       <!-- Trigger (still needed for events, but invisible for positioning) -->
-      <div 
-        role="button" 
-        tabindex="0"
+      <div
+        role={isPlain ? undefined : 'button'}
+        tabindex={isPlain ? undefined : 0}
+        {...triggerAria}
         bind:this={triggerElement}
         onclick={toggleDropdown}
         oncontextmenu={handleRightClick}
-        onkeydown={handleTriggerKeydown}
+        onkeydown={isPlain ? handleTriggerArrows : handleTriggerKeydown}
         onmouseenter={handleMouseEnter}
         onmouseleave={handleMouseLeave}
       >
@@ -526,7 +658,7 @@
             <div 
               bind:this={dropdownElement}
               use:mouseFloatingContent 
-              role={contentRole}
+              id={contentId} {role}
               tabindex="-1"
               onclick={handleMenuClick}
               onkeydown={handleKeydown}
@@ -543,7 +675,7 @@
           <div 
             bind:this={dropdownElement}
             use:mouseFloatingContent 
-            role={contentRole}
+            id={contentId} {role}
             tabindex="-1"
             onclick={handleMenuClick}
             onkeydown={handleKeydown}
@@ -565,6 +697,7 @@
     <div 
       role="button" 
       tabindex="0"
+      {...triggerAria}
       bind:this={triggerElement}
       onclick={toggleDropdown}
       oncontextmenu={handleRightClick}
@@ -590,7 +723,7 @@
         <Portal>
           <div 
             bind:this={dropdownElement}
-            role={contentRole}
+            id={contentId} {role}
             tabindex="-1"
             onclick={handleMenuClick}
             onkeydown={handleKeydown}
@@ -605,7 +738,7 @@
         </Portal>
       {:else}        <div 
           bind:this={dropdownElement}
-          role={contentRole}
+          id={contentId} {role}
           tabindex="-1"
           onclick={handleMenuClick}
           onkeydown={handleKeydown}
@@ -623,6 +756,13 @@
 {/if}
 
 <style>
+  /* The menu clips what stands out over its edge (overflow: hidden): the focus
+     ring of an item goes inside. Outside the layer, so it wins over the global
+     :focus-visible rule. */
+  .dropdown-content :global(:is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):focus-visible) {
+    outline: 2px solid hsl(var(--color-border-focus));
+    outline-offset: -2px;
+  }
   @layer components {
 
     .dropdown-trigger {

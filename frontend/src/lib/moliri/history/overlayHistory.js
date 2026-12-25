@@ -5,7 +5,7 @@
 // Mirrored from Moliri (src/lib/history/overlayHistory.js) by frontend/scripts/sync-moliri.mjs.
 // Do not change it here: change it in Moliri, then pnpm sync:moliri.
 
-// The browser's back button closes sheets and dialogs (docs/mobile-companion-plan.md §2.2).
+// The browser's back button closes sheets and dialogs (docs/plan/mobile-companion-plan.md §2.2).
 //
 // Opening an overlay (sheet, dialog, full-screen view) adds a history entry through SvelteKit's
 // shallow routing: the entry has the same URL and lists the open overlays in `page.state.overlays`.
@@ -83,8 +83,9 @@ export function createOverlayHistory(key, deps) {
     function push() {
         pending = true;
         deps.push(() => withOverlay(deps.state(), key));
-        // Usually the push happens at once; when it waits for a back, the next sync sees it.
-        if (inState()) {
+        // Usually the push happens at once; when it waits for a back, the next sync sees it. While
+        // our own back is on the way, the key still in the state is the old entry's, not the new one.
+        if (!releasing && inState()) {
             pending = false;
             owns = true;
         }
@@ -124,9 +125,10 @@ export function createOverlayHistory(key, deps) {
         }
 
         if (open && !wasOpen) {
-            // Opened, by the user or by reopen().
+            // Opened, by the user or by reopen(). Opened again before the back that took out its
+            // last entry has landed: that entry is about to go, so it needs a new one.
             wasOpen = true;
-            if (inState()) owns = true;
+            if (inState() && !releasing) owns = true;
             else push();
             return;
         }

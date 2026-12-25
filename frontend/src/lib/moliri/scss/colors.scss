@@ -81,6 +81,7 @@
     // Cyan Scale
     --color-cyan-10:  var(--color-cyan-hue) 100% 95%;
     --color-cyan-100: var(--color-cyan-hue) 100% 35%;
+    --color-cyan-200: var(--color-cyan-hue) 100% 26%;   // Cyan as text on its tint (4,9:1 on cyan-10)
 
     // Yellow Scale
     --color-yellow-10:  var(--color-yellow-hue) 95% 95%;
@@ -111,6 +112,7 @@
     // Grey Scale
     --color-grey-10:  var(--color-grey-hue) 0% 95%;
     --color-grey-100: var(--color-grey-hue) 0% 46%;
+    --color-grey-200: var(--color-grey-hue) 0% 35%;   // Grey fill under paper text (6,7:1)
 
     // Black Scale
     --color-black-10:  var(--color-black-hue) 0% 95%;
@@ -156,12 +158,47 @@
     --color-text-warning:   var(--color-orange-200);
     --color-text-info:      var(--color-blue-200);
     
+    // Text on a fill ("on" colours)
+    //
+    // Every fill that carries text has its text colour here, so nobody has to work out whether
+    // paper or ink reads on it: `--color-on-green` is the text on `--color-green-100`,
+    // `--color-on-red-200` the text on `--color-red-200`. Theme-independent, because the fills
+    // are. src/lib/design/contrast.test.js holds each pair to 4.5:1 in both themes, and
+    // fillPairs.test.js finds components that put other text on these fills.
+    //
+    // No pair for red-100, pink-100 and grey-100: neither paper nor ink reaches 4.5:1 on them
+    // (red-100 3,9 / 4,2). Under text they go one step darker and take paper (`red-200`).
+    --color-on-green:      var(--color-neutral-100);   // 10,9:1
+    --color-on-yellow:     var(--color-neutral-100);   // 10,8:1
+    --color-on-olive:      var(--color-neutral-100);   //  9,6:1
+    --color-on-teal:       var(--color-neutral-100);   //  6,5:1
+    --color-on-orange:     var(--color-neutral-100);   //  5,1:1
+    --color-on-cyan:       var(--color-neutral-100);   //  4,8:1, also on --color-interactive-primary
+    --color-on-blue:       var(--color-neutral-100);   //  4,7:1
+    --color-on-purple:     var(--color-neutral-0);     //  5,3:1
+    --color-on-violet:     var(--color-neutral-0);     //  6,9:1
+    --color-on-black:      var(--color-neutral-0);     // 16,3:1
+    --color-on-red-200:    var(--color-neutral-0);     //  6,5:1 negative button, alarm marks
+    --color-on-blue-200:   var(--color-neutral-0);     //  5,4:1 blue badge with light text
+    --color-on-orange-200: var(--color-neutral-0);     //  5,9:1
+    --color-on-pink-200:   var(--color-neutral-0);     //  6,2:1
+    --color-on-grey-200:   var(--color-neutral-0);     //  6,7:1
+    // Plain text on a pale tint (`--color-*-10`): ink in both themes, because the tints stay
+    // light in the dark theme too (`--color-text-primary` turns light there). The status text
+    // tokens (`--color-text-error` on `--color-red-10`, …) are the coloured alternative.
+    --color-on-tint:       var(--color-neutral-100);
+
     // Background Colors
     --color-bg-primary:     var(--color-neutral-0);      // Primary background
     --color-bg-secondary:   var(--color-neutral-10);     // Secondary background
     --color-bg-tertiary:    var(--color-neutral-50);     // Tertiary background
     --color-bg-inverse:     var(--color-neutral-100);    // Inverse background
-    
+    // The grey ground of the pages (body, the projects overview, the admin bar) and the lighter
+    // grey of the project's panes (object form, list). Tokens so the dark theme can darken them:
+    // as fixed greys, light text sat on them at 3:1 and 2:1.
+    --color-bg-ground:      0 0% 56.86%;                 // #919191
+    --color-bg-pane:        0 0% 70.2%;                  // #B3B3B3
+
     // Interactive Colors
     --color-interactive-primary:   var(--color-cyan-100);    // Primary interactive (brand)
     --color-interactive-secondary: var(--color-blue-100);    // Secondary interactive
@@ -171,13 +208,34 @@
     // Border Colors
     --color-border-primary:   var(--color-neutral-10);
     --color-border-secondary: var(--color-neutral-50);
-    --color-border-focus:     var(--color-cyan-100);
+    // Focus ring and focused field border. cyan-100 had 2,98:1 on mist (below the 3:1 of
+    // WCAG 1.4.11); three points darker it keeps 3:1 on every surface a control sits on:
+    // 3,98 on paper, 3,51 on mist, 4,10 on ink, 3,64 on the dark theme's secondary surface
+    // (src/lib/design/contrast.test.js). Not on the greys (ground #919191 1,3:1, panes #B3B3B3
+    // 2,0:1): there the ink halo inside the ring (app.scss, `:focus-visible`) carries it with
+    // 5,4 and 8,1:1. Ink, not paper: paper has only 2,0:1 on the panes. Cyan keeps 4,1:1 on ink.
+    --color-border-focus:     var(--color-cyan-hue) 100% 32%;
+    --color-border-focus-halo: var(--color-neutral-100);
+    // Boundary of a field (WCAG 1.4.11, 3:1): the frame or line of the field styles a user can
+    // choose (Profile › Display; FieldWrapper.svelte). 3,9:1 on paper, 3,5:1 on mist.
+    --color-border-control:   195 9% 48%;
+    // The white input area of a field; dark field ground in the dark theme.
+    --color-field-fill:       0 0% 100%;
 
     // Selection: a chosen list entry looks like a primary button (ink fill, paper text),
     // not like a blue tint with a blue frame. The frame only shows in the dark theme,
     // where the ink fill sits on an almost equally dark ground (as the primary button does).
     --color-bg-selected:     var(--color-neutral-100);
     --color-border-selected: var(--color-neutral-100);
+
+    // Switch (ui/Toggle). The row is a light card in both themes, so these do not flip.
+    // Track and knob hold 3:1 against each other and the card (WCAG 1.4.11); the muted tone
+    // also carries the description (4.5:1). Pairs in src/lib/design/contrast.test.js.
+    --color-switch-surface:  var(--color-neutral-10);
+    --color-switch-muted:    195 9% 38%;                 // off track, description, info icon
+    --color-switch-knob:     var(--color-neutral-0);
+    --color-switch-on:       var(--color-green-100);
+    --color-switch-knob-on:  var(--color-neutral-100);
 
     // Syntax-Hervorhebung (CodeMirrorEditor)
     //
@@ -215,15 +273,22 @@
     --color-bg-secondary:   calc(var(--color-primary-hue) + 2) 4% 15%; // Slightly lighter dark
     --color-bg-tertiary:    var(--color-neutral-50);     // Medium background
     --color-bg-inverse:     var(--color-neutral-0);      // Light background
-    
+    --color-bg-ground:      var(--color-primary-hue) 4% 6%;  // Below the dark panels
+    --color-bg-pane:        var(--color-primary-hue) 4% 8%;  // Between ground and panel
+
     --color-interactive-hover:  calc(var(--color-primary-hue) + 2) 4% 18%; // Lighter hover on dark
     --color-interactive-active: var(--color-neutral-50); // Keep active the same
     
     --color-border-primary:   calc(var(--color-primary-hue) + 2) 4% 20%; // Lighter border on dark
     --color-border-secondary: var(--color-neutral-50);   // Keep secondary border
     --color-border-selected:  var(--color-neutral-0);    // Frame the ink selection on the dark ground
-    
+    --color-border-control:   var(--color-neutral-50);   // 6,6:1 on the dark ground
+    --color-field-fill:       calc(var(--color-primary-hue) + 2) 4% 15%; // = bg-secondary    
     --color-shadow: var(--color-neutral-0) / 0.1;        // Light shadow on dark
+
+    // Placeholders are mixed from the field's text colour (app.scss); at the light theme's 42 %
+    // they reached only 3,9:1 on the dark field ground, 52 % gives about 5:1.
+    --placeholder-strength: 52%;
 
     // Syntax-Hervorhebung: heller und weniger gesättigt, damit sie auf dunklem Grund trägt.
     --cm-keyword:  265 70% 78%;

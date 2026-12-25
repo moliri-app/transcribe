@@ -27,6 +27,32 @@
       }
   }
 
+  // Svelecte brings fixed light colours as fallbacks (white control, #efefef chips, #ccccd6
+  // placeholder): in the dark theme the light text sat on them at about 1:1.
+  :where(.theme-dark) {
+    --sv-bg: hsl(var(--color-bg-secondary));
+    --sv-color: hsl(var(--color-text-primary));
+    --sv-border: 1px solid hsl(var(--color-border-primary));
+    --sv-placeholder-color: hsl(var(--color-text-tertiary));
+    --sv-icon-color: hsl(var(--color-text-tertiary));
+    --sv-icon-color-hover: hsl(var(--color-text-primary));
+    --sv-separator-bg: hsl(var(--color-border-primary));
+    --sv-item-selected-bg: hsl(var(--color-interactive-hover));
+    --sv-item-btn-bg-hover: hsl(var(--color-border-primary));
+    --sv-item-btn-color-hover: hsl(var(--color-text-primary));
+    --sv-dropdown-active-bg: hsl(var(--color-interactive-hover));
+    --sv-dropdown-selected-bg: hsl(var(--color-border-primary));
+    --sv-dropdown-border: 1px solid hsl(var(--color-border-primary));
+    --sv-disabled-bg: hsl(var(--color-bg-primary));
+    --sv-create-kbd-bg: hsl(var(--color-bg-primary));
+    --sv-create-kbd-border: 1px solid hsl(var(--color-border-primary));
+    --sv-loader-border: 2px solid hsl(var(--color-border-primary));
+
+    .svelecte-button {
+      --sv-bg: hsl(var(--color-bg-secondary));
+    }
+  }
+
 
   .example-component {
     // ===================================
@@ -211,6 +237,94 @@
 
     .sv-dropdown-scroll {
       max-height: var(--sv-dropdown-height, 320px);
+    }
+  }
+
+
+  // ===================================
+  // Forms in dialogs and settings pages (DESIGN.md › Inputs / Fields)
+  // The label sits above the field in body size; fields keep the global
+  // input style. Replaces the Fomantic `ui form` / `fields` / `ui message`.
+  // ===================================
+  .form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .form-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.9rem 1rem;
+  }
+
+  .form-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+
+    > input:not([type="checkbox"], [type="radio"], [type="range"]),
+    > textarea,
+    > select {
+      width: 100%;
+    }
+  }
+
+  .form-label {
+    display: block;
+    font-weight: 600;
+    color: hsl(var(--color-text-primary));
+  }
+
+  .form-item textarea,
+  .form-item select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid hsl(var(--color-neutral-50) / 50%);
+    border-radius: 0.25rem;
+    background-color: hsl(var(--color-neutral-0));
+    color: hsl(var(--color-text-primary));
+
+    &:focus {
+      border-color: hsl(var(--color-border-focus));
+      outline: none;
+    }
+  }
+
+  .form-item textarea {
+    resize: vertical;
+  }
+
+  // A field with a button attached to its right edge (show password, copy …).
+  .input-action {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+
+    > input,
+    > textarea {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  // Short note under or above a form: error in the dark red on a red wash,
+  // warning in the dark orange on an orange wash.
+  .form-note {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.25rem;
+    background-color: hsl(var(--color-neutral-10));
+    color: hsl(var(--color-text-primary));
+
+    &.is-error {
+      background-color: hsl(var(--color-red-10));
+      color: hsl(var(--color-text-error));
+    }
+
+    &.is-warning {
+      background-color: hsl(var(--color-orange-10));
+      color: hsl(var(--color-text-warning));
     }
   }
 

@@ -21,6 +21,7 @@
 	import Manuskript from './Manuskript.svelte';
 	import Seitenspalte from './Seitenspalte.svelte';
 	import Player from './Player.svelte';
+	import Spinner from '$lib/moliri/components/ui/Spinner.svelte';
 	import SprecherMenue from './SprecherMenue.svelte';
 	import Bereich from './Bereich.svelte';
 	import Clip from './Clip.svelte';
@@ -136,6 +137,7 @@
 		else if (e.key === '-') ed.zoom(2);
 		else if (e.key === 'Escape' && (ed.wordbar || ed.loop || help || exportOpen)) {
 			// nur schließen, was offen ist; sonst schließt Esc das Fenster wie gewohnt
+			e.preventDefault();
 			e.stopPropagation();
 			ed.wordbar = null;
 			ed.loop = null;
@@ -179,7 +181,7 @@
 	</label>
 	{#if ed.canEdit}
 		<button
-			class="hilfe-btn"
+			class="hilfe-knopf"
 			title="Take back the last correction (Ctrl+Z)"
 			disabled={!ed.canUndo && !ed.editing}
 			onpointerdown={(e) => e.preventDefault()}
@@ -190,20 +192,20 @@
 		{#if ed.recomputes}
 			<!-- Sprache neu erkennen und Zusammenlegen rechnet der Server; alles andere wirkt sofort -->
 			<button
-				class="hilfe-btn rechnen"
+				class="hilfe-knopf rechnen"
 				class:vorgemerkt={ed.pending}
 				title={ed.pending ? /* @wc-include */ 'Recognise the noted languages again and merge speakers' : /* @wc-include */ 'Only needed once a language is set or a speaker is merged'}
 				disabled={!ed.pending || ed.computing}
 				aria-busy={ed.computing}
 				onclick={() => ed.recompute()}
 			>
-				{#if ed.computing}<IconEosIconsLoading /><span class="lbl">computing …</span>{:else}<IconMaterialSymbolsAutorenewRounded /><span class="lbl"
+				{#if ed.computing}<Spinner /><span class="lbl">computing …</span>{:else}<IconMaterialSymbolsAutorenewRounded /><span class="lbl"
 						>Recompute</span
 					>{/if}
 			</button>
 		{/if}
 		{#if onrerun}
-			<button class="hilfe-btn" title="Recognise the recording once more; the corrections stay" aria-expanded={rerunOpen} onclick={() => onrerun()}>
+			<button class="hilfe-knopf" title="Recognise the recording once more; the corrections stay" aria-expanded={rerunOpen} onclick={() => onrerun()}>
 				<IconMaterialSymbolsAutorenewRounded /><span class="lbl">Transcribe again</span>
 			</button>
 		{/if}
@@ -218,7 +220,7 @@
 	</div>
 	<div class="export" bind:this={exportBox}>
 		<button
-			class="hilfe-btn"
+			class="hilfe-knopf"
 			aria-label="Download the transcript with all corrections"
 			title="Download the transcript with all corrections"
 			aria-expanded={exportOpen}
@@ -243,10 +245,10 @@
 			</ul>
 		{/if}
 	</div>
-	<button class="hilfe-btn rund" title={fullscreen ? /* @wc-include */ 'Leave full screen' : /* @wc-include */ 'Full screen'} aria-label={fullscreen ? /* @wc-include */ 'Leave full screen' : /* @wc-include */ 'Full screen'} aria-pressed={fullscreen} onclick={toggleFullscreen}>
+	<button class="hilfe-knopf rund" title={fullscreen ? /* @wc-include */ 'Leave full screen' : /* @wc-include */ 'Full screen'} aria-label={fullscreen ? /* @wc-include */ 'Leave full screen' : /* @wc-include */ 'Full screen'} aria-pressed={fullscreen} onclick={toggleFullscreen}>
 		{#if fullscreen}<IconMaterialSymbolsCloseFullscreenRounded />{:else}<IconMaterialSymbolsOpenInFullRounded />{/if}
 	</button>
-	<button class="hilfe-btn rund" bind:this={helpBtn} title="How it works" aria-label="How it works" aria-expanded={help} aria-controls="hilfe" onclick={() => (help = !help)}>
+	<button class="hilfe-knopf rund" bind:this={helpBtn} title="How it works" aria-label="How it works" aria-expanded={help} aria-controls="hilfe" onclick={() => (help = !help)}>
 		<IconMaterialSymbolsHelpOutlineRounded />
 	</button>
 {/snippet}
@@ -538,7 +540,7 @@
 		cursor: default;
 	}
 
-	.hilfe-btn {
+	.hilfe-knopf {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
@@ -553,18 +555,18 @@
 		cursor: pointer;
 		flex: none;
 	}
-	.hilfe-btn.rund {
+	.hilfe-knopf.rund {
 		width: var(--hit);
 		padding: 0;
 		justify-content: center;
 	}
-	.hilfe-btn:hover:not(:disabled),
-	.hilfe-btn[aria-expanded='true'],
-	.hilfe-btn[aria-pressed='true'] {
+	.hilfe-knopf:hover:not(:disabled),
+	.hilfe-knopf[aria-expanded='true'],
+	.hilfe-knopf[aria-pressed='true'] {
 		background: var(--ink);
 		color: var(--paper);
 	}
-	.hilfe-btn:disabled {
+	.hilfe-knopf:disabled {
 		border-color: var(--rule-2);
 		color: var(--ink-3);
 		cursor: default;
@@ -587,7 +589,7 @@
 	.rechnen[aria-busy='true'] :global(svg) {
 		color: var(--signal);
 	}
-	.hilfe-btn :global(svg) {
+	.hilfe-knopf :global(svg) {
 		width: 1.25rem;
 		height: 1.25rem;
 		margin: 0;
@@ -720,13 +722,13 @@
 		font-size: 0.875rem;
 		gap: 0.125rem 0.875rem;
 	}
-	.eng .hilfe-btn {
+	.eng .hilfe-knopf {
 		width: var(--hit);
 		padding: 0;
 		justify-content: center;
 		border-width: 1.5px;
 	}
-	.eng .hilfe-btn .lbl {
+	.eng .hilfe-knopf .lbl {
 		position: absolute;
 		width: 1px;
 		height: 1px;
@@ -739,12 +741,12 @@
 			grid-template-rows: minmax(0, 1fr) auto;
 		}
 		/* die Werkzeuge zeigen nur noch ihr Symbol (ihr Name steht im Hinweis) */
-		.werkzeug .hilfe-btn:not(.rund) {
+		.werkzeug .hilfe-knopf:not(.rund) {
 			width: var(--hit);
 			padding: 0;
 			justify-content: center;
 		}
-		.werkzeug .hilfe-btn .lbl {
+		.werkzeug .hilfe-knopf .lbl {
 			position: absolute;
 			width: 1px;
 			height: 1px;
