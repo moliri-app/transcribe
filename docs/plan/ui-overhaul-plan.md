@@ -1,6 +1,6 @@
 # Transcribe's interface overhaul: one calm list, simple models, good defaults
 
-Status: **planned 2026-12-25**, nothing built yet. One repository, with companion changes in Moliri
+Status: **planned 2026-12-25**, W8 built, the rest open. One repository, with companion changes in Moliri
 (the mirrored transcript editor: W5, W7, W8) and `moliri.app` (handbook and website).
 
 Question: how does Transcribe become calm, quick with thousands of files, and good without setting
