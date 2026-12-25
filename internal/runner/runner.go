@@ -192,6 +192,9 @@ func (r *Runner) run(ctx context.Context, dataDir, audioFile string, o jobs.Opti
 	if !prefs.Load(r.DataDir).UsesModels() {
 		return msg.New("job.localOff", "Die Erkennung auf diesem Rechner ist ausgeschaltet (Einstellungen, Erkennung: nur externe API).")
 	}
+	if err := setup.Allowed(r.DataDir, setup.Speech); err != nil {
+		return err
+	}
 	stem := strings.TrimSuffix(audioFile, filepath.Ext(audioFile))
 	ann, cache, err := results.Inputs(dataDir, stem)
 	if err != nil {
@@ -213,6 +216,9 @@ func (r *Runner) Retranscribe(ctx context.Context, audioPath string, a, b float6
 	if p := prefs.Load(r.DataDir); p.Engine("", p.FileEngine) == prefs.API {
 		return apiRetranscriber{r}.Retranscribe(ctx, audioPath, a, b, lang)
 	}
+	if err := setup.Allowed(r.DataDir, setup.Speech); err != nil {
+		return nil, err
+	}
 	return r.engine.Retranscribe(ctx, audioPath, a, b, lang)
 }
 
@@ -222,8 +228,13 @@ func (r *Runner) OpenLive(ctx context.Context, lang string) (stream.Stream, erro
 	if p.Engine("", p.LiveEngine) == prefs.API {
 		return sttapi.OpenLive(ctx, apiConfig(p), lang)
 	}
+	if err := setup.Allowed(r.DataDir, setup.Speech); err != nil {
+		return nil, err
+	}
 	return r.engine.OpenLive(ctx, lang)
 }
 
 // KeepWarm implements live.Warmer (pipeline.Runner.KeepWarm).
-func (r *Runner) KeepWarm(lang string) bool { return r.engine.KeepWarm(lang) }
+func (r *Runner) KeepWarm(lang string) bool {
+	return setup.Allowed(r.DataDir, setup.Speech) == nil && r.engine.KeepWarm(lang)
+}

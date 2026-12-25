@@ -25,6 +25,14 @@ type Prefs struct {
 	Accel    string `json:"accel"`    // "cpu" or "cuda"
 	GpuAsked bool   `json:"gpuAsked"` // the one-time GPU question was answered
 
+	// FirstStart: the first start's page, which asks what to download, was not answered yet; nothing
+	// is downloaded until then. PackagesOff are the packages (internal/setup.Packages) the user
+	// removed or did not want: they do not download themselves. PackagesWanted are those whose
+	// download was started and has not ended, so that the next start goes on with it.
+	FirstStart     bool     `json:"firstStart,omitempty"`
+	PackagesOff    []string `json:"packagesOff,omitempty"`
+	PackagesWanted []string `json:"packagesWanted,omitempty"`
+
 	// Recognition is where speech is recognised: "local" (the models on this computer), "api" (a
 	// service, no models are loaded) or "both". With both, LiveEngine and FileEngine say which one
 	// live transcription (and dictating) and whole recordings use by default.
@@ -59,7 +67,7 @@ type Prefs struct {
 	NoBackgroundHint bool `json:"noBackgroundHint,omitempty"`
 
 	// Text recognition (OCR) for programs: OCREngine is the engine a request that names none reads
-	// with ("" = the first usable one, never the AI service); OCRAPI is the AI service of the
+	// with ("" = the automatic choice, never the AI service); OCRAPI is the AI service of the
 	// engine "api" (internal/ocrapi), with a key of its own, apart from the speech service.
 	OCREngine string  `json:"ocrEngine,omitempty"`
 	OCRAPI    Service `json:"ocrApi,omitzero"`

@@ -154,24 +154,45 @@ func (s Set) fetch(ctx context.Context, name string, it item) error {
 	}
 	if !it.dir {
 		tmp := it.check + ".part"
+		defer os.Remove(tmp)
 		f, err := os.Create(tmp)
 		if err != nil {
 			return err
 		}
-		if _, err = io.Copy(f, Counted(name, resp.Body, resp.ContentLength)); err != nil {
-			f.Close()
+		_, err = io.Copy(f, Counted(name, resp.Body, resp.ContentLength))
+		if cerr := f.Close(); err == nil {
+			err = cerr
+		}
+		if err != nil {
 			return err
 		}
-		f.Close()
 		return os.Rename(tmp, it.check)
 	}
-	// tar is available on Windows 10+, Linux and macOS; it handles bzip2
-	cmd := proc.Hide(exec.CommandContext(ctx, "tar", "-xjf", "-", "-C", s.Dir))
+	// Unpacked beside its place and then moved there, so that a download that broke off leaves no
+	// half a model that looks whole. tar is available on Windows 10+, Linux and macOS; it handles bzip2.
+	tmp := filepath.Join(s.Dir, ".part-"+name)
+	os.RemoveAll(tmp)
+	defer os.RemoveAll(tmp)
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		return err
+	}
+	cmd := proc.Hide(exec.CommandContext(ctx, "tar", "-xjf", "-", "-C", tmp))
 	cmd.Stdin = Counted(name, resp.Body, resp.ContentLength)
 	if out, err := cmd.CombinedOutput(); err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
 		return fmt.Errorf("tar: %w: %s", err, out)
 	}
-	return nil
+	root := s.modelRoot(it)
+	from := filepath.Join(tmp, filepath.Base(root))
+	if _, err := os.Stat(from); err != nil {
+		return fmt.Errorf("%s not found in the archive", filepath.Base(root))
+	}
+	if err := os.RemoveAll(root); err != nil {
+		return err
+	}
+	return os.Rename(from, root)
 }
 
 // Installed lists the models present and missing, each sorted by name.

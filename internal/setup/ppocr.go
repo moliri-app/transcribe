@@ -70,6 +70,15 @@ var ppocrFiles = map[string]tessModel{
 	ocr.TableFile:     {"https://huggingface.co/PaddlePaddle/SLANet_plus_onnx/resolve/7dbe640e127602bf506815e822c09758de73c482/inference.onnx", "7790c0c13ce064782c9d22ebeb16b4da8216f83d3ba576da962c106ef58386da"},
 }
 
+// ppocrSizes are the files' sizes in bytes, for the size of the package and its progress.
+var ppocrSizes = map[string]int64{
+	"ch_PP-OCRv5_det_mobile.onnx": 4_819_576, "latin_PP-OCRv5_rec_mobile.onnx": 7_904_513,
+	"PP-OCRv6_tiny_det.onnx": 1_780_590, "PP-OCRv6_tiny_rec.onnx": 4_462_639, "PP-OCRv6_tiny_rec.yml": 55_571,
+	"PP-OCRv6_small_det.onnx": 9_880_512, "PP-OCRv6_small_rec.onnx": 21_159_378, "PP-OCRv6_small_rec.yml": 150_579,
+	"PP-OCRv6_medium_det.onnx": 62_032_837, "PP-OCRv6_medium_rec.onnx": 76_554_979, "PP-OCRv6_medium_rec.yml": 150_580,
+	ocr.DocOrientationFile: 6_788_069, ocr.UVDocFile: 31_684_150,
+}
+
 // PPOCRModel is the model chosen in the settings (prefs.OCRModel), the default unless one is.
 func PPOCRModel(dataDir string) ocr.PPOCRModel {
 	m, ok := ocr.PPOCRModelOf(prefs.Load(dataDir).OCRModel)

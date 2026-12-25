@@ -11,12 +11,12 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 
 	"github.com/moliri-app/transcribe/internal/datadir"
 	"github.com/moliri-app/transcribe/internal/msg"
 	"github.com/moliri-app/transcribe/internal/pick"
-	"github.com/moliri-app/transcribe/internal/setup"
 	"github.com/moliri-app/transcribe/models"
 )
 
@@ -68,15 +68,8 @@ func (s *Server) busy() *msg.M {
 		return msg.New("dataDir.busyRecording", "Gerade läuft eine Aufnahme. Der Datenordner lässt sich verschieben, wenn sie beendet ist.")
 	}
 	items, _ := models.Snapshot()
-	for _, it := range items {
-		if it.State == "downloading" {
-			return msg.New("dataDir.busyModels", "Gerade lädt die App Modelle. Der Datenordner lässt sich verschieben, wenn der Download fertig ist.")
-		}
-	}
-	for _, c := range setup.Info(s.cfg.DataDir, "") {
-		if c.State == "downloading" {
-			return msg.New("dataDir.busyComponents", "Gerade lädt die App Komponenten. Der Datenordner lässt sich verschieben, wenn der Download fertig ist.")
-		}
+	if s.Packages.Loading("") || slices.ContainsFunc(items, func(it models.Status) bool { return it.State == "downloading" }) {
+		return msg.New("dataDir.busyModels", "Gerade lädt die App Modelle. Der Datenordner lässt sich verschieben, wenn der Download fertig ist.")
 	}
 	return nil
 }

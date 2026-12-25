@@ -148,18 +148,14 @@ func main() {
 	go media.LinkedIn(*data) // the first walk of the connected folders, before the library asks for it
 	pl := runner.New(*data)
 	upd := newUpdater(exe)
-	srv := server.New(server.Config{DataDir: *data, Runner: pl.Run, Retranscriber: pl, Threads: *threads, Live: pl.OpenLive, Warmer: pl, Voices: pl,
+	var srv *server.Server
+	srv = server.New(server.Config{DataDir: *data, Runner: pl.Run, Retranscriber: pl, Threads: *threads, Live: pl.OpenLive, Warmer: pl, Voices: pl,
 		OCR: ocrEngines(*data, pl), Updater: upd, Embed: embedModel(*data, pl, *threads),
-		EmbedFetch: func(ctx context.Context) error { return setup.FetchEmbedModel(ctx, *data) },
-		Filter: filterModel(*data), FilterModel: setup.LLMModelName, FilterSizeMB: setup.LLMSizeMB,
-		FilterFetch: func(ctx context.Context) error { return setup.FetchLLM(ctx, *data) }})
+		EmbedFetch: func(context.Context) error { return srv.Packages.Fetch(setup.Embed) },
+		Filter:     filterModel(*data), FilterModel: setup.LLMModelName, FilterSizeMB: setup.LLMSizeMB,
+		FilterFetch: func(context.Context) error { return srv.Packages.Fetch(setup.Summaries) }})
 	srv.Live.Warm() // while the live mode is on, recognition is loaded once it can be
-	go func() {
-		if err := setup.EnsureAll(context.Background(), *data, prefs.Load(*data).UsesModels()); err != nil {
-			log.Println("setup:", err)
-		}
-		srv.Live.Warm() // on the first start, the models it needs have only just come
-	}()
+	srv.Begin()     // the downloads left over, or the first start's question; loads recognition when they are done
 	dict := &dictation{hub: srv.Live, data: *data}
 	if runtime.GOOS == "windows" {
 		srv.Dictation = dict

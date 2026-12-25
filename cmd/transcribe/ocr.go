@@ -28,8 +28,9 @@ import (
 // speech recognition, on the graphics card when that uses it. On Windows the system's own text
 // recognition (os) follows. Last the AI service (api)
 // with the user's own key from the settings: it reads only when a request names it or the settings
-// make it the default, never as the first usable engine (it costs money, the image leaves the
-// computer). The default engine of requests without one is a setting too, read at every request.
+// make it the default, never by itself (it costs money, the image leaves the computer). Without an
+// engine in the settings, the automatic choice reads (ocr/automatic.go); a request without a
+// language is read in that of the interface. Both are looked up at every request.
 func ocrEngines(dataDir string, pl *runner.Runner) *ocr.Registry {
 	t := &ocr.Tesseract{Hint: "apt install tesseract-ocr tesseract-ocr-deu, brew install tesseract tesseract-lang"}
 	if setup.TesseractLibSupported() {
@@ -57,7 +58,14 @@ func ocrEngines(dataDir string, pl *runner.Runner) *ocr.Registry {
 	engines = append(engines, &ocrapi.Engine{Config: func() ocrapi.Config { return ocrapi.Of(prefs.Load(dataDir).OCRAPI) }})
 	r := ocr.NewRegistry("desktop", engines...)
 	r.Default = func() string { return prefs.Load(dataDir).OCREngine }
+	r.Languages = func() string { return ocrLanguage(prefs.Load(dataDir).UILocale) }
 	return r
+}
+
+// ocrLanguage is what an image is read in when nobody said: the language of the interface
+// (prefs.UILocales); "" leaves it to the engine (German).
+func ocrLanguage(locale string) string {
+	return map[string]string{"en": "eng", "de": "deu", "es": "spa", "fr": "fra", "ja": "jpn", "uk": "ukr", "el": "ell"}[locale]
 }
 
 // embedModel is EmbeddingGemma for Moliri's field search by meaning (docs/embed-api.md): its files

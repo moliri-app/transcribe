@@ -61,7 +61,7 @@ func (s *Server) dispatch(run queue.Runner) queue.Runner {
 }
 
 // readImage reads the text of the image called name with the options of the job; without any, as
-// it was read the last time, else with the defaults (the engine chosen in the settings, German,
+// it was read the last time, else with the defaults (the engine chosen in the settings, the language of the interface,
 // the layout of a page). The corrections stay.
 func (s *Server) readImage(ctx context.Context, dataDir, name string, o jobs.Options, p jobs.Progress) error {
 	if s.cfg.OCR == nil {
@@ -83,6 +83,11 @@ func (s *Server) readImage(ctx context.Context, dataDir, name string, o jobs.Opt
 	if err != nil {
 		return err
 	}
+	if err := s.packageFor(engine); err != nil {
+		return err
+	}
+	s.reading.Add(1)
+	defer s.reading.Add(-1)
 	queue.Logf(ctx, "%s, %s, %s", engineName(engine.Info()), cmp.Or(oo.Languages, "-"), cmp.Or(oo.Layout, "-"))
 	res, err := s.cfg.OCR.Read(ctx, engine, path, oo, o.Threads)
 	if err != nil {

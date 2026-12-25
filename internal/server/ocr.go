@@ -101,7 +101,9 @@ func (s *Server) ocrEngines(w http.ResponseWriter, r *http.Request) {
 		"place":   s.cfg.OCR.Place,
 		"accel":   accel, // the app's GPU choice; each engine says whether it runs on the GPU
 		"default": s.cfg.OCR.DefaultEngine(),
-		"engines": ocrEngines(s.cfg.OCR.Engines()),
+		// no engine is chosen in the settings: each image goes to the one that reads it best
+		"automatic": s.cfg.OCR.Automatic(),
+		"engines":   ocrEngines(s.cfg.OCR.Engines()),
 	})
 }
 
@@ -178,6 +180,13 @@ func (s *Server) ocrRead(w http.ResponseWriter, r *http.Request) {
 		fail(w, ocrStatus(err), err)
 		return
 	}
+	if err := s.packageFor(engine); err != nil {
+		s.Live.Logged(live.KindOCR, clientName(r), engineName(engine.Info()), ocrRequest(image, 0, asked), err)
+		fail(w, http.StatusServiceUnavailable, err)
+		return
+	}
+	s.reading.Add(1)
+	defer s.reading.Add(-1)
 	info := engine.Info()
 	tmp, err := os.CreateTemp("", "transcribe-ocr-*")
 	if err != nil {

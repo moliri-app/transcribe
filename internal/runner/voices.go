@@ -14,6 +14,7 @@ import (
 	"github.com/moliri-app/transcribe/internal/msg"
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/internal/results"
+	"github.com/moliri-app/transcribe/internal/setup"
 	"github.com/moliri-app/transcribe/internal/voices"
 	"github.com/moliri-app/transcribe/jobs"
 	"github.com/moliri-app/transcribe/models"
@@ -29,6 +30,9 @@ import (
 func (r *Runner) Listen(ctx context.Context, stem string, speaker int) (pipeline.Profile, error) {
 	if !prefs.Load(r.DataDir).UsesModels() {
 		return pipeline.Profile{}, msg.New("job.localOff", "Die Erkennung auf diesem Rechner ist ausgeschaltet (Einstellungen, Erkennung: nur externe API).")
+	}
+	if err := setup.Allowed(r.DataDir, setup.Speech); err != nil {
+		return pipeline.Profile{}, err
 	}
 	words, _, err := results.Words(r.DataDir, stem)
 	if err != nil {
@@ -53,7 +57,7 @@ func (r *Runner) profiles(ctx context.Context, dataDir, audio string, ps map[int
 
 // findsVoices reports whether a transcription is compared with remembered voices afterwards.
 func (r *Runner) findsVoices(dataDir string) bool {
-	return prefs.Load(r.DataDir).UsesModels() && voices.Any(dataDir)
+	return prefs.Load(r.DataDir).UsesModels() && setup.Allowed(r.DataDir, setup.Speech) == nil && voices.Any(dataDir)
 }
 
 // oneMoreStep counts one step more than the run itself knows of: the comparison after it.

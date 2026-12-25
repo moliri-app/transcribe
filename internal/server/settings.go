@@ -5,7 +5,6 @@
 package server
 
 import (
-	"context"
 	"encoding/json"
 	"net/http"
 	"os"
@@ -41,52 +40,16 @@ func (s *Server) settings(w http.ResponseWriter, r *http.Request) {
 		p, _ := s.folderPath(f.key)
 		folders = append(folders, map[string]any{"key": f.key, "path": p, "size": setup.DirSize(p)})
 	}
-	items, ready := models.Snapshot()
-	downloading := false
-	for _, it := range items {
-		if it.State == "downloading" {
-			downloading = true
-		}
-	}
 	writeJSON(w, 200, map[string]any{
-		"dataDir":     abs,
-		"exe":         exe,
-		"log":         filepath.Join(abs, "transcribe.log"),
-		"os":          runtime.GOOS + "/" + runtime.GOARCH,
-		"sherpa":      models.SherpaVersion,
-		"ready":       ready,
-		"downloading": downloading,
-		"folders":     folders,
-		"location":    s.location(),
-		"components":  setup.Info(abs, media.Tool("ffmpeg")),
+		"dataDir":    abs,
+		"exe":        exe,
+		"log":        filepath.Join(abs, "transcribe.log"),
+		"os":         runtime.GOOS + "/" + runtime.GOARCH,
+		"sherpa":     models.SherpaVersion,
+		"folders":    folders,
+		"location":   s.location(),
+		"components": setup.Info(abs, media.Tool("ffmpeg")),
 	})
-}
-
-// settingsDownload starts the download of one missing component in the background.
-func (s *Server) settingsDownload(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost || !allowedPost(r) {
-		http.Error(w, "forbidden", 403)
-		return
-	}
-	var body struct{ Name string }
-	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&body) != nil || body.Name == "" {
-		http.Error(w, "bad request", 400)
-		return
-	}
-	known := false
-	for _, c := range setup.Info(s.cfg.DataDir, "") {
-		known = known || c.Name == body.Name
-	}
-	if !known {
-		http.Error(w, "unknown component", 400)
-		return
-	}
-	go func() {
-		if setup.Download(context.Background(), s.cfg.DataDir, body.Name) == nil && body.Name == "nvidia" {
-			cachedGPU(s.cfg.DataDir, true) // the libraries are there now
-		}
-	}()
-	writeJSON(w, 202, map[string]any{"ok": true})
 }
 
 // settingsOpen shows one of the data folders in the system file manager.

@@ -25,6 +25,7 @@ import (
 	"github.com/moliri-app/transcribe/internal/msg"
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/internal/queue"
+	"github.com/moliri-app/transcribe/internal/setup"
 	"github.com/moliri-app/transcribe/internal/update"
 	"github.com/moliri-app/transcribe/ocr"
 )
@@ -62,15 +63,20 @@ type Server struct {
 	// Restart ends the app and starts it anew, once the data moved to another folder; nil when a
 	// start parameter (--data, TRANSCRIBE_DATA) fixes the data dir, which then cannot move. Set it
 	// before serving.
-	Restart func()
-	mux       *http.ServeMux
-	started   time.Time
-	lastPing  atomic.Int64 // unix nanos of the last UI heartbeat
-	hidden    atomic.Bool  // the last heartbeat came from a page out of sight (minimized, covered)
-	lastBye   atomic.Int64
-	uiLocale  atomic.Value // string: the interface language the pages last reported, as stored
-	move      moving
-	filters   filterQueue
+	Restart  func()
+	mux      *http.ServeMux
+	started  time.Time
+	lastPing atomic.Int64 // unix nanos of the last UI heartbeat
+	hidden   atomic.Bool  // the last heartbeat came from a page out of sight (minimized, covered)
+	lastBye  atomic.Int64
+	uiLocale atomic.Value // string: the interface language the pages last reported, as stored
+	move     moving
+	filters  filterQueue
+	// Packages are the models and programs the app downloads and removes.
+	Packages  *setup.Packages
+	first     firstStart
+	reading   atomic.Int64 // images being read (POST /api/ocr and jobs)
+	embedding atomic.Int64 // requests to the embedding model
 }
 
 // WindowGone reports whether the UI stopped sending heartbeats: no ping for
@@ -122,6 +128,7 @@ func (s *Server) ping(w http.ResponseWriter, r *http.Request) {
 
 func New(cfg Config) *Server {
 	s := &Server{cfg: cfg, started: time.Now()}
+	s.Packages = &setup.Packages{DataDir: cfg.DataDir, GPU: s.knownGPU, Idle: s.packagesIdle}
 	s.Queue = queue.New(cfg.DataDir, s.dispatch(withSidecar(cfg.Runner)), cfg.Threads)
 	if cfg.Live != nil {
 		s.Live = live.NewHub(cfg.DataDir, cfg.Live)
@@ -139,9 +146,9 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/", s.root)
 	m.HandleFunc("/audio/", s.audio)
 	m.HandleFunc("/results/", s.results)
-	m.HandleFunc("/api/setup", s.setup)
+	m.HandleFunc("/api/packages", s.packagesAPI)
+	m.HandleFunc("/api/packages/", s.packageAction)
 	m.HandleFunc("/api/settings", s.settings)
-	m.HandleFunc("/api/settings/download", s.settingsDownload)
 	m.HandleFunc("/api/settings/open", s.settingsOpen)
 	m.HandleFunc("/api/settings/location", s.locationMove)
 	m.HandleFunc("/api/settings/location/pick", s.locationPick)
