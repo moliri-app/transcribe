@@ -31,6 +31,9 @@ var (
 
 // Final is the part of _final.json an export needs.
 type Final struct {
+	// Title names the recording in the export; without one its file does. The program that exports sets
+	// it: a name people gave the recording stands beside the transcript, not in it.
+	Title  string `json:"-"`
 	Audio  string `json:"audio"`
 	Events []struct {
 		Label string  `json:"label"`
@@ -244,8 +247,11 @@ func vttTime(t float64) string {
 	return fmt.Sprintf("%02d:%02d:%02d.%03d", ms/3600000, ms/60000%60, ms/1000%60, ms%1000)
 }
 
-// titleOf is the audio file name without folder and extension.
+// titleOf is the title of the recording, else its audio file name without folder and extension.
 func titleOf(f *Final) string {
+	if f.Title != "" {
+		return f.Title
+	}
 	name := f.Audio
 	if name == "" {
 		name = "Transkript"
