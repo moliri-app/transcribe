@@ -157,7 +157,7 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
   });
 
   test('höchstens ein gefüllter Knopf je Seite', async ({ page }) => {
-    for (const path of ['/', '/live', '/editor', '/settings#transkribieren', '/settings#programme', '/settings#system']) {
+    for (const path of ['/', '/live', '/editor', '/settings#transkribieren', '/settings#programme', '/settings#modelle', '/settings#ocr', '/settings#system']) {
       await page.goto(path);
       await expect(entry(page, 'Einstellungen')).toBeVisible();
       await page.waitForTimeout(800); // until the page has what it asked the server for
@@ -177,40 +177,42 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
     }
   });
 
-  test('ist alles eingerichtet, erscheint kein Hinweis zur Ersteinrichtung', async ({ page }) => {
+  test('ist alles da, steht nichts von Downloads auf der Seite', async ({ page }) => {
     await page.goto('/editor');
     await expect(page.getByRole('combobox', { name: 'Aufnahme wählen' })).toBeVisible();
     await page.waitForTimeout(1500);
-    await expect(page.getByText(/Erste Einrichtung|Download fehlgeschlagen/)).toHaveCount(0);
+    await expect(page.getByText(/Download/)).toHaveCount(0);
   });
 });
 
-test.describe('Ersteinrichtung, wenn ein Modell fehlt', () => {
+test.describe('wenn ein Modell fehlt', () => {
   test.use({ appOptions: { missing: ['whisper-base'] } });
 
-  test('ein gescheiterter Download wird gemeldet und kann in den Einstellungen wiederholt werden', async ({ page }) => {
+  test('ein gescheiterter Download steht in der Seitenleiste und kann in den Einstellungen wiederholt werden', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText(/Download fehlgeschlagen \(Spracherkennung \(Whisper base\)\)/)).toBeVisible();
-    const again = page.getByRole('button', { name: 'Erneut laden' });
-    const link = page.getByRole('region', { name: 'Ersteinrichtung' }).getByRole('link', { name: 'Einstellungen' });
+    const failed = sidebar(page).getByRole('link', { name: 'Download fehlgeschlagen: Spracherkennung' });
+    const again = page.getByRole('button', { name: 'Spracherkennung herunterladen' });
 
-    // the link in the message leads to the model that is missing, not just to the settings
-    await link.click();
+    // it leads to the package that is missing, not just to the settings
+    await failed.click();
     await expect(again).toBeInViewport();
-    await expect(page.getByText('Spracherkennung (Whisper base)', { exact: true })).toBeInViewport();
+    const row = page.getByRole('listitem', { name: 'Spracherkennung', exact: true });
+    await expect(row).toContainText('Download fehlgeschlagen. Ist der Rechner mit dem Internet verbunden?');
+    await row.getByText('Technische Details').click();
+    await expect(row.getByText(/^Spracherkennung \(Whisper base\): /)).toBeVisible();
 
     // also from another category of the settings, which is where the navigation leads
     await page.getByRole('navigation', { name: 'Kategorien der Einstellungen' }).getByRole('link', { name: 'Transkribieren' }).click();
     await expect(again).toHaveCount(0);
-    await link.click();
+    await failed.click();
     await expect(again).toBeInViewport();
 
     // it asks for the download again; offline it fails again and can be repeated once more
-    const asked = page.waitForResponse(r => r.url().endsWith('/api/settings/download'));
+    const asked = page.waitForResponse(r => r.url().endsWith('/api/packages/download'));
     await again.click();
     const answer = await asked;
-    expect(answer.request().postDataJSON()).toEqual({ name: 'whisper-base' });
-    expect(answer.status()).toBe(202);
+    expect(answer.request().postDataJSON()).toEqual({ id: 'speech' });
+    expect(answer.status()).toBe(200);
     await expect(again).toBeEnabled();
   });
 });

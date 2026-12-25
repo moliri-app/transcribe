@@ -120,12 +120,12 @@ func (c Config) Usable() error {
 
 // What Usable finds missing.
 var (
-	ErrNoURL   = msg.New("ocrApi.noURL", "Für den KI-Dienst fehlt die Adresse (Einstellungen, Texterkennung)")
-	ErrNoModel = msg.New("ocrApi.noModel", "Für den KI-Dienst fehlt das Modell (Einstellungen, Texterkennung)")
+	ErrNoURL   = msg.New("ocrApi.noURL", "Für den KI-Dienst fehlt die Adresse (Einstellungen, Text in Bildern)")
+	ErrNoModel = msg.New("ocrApi.noModel", "Für den KI-Dienst fehlt das Modell (Einstellungen, Text in Bildern)")
 )
 
 // ErrNoKey is returned when no key is stored for a service that needs one.
-var ErrNoKey = msg.New("ocrApi.noKey", "Für den KI-Dienst ist noch kein Schlüssel hinterlegt (Einstellungen, Texterkennung)")
+var ErrNoKey = msg.New("ocrApi.noKey", "Für den KI-Dienst ist noch kein Schlüssel hinterlegt (Einstellungen, Text in Bildern)")
 
 // Timeout is how long a reading may take at most: large models think for a minute on a dense page.
 const Timeout = 150 * time.Second

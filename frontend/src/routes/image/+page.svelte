@@ -18,7 +18,8 @@
 	import { correctLine, ocrBlocks, ocrLines, ocrPages, ocrPlainText } from '$lib/moliri/components/files/ocr/ocrModel.js';
 	import Beschriften from '$lib/Beschriften.svelte';
 	import Leseoptionen from '$lib/Leseoptionen.svelte';
-	import { getJSON, lesen as einreihen, post, serverFehler } from '$lib/api.js';
+	import PackageOffer from '$lib/library/PackageOffer.svelte';
+	import { getJSON, lesen as einreihen, lesesprache, post, serverFehler } from '$lib/api.js';
 	import { meldung as serverText, schritt, leserName } from '$lib/meldungen.js';
 
 	/** @typedef {{ ok: boolean, name: string, stem: string, file: string, title: string, view: string, ocr: boolean,
@@ -41,7 +42,7 @@
 	let reiht = $state(false);
 	let neuOffen = $state(false);
 	/** @type {import('$lib/api.js').Lesen} */
-	let lesen = $state({ engine: '', languages: 'deu', layout: 'auto' });
+	let lesen = $state({ engine: '', languages: lesesprache(), layout: 'auto' });
 	let meldung = $state('');
 	/** Korrekturen vor jeder Änderung, zum Zurücknehmen; und die zurückgenommenen, zum Wiederholen */
 	/** @type {any[]} */
@@ -95,7 +96,7 @@
 			} else b.tags = bild.tags;
 			bild = b;
 			stand = b.corrections ?? null;
-			if (b.options) lesen = { engine: b.options.engine || lesen.engine, languages: b.options.languages || 'deu', layout: b.options.layout || 'auto' };
+			if (b.options) lesen = { engine: b.options.engine || lesen.engine, languages: b.options.languages || lesesprache(), layout: b.options.layout || 'auto' };
 			phase = 'bereit';
 		} catch (e) {
 			phase = 'fehler';
@@ -349,6 +350,7 @@
 				{serverText(auftrag.errorMsg, auftrag.error ?? '')}
 			</span>
 		</p>
+		<PackageOffer msg={auftrag.errorMsg} />
 	{/if}
 	{#if !liest && (!gelesen || neuOffen)}
 		<div class="erkennen" class:leer-erkennen={!gelesen}>

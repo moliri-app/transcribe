@@ -94,6 +94,8 @@ class Library {
 	/** transcribing rests: paused by hand (until "Resume"), or for as long as a live transcription runs */
 	paused = $state(false);
 	liveHolds = $state(false);
+	/** the jobs wait for the packages chosen at the first start (packages.svelte.js) */
+	settingUp = $state(false);
 	/** the recording started by hand that runs now @type {{ id: string, started: string } | null} */
 	recording = $state.raw(null);
 	/** Transcribe does not answer any more */
@@ -197,6 +199,7 @@ class Library {
 			keep('auftraege', q.jobs.map((/** @type {Job} */ j) => ({ ...j, log: null })));
 			this.paused = !!q.paused;
 			this.liveHolds = !!q.live;
+			this.settingUp = !!q.setup;
 			this.recording = q.recording ?? null;
 			this.#server.ok();
 			this.offline = false;

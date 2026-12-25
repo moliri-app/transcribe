@@ -369,6 +369,9 @@ func (p *Packages) start(ids []string, extras bool) error {
 	}
 	if _, err := prefs.Update(p.DataDir, func(pr *prefs.Prefs) {
 		pr.PackagesOff = without(pr.PackagesOff, ids...)
+		if extras {
+			pr.FirstStart = false // asked for by hand elsewhere: that answers the first start's page too
+		}
 		for _, r := range runs {
 			if !slices.Contains(pr.PackagesWanted, r.id) {
 				pr.PackagesWanted = append(pr.PackagesWanted, r.id)
@@ -627,7 +630,7 @@ func Allowed(dataDir, id string) error {
 	}
 	switch id {
 	case Speech:
-		return msg.New("package.missing.speech", "Das Paket „Sprache“ ist nicht heruntergeladen (Einstellungen, Modelle).")
+		return msg.New("package.missing.speech", "Das Paket „Spracherkennung“ ist nicht heruntergeladen (Einstellungen, Modelle).")
 	case Images:
 		return msg.New("package.missing.images", "Das Paket „Text in Bildern“ ist nicht heruntergeladen (Einstellungen, Modelle).")
 	}

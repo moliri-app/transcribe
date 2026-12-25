@@ -63,7 +63,9 @@ Die Namen und Rollen, über die die Tests gehen (alle Texte deutsch):
 | Dialoge | `dialog` mit „Name“, `combobox` „Sprache“ (Suchfeld, dessen Vorschläge `option`s mit dem Namen vorn sind, siehe `chooseLanguage`) und „Zusammenlegen“, „Übernehmen“, „Abbrechen“; `button` „Neu berechnen“ (gesperrt, bis Sprache oder Zusammenlegen vorgemerkt ist); für eine Auswahl „Abspielen“, „Als Clip“, `combobox` „Sprecher“ und „Sprache“, „Schließen“; für Clips „Titel“, „Schlagworte“, „Ende“, „Clip anlegen“, „Löschen“, „Audio (MP3)“, „Text mit Titel und Schlagworten (.txt)“ |
 | Export | `button` „Transkript exportieren“, dann `link` „Text (.txt)“, „Untertitel (.vtt)“, „HTML …“ |
 | Library | section in the address (`/`, `/?in=<folder>`, `/?in=tag:<tag>`, `/?in=hidden`); checkboxes per recording (name of the file), „Sprecher“, „Transkribieren“, „Dateien hinzufügen“, `searchbox`, `list` „Transkribierte Aufnahmen“, `list` „Aufträge“ with „Erneut“, „Entfernen“ |
-| Einstellungen | „Voreinstellung“, „Threads“, `switch` „Sofort mit diesen Vorgaben starten“, `status` „Gespeichert.“, Überschriften „Speicherorte“, „Modelle und Komponenten“, „Programm“ |
+| Einstellungen | „Voreinstellung“, „Threads“, `switch` „Sofort mit diesen Vorgaben starten“, `status` „Gespeichert.“, `region` „Datenordner“ und „Über Transcribe“, was man selten braucht unter „Details“ |
+| Modelle | `list` „Modelle“ mit einem `listitem` je Paket („Spracherkennung“, „Text in Bildern“, „Sprachmodell“): Zustand und Größe, `button` „<Paket> herunterladen“, „Download von <Paket> abbrechen“, „<Paket> entfernen“ (dann ein `dialog` mit „Behalten“ und „Entfernen“), „Details“ mit `list` „Teile von <Paket>“; ein gescheiterter Download als `link` „Download fehlgeschlagen: <Paket>“ in der Seitenleiste |
+| Erster Start | anstelle der Bibliothek „Willkommen bei Transcribe“, `checkbox`en „Spracherkennung …“, „Text in Bildern …“, „Grafikkarte …“, `button` „<Größe> herunterladen“ oder „Ohne Download weiter“ |
 
 Gespeichertes prüfen die Tests in den Dateien des Datenordners (`_annotations.json`, `_final.json`,
 `settings.json`); deren Format gehört zur unveränderten API.

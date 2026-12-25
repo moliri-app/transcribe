@@ -26,8 +26,9 @@
 	import Leseoptionen from '$lib/Leseoptionen.svelte';
 	import Abspielen from '$lib/live/Abspielen.svelte';
 	import { notice } from '$lib/library/notice.svelte.js';
+	import PackageOffer from '$lib/library/PackageOffer.svelte';
 	import { ACTIVE as LAUFEND, inSection, library, sectionUrl } from '$lib/library/store.svelte.js';
-	import { ANNEHMEN, BILD, beschriften, dauer, einreihen, groesse, post, upload, vorgaben } from '$lib/api.js';
+	import { ANNEHMEN, BILD, beschriften, dauer, einreihen, groesse, lesesprache, post, upload, vorgaben } from '$lib/api.js';
 	import { sprachname } from '$lib/live/stand.svelte.js';
 	import { meldung as serverText, schritt } from '$lib/meldungen.js';
 	import MoliriLogo from '$lib/MoliriLogo.svelte';
@@ -58,6 +59,7 @@
 	const offline = $derived(library.offline);
 	const angehalten = $derived(library.paused);
 	const liveHaelt = $derived(library.liveHolds);
+	const richtetEin = $derived(library.settingUp);
 	/** the section from the address: 'all', 'hidden', the path of a folder or 'tag:…' */
 	const bereich = $derived(page.url.searchParams.get('in') ?? 'all');
 	let schaltet = $state(false);
@@ -67,7 +69,7 @@
 	let optionen = $state({ speakers: '', language: 'auto' });
 	/** wie Bilder gelesen werden, die eingereiht werden */
 	/** @type {import('$lib/api.js').Lesen} */
-	let lesen = $state({ engine: '', languages: 'deu', layout: 'auto' });
+	let lesen = $state({ engine: '', languages: lesesprache(), layout: 'auto' });
 	/** wo erkannt wird (Einstellungen): local, api oder both */
 	let erkennung = $state('local');
 	let laedtHoch = $state(false);
@@ -675,7 +677,7 @@
 						<Button type="secondary" size="large" onclick={alleAbbrechen}>Cancel all</Button>
 					{/if}
 				</div>
-				{#if laufend.length && !offline && (angehalten || liveHaelt)}
+				{#if laufend.length && !offline && (angehalten || liveHaelt || richtetEin)}
 					<p class="pausenhinweis" role="status">
 						<IconMaterialSymbolsPauseCircleOutlineRounded aria-hidden="true" />
 						{#if angehalten && liveHaelt}
@@ -683,6 +685,8 @@
 							also running right now.
 						{:else if angehalten}
 							Paused until you resume, even across a restart. The running transcription stays where it is.
+						{:else if richtetEin}
+							Transcribe is still downloading. The jobs start by themselves as soon as that is done.
 						{:else}
 							Paused while a live transcription is running. Afterwards it continues on its own from the same point.
 						{/if}
@@ -722,7 +726,7 @@
 								<p class="schritt">{j.step ? schritt(j.step) : /* @wc-include */ 'starting…'} ({pct} %)</p>
 							{/if}
 							{#if j.note}<p class="schritt">{serverText(j.noteMsg, j.note)}</p>{/if}
-							{#if j.error}<p class="fehler">{serverText(j.errorMsg, j.error)}</p>{/if}
+							{#if j.error}<p class="fehler">{serverText(j.errorMsg, j.error)}</p><PackageOffer msg={j.errorMsg} />{/if}
 							{#if j.log?.length && j.status === 'error'}
 								<details>
 									<summary>Log</summary>

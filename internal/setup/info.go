@@ -86,6 +86,14 @@ func Info(dataDir, ffmpegPath string) []Component {
 	var out []Component
 	add := func(c Component) {
 		c.Label, c.Package, c.Weight = models.Label(c.Name), packageOf(c.Name), partSizes[c.Name][0]
+		switch c.Name {
+		case "ppocr":
+			for _, f := range PPOCRModels(dataDir) {
+				c.Weight += ppocrSizes[f]
+			}
+		case "llm":
+			c.Weight = LLMSizeMB << 20
+		}
 		if st, ok := status[c.Name]; ok {
 			c.State, c.Done, c.Total, c.Error, c.ErrorMsg = st.State, st.Done, st.Total, st.Error, msg.Of(st.Err())
 		}

@@ -87,6 +87,7 @@ const PLACEHOLDERS = {
   silero: ['models/silero_vad.onnx'],
   parakeet: ['models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/encoder.int8.onnx'],
   german: ['models/sherpa-onnx-nemo-transducer-stt_de_fastconformer_hybrid_large_pc-int8/encoder.int8.onnx'],
+  kroko: ['models/sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06/encoder.onnx'],
   'whisper-base': ['models/sherpa-onnx-whisper-base/base-encoder.int8.onnx'],
   segmentation: ['models/sherpa-onnx-pyannote-segmentation-3-0/model.onnx'],
   campplus: ['models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx'],
@@ -106,7 +107,8 @@ function freePort() {
  * Starts the EXE on a fresh copy of the test data.
  * home: without --data, with the copy where the app finds it itself (internal/datadir), in a user
  * profile of its own (LOCALAPPDATA); home is then that profile.
- * missing: names from PLACEHOLDERS to leave out (their download then fails, the app is offline).
+ * missing: names from PLACEHOLDERS to leave out (their download then fails, the app is offline);
+ * 'all' leaves out everything, as on a new installation, whose first page asks what to download.
  * api: start the stand-in for speech recognition services too; its address is apiUrl.
  * env: more environment variables for the app.
  * Returns { url, dataDir, home, apiUrl, stop }.
@@ -120,9 +122,11 @@ export async function startApp({ missing = [], exe = exePath(), api = false, env
   const dataDir = home ? join(root, 'Transcribe by Moliri') : root;
   cpSync(TESTDATA, dataDir, { recursive: true });
   for (const [name, files] of Object.entries(PLACEHOLDERS)) {
-    if (missing.includes(name)) continue;
+    if (missing.includes(name) || missing.includes('all')) continue;
     for (const f of files) { mkdirSync(dirname(join(dataDir, f)), { recursive: true }); writeFileSync(join(dataDir, f), ''); }
   }
+
+  if (missing.includes('all')) rmSync(join(dataDir, 'settings.json'), { force: true });
 
   const fake = api ? await startFakeAPI() : null;
   const port = await freePort();
@@ -164,7 +168,7 @@ export async function startApp({ missing = [], exe = exePath(), api = false, env
       exited.then(code => { clearTimeout(timer); reject(new Error(`App beendet (${code}):\n${output}`)); });
     });
     for (let i = 0; ; i++) {
-      try { if ((await fetch(url + '/api/setup')).ok) break; } catch {}
+      try { if ((await fetch(url + '/api/packages')).ok) break; } catch {}
       if (i > 100) throw new Error('App antwortet nicht: ' + url);
       await new Promise(r => setTimeout(r, 100));
     }

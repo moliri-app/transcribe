@@ -10,6 +10,7 @@
 	import { tick } from 'svelte';
 	import { dauer } from '$lib/api.js';
 	import Teilen from '$lib/Teilen.svelte';
+	import PackageOffer from '$lib/library/PackageOffer.svelte';
 	import Abspielen from './Abspielen.svelte';
 	import Platzhalter from './Platzhalter.svelte';
 	import { art, fehler, laenge, LINIE, live, QUELLEN, sprachname, tag, text, uhrzeit, vonHand, WARTET, wer } from './stand.svelte.js';
@@ -177,6 +178,7 @@
 		<div class="blatt" bind:this={blatt}>
 			{#if n.error}
 				<p class="fehler" role="alert"><IconMaterialSymbolsErrorOutlineRounded aria-hidden="true" />{fehler(n)}</p>
+				<PackageOffer msg={n.errorMsg} />
 			{/if}
 			{#each zeilen as z, i (i)}
 				<div class="satz" class:wechsel={z.wechsel} class:treffer={z.stellen} class:spielt={i === spielt}>

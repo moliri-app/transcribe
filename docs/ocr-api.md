@@ -196,7 +196,7 @@ On Windows the app also reads with `Windows.Media.Ocr`, the text recognition of 
 With a key of the user's own, an AI model reads the image: through the OpenAI-compatible interface
 (OpenAI, Mistral, or a server of one's own such as Ollama, which needs no key), Anthropic's Messages
 API or Google's Gemini API. The service, its address, the model and the key are set in the app
-(Settings › Texterkennung › „KI-Dienst“), apart from the speech recognition service, and kept in
+(Einstellungen › Text in Bildern › „KI-Dienst“), apart from the speech recognition service, and kept in
 `settings.json` in the data folder; they never go to Moliri or any caller. The settings are read at
 every request, so a new key counts at once.
 

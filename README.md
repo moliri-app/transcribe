@@ -23,7 +23,7 @@ Die fertige Windows-EXE gibt es unter
 Ordner legen und starten. Die Daten, also Aufnahmen (`audio/`), Ergebnisse (`results/`), Modelle
 (`models/`) und Einstellungen, liegen im Benutzerprofil unter `%LOCALAPPDATA%\Transcribe by Moliri`,
 nicht neben der EXE: Die EXE lässt sich verschieben oder ersetzen, ohne dass etwas verloren geht oder
-die Modelle neu geladen werden. In den Einstellungen („Speicher und Modelle“) lässt sich ein anderer
+die Modelle neu geladen werden. In den Einstellungen (System › Datenordner) lässt sich ein anderer
 Ort wählen, etwa ein Laufwerk mit mehr Platz; die App zieht die Daten dann dorthin um und startet neu.
 Hatte eine frühere Version die Daten noch in `data/` neben der EXE, bleiben sie dort, bis man sie in
 den Einstellungen umzieht.

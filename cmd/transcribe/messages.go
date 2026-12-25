@@ -256,4 +256,12 @@ var messages = map[string]message{
 		"uk": "{service} недоступний: {error}",
 		"el": "Το {service} δεν είναι προσβάσιμο: {error}",
 	}},
+	"package.missing.speech": {en: "The package “Speech” has not been downloaded (Settings, Models).", tr: map[string]string{
+		"de": "Das Paket „Spracherkennung“ ist nicht heruntergeladen (Einstellungen, Modelle).",
+		"es": "El paquete «Voz» no está descargado (Configuración, Modelos).",
+		"fr": "Le paquet « Parole » n’est pas téléchargé (Paramètres, Modèles).",
+		"ja": "パッケージ「音声」がダウンロードされていません（設定 › モデル）。",
+		"uk": "Пакет «Мовлення» не завантажено (Налаштування, Моделі).",
+		"el": "Το πακέτο «Ομιλία» δεν έχει κατέβει (Ρυθμίσεις, Μοντέλα).",
+	}},
 }
