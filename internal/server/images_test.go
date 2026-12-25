@@ -19,6 +19,7 @@ import (
 	"golang.org/x/image/tiff"
 
 	"github.com/moliri-app/transcribe/internal/imagetext"
+	"github.com/moliri-app/transcribe/internal/queue"
 	"github.com/moliri-app/transcribe/jobs"
 	"github.com/moliri-app/transcribe/ocr"
 )
@@ -121,6 +122,24 @@ func TestImageInTheLibrary(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(s.resultsDir(), "Karteikarte")); !os.IsNotExist(err) {
 		t.Errorf("results stay: %v", err)
+	}
+}
+
+// An image the engine cannot read ends its job with a message the interface translates; what the
+// engine said stays in it. A program asking gets the same message beside the German text.
+func TestUnreadableImageIsAMessage(t *testing.T) {
+	s, _ := newOCRServer(t)
+	do(s, "POST", "/api/upload?name=Foto.webp", "kaputt", nil)
+	do(s, "POST", "/api/queue/add", `{"audio":["Foto.webp"]}`, nil)
+	waitQueue(t, s)
+	j := s.Queue.List()[0]
+	if j.Status != queue.Failed || j.Error == nil || *j.Error != "Das Bild lässt sich nicht lesen." ||
+		j.ErrorMsg == nil || j.ErrorMsg.Key != "image.unreadable" || j.ErrorMsg.Args["error"] != ocr.ErrImage.Error() {
+		t.Errorf("job: %+v %+v", j, j.ErrorMsg)
+	}
+	w := do(s, "POST", "/api/ocr", "kaputt", nil)
+	if w.Code != 422 || !strings.Contains(w.Body.String(), `"key":"image.unreadable"`) {
+		t.Errorf("/api/ocr: %d %s", w.Code, w.Body)
 	}
 }
 

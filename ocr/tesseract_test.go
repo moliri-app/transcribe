@@ -5,11 +5,17 @@
 package ocr
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"image"
+	"image/color"
+	"image/png"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -101,6 +107,92 @@ func TestClean(t *testing.T) {
 	}
 	if _, err = Clean(Options{Layout: "spalten"}, installed); !errors.Is(err, ErrOptions) {
 		t.Error("unknown layout must fail")
+	}
+}
+
+// pickyLibrary opens only PNG and JPEG, like the Tesseract library for Windows, which is built
+// without WebP. It remembers the last image it opened.
+type pickyLibrary struct {
+	asked  int
+	opened image.Image
+}
+
+func (l *pickyLibrary) Installed() bool            { return true }
+func (l *pickyLibrary) Load(context.Context) error { return nil }
+func (l *pickyLibrary) Version() string            { return "5.0.0" }
+func (l *pickyLibrary) TSV(_ context.Context, file []byte, _, _ string, _ int) ([]byte, error) {
+	l.asked++
+	if !bytes.HasPrefix(file, []byte("\x89PNG")) && !bytes.HasPrefix(file, []byte("\xff\xd8")) {
+		return nil, fmt.Errorf("%w: unknown format", ErrImage)
+	}
+	img, _, err := image.Decode(bytes.NewReader(file))
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrImage, err)
+	}
+	l.opened = img
+	return []byte(tsv), nil
+}
+
+// An image the library cannot open is decoded and handed over as PNG, in its size; one it can open
+// goes to it as it is; what is no image is ErrImage.
+func TestLibraryGetsAFormatItReads(t *testing.T) {
+	tessdata := t.TempDir()
+	if err := os.WriteFile(ModelPath(tessdata, "deu"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	broken := filepath.Join(tessdata, "broken.webp")
+	if err := os.WriteFile(broken, []byte("RIFF\x10\x00\x00\x00WEBPVP8 cut off"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		path  string
+		asked int
+		bad   bool
+	}{
+		{filepath.Join("..", "testdata", "ocr", "etikett.jpg"), 1, false},
+		{filepath.Join("testdata", "etikett.webp"), 2, false},
+		{broken, 1, true},
+	} {
+		lib := &pickyLibrary{}
+		e := &Tesseract{Lib: lib, TessData: tessdata}
+		res, err := e.Read(context.Background(), c.path, Options{Languages: "deu", Layout: "auto"}, 0)
+		if lib.asked != c.asked {
+			t.Errorf("%s: the library was asked %d times, want %d", c.path, lib.asked, c.asked)
+		}
+		if c.bad {
+			if !errors.Is(err, ErrImage) {
+				t.Errorf("%s: %v, want ErrImage", c.path, err)
+			}
+			continue
+		}
+		if err != nil || res.Words() == 0 {
+			t.Errorf("%s: %+v %v", c.path, res, err)
+			continue
+		}
+		if b := lib.opened.Bounds(); b.Dx() != 1300 || b.Dy() != 780 {
+			t.Errorf("%s: handed over as %v", c.path, b)
+		}
+	}
+}
+
+// Transparent parts of an image become white, as on paper, not black.
+func TestAsPNGTransparent(t *testing.T) {
+	img := image.NewNRGBA(image.Rect(0, 0, 2, 1))
+	img.Set(1, 0, color.Black)
+	var file bytes.Buffer
+	if err := png.Encode(&file, img); err != nil {
+		t.Fatal(err)
+	}
+	out, err := asPNG(file.Bytes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := png.Decode(bytes.NewReader(out))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l, r := color.GrayModel.Convert(got.At(0, 0)), color.GrayModel.Convert(got.At(1, 0)); l != (color.Gray{Y: 255}) || r != (color.Gray{}) {
+		t.Errorf("pixels %v %v, want white and black", l, r)
 	}
 }
 

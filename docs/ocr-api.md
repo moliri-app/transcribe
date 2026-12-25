@@ -77,7 +77,7 @@ yet). Errors are
 | `403` | the page is not allowed (above) |
 | `404` | unknown engine |
 | `413` | image larger than 64 MB |
-| `422` | not an image the engine can read |
+| `422` | not an image the engine can read, or a damaged one |
 | `502` | the AI service (`api`) refused or failed: key, model, credit, rate limit, timeout; `error` says which, in German |
 | `503` | the engine is not installed and cannot be downloaded (Linux, macOS: install tesseract); `api` without a key |
 
@@ -242,7 +242,8 @@ every request, so a new key counts at once.
 
 Tesseract on Windows comes from the NuGet package „Tesseract“ (Tesseract 5 and Leptonica as DLLs)
 into `<data>/tesseract/lib`, the models (`deu`, `eng`, `frk`, `Fraktur` from tessdata_fast 4.1.0,
-`frak2021` from UB Mannheim) into `<data>/tesseract/tessdata`, each pinned by its checksum. On Linux
+`frak2021` from UB Mannheim) into `<data>/tesseract/tessdata`, each pinned by its checksum. That
+library opens no WebP; what it cannot open the app decodes itself and hands over as PNG. On Linux
 and macOS the tesseract program of the system reads with its own models
 (`apt install tesseract-ocr tesseract-ocr-deu`, `brew install tesseract tesseract-lang`).
 

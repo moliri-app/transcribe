@@ -60,6 +60,31 @@ test.describe('Verbundene Ordner', () => {
       .toHaveJSProperty('selected', true);
   });
 
+  test('ein Ordner mit über tausend Dateien: die Seite bleibt so hoch wie das Sichtbare, die Bereiche in ihrer Spalte', async ({ page }) => {
+    const folder = join(mkdtempSync(join(tmpdir(), 'tx-ordner-')), 'Großer Ordner');
+    mkdirSync(folder);
+    for (let i = 0; i < 1200; i++) writeFileSync(join(folder, `Scan ${i}.jpg`), '');
+    await page.goto('/');
+    await areas(page).getByRole('button', { name: 'Ordner verbinden' }).click();
+    await page.getByLabel('Pfad des Ordners').fill(folder);
+    await page.getByRole('button', { name: 'Verbinden', exact: true }).click();
+    const area = areas(page).getByRole('button', { name: /Großer Ordner/ });
+    await expect(area).toContainText('1200');
+    await expect(page.getByRole('checkbox', { name: /^Scan / })).toHaveCount(1200);
+
+    // the list of the files scrolls in itself: its rows do not make the page taller
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(3000);
+    // the entries end before the list beside them, also with two counters of four digits, and show
+    // their name in full
+    const list = (await page.getByRole('group', { name: 'Aufnahmen ohne Transkript' }).boundingBox())!;
+    for (const entry of await areas(page).getByRole('button').all()) {
+      const box = (await entry.boundingBox())!;
+      expect(box.x + box.width).toBeLessThan(list.x);
+    }
+    const all = areas(page).getByText('Alle Aufnahmen', { exact: true });
+    expect(await all.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+
   test('Korrekturen gehen ins Transkript neben der Aufnahme', async ({ page }) => {
     const { folder, sidecar } = teamFolder();
     await connect(page, folder);

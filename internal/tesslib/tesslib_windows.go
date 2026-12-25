@@ -125,7 +125,7 @@ func (l *Lib) TSV(ctx context.Context, image []byte, tessdata, languages string,
 
 	pix := pixReadMem(&image[0], uintptr(len(image)))
 	if pix == 0 {
-		return nil, fmt.Errorf("%w: Tesseract kennt dieses Bildformat nicht", ocr.ErrImage)
+		return nil, fmt.Errorf("%w: Tesseract does not know its format", ocr.ErrImage)
 	}
 	defer pixDestroy(&pix)
 	apiSetPSM(l.api, int32(psm))

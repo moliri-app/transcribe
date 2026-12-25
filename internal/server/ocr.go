@@ -213,6 +213,7 @@ func (s *Server) ocrRead(w http.ResponseWriter, r *http.Request) {
 			call.End("", errGone)
 			return // the caller went away
 		}
+		err = imageError(err)
 		call.End("", err)
 		fail(w, ocrStatus(err), err)
 		return

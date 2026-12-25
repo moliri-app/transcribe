@@ -6,6 +6,7 @@ package tesslib
 
 import (
 	"context"
+	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -50,8 +51,13 @@ func TestTestSetLibrary(t *testing.T) {
 	if _, err := reg.Read(ctx, e, ocrtest.Dir()+"/fraktur.jpg", o, 1); err == nil {
 		t.Error("cancelled reading returned a result")
 	}
+	// a format the library cannot open
+	res, err := reg.Read(context.Background(), e, "../../ocr/testdata/etikett.webp", o, 1)
+	if err != nil || !strings.Contains(res.Text(), "Zinnteller") {
+		t.Errorf("WebP: %+v %v", res, err)
+	}
 	// a file that is no image
-	if _, err := reg.Read(context.Background(), e, ocrtest.Dir()+"/fraktur.gt.txt", o, 1); err == nil {
-		t.Error("text file read as an image")
+	if _, err := reg.Read(context.Background(), e, ocrtest.Dir()+"/fraktur.gt.txt", o, 1); !errors.Is(err, ocr.ErrImage) {
+		t.Errorf("text file read as an image: %v", err)
 	}
 }

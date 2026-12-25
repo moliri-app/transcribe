@@ -1,0 +1,4 @@
+etikett.webp is testdata/ocr/etikett.jpg (synthetic, see etikett.license there) saved as WebP, a
+format the Tesseract library for Windows cannot open.
+
+SPDX-License-Identifier: MPL-2.0

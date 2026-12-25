@@ -123,7 +123,7 @@ func TestOCRErrors(t *testing.T) {
 		{"/api/ocr?languages=lat", "x", 400, "installed: deu, eng"},
 		{"/api/ocr?layout=spalten", "x", 400, "layout"},
 		{"/api/ocr", "", 400, "Bild fehlt"},
-		{"/api/ocr", "kaputt", 422, "unreadable image"},
+		{"/api/ocr", "kaputt", 422, "Das Bild lässt sich nicht lesen."},
 	} {
 		w := do(s, "POST", c.target, c.body, nil)
 		if w.Code != c.code || !strings.Contains(w.Body.String(), c.says) {

@@ -1471,9 +1471,11 @@
 	}
 
 	/* ---- Bereiche: links wie das Menü der Einstellungen, rechts ihr Inhalt ---- */
+	/* the column of sections is 15rem wide and grows, up to 19rem, when counters of four digits need
+	   the room; past that a long name is cut, never the counters */
 	.rahmen {
 		display: grid;
-		grid-template-columns: 15rem minmax(0, 1fr);
+		grid-template-columns: fit-content(19rem) minmax(0, 1fr);
 		gap: 2rem;
 		align-items: start;
 	}
@@ -1485,7 +1487,9 @@
 	.bereiche {
 		position: sticky;
 		top: calc(60px + 1.5rem);
+		min-width: 15rem;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.25rem;
 	}
 	.bereiche ul {
@@ -1493,6 +1497,7 @@
 		margin: 0;
 		padding: 0;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.125rem;
 	}
 	.bkopf {
@@ -1824,7 +1829,10 @@
 	}
 
 	/* ---- Noch nicht transkribiert: eine Zeile je Datei, die ganze Zeile ist das Klickziel ---- */
+	/* relative: the absolutely placed .sr labels in the rows belong to the list and scroll with it;
+	   otherwise they hang off the page and make it as tall as the whole list */
 	.aufnahmen {
+		position: relative;
 		display: grid;
 		max-height: 18rem;
 		overflow: auto;
@@ -2523,6 +2531,7 @@
 		}
 		.bereiche {
 			position: static;
+			min-width: 0;
 			display: flex;
 			flex-wrap: wrap;
 			gap: 0.25rem;
