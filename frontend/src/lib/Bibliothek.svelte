@@ -58,7 +58,7 @@
 	const offline = $derived(library.offline);
 	const angehalten = $derived(library.paused);
 	const liveHaelt = $derived(library.liveHolds);
-	/** der Bereich aus der Adresse: 'all', 'hidden', der Pfad eines Ordners oder 'tag:…' */
+	/** the section from the address: 'all', 'hidden', the path of a folder or 'tag:…' */
 	const bereich = $derived(page.url.searchParams.get('in') ?? 'all');
 	let schaltet = $state(false);
 	/** Namen der angekreuzten Aufnahmen */
@@ -91,12 +91,12 @@
 	/** @type {Dateiinfo} */
 	let details;
 
-	/** das Suchfeld */
+	/** the search field */
 	let suchfeld = $state(/** @type {HTMLInputElement | undefined} */ (undefined));
 
 	const nachName = $derived(library.byName);
 	const letzter = $derived(library.jobOf);
-	/** alle vergebenen Schlagworte, auch an ausgeblendeten, zum Antippen beim Beschriften */
+	/** all tags in use, on hidden recordings too, to pick from when tagging */
 	const alleSchlagworte = $derived([...new Set((aufnahmen ?? []).flatMap((a) => a.tags))]);
 	/** der gewählte Ordner, wenn einer gewählt ist */
 	const imOrdner = $derived(ordner.folders.find((o) => o.path === bereich) ?? null);
@@ -113,7 +113,7 @@
 	/** Aufnahmen ohne Transkript, die auch nicht gerade in Arbeit sind */
 	const neu = $derived(imBereich.filter((a) => !a.summary && !inArbeit.some((j) => j.audio === a.name)));
 	const fertig = $derived(imBereich.filter((a) => a.summary));
-	/** der eine gefüllte Knopf der Seite: was hier als Nächstes ansteht (DESIGN.md, Buttons) */
+	/** the one filled button of the page: the step most likely next (DESIGN.md, Buttons) */
 	const gefuellt = $derived(ordner.hint ? 'verbinden' : neu.length ? 'transkribieren' : aufnahmen?.length ? 'hinzufuegen' : 'waehlen');
 	/** was unter den angekreuzten (sonst unter den neuen) ist: Aufnahmen, Bilder; danach richten sich die Optionen und der Knopf */
 	const wahl = $derived(gewaehlt.length ? gewaehlt.map((n) => nachName.get(n)).filter((a) => !!a) : neu);
@@ -241,7 +241,7 @@
 		return j?.status === 'done' && !!j.finished && jetzt - j.finished < 86400;
 	}
 
-	/** Den Ordner neben der EXE verbinden, wie vorgeschlagen, oder den Vorschlag ablehnen.
+	/** Connects the folder next to the EXE as suggested, or turns the suggestion down.
 	 * @param {boolean} ja @param {string} path */
 	async function vorschlag(ja, path) {
 		try {
@@ -463,23 +463,23 @@
 		return dauer((j.finished || jetzt) - j.started);
 	}
 
-	// ein anderer Bereich: Auswahl und Suche gehören zum vorigen
+	// another section: selection and search belong to the one before
 	$effect(() => {
 		bereich;
 		gewaehlt = [];
 		suche = '';
 	});
 
-	// ein getrennter Ordner, ein Schlagwort, das keine Aufnahme mehr trägt, und „Ausgeblendet“ ohne Aufnahme
-	// sind keine Bereiche mehr
+	// a disconnected folder, a tag no recording has any more, and "Hidden" without a recording are no
+	// sections any more
 	$effect(() => {
 		if (!library.exists(bereich)) goto('/', { replaceState: true });
 	});
 
-	// hierher führt „Zurück“ von einer geöffneten Aufnahme
+	// where "back" from an opened recording leads
 	$effect(() => library.setBack(sectionUrl(bereich)));
 
-	// „Suchen“ in der Seitenleiste führt ins Suchfeld
+	// "Search" in the sidebar leads into the search field
 	$effect(() => {
 		if (!library.searchWanted || !suchfeld) return;
 		library.searchWanted = false;
@@ -1033,7 +1033,7 @@
 		max-width: 60ch;
 	}
 
-	/* Hinzufügen: eine Pille mit Tintenrand wie Moliris sekundärer Knopf, in Tinte, wenn sonst nichts ansteht */
+	/* Add files: outlined like Moliri's secondary button, filled when nothing else is next */
 	.hinzufuegen {
 		display: inline-flex;
 		align-items: center;

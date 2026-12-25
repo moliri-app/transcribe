@@ -55,7 +55,7 @@
 	let bereit = $state(false);
 	afterNavigate(() => {
 		bereit = true;
-		// „Live“ in der Seitenleiste führt auch von einer offenen Aufnahme zurück zur Liste
+		// "Live" in the sidebar leads back to the list from an opened recording too
 		if (!page.url.searchParams.has('aufnahme')) liste = true;
 	});
 

@@ -2078,7 +2078,7 @@ ws.onmessage = (e) => {
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
 	}
-	/* die offene Kategorie: Papier auf Nebel wie der aktive Eintrag der Seitenleiste */
+	/* the open category: paper on the mist like the sidebar's active entry */
 	.menue a[aria-current='page'] {
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));

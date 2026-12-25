@@ -88,8 +88,8 @@
 		phase = 'bereit';
 	}
 
-	// Wer die Seite verlässt, geht erst, wenn gespeichert ist, was noch aussteht; schlägt das fehl,
-	// bleibt der Editor offen. Beim Neuladen und Schließen speichert er selbst (TranscriptEditor).
+	// Leaving the page waits until everything is saved; if that fails, the editor stays open. On a
+	// reload or when the window closes the editor saves by itself (TranscriptEditor).
 	beforeNavigate((nav) => {
 		if (nav.willUnload || !ed) return;
 		ed.media?.pause();
@@ -98,7 +98,7 @@
 		gehen(ed, nav.to?.url ?? new URL('/', location.href), nav.type === 'popstate' ? nav.delta : 0);
 	});
 
-	/** @param {Editor} e @param {URL} ziel @param {number} schritte im Verlauf des Browsers (Zurück, Vor), 0 für einen Link */
+	/** @param {Editor} e @param {URL} ziel @param {number} steps in the browser's history (back, forward), 0 for a link */
 	async function gehen(e, ziel, schritte) {
 		if (!(await e.saveNow())) {
 			notice.say(/* @wc-include */ 'The corrections could not be saved. The editor stays open.', { error: true });

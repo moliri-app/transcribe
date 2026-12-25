@@ -179,7 +179,7 @@
 		}
 	}
 
-	/** der Weg zur Bibliothek neben dem Hinweis, wenn man nicht schon dort ist */
+	/** the way to the library beside the notice, unless one is there already */
 	const zurBibliothek = () => (['/', '/queue'].includes(page.url.pathname) ? [] : [{ label: /* @wc-include */ 'Go to library', href: '/' }]);
 
 	/** @param {{ entry: FileSystemEntry | null, file: File | null }[]} wurzeln */
@@ -402,7 +402,7 @@
 
 	.einrichtung {
 		position: fixed;
-		left: var(--frame-left); /* neben der Seitenleiste */
+		left: var(--frame-left); /* beside the sidebar */
 		right: 0;
 		bottom: 0;
 		z-index: 45;
