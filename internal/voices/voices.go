@@ -59,6 +59,7 @@ type sample struct {
 	Stem    string    `json:"stem,omitempty"` // the recording, until it is deleted
 	Model   string    `json:"model"`          // profiles of different models do not compare
 	Seconds float64   `json:"seconds"`
+	Narrow  bool      `json:"narrow,omitempty"` // telephone sound
 	Vector  []float32 `json:"vector"`
 }
 
@@ -171,7 +172,7 @@ func Remember(dataDir, name, stem string, p pipeline.Profile) error {
 		return ErrTooShort
 	}
 	name = strings.TrimSpace(name)
-	s := sample{Stem: stem, Model: pipeline.ProfileModel, Seconds: p.Seconds, Vector: p.Vector}
+	s := sample{Stem: stem, Model: pipeline.ProfileModel, Seconds: p.Seconds, Narrow: p.Narrow, Vector: p.Vector}
 	return update(dataDir, func(f *file) bool {
 		i := slices.IndexFunc(f.Voices, func(v *voice) bool { return sameName(v.Name, name) })
 		if i < 0 {
@@ -305,8 +306,9 @@ func Decline(dataDir, stem string, speaker int) error {
 const (
 	rememberSeconds = 10.0 // less speech makes no reliable profile
 	suggestSeconds  = 10.0
-	suggestLike     = 0.7 // how alike a speaker and a remembered voice must sound (Profile.Like)
-	suggestLead     = 0.1 // and how much more than any voice of another name
+	suggestLike     = 0.75 // how alike a speaker and a remembered voice must sound (Profile.Like)
+	suggestNarrow   = 0.85 // the same between two recordings with telephone sound
+	suggestLead     = 0.1  // and how much more than any voice of another name
 )
 
 // match is the remembered voice p belongs to, nil when that is not sure.
@@ -315,21 +317,26 @@ func (f *file) match(p pipeline.Profile) *voice {
 		return nil
 	}
 	var best *voice
-	like, second := 0.0, 0.0
+	like, second, sure := 0.0, 0.0, false
 	for _, v := range f.Voices {
-		l := 0.0
+		l, ok := 0.0, false
 		for _, s := range v.Samples {
-			if s.Model == pipeline.ProfileModel {
-				l = max(l, p.Like(pipeline.Profile{Vector: s.Vector}))
+			if s.Model != pipeline.ProfileModel {
+				continue
 			}
+			x, least := p.Like(pipeline.Profile{Vector: s.Vector}), suggestLike
+			if p.Narrow && s.Narrow {
+				least = suggestNarrow
+			}
+			l, ok = max(l, x), ok || x >= least
 		}
 		if l > like {
-			best, like, second = v, l, like
+			best, like, second, sure = v, l, like, ok
 		} else {
 			second = max(second, l)
 		}
 	}
-	if like < suggestLike || like-second < suggestLead {
+	if !sure || like-second < suggestLead {
 		return nil
 	}
 	return best

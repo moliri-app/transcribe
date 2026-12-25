@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"slices"
 	"sort"
 
 	"github.com/moliri-app/transcribe/audio"
@@ -30,6 +31,7 @@ type Passage struct{ Start, End float64 }
 type Profile struct {
 	Vector  []float32 // unit length
 	Seconds float64   // how much speech it was made from
+	Narrow  bool      // telephone sound: nothing above 4 kHz, which makes all voices sound more alike
 }
 
 // Like is how alike two voices sound: the cosine of their profiles, 1 at most. Profiles that do
@@ -50,10 +52,17 @@ const (
 	profileShort   = 1.0  // a shorter passage says too little about a voice
 	profileMax     = 90.0 // speech beyond that changes a profile hardly
 	profileTurnGap = 0.6  // a pause up to that does not end a passage
+
+	// Where others talk into a passage, its embedding is a mix. Such windows are left out: those
+	// that sound less like the voice than the middle one by more than profileStray. If the rest
+	// still agree less than profileAgree on average, no single voice is heard in them.
+	profileStray = 0.15
+	profileAgree = 0.5
 )
 
-// ErrNoVoice says that a speaker has no passage long enough for a profile.
-var ErrNoVoice = errors.New("too little speech for a voice profile")
+// ErrNoVoice says that a speaker has no passages in which one voice is heard well enough for a
+// profile.
+var ErrNoVoice = errors.New("too little clear speech for a voice profile")
 
 // SpeakerPassages gathers the words of each speaker into passages: words that follow each other,
 // up to a word of another speaker or a pause. Words filled into a gap (often singing) say little
@@ -134,28 +143,110 @@ func (r *Runner) Profiles(ctx context.Context, audioPath string, passages map[in
 
 // profileOf is the mean of the windows' embeddings, each weighing as much as it is long.
 func profileOf(ctx context.Context, ex *sherpa.Embedder, pcm []float32, windows []Passage) (Profile, error) {
-	var sum []float32
-	var p Profile
+	var vs []window
+	var high, all float64
 	for _, w := range windows {
 		if err := jobs.Hold(ctx); err != nil {
-			return p, err
+			return Profile{}, err
 		}
-		v := ex.Embed(audio.Slice(pcm, w.Start, w.End))
-		if v == nil {
-			continue
+		x := audio.Slice(pcm, w.Start, w.End)
+		if v := ex.Embed(x); v != nil {
+			vs = append(vs, window{normalize(v), w.End - w.Start})
+			h, a := highEnergy(x)
+			high, all = high+h, all+a
 		}
-		if sum == nil {
-			sum = make([]float32, len(v))
-		}
-		d := float32(w.End - w.Start)
-		for i, x := range normalize(v) {
-			sum[i] += d * x
-		}
-		p.Seconds += w.End - w.Start
 	}
-	if sum == nil {
-		return p, ErrNoVoice
+	p, err := oneVoice(vs)
+	p.Narrow = high < 1e-5*all
+	return p, err
+}
+
+// window is the unit embedding of one window and its length in seconds.
+type window struct {
+	vector  []float32
+	seconds float64
+}
+
+// oneVoice is the profile of the voice most of the windows hold.
+func oneVoice(ws []window) (Profile, error) {
+	p := meanOf(ws)
+	kept := ws
+	for range 3 {
+		if len(kept) == 0 {
+			return p, ErrNoVoice
+		}
+		like := make([]float64, len(ws))
+		for i, w := range ws {
+			like[i] = p.Like(Profile{Vector: w.vector})
+		}
+		sorted := slices.Sorted(slices.Values(like))
+		least := (sorted[(len(sorted)-1)/2]+sorted[len(sorted)/2])/2 - profileStray
+		kept = nil
+		for i, w := range ws {
+			if like[i] >= least {
+				kept = append(kept, w)
+			}
+		}
+		p = meanOf(kept)
 	}
-	p.Vector = normalize(sum)
+	if n := len(kept); n > 1 {
+		var sum float64
+		for i, a := range kept {
+			for _, b := range kept[:i] {
+				sum += Profile{Vector: a.vector}.Like(Profile{Vector: b.vector})
+			}
+		}
+		if sum/float64(n*(n-1)/2) < profileAgree {
+			return Profile{}, ErrNoVoice
+		}
+	}
 	return p, nil
+}
+
+func meanOf(ws []window) Profile {
+	var p Profile
+	for _, w := range ws {
+		if p.Vector == nil {
+			p.Vector = make([]float32, len(w.vector))
+		}
+		for i, x := range w.vector {
+			p.Vector[i] += float32(w.seconds) * x
+		}
+		p.Seconds += w.seconds
+	}
+	if p.Vector != nil {
+		p.Vector = normalize(p.Vector)
+	}
+	return p
+}
+
+// highPass lets through what lies above 5 kHz (at 16 kHz) and holds back what is below 4.6 kHz.
+var highPass = func() []float32 {
+	const n, cut = 129, 5000.0 / 16000
+	h := make([]float32, n)
+	for i := range h {
+		x := float64(i - n/2)
+		v := -2 * cut
+		if x != 0 {
+			v = -math.Sin(2*math.Pi*cut*x) / (math.Pi * x)
+		} else {
+			v++
+		}
+		t := 2 * math.Pi * float64(i) / (n - 1)
+		h[i] = float32(v * (0.42 - 0.5*math.Cos(t) + 0.08*math.Cos(2*t))) // Blackman
+	}
+	return h
+}()
+
+// highEnergy is the energy of x above 5 kHz, and all of it.
+func highEnergy(x []float32) (high, all float64) {
+	for i := len(highPass); i <= len(x); i++ {
+		var s float32
+		for j, v := range x[i-len(highPass) : i] {
+			s += v * highPass[j]
+		}
+		high += float64(s) * float64(s)
+		all += float64(x[i-1]) * float64(x[i-1])
+	}
+	return high, all
 }

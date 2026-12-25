@@ -74,7 +74,7 @@ func TestVoiceBench(t *testing.T) {
 		for _, s := range speakers[:min(10, len(speakers)/2)] {
 			x := bySpeaker[s][rnd.Intn(len(bySpeaker[s]))]
 			from[s] = x.recording
-			f.Voices = append(f.Voices, &voice{ID: s, Name: s, Samples: []sample{{Model: pipeline.ProfileModel, Vector: x.p.Vector}}})
+			f.Voices = append(f.Voices, &voice{ID: s, Name: s, Samples: []sample{{Model: pipeline.ProfileModel, Narrow: x.p.Narrow, Vector: x.p.Vector}}})
 		}
 		used := map[string]bool{}
 		for _, n := range from {

@@ -93,7 +93,7 @@ func (s *Server) voicesAction(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case err == nil:
 		case errors.Is(err, voices.ErrTooShort):
-			fail(w, 422, msg.New("voices.tooShort", "Die Person spricht hier zu wenig, um die Stimme später wiederzuerkennen."))
+			fail(w, 422, msg.New("voices.tooShort", "Von dieser Stimme allein ist hier zu wenig zu hören, um sie später wiederzuerkennen."))
 			return
 		case errors.Is(err, results.ErrNoTranscript):
 			fail(w, 404, msg.New("voices.noTranscript", "Die Aufnahme hat noch kein Transkript."))

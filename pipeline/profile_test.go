@@ -6,6 +6,7 @@ package pipeline
 
 import (
 	"encoding/json"
+	"errors"
 	"math"
 	"reflect"
 	"strings"
@@ -57,6 +58,42 @@ func TestProfileLike(t *testing.T) {
 	}
 	if a.Like(Profile{}) != 0 || a.Like(Profile{Vector: []float32{1, 0, 0}}) != 0 {
 		t.Error("profiles that do not compare are alike")
+	}
+}
+
+// Windows into which somebody else talks do not end up in the profile, and a mix of voices is none.
+func TestOneVoice(t *testing.T) {
+	at := func(deg, seconds float64) window {
+		r := deg * math.Pi / 180
+		return window{[]float32{float32(math.Cos(r)), float32(math.Sin(r))}, seconds}
+	}
+	p, err := oneVoice([]window{at(0, 5), at(4, 5), at(-4, 5), at(80, 5), at(0, 3)})
+	if err != nil || p.Seconds != 18 || p.Like(Profile{Vector: []float32{1, 0}}) < 0.999 {
+		t.Errorf("%+v, %v", p, err)
+	}
+	for _, ws := range [][]window{nil, {at(0, 5), at(90, 5)}, {at(0, 5), at(70, 5), at(140, 5), at(210, 5)}} {
+		if p, err := oneVoice(ws); !errors.Is(err, ErrNoVoice) {
+			t.Errorf("%v: %+v, %v", ws, p, err)
+		}
+	}
+	if p, err := oneVoice([]window{at(30, 2)}); err != nil || p.Seconds != 2 {
+		t.Errorf("one window: %+v, %v", p, err)
+	}
+}
+
+func TestHighEnergy(t *testing.T) {
+	tone := func(hz float64) []float32 {
+		x := make([]float32, 16000)
+		for i := range x {
+			x[i] = float32(math.Sin(2 * math.Pi * hz * float64(i) / 16000))
+		}
+		return x
+	}
+	for hz, high := range map[float64]bool{300: false, 3400: false, 4000: false, 5500: true, 7500: true} {
+		h, all := highEnergy(tone(hz))
+		if r := h / all; high != (r > 0.5) || !high && r > 1e-6 {
+			t.Errorf("%.0f Hz: %g", hz, r)
+		}
 	}
 }
 

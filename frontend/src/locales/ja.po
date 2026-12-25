@@ -5600,8 +5600,8 @@ msgid "Reads printed Latin script very accurately, including index cards and lis
 msgstr "印刷されたラテン文字をカードやリストも含めて非常に正確に読み取り、各単語の位置もわかります。グラフィックカードでは高速です。キリル文字、ギリシャ文字、日本語も読み取り、日本語は Tesseract よりはるかに正確です。フラクトゥール、キリル文字、古いアクセント付きのギリシャ語は Tesseract の方が優れています。"
 
 #: src/lib/meldungen.js
-msgid "This speaker says too little here to recognize the voice later."
-msgstr "この話者の発言が少なすぎるため、後で声を認識できません。"
+msgid "Too little of this voice alone is heard here to recognize it later."
+msgstr "この声だけが聞こえる部分が少なすぎて、あとで聞き分けられません。"
 
 #: src/lib/meldungen.js
 msgid "This recording has no transcript yet."

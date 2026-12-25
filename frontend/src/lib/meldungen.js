@@ -114,7 +114,7 @@ function text(m) {
 
 		// remembered voices
 		case 'voices.tooShort':
-			return /* @wc-include */ 'This speaker says too little here to recognize the voice later.';
+			return /* @wc-include */ 'Too little of this voice alone is heard here to recognize it later.';
 		case 'voices.noTranscript':
 			return /* @wc-include */ 'This recording has no transcript yet.';
 		case 'voices.failed':

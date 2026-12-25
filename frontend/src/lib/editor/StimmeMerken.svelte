@@ -83,7 +83,7 @@
 		overflow-wrap: anywhere;
 	}
 	.hinweis {
-		font-size: 0.9375rem;
+		font-size: 1rem;
 		color: var(--ink-2);
 	}
 	.da {

@@ -84,6 +84,21 @@ func TestLearnFromAnotherRecording(t *testing.T) {
 	}
 }
 
+// On the telephone voices sound more alike: two recordings from it must agree more.
+func TestTelephone(t *testing.T) {
+	dir := t.TempDir()
+	phone := func(degrees float64) pipeline.Profile {
+		p := at(degrees, 60)
+		p.Narrow = true
+		return p
+	}
+	must(t, Remember(dir, "Anna", "a", phone(0)))
+	must(t, Compare(dir, "b", "r", map[int]pipeline.Profile{0: phone(35), 1: phone(25), 2: at(35, 60)}))
+	if got := suggestions(t, dir, "b", "r"); !reflect.DeepEqual(got, map[int]string{1: "Anna", 2: "Anna"}) {
+		t.Errorf("suggestions %v", got)
+	}
+}
+
 func TestForget(t *testing.T) {
 	dir := t.TempDir()
 	must(t, Remember(dir, "Anna", "a", at(0, 60)))
