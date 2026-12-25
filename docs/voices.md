@@ -57,7 +57,19 @@ On recordings with known speakers. Ten people are remembered, each from one reco
 other recordings are compared, of these ten ("suggested") and of everybody else ("wrong": any name
 for a stranger, or another person's name).
 
-@@TABLE@@
+| Recordings | People | Recordings | Suggested | Wrong |
+|---|---|---|---|---|
+| Meetings, headsets | 16 | 63 | 100.0 % | 0 of 7,249 |
+| Meetings, one microphone on the table | 16 | 63 | 85.3 % | 0 of 7,249 |
+| Audiobooks | 122 | 326 | 88.5 % | 0 of 57,053 |
+| Telephone sound | 99 | 272 | 74.1 % | 0 of 46,557 |
+
+These have up to 90 seconds of speech on both sides. If the later recording has only 10 seconds of
+it, the shares are 86 %, 72 %, 76 % and 46 %, with none wrong either.
+
+In the app itself: four people were remembered from an excerpt of three minutes of a meeting
+(headsets mixed), then an excerpt of the next meeting was transcribed from the table microphone.
+Three were suggested, all rightly; for the fourth the app was not sure and suggested nothing.
 
 What the numbers do not say:
 
