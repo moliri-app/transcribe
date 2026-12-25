@@ -26,7 +26,7 @@ No standard holds what Transcribe keeps apart:
 | ELAN (`.eaf`) | tiers of timed annotations, common in linguistics and oral history | a place for the machine's result beside the corrections; no program reads it on its own |
 
 So the sidecar holds the app's own JSON. The finished transcript sits under `final` for anyone who
-only wants to read it; for subtitles or text, the editor exports VTT, TXT and HTML.
+only wants to read it; for subtitles or text, the editor exports SRT, VTT, Word, TXT, Markdown and HTML.
 
 ## Content
 

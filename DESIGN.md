@@ -335,7 +335,7 @@ Moliris ruhige Papier-Tinte-Nebel-Palette mit einem Signalgrün, darauf vier red
 
 ### Hierarchy
 - **Seitentitel** (700, 2rem, 1,2, Sperrung −0,01em): Überschrift einfacher Seiten (Bibliothek, Einstellungen).
-- **Aufnahmetitel** (700, 1,375rem, −0,01em; unter 720 px 1,125rem): Kopf des Editors, zugleich Auswahlfeld der Aufnahme.
+- **Aufnahmetitel** (700, 1,375rem, −0,01em; unter 720 px 1,125rem): `h1` in the head of an opened recording (editor, image, file without a transcript).
 - **Manuskript** (400, 1,25rem, Zeilenhöhe 1,75; unter 720 px 1,1875rem): der Transkripttext, Spalte höchstens 42rem, `text-wrap: pretty`.
 - **Body** (400, 1rem, 1,6): Grundschrift der Oberfläche. Abschnittsüberschriften `h2` 700, 1,25rem.
 - **Bedienung** (600, 1rem, Sperrung 0,05em): Moliri-Knöpfe in Größe `large`; Pillen des Editors 600 bis 700 ohne Sperrung.
@@ -424,11 +424,10 @@ Moliris Knopf (`$lib/moliri/components/ui/Button.svelte`): Pille mit 4 px Rahmen
 - **Beschriftung** (`.feldname`): 600, 0,9375rem, `ink-2`, über dem Feld.
 - **Schalter:** Moliris Toggle als ganze Zeile auf Nebelgrau, in `app.scss` auf mindestens 3rem Höhe, Titel 1rem und Beschreibung 0,9375rem gebracht (Moliri hat 14 und 12 px). Aus: Schiefer, beim Überfahren Tinte; an: Signalgrün.
 - **Kontrollkästchen, Optionsfelder, Schieber:** Browserdarstellung in Tinte (`accent-color`), 1,25rem.
-- **Aufnahmetitel:** ein randloses `<select>` in Titelgröße mit eigenem Pfeil, Hover Nebelgrau.
 
 ### Navigation
 - **Sidebar** (`$lib/library/Sidebar.svelte`, on every page): mist with a hairline on the right, 0.75rem inside. From top to bottom: the brand (four wave bars, the second in signal green; „Transcribe“, „by Moliri“), „Aufnehmen“, „Suchen“, then the sections, which scroll on their own when there are many: „Alle Aufnahmen“, „Live“, under „Ordner“ the connected folders (a circle with a plus connects one), under „Schlagworte“ the tags. At the foot, always in sight: what is at work, an update that waits (signal dot), „Ausgeblendet“ if anything is hidden, „Einstellungen“. No counters, except for what is running.
-- **Entry:** a pill, `--hit` high, symbol 1.375rem in `ink-2`, name on one line (cut off with an ellipsis, in full in the title). Hover ink at 6 %. Where one is: paper pill, 700, symbol in ink, `aria-current="page"`; exactly one entry has it, or none in the editor and on the page of an image, which lead back with an arrow at the front of their head to the section one came from.
+- **Entry:** a pill, `--hit` high, symbol 1.375rem in `ink-2`, name on one line (cut off with an ellipsis, in full in the title). Hover ink at 6 %. Where one is: paper pill, 700, symbol in ink, `aria-current="page"`; exactly one entry has it, or none while a recording is open, which leads back with an arrow at the front of their head to the section one came from.
 - **Aufnehmen:** paper pill with a 2 px ink outline, 3rem high; hover ink. While a recording runs it is signal green on every page, „Beenden“ with the clock in tabular figures.
 - **In Arbeit:** what happens in one or two words (600), below how many more wait, on the right pause or resume as a circle; under it a bar of 0.375rem in signal green, slate while it rests.
 - **Narrow:** a bar in mist (3.5rem) with „Menü“, the brand and, while recording, „Beenden“. „Menü“ opens the sidebar over the page (18rem at most, a veil of ink at 30 %); the focus goes to „Menü schließen“, Esc, the veil or choosing an entry closes it, and the focus returns to „Menü“. The page below is `inert` meanwhile.
@@ -443,10 +442,20 @@ Rules for lists of recordings. The library follows them once its shelf has becom
 - **Menu:** opens from „…“ and with the right mouse button, with the same entries. Paper, 0.875rem round, floating light, 0.375rem inside, at least 15rem wide. Entries `--hit` high, 1rem, symbol 1.375rem, hover and focus mist; a hairline before what removes something, which is in `red-200` and comes last. Arrow keys move, Esc closes and returns the focus. It stays inside the window.
 - **Selection bar:** appears at the bottom once something is selected, in the place of the notice, as an ink pill with paper text: the number selected, the actions as pills, at the end „Auswahl aufheben“. In a narrow window it wraps onto a second line. Esc clears the selection.
 
+### Opened recording
+Editor, image page (`/image`) and the page of a file without a transcript (`/recording`) carry the same head, built from `$lib/library/OpenedBack.svelte` and `OpenedHead.svelte`. Which recording is open stands in the address (`?stem=`), so it can be bookmarked and survives a reload; the list is where one chooses another.
+- **Back:** an arrow as a circle of `--hit` at the far left. It leads to the section one came from, at the same place in the list, with the focus on the row one had opened.
+- **Name:** the recording title as `h1`, on one line with an ellipsis, in full in the title. It is not a control; next to it the date and, where it is not in the playback line, the length in `ink-2`.
+- **Tags:** mist chips, each a link to the section of the tag.
+- **„…“:** the menu of „Rows, menus and selection bar“ with what can be done with the recording: „Name und Schlagworte“, details of the file, „Neu transkribieren“, „Ausblenden“ or „Wieder anzeigen“. Nothing of it is a button of its own in the head.
+- **Without a transcript:** playback, speakers and languages and one ink-filled „Transkribieren“ on a sheet. While it runs, the sheet shows step, percentage and bar (`JobState.svelte`) with „Abbrechen“; when it is done, the page becomes the editor. A failure says why in plain words, with „Erneut versuchen“. When a recording is transcribed anew, the editor keeps the old text readable below a slim line with the same progress.
+- **Narrow (below 720 px):** the name gets a line of its own beside the arrow and „…“; the playback buttons follow below.
+
 ### Editor-Kopf mit Abspielen (Signatur)
 Papierband mit Haarlinie darunter, eine Zeile, gleich über der Zeitleiste, die es bewegt.
 - **Vorn das Abspielen:** 5 Sekunden zurück und vor als 44-px-Kreise (`ink-2`, Hover Nebel), dazwischen der Abspielknopf: 3,25rem-Kreis in Signalgrün mit Tintensymbol und feinem Rand, Hover vergrößert auf 1,05.
-- **Daneben der Titel:** die Aufnahme als Auswahl in Titelgröße, dahinter „Schlagworte“ als leise Pille mit Etikett-Symbol (mit Schlagworten nur das Symbol und die Schlagworte als Nebel-Marken), die Name und Schlagworte öffnet. Darunter die Zeit (gespielt 600 in Tinte, die ganze Länge in `ink-2`), wer gerade spricht (Punkt und Sprecher-Label in seiner Farbe, wie in der Randspalte), Schleife und Sprecherfilter als Signal-Hauch-Pillen.
+- **Ganz vorn der Weg zurück:** the back arrow of the opened recording (see „Opened recording“), before the playback buttons.
+- **Daneben der Titel:** name, date, tags and „…“ of the opened recording (see there). Darunter die Zeit (gespielt 600 in Tinte, die ganze Länge in `ink-2`), wer gerade spricht (Punkt und Sprecher-Label in seiner Farbe, wie in der Randspalte), Schleife und Sprecherfilter als Signal-Hauch-Pillen.
 - **Rechts:** Tempo als Pille mit 1 px `rule-2`-Rahmen und eingebetteter Auswahl (0,75× bis 2×), Mitlaufen als Pillen-Schalter (gedrückt Nebel mit Tintenrand).
 - **Keine eigene Spur für die Stelle:** die Übersicht der Zeitleiste direkt darunter ist sie. Länge, Sprecherzahl und Erkennung stehen nicht im Kopf (die Länge steht in der Zeit, die Sprecher in der Seitenspalte).
 - **Tasten:** Leertaste spielt und hält an, Pfeile springen 5 s, jede Funktion hat auch einen Knopf.
@@ -454,7 +463,7 @@ Papierband mit Haarlinie darunter, eine Zeile, gleich über der Zeitleiste, die 
 **Warum oben.** Die Aufnahme ist die Wahrheit (PRODUCT.md): Abspielen ist, womit jede Sitzung beginnt, und gehört dahin, wo das Auge beginnt, vor den Titel und über die Zeitleiste. Suche, Rückgängig, Neu berechnen, Export, Vollbild und Bedienung braucht man seltener; sie liegen unten. So in transcribe-go wie im Dateifenster von Moliri (dort ohne Titel, etwas kleiner).
 
 ### Werkzeugleiste
-Papier mit Haarlinie darüber am unteren Rand des Editors. Vorn die Suche (Pille mit 1 px `rule-2`-Rahmen, bis 26rem), dann „Rückgängig“ und „Neu berechnen“, daneben „alle Korrekturen gespeichert“ mit einem Signalpunkt (nimmt den freien Platz); rechts „Exportieren“, Vollbild und die Hilfe als Pillen und Kreise mit 2 px Tintenrahmen (Hover und offen invertiert). Die Liste der Formate und die Hilfe gehen nach oben auf, über der Leiste. Unter 1180 px zeigen die Knöpfe nur ihr Symbol.
+Papier mit Haarlinie darüber am unteren Rand des Editors. Vorn die Suche (Pille mit 1 px `rule-2`-Rahmen, bis 26rem), dann „Rückgängig“ und „Neu berechnen“, daneben „alle Korrekturen gespeichert“ mit einem Signalpunkt (nimmt den freien Platz); rechts „Exportieren“, Vollbild und die Hilfe als Pillen und Kreise mit 2 px Tintenrahmen (Hover und offen invertiert). Die Liste der Formate (Word, text, Markdown, SRT, VTT, HTML; it shows what the store of the editor offers) und die Hilfe gehen nach oben auf, über der Leiste. Unter 1180 px zeigen die Knöpfe nur ihr Symbol.
 
 ### Manuskript (Signatur)
 Absätze auf dem Blatt, Randspalte mit Sprechername (Sprecher-Label in Sprecherfarbe, daneben gegebenenfalls die Sprache) und Zeitmarke als Pille, die den Absatz abspielt; rechts der Text.
