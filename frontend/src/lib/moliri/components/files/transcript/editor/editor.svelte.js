@@ -26,6 +26,7 @@
 import { getLocale } from '$lib/moliri/i18n/locale.js';
 import { buildBlocks, buildItems, buildWords, defaultTitle, ownLang, playRanges, r3, rangeText, speakerIds } from './model.js';
 import { recognizable } from './sprachen.js';
+import plural from '$lib/moliri/i18n/plural.js';
 
 /** @typedef {import('./model.js').Annotationen} Annotationen */
 
@@ -506,7 +507,7 @@ export class Editor {
 		if (!this.hidden.size) return '';
 		const off = this.speakers.filter((k) => this.hidden.has(k));
 		if (this.focused != null) return /* @wc-include */ `Only ${this.spkName(this.focused)}`;
-		return off.length === 1 ? /* @wc-context: te_filter_hidden_one */ /* @wc-include */ `${this.spkName(off[0])} hidden` : /* @wc-include */ `${off.length} speakers hidden`;
+		return off.length === 1 ? /* @wc-context: te_filter_hidden_one */ /* @wc-include */ `${this.spkName(off[0])} hidden` : plural(off.length, ['# speaker hidden', '# speakers hidden']);
 	}
 
 	// ---------------- Abspielen ----------------

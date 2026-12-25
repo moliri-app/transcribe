@@ -127,9 +127,10 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
+  /* Inside: the menu clips what stands out over its edge. */
   .dropdown-item:focus-visible {
-    outline: 2px solid hsl(181, 57%, 53%); /* Calliope brand cyan for focus */
-    outline-offset: 2px;
+    outline: 2px solid hsl(var(--color-border-focus));
+    outline-offset: -2px;
   }
 
   /* Global styles for icons in dropdown items */

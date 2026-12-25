@@ -14,7 +14,9 @@
  * `lib/components/ui/Button.svelte` → `src/lib/moliri/components/ui/Button.svelte`), with these
  * changes only:
  *   - a header with the MPL notice and the origin,
- *   - `$lib/components/…` and `$lib/i18n/…` point at the mirrors under `$lib/moliri/…`,
+ *   - `#lib/components/…`, `#lib/i18n/…` and `#lib/history/…` point at the mirrors under
+ *     `$lib/moliri/…`, Moliri's confirm dialog at our own `$lib/verwerfen.js`, and wuchale's files at
+ *     our `src/locales/` (REWRITES),
  *   - line endings become LF.
  *
  * TEXTS. Transcribe uses wuchale like Moliri (wuchale.config.js): the mirrors keep Moliri's English
@@ -61,19 +63,27 @@ const FILES = [
 	'lib/i18n/locale.js',
 	'lib/i18n/reactiveLocale.js',
 	'lib/i18n/heuristic.js',
+	// counted texts; reads wuchale's plural rules from src/locales/ (see REWRITES)
+	'lib/i18n/plural.js',
 	'lib/components/ui/Button.svelte',
+	'lib/components/ui/button.js',
 	'lib/components/ui/Tabs.svelte',
+	'lib/components/ui/tabs.js',
+	'lib/components/ui/segmentedControl.js', // imported by tabs.js
 	'lib/components/ui/Modal.svelte',
-	// imported by Modal (paging between entries; the back button closes it)
+	// imported by Modal (focus and stacking; paging between entries; the back button closes it)
+	'lib/components/ui/dialogFocus.js',
 	'lib/components/ui/Pager.svelte',
 	'lib/history/closeOnBack.svelte.js',
 	'lib/history/overlayHistory.js',
-	'lib/components/ui/SimpleModal.svelte',
 	'lib/components/ui/Dropdown.svelte',
+	'lib/components/ui/menuKeys.js',
 	'lib/components/ui/DropdownItem.svelte',
 	'lib/components/ui/Toggle.svelte',
 	'lib/components/ui/KeyboardTooltip.svelte',
 	'lib/components/ui/LoadingWrapper.svelte',
+	'lib/components/ui/Spinner.svelte',
+	'lib/components/ui/LiveRegion.svelte', // imported by LoadingWrapper
 	// The transcript editor (Moliri took it over from transcribe-go and built on it). Without
 	// moliriStore.js: transcribe-go brings a store of its own (src/lib/editor/speicher.js).
 	...[
@@ -90,7 +100,8 @@ const FILES = [
 		'model.js',
 		'sprachen.js'
 	].map((f) => `lib/components/files/transcript/editor/${f}`),
-	// Not mirrored: confirm/ConfirmDialog (pulls in ComboInput with Svelecte from a GitHub fork) and
+	// Not mirrored: confirm/ConfirmDialog (pulls in ComboInput with Svelecte from a GitHub fork), whose
+	// question before unsaved input is lost is asked by src/lib/verwerfen.js here (see REWRITES), and
 	// VidstackPlayer (video player; the editor plays audio with its own follow-along).
 	// The OCR editor (Moliri's tab "Text" of the file window and the review of its OCR import share
 	// it): the image with the boxes of what was read, the text to correct beside it. The page /image
@@ -124,7 +135,13 @@ function header(file) {
 }
 
 /** The import paths that change (besides the header and the line endings); Moliri writes `#lib/` now. */
-const REWRITES = [[/(['"])[$#]lib\/(components|i18n|history)\//g, '$1$lib/moliri/$2/']];
+const REWRITES = [
+	// First: Moliri's confirm dialog is not mirrored, a module of our own asks (src/lib/verwerfen.js).
+	[/(['"])[$#]lib\/components\/confirm\/dialogStore\.js\1/g, '$1$lib/verwerfen.js$1'],
+	[/(['"])[$#]lib\/(components|i18n|history)\//g, '$1$lib/moliri/$2/'],
+	// i18n/plural.js: wuchale's files lie in src/locales/ here too, but the mirror one folder deeper.
+	[/(['"])((?:\.\.\/)+locales\/)/g, '$1../$2']
+];
 
 const lf = (s) => s.replace(/\r\n/g, '\n');
 
@@ -164,7 +181,7 @@ async function expected(source) {
 	for (const file of FILES.filter(chosen)) {
 		let text = lf(await readFile(path.join(source, 'src', file), 'utf8'));
 		for (const [from, to] of REWRITES) text = text.replace(from, to);
-		const rest = [...text.matchAll(/(['"])[$#]lib\/(?!moliri\/)([^'"]+)\1/g)].map((x) => x[2]);
+		const rest = [...text.matchAll(/(['"])[$#]lib\/(?!moliri\/|verwerfen\.js)([^'"]+)\1/g)].map((x) => x[2]);
 		if (rest.length) throw new Error(`${file} imports ${rest.join(', ')} from Moliri; mirror it too or rewrite it here.`);
 		out.set(file.replace(/^lib\//, ''), header(file) + text);
 	}

@@ -6,10 +6,18 @@
 <script>
   import Dropdown from '$lib/moliri/components/ui/Dropdown.svelte';
 
+  /**
+   * A setting that is on or off: a row with title, description and the switch.
+   *
+   * The switch is the only control in the row (`role="switch"`, named by the title, described by
+   * the description and the info text); the row around it is its label, so a click anywhere on it
+   * toggles. The info icon is a button of its own beside the title, not inside the switch.
+   * Extra attributes (`data-testid`, `aria-label`) go onto the switch.
+   */
   let {
     checked = $bindable(),
     disabled = false,
-    title = '', 
+    title = '',
     description = '',
     tooltip = null,
     icon = null,
@@ -17,39 +25,53 @@
     ...restProps
   } = $props();
 
+  const id = $props.id();
+  const switchId = `${id}-switch`;
+  const titleId = `${id}-title`;
+  const descId = `${id}-desc`;
+  const tipId = `${id}-tip`;
+
+  let infoOpen = $state(false);
+
+  const describedBy = $derived(
+    [description ? descId : '', tooltip ? tipId : ''].filter(Boolean).join(' ') || undefined
+  );
+
   function handleClick(/** @type {MouseEvent} */ event) {
     if (disabled) {
       event.preventDefault();
       return;
     }
-    // Toggle the checked state
     checked = !checked;
     onclick?.(event);
   }
 </script>
 
-<button 
-  type="button"
-  role="switch"
-  aria-checked={!!checked}
-  aria-disabled={disabled || undefined}
-  class="toggle-item"
-  class:disabled
-  onclick={handleClick}
-  {...restProps}
->
-  <div class="toggle-content">
-    <div class="toggle-title-row">
+<div class="toggle-item" class:disabled>
+  <label class="toggle-content" for={switchId}>
+    <span class="toggle-title-row">
       {#if icon}
-        <div class="toggle-icon">
+        <span class="toggle-icon">
           {@render icon()}
-        </div>
+        </span>
       {/if}
-      <span class="toggle-title">{title}</span>
+      <span class="toggle-title" id={titleId}>{title}</span>
       {#if tooltip}
-        <Dropdown triggerMode="hover">
+        <Dropdown triggerMode="hover" plainTrigger bind:isOpen={infoOpen}>
           {#snippet trigger()}
-            <IconMaterialSymbolsInfoOutlineRounded class="info-icon" />
+            <!-- Keyboard: the explanation shows while the icon has the focus. A click on it must
+                 not reach the label, which would toggle the switch. -->
+            <button
+              type="button"
+              class="toggle-info"
+              aria-label="Explanation"
+              aria-describedby={tipId}
+              onclick={(e) => e.preventDefault()}
+              onfocus={() => (infoOpen = true)}
+              onblur={() => (infoOpen = false)}
+            >
+              <IconMaterialSymbolsInfoOutlineRounded class="info-icon" />
+            </button>
           {/snippet}
           {#snippet children()}
             <div class="tooltip-content">
@@ -58,27 +80,42 @@
             </div>
           {/snippet}
         </Dropdown>
+        <span hidden id={tipId}>{@html tooltip.content}</span>
       {/if}
-    </div>
+    </span>
     {#if description}
-      <span class="toggle-desc">{description}</span>
+      <span class="toggle-desc" id={descId}>{description}</span>
     {/if}
-  </div>
-  <div class="toggle-switch" class:checked>
-    <span class="toggle-slider"></span>
-  </div>
-</button>
+  </label>
+  <button
+    type="button"
+    id={switchId}
+    role="switch"
+    class="toggle-button"
+    aria-checked={!!checked}
+    aria-disabled={disabled || undefined}
+    aria-labelledby={title ? titleId : undefined}
+    aria-describedby={describedBy}
+    onclick={handleClick}
+    {...restProps}
+  >
+    <span class="toggle-switch" class:checked>
+      <span class="toggle-slider"></span>
+    </span>
+  </button>
+</div>
 
 <style>
   .toggle-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.75rem;
     padding: 0.75rem;
-    background-color: hsl(156, 12%, 92%);
+    background-color: hsl(var(--color-switch-surface));
     border-radius: 0.5rem;
-    border: none;
     width: 100%;
+    box-sizing: border-box;
     cursor: pointer;
     transition: all 0.2s ease;
     text-align: left;
@@ -94,11 +131,9 @@
   .toggle-item.disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    background-color: hsl(156, 12%, 92%) !important;
   }
 
   .toggle-item.disabled:hover {
-    background-color: hsl(156, 12%, 92%) !important;
     box-shadow: none;
   }
 
@@ -106,22 +141,26 @@
     opacity: 0.7;
   }
 
+  /* The label fills the row, so a click anywhere left of the switch toggles it. */
   .toggle-content {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+    flex: 1;
+    min-width: 0;
+    cursor: inherit;
   }
 
   .toggle-title {
     font-weight: 600;
-    color: hsl(210, 4%, 11%);
+    color: hsl(var(--color-neutral-100));
     font-size: 0.875rem;
     font-family: var(--font-ui);
   }
 
   .toggle-desc {
     font-size: 0.75rem;
-    color: hsl(var(--color-text-secondary));
+    color: hsl(var(--color-switch-muted));
     font-family: var(--font-ui);
   }
 
@@ -147,45 +186,65 @@
     height: 16px;
   }
 
-  .toggle-title-row :global(.info-icon) {
+  .toggle-info {
+    display: inline-flex;
+    padding: 0;
+    border: none;
+    background: none;
+    border-radius: 50%;
+    color: hsl(var(--color-switch-muted));
+    cursor: help;
+  }
+
+  .toggle-info :global(.info-icon) {
     width: 16px;
     height: 16px;
-    color: hsl(190, 12%, 61%);
-    cursor: pointer;
-    transition: color 0.2s ease;
     flex-shrink: 0;
   }
 
-  .toggle-title-row :global(.info-icon:hover) {
-    color: hsl(181, 57%, 53%);
+  .toggle-info:hover,
+  .toggle-info:focus-visible {
+    color: hsl(var(--color-neutral-100));
   }
 
-  /* Improve icon color visibility on hover */
-  .toggle-item:hover .toggle-title-row :global(.info-icon) {
-    color: hsl(210, 4%, 11%);
+  .toggle-button {
+    display: flex;
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    border-radius: 12px;
+    cursor: inherit;
   }
 
-  /* Toggle Switch */
+  .toggle-button:focus-visible {
+    outline: 2px solid hsl(var(--color-border-focus));
+    outline-offset: 2px;
+  }
+
+  /* Track and knob hold 3:1 against each other and against the row (WCAG 1.4.11): off a dark
+     grey track under a paper knob, on signal green under an ink knob (DESIGN.md: green carries
+     ink). Before, the grey track had 2.5:1 to the knob and the green one 1.3:1. Pairs in
+     src/lib/design/contrast.test.js. */
   .toggle-switch {
     position: relative;
     width: 44px;
     height: 24px;
-    background-color: hsl(190, 12%, 61%);
+    background-color: hsl(var(--color-switch-muted));
     border-radius: 12px;
     transition: background-color 0.2s ease;
-    flex-shrink: 0;
   }
 
   .toggle-item:hover .toggle-switch {
-    background-color: hsl(210, 4%, 11%);
+    background-color: hsl(var(--color-neutral-100));
   }
 
   .toggle-item.disabled:hover .toggle-switch {
-    background-color: hsl(190, 12%, 61%);
+    background-color: hsl(var(--color-switch-muted));
   }
 
   .toggle-switch.checked {
-    background-color: hsl(var(--color-green-100)) !important;
+    background-color: hsl(var(--color-switch-on)) !important;
   }
 
   .toggle-slider {
@@ -194,14 +253,15 @@
     left: 2px;
     width: 20px;
     height: 20px;
-    background-color: hsl(0, 0%, 98%);
+    background-color: hsl(var(--color-switch-knob));
     border-radius: 50%;
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.2s ease;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   }
 
   .toggle-switch.checked .toggle-slider {
     transform: translateX(20px);
+    background-color: hsl(var(--color-switch-knob-on));
   }
 
   /* Tooltip content styling */

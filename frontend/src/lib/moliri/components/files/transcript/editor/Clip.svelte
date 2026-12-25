@@ -15,6 +15,7 @@
 <script>
 	import { untrack } from 'svelte';
 	import { fmt, fmtDur, fmtT, parseT, rangeText, defaultTitle } from './model.js';
+	import plural from '$lib/moliri/i18n/plural.js';
 
 	/** @type {{ ed: import('./editor.svelte.js').Editor }} */
 	let { ed } = $props();
@@ -84,14 +85,15 @@
 	}
 </script>
 
-<svelte:window onpointerdown={outside} onkeydown={(e) => d && e.key === 'Escape' && close()} />
+<!-- preventDefault: the Escape is taken here, the dialog around it (ui/Modal) stays open. -->
+<svelte:window onpointerdown={outside} onkeydown={(e) => { if (d && e.key === 'Escape') { e.preventDefault(); close(); } }} />
 
 {#if d}
 	{#key d}
 		<div
 			class="clipdlg"
 			role="dialog"
-			aria-label={c ? (isNew ? /* @wc-include */ 'New clip' : /* @wc-include */ `Clip ${/* @wc-ignore */ c.title ?? ''}`) : many ? /* @wc-include */ `Export a compilation of ${list.length} clips` : /* @wc-include */ `Export ${/* @wc-ignore */ list[0]?.title ?? ''}`}
+			aria-label={c ? (isNew ? /* @wc-include */ 'New clip' : /* @wc-include */ `Clip ${/* @wc-ignore */ c.title ?? ''}`) : many ? plural(list.length, ['Export a compilation of # clip', 'Export a compilation of # clips']) : /* @wc-include */ `Export ${/* @wc-ignore */ list[0]?.title ?? ''}`}
 			bind:this={box}
 			style:left="{pos.left}px"
 			style:top="{pos.top}px"
@@ -174,7 +176,7 @@
 			{:else}
 				<div class="kopf">
 					<IconMaterialSymbolsDownloadRounded />
-					<b>{many ? /* @wc-include */ `Compilation of ${list.length} clips` : list[0]?.title}</b>
+					<b>{many ? plural(list.length, ['Compilation of # clip', 'Compilation of # clips']) : list[0]?.title}</b>
 					<span class="dauer">{fmtDur(total)}</span>
 				</div>
 				<p class="zitat leer">

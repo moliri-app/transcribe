@@ -18,6 +18,7 @@
 	import { tick, untrack } from 'svelte';
 	import { anchorBounds, cueName, fmt, fmtT, gapRange, itemAt, langName, textEdits, wordLang, QUIET_EVENTS } from './model.js';
 	import { spkColor } from './editor.svelte.js';
+	import plural from '$lib/moliri/i18n/plural.js';
 
 	/** @type {{ ed: import('./editor.svelte.js').Editor }} */
 	let { ed } = $props();
@@ -704,13 +705,13 @@
 					</div>
 					<div>
 						<button
-							class="klappe-btn"
+							class="klappe-knopf"
 							aria-expanded={b.open}
 							title={b.open ? /* @wc-include */ 'fold again' : /* @wc-include */ 'unfold: show the text and play it along'}
 							onclick={() => ed.toggleFold(b)}
 						>
 							<IconMaterialSymbolsChevronRightRounded />
-							{b.open ? /* @wc-include */ 'unfolded' : /* @wc-include */ 'folded'} · <span class="zeit">{fmt(b.start)} – {fmt(b.end)}</span> · {b.n} words
+							{b.open ? /* @wc-include */ 'unfolded' : /* @wc-include */ 'folded'} · <span class="zeit">{fmt(b.start)} – {fmt(b.end)}</span> · {plural(b.n, ['# word', '# words'])}
 						</button>
 					</div>
 				</div>
@@ -1201,7 +1202,7 @@
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
-	.klappe-btn {
+	.klappe-knopf {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
@@ -1215,17 +1216,17 @@
 		font-size: 0.9375rem;
 		cursor: pointer;
 	}
-	.klappe-btn:hover {
+	.klappe-knopf:hover {
 		color: var(--ink);
 		border-color: var(--ink-3);
 	}
-	.klappe-btn :global(svg) {
+	.klappe-knopf :global(svg) {
 		width: 1.25rem;
 		height: 1.25rem;
 		margin: 0;
 		transition: transform 0.15s;
 	}
-	.klappe-btn[aria-expanded='true'] :global(svg) {
+	.klappe-knopf[aria-expanded='true'] :global(svg) {
 		transform: rotate(90deg);
 	}
 	.zeit {

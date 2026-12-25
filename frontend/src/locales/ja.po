@@ -424,7 +424,6 @@ msgstr "<0/>エディターで開く"
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
-#: src/lib/moliri/components/ui/SimpleModal.svelte
 msgid "Close"
 msgstr "閉じる"
 
@@ -3484,15 +3483,13 @@ msgstr "ライセンスとサードパーティーのコンポーネント <0/>"
 msgid "Close dropdown"
 msgstr "ドロップダウンを閉じる"
 
-#: src/lib/moliri/components/ui/Modal.svelte
-#: src/lib/moliri/components/ui/Modal.svelte
+#: src/lib/verwerfen.js
 msgid "Discard unsaved changes?"
 msgstr "保存されていない変更を破棄しますか？"
 
 #: src/lib/moliri/components/ui/Modal.svelte
 #: src/lib/moliri/components/ui/Modal.svelte
 #: src/lib/moliri/components/ui/Modal.svelte
-#: src/lib/moliri/components/ui/SimpleModal.svelte
 msgid "Close modal"
 msgstr "モーダルを閉じる"
 
@@ -3664,10 +3661,8 @@ msgctxt "te_filter_hidden_one"
 msgid "{0} hidden"
 msgstr "{0} を非表示"
 
-#. 0: off.length
-#: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
-msgid "{0} speakers hidden"
-msgstr "{0} 人の話者を非表示"
+#~ msgid "{0} speakers hidden"
+#~ msgstr "{0} 人の話者を非表示"
 
 #: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
 msgid "Clips not saved, the export was cancelled."
@@ -3716,10 +3711,8 @@ msgstr "新しいクリップ"
 msgid "Clip {0}"
 msgstr "クリップ {0}"
 
-#. 0: list.length
-#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
-msgid "Export a compilation of {0} clips"
-msgstr "{0} 個のクリップをつなぎ合わせてエクスポート"
+#~ msgid "Export a compilation of {0} clips"
+#~ msgstr "{0} 個のクリップをつなぎ合わせてエクスポート"
 
 #. 0: list[0]?.title ?? ''
 #. 0: c.title
@@ -3779,10 +3772,8 @@ msgstr "キャンセル"
 msgid "Create clip"
 msgstr "クリップを作成"
 
-#. 0: list.length
-#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
-msgid "Compilation of {0} clips"
-msgstr "{0} 個のクリップのつなぎ合わせ"
+#~ msgid "Compilation of {0} clips"
+#~ msgstr "{0} 個のクリップのつなぎ合わせ"
 
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 msgid "The clips are joined in time order."
@@ -3877,10 +3868,8 @@ msgstr "展開中"
 msgid "folded"
 msgstr "折りたたみ中"
 
-#. 0: b.open ? /* @wc-include */ 'unfolded' \\: /* @wc-include */ 'folded'; 1: b.n
-#: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
-msgid "<0/> {0} · <1/> · {1} words"
-msgstr "<0/> {0} · <1/> · {1} 語"
+#~ msgid "<0/> {0} · <1/> · {1} words"
+#~ msgstr "<0/> {0} · <1/> · {1} 語"
 
 #. 0: fmt(b.start)
 #. 0: fmt(b.start)
@@ -5056,6 +5045,7 @@ msgid "Recognized"
 msgstr "認識結果"
 
 #: src/lib/live/stand.svelte.js
+#: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
 msgid "# word"
 msgid_plural "# words"
 msgstr[0] "# 語"
@@ -5715,4 +5705,23 @@ msgstr "<0/>の声に似ています"
 #: src/lib/Stimmen.svelte
 msgid "since {0} · {1}"
 msgstr "{0}から · {1}"
+
+#: src/lib/moliri/components/ui/Toggle.svelte
+msgid "Explanation"
+msgstr "説明"
+
+#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
+msgid "Export a compilation of # clip"
+msgid_plural "Export a compilation of # clips"
+msgstr[0] "# 件のクリップをまとめてエクスポート"
+
+#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
+msgid "Compilation of # clip"
+msgid_plural "Compilation of # clips"
+msgstr[0] "# 件のクリップのまとめ"
+
+#: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
+msgid "# speaker hidden"
+msgid_plural "# speakers hidden"
+msgstr[0] "# 人の話者を非表示"
 

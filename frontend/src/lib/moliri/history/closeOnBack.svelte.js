@@ -13,7 +13,7 @@
 // `close` runs when back was pressed; return false to stay open (unsaved input the user wants to
 // keep). Closing by the overlay's own button needs nothing more: the helper notices `isOpen` going
 // false and takes the history entry out again.
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { navigating, page } from '$app/state';
 import { afterNavigate, beforeNavigate, pushState, replaceState } from '$app/navigation';
 import { onDestroy, untrack } from 'svelte';

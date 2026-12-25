@@ -6,6 +6,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { buttonState, pressedAttr } from './button.js';
 
   let {
     type = 'primary',
@@ -16,6 +17,8 @@
     attached = '',
     disabled = false,
     loading = false,
+    focusableWhenDisabled = false,
+    pressed = undefined,
     active = false,
     block = false,
     align = undefined,
@@ -34,7 +37,14 @@
     nativeType?: 'button' | 'submit' | 'reset';
     attached?: '' | 'left' | 'right' | 'both';
     disabled?: boolean;
+    /** Busy: stays focusable (`aria-busy`), clicks do nothing until it is done. */
     loading?: boolean;
+    /** A disabled button that stays in the tab order (`aria-disabled`), so its `title`
+     *  can tell keyboard and screen reader users why it is unavailable. */
+    focusableWhenDisabled?: boolean;
+    /** Toggle button: on (`true`) or off (`false`), announced as `aria-pressed`. The look
+     *  stays the caller's (`type`). */
+    pressed?: boolean;
     active?: boolean;
     block?: boolean;
     /** Content alignment. Defaults to centered; use 'start' for full-width
@@ -48,8 +58,10 @@
     children?: Snippet;
   } & Omit<HTMLAttributes<HTMLElement>, 'title' | 'onclick' | 'children'> = $props();
 
+  const state = $derived(buttonState({ disabled, loading, focusableWhenDisabled }));
+
   function handleClick(event: MouseEvent) {
-    if (disabled || loading) {
+    if (state.swallowClick) {
       event.preventDefault();
       return;
     }
@@ -135,9 +147,8 @@
   class:loading={loading}
   class:disabled
   onclick={handleClick}
-  disabled={disabled || loading}
-  aria-disabled={disabled || loading}
-  aria-busy={loading}
+  {...state.attrs}
+  aria-pressed={pressedAttr(pressed)}
   {title}
   {...restProps}
 >
@@ -194,6 +205,13 @@
     --moliri-button-light: var(--color-neutral-0);
     --moliri-button-light-hover: var(--color-neutral-10);
     --moliri-button-dark-hover: var(--color-neutral-50);
+
+    // `outline: none` above hid the global focus ring: this scoped rule beats `:focus-visible`
+    // in app.scss, so no button showed where the keyboard focus was.
+    &:focus-visible {
+        outline: 2px solid hsl(var(--color-border-focus));
+        outline-offset: 2px;
+    }
 
     &.attached {
         height: 100%;
@@ -286,9 +304,10 @@
    opacity: 0.2;
   }
   /* Der Spinner liegt mittig über dem Knopf: die Beschriftung macht ihm Platz
-     (Breite bleibt, damit der Knopf nicht springt), sonst überdeckt er den Text. */
+     (Breite bleibt, damit der Knopf nicht springt), sonst überdeckt er den Text.
+     Durchsichtig statt `visibility: hidden`: so behält der Knopf seinen Namen für Screenreader. */
   .moliri-button.loading > span {
-    visibility: hidden;
+    opacity: 0;
   }
 
 /* Default variant (uses moliri-button-dark and moliri-button-light variables) */
