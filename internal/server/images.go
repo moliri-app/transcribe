@@ -86,10 +86,19 @@ func (s *Server) readImage(ctx context.Context, dataDir, name string, o jobs.Opt
 	queue.Logf(ctx, "%s, %s, %s", engineName(engine.Info()), cmp.Or(oo.Languages, "-"), cmp.Or(oo.Layout, "-"))
 	res, err := s.cfg.OCR.Read(ctx, engine, path, oo, o.Threads)
 	if err != nil {
-		return err
+		return imageError(err)
 	}
 	queue.Logf(ctx, "%d words", res.Words())
 	return imagetext.SaveMachine(dataDir, stem, imagetext.Machine{Options: asked, Result: res})
+}
+
+// imageError is an engine's error as the interface can say it: an image it cannot read is a message
+// (what the engine said stays in it, as its cause), any other error stays as it is.
+func imageError(err error) error {
+	if errors.Is(err, ocr.ErrImage) {
+		return msg.New("image.unreadable", "Das Bild lässt sich nicht lesen.", "error", err)
+	}
+	return err
 }
 
 // imageSummary is what the library shows of an image whose text was read, kept like the summary of

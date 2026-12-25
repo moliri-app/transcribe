@@ -64,4 +64,15 @@ test.describe('Bilder', () => {
     await page.goto('/');
     await expect(card).toContainText('Zinnteller');
   });
+
+  test('ein beschädigtes Bild sagt in der Sprache der Oberfläche, dass es sich nicht lesen lässt', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('Dateien hinzufügen').setInputFiles({ name: 'Kaputt.webp', mimeType: 'image/webp', buffer: Buffer.from('RIFF cut off') });
+    await expect(page.getByRole('checkbox', { name: /^Kaputt\.webp/ })).toBeChecked();
+    const engines = await (await page.request.get('/api/ocr/engines')).json();
+    test.skip(!engines.engines.some((e: any) => e.id === 'os' && e.ready), 'no Windows text recognition here');
+    await page.getByRole('combobox', { name: 'Texterkennung' }).selectOption('os');
+    await page.getByRole('button', { name: 'Text erkennen', exact: true }).click();
+    await expect(page.getByText('Das Bild lässt sich nicht lesen.', { exact: true })).toBeVisible({ timeout: 20_000 });
+  });
 });

@@ -9,6 +9,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"image"
+	"image/draw"
+	"image/png"
 	"math"
 	"os"
 	"os/exec"
@@ -38,7 +41,7 @@ type Library interface {
 	Load(ctx context.Context) error
 	Version() string // after Load, e.g. "5.0.0"
 	// TSV reads the image (its file content) with the models of tessdata and returns Tesseract's
-	// TSV output.
+	// TSV output. An image it cannot open wraps ErrImage.
 	TSV(ctx context.Context, image []byte, tessdata, languages string, psm int) ([]byte, error)
 }
 
@@ -307,7 +310,37 @@ func (t *Tesseract) readLib(ctx context.Context, path string, o Options) ([]byte
 	if err != nil {
 		return nil, err
 	}
+	tsv, err := t.Lib.TSV(ctx, img, t.TessData, o.Languages, Layouts[o.Layout])
+	if !errors.Is(err, ErrImage) {
+		return tsv, err
+	}
+	// The library is built without some formats (WebP): decoded here, it gets the image as PNG.
+	if img, err = asPNG(img); err != nil {
+		return nil, err
+	}
 	return t.Lib.TSV(ctx, img, t.TessData, o.Languages, Layouts[o.Layout])
+}
+
+// asPNG decodes an image file and gives it as PNG, transparent parts white, as on paper. An image
+// Go cannot decode either wraps ErrImage.
+func asPNG(file []byte) ([]byte, error) {
+	src, _, err := image.Decode(bytes.NewReader(file))
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrImage, err)
+	}
+	b := src.Bounds()
+	if b.Empty() {
+		return nil, fmt.Errorf("%w: empty image", ErrImage)
+	}
+	page := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
+	draw.Draw(page, page.Bounds(), image.White, image.Point{}, draw.Src)
+	draw.Draw(page, page.Bounds(), src, b.Min, draw.Over)
+	var out bytes.Buffer
+	enc := png.Encoder{CompressionLevel: png.BestSpeed}
+	if err := enc.Encode(&out, page); err != nil {
+		return nil, err
+	}
+	return out.Bytes(), nil
 }
 
 // ModelPath is where a model of tessdata lives.
