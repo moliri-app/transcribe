@@ -59,13 +59,18 @@
 		if (!it.fill) return it.w;
 		return (ed.items[i - 1]?.fill ? '' : '(') + it.w + (ed.items[i + 1]?.fill ? '' : ')');
 	}
+	/** Sprache eines Worts, wenn sie nicht die eigene des Transkripts ist */
+	function foreignLang(/** @type {import('./model.js').Eintrag} */ it) {
+		const lang = it.kind === 'w' ? wordLang(it, ed.ann, ed.ownLang).lang : '';
+		return lang !== ed.ownLang ? lang : '';
+	}
 	function wordTitle(/** @type {number} */ i) {
 		const it = ed.items[i];
-		const L = it.kind === 'w' ? wordLang(it, ed.ann) : null;
+		const L = foreignLang(it);
 		return (
 			fmt(it.start) +
 			(it.p !== undefined ? ` · ${/* @wc-include */ `confidence ${Math.round(it.p * 100)} %`}` : '') +
-			(L && L.lang !== 'de' ? ` · ${langName(L.lang)}` : '') +
+			(L ? ` · ${langName(L)}` : '') +
 			(it.edited ? ` · ${/* @wc-include */ 'corrected by hand'}` : it.fill ? ` · ${/* @wc-include */ 'filled in'}` : it.redone ? ` · ${/* @wc-include */ 'recognised again'}` : '')
 		);
 	}
@@ -612,8 +617,8 @@
 			const bySpan = ed.ann.spans.some((s) => s.speaker !== undefined && s.speaker !== '' && s.start <= at && at <= s.end);
 			parts.push({ kind: 'spk', value: ed.spkName(it.speaker), note: bySpan ? /* @wc-context: te_by_hand */ /* @wc-include */ 'by hand' : '', color: spkColor(it.speaker) });
 		}
-		const L = wordLang(it, ed.ann);
-		parts.push({ kind: L.by === 'mensch' ? 'rot' : '', label: /* @wc-include */ 'Language', value: langName(L.lang), note: L.by === 'mensch' ? /* @wc-context: te_by_hand */ /* @wc-include */ 'by hand' : L.by === 'maschine' ? /* @wc-include */ 'recognised' : '' });
+		const L = wordLang(it, ed.ann, ed.ownLang);
+		if (L.lang) parts.push({ kind: L.by === 'mensch' ? 'rot' : '', label: /* @wc-include */ 'Language', value: langName(L.lang), note: L.by === 'mensch' ? /* @wc-context: te_by_hand */ /* @wc-include */ 'by hand' : L.by === 'maschine' ? /* @wc-include */ 'recognised' : '' });
 		if (it.edited) parts.push({ kind: 'rot', value: /* @wc-include */ 'corrected by hand' });
 		else if (it.fill) parts.push({ kind: '', value: /* @wc-include */ 'filled in', note: /* @wc-include */ 'by the machine' });
 		else if (it.p !== undefined)
@@ -749,7 +754,7 @@
 							></button>
 						{/if}
 					</div>
-					<p class="text" contenteditable={ed.canEdit ? 'plaintext-only' : 'false'} spellcheck="false" data-b={b.key}>
+					<p class="text" contenteditable={ed.canEdit ? 'plaintext-only' : 'false'} spellcheck="false" lang={ed.ownLang || undefined} data-b={b.key}>
 						{#each b.idx as i, k (i)}
 							{@const it = ed.items[i]}
 							{#each clipStarts.get(i) ?? [] as c (c.id)}<button
@@ -778,7 +783,7 @@
 								class:marked={it.kind === 'w' && handSpan(it)}
 								class:imclip={inClip.has(i)}
 								data-i={i}
-								lang={it.kind === 'w' && wordLang(it, ed.ann).lang !== 'de' ? wordLang(it, ed.ann).lang : undefined}
+								lang={foreignLang(it) || undefined}
 								title={wordTitle(i)}>{wordText(i)}</span
 							><span class="gap" class:imclip={inClip.has(i) && inClip.has(b.idx[k + 1])} data-after={i}>{' '}</span>
 						{/each}
