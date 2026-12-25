@@ -3,23 +3,26 @@
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <!-- Mirrored from Moliri (src/lib/components/ui/Modal.svelte) by frontend/scripts/sync-moliri.mjs.
      Do not change it here: change it in Moliri, then pnpm sync:moliri. -->
-<script module lang="ts">
-  // Stack of open modals so Escape + the focus trap only act on the top-most
-  // one when modals stack.
-  const openModals: symbol[] = [];
-</script>
-
 <script lang="ts">
   import Portal from 'svelte-portal';
    import { lockscroll } from '@svelte-put/lockscroll';
    import type { Snippet } from 'svelte';
    import Pager from './Pager.svelte';
    import { closeOnBack } from '$lib/moliri/history/closeOnBack.svelte.js';
+   import { confirmDiscard } from '$lib/verwerfen.js';
+   import { firstField, holdBackground, isTopOverlay, pushOverlay, removeOverlay, trapTab } from './dialogFocus.js';
 
   interface Props {
     title?: string;
     isOpen?: boolean;
-    size?: 'small' | 'medium' | 'large' | 'xlarge' | 'fullscreen';
+    /** `auto`: the content sets the size (the file dialog). */
+    size?: 'small' | 'medium' | 'large' | 'xlarge' | 'fullscreen' | 'auto';
+    /**
+     * Where the focus goes on open: `field` (the default) the field marked `autofocus` or the
+     * first field, `dialog` the dialog itself (content with its own keys, such as the file
+     * dialog's player).
+     */
+    initialFocus?: 'field' | 'dialog';
     showCloseButton?: boolean;
     header?: boolean | 'auto';
     closeOnBackdropClick?: boolean;
@@ -28,6 +31,8 @@
     onClose?: () => void;
     children?: Snippet;
     actions?: Snippet;
+    /** Below the dialog box, on the veil (the file dialog's strip of images). */
+    below?: Snippet;
     /**
      * Schließen würde Eingaben verwerfen: dann schließt ein Klick neben den Dialog nicht, und
      * ✕ oder Escape fragen vorher. Die Seite vergleicht dafür den Entwurf mit dem Stand beim
@@ -51,6 +56,7 @@
     title = '',
     isOpen = true,
     size = 'medium',
+    initialFocus = 'field',
     showCloseButton = true,
     header = 'auto',
     closeOnBackdropClick = showCloseButton,
@@ -59,6 +65,7 @@
     onClose,
     children,
     actions = undefined,
+    below = undefined,
     ungespeichert = false,
     navigation = null
   }: Props = $props();
@@ -68,28 +75,52 @@
   // Determine if we need a floating close button (when header is hidden but close button is needed)
   let showFloatingCloseButton = $derived(header === false && showCloseButton);
 
+  /** The question about unsaved input is open: a second ✕, Escape or back does not ask again. */
+  let fragt = false;
+
+  /** Asks in the app's confirm dialog whether to throw the input away; then closes. */
+  async function verwerfenUndSchliessen() {
+    if (fragt) return;
+    fragt = true;
+    try {
+      if (await confirmDiscard()) onClose?.();
+    } finally {
+      fragt = false;
+    }
+  }
+
   /** Jeder Weg hinaus (✕, Escape) läuft hier durch — mit Rückfrage, wenn Eingaben verloren gingen. */
   function schliessen() {
     if (!onClose) return;
-    if (ungespeichert && !confirm(/* @wc-include */ 'Discard unsaved changes?')) return;
+    if (ungespeichert) {
+      void verwerfenUndSchliessen();
+      return;
+    }
     onClose();
   }
 
-  // The back button closes the dialog as ✕ does (docs/mobile-companion-plan.md §2.2): with unsaved
-  // input it asks first, and a dialog without a way out stays.
+  // The back button closes the dialog as ✕ does (docs/plan/mobile-companion-plan.md §2.2): with unsaved
+  // input it asks first, and a dialog without a way out stays. The question is asynchronous, so the
+  // dialog stays open for now (its history entry comes back) and closes once the user discards;
+  // closing then takes that entry out again.
   closeOnBack({
     prefix: 'modal',
     isOpen: () => isOpen,
     close: () => {
       if (!onClose) return false;
-      if (ungespeichert && !confirm(/* @wc-include */ 'Discard unsaved changes?')) return false;
-      onClose();
+      if (!ungespeichert) {
+        onClose();
+        return;
+      }
+      void verwerfenUndSchliessen();
+      return false;
     }
   });
 
   function handleBackdropClick(event: MouseEvent) {
     // Mit ungespeicherten Eingaben schließt ein Klick daneben gar nicht: er passiert zu leicht.
-    if (event.target === event.currentTarget && closeOnBackdropClick && !ungespeichert && onClose) {
+    const onVeil = event.target === event.currentTarget || event.target === belowEl;
+    if (onVeil && closeOnBackdropClick && !ungespeichert && onClose) {
       onClose();
     }
   }
@@ -100,38 +131,49 @@
 
   // ---------------------------------------------------------------------------
   // Focus management: aria-modal promises a trap, so deliver one. On open the
-  // content container takes focus (so Escape works immediately and SRs enter the
-  // dialog); Tab cycles inside; on close focus returns to the opener.
+  // first field takes the focus (or the content container, so Escape works
+  // immediately and screen readers enter the dialog); Tab cycles inside; the page
+  // behind is inert; on close focus returns to the opener.
   // ---------------------------------------------------------------------------
   const modalId = Symbol();
+  /** Names the dialog by its title; one per instance, as dialogs stack. */
+  const uid = $props.id();
+  let overlayEl: HTMLElement | undefined = $state();
   let contentEl: HTMLElement | undefined = $state();
-  let restoreFocusEl: HTMLElement | null = null;
+  let bodyEl: HTMLElement | undefined = $state();
+  let belowEl: HTMLElement | undefined = $state();
 
   $effect(() => {
-    if (!isOpen) return;
-    openModals.push(modalId);
-    restoreFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    queueMicrotask(() => contentEl?.focus());
+    if (!isOpen || !overlayEl) return;
+    pushOverlay(modalId);
+    const restoreFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const release = holdBackground(overlayEl);
+    queueMicrotask(() => {
+      // Content that focused something of its own on mount keeps it.
+      const active = document.activeElement;
+      if (active && active !== contentEl && contentEl?.contains(active)) return;
+      const field = initialFocus === 'field' ? firstField(bodyEl) : null;
+      (field ?? contentEl)?.focus();
+    });
     return () => {
-      const idx = openModals.indexOf(modalId);
-      if (idx !== -1) openModals.splice(idx, 1);
-      restoreFocusEl?.focus?.();
-      restoreFocusEl = null;
+      removeOverlay(modalId);
+      // The page takes focus again only once it is no longer inert.
+      release();
+      if (restoreFocusEl?.isConnected) restoreFocusEl.focus();
     };
   });
 
-  function isTopModal(): boolean {
-    return openModals[openModals.length - 1] === modalId;
-  }
-
   function handleWindowKeydown(event: KeyboardEvent) {
-    if (!isOpen || !isTopModal()) return;
+    if (!isOpen || !isTopOverlay(modalId)) return;
     if (event.key === 'Escape') {
-      // Window-level so it works before focus ever enters the dialog.
-      if (onClose) {
-        event.stopPropagation();
-        schliessen();
-      }
+      // Window-level so it works before focus ever enters the dialog. Decided once every
+      // listener had the key: an Escape something inside took (closing its own list or menu,
+      // the confirm dialog cancelling its question; they call preventDefault) leaves the
+      // dialog open, whichever listener came first.
+      if (!onClose || event.defaultPrevented) return;
+      setTimeout(() => {
+        if (!event.defaultPrevented && isOpen && isTopOverlay(modalId)) schliessen();
+      });
       return;
     }
     // Alt+↑ / Alt+↓ blättert — ohne Alt gehören die Pfeile den Eingabefeldern.
@@ -143,29 +185,9 @@
       }
       return;
     }
-    if (event.key === 'Tab') {
-      trapTab(event);
-    }
-  }
-
-  function trapTab(event: KeyboardEvent) {
-    if (!contentEl) return;
-    const focusables = contentEl.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-    if (focusables.length === 0) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = document.activeElement;
-    const inside = active instanceof HTMLElement && contentEl.contains(active);
-    if (event.shiftKey) {
-      if (!inside || active === first) {
-        event.preventDefault();
-        last.focus();
-      }
-    } else if (!inside || active === last) {
-      event.preventDefault();
-      first.focus();
+    // The whole layer: the strip below the box belongs to the dialog too.
+    if (event.key === 'Tab' && overlayEl) {
+      trapTab(overlayEl, event);
     }
   }
 </script>
@@ -177,17 +199,19 @@
  <Portal>
 {#if isOpen}
   <!-- `toc-exclude`: der Dialog hängt am <body> (Portal) und liegt damit im Suchbereich
-       von svelte-toc. Weder der Modal-Titel (h2) noch Überschriften im Inhalt gehören in
+       der Sprungliste (ui/Toc). Weder der Modal-Titel (h2) noch Überschriften im Inhalt gehören in
        die Gliederung der Seite dahinter. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
     class="modal-overlay toc-exclude"
+    class:size-auto={size === 'auto'}
     data-unsaved={ungespeichert ? "" : undefined}
     onclick={handleBackdropClick}
     role="dialog"
     aria-modal="true"
-    aria-labelledby={title && showHeader ? "modal-title" : undefined}
+    aria-labelledby={title && showHeader ? `${uid}-title` : undefined}
     aria-label={title && !showHeader ? title : undefined}
+    bind:this={overlayEl}
   ><div class="modal-content {size ? `size-${size}` : ''}" class:has-floating-close={showFloatingCloseButton} class:full bind:this={contentEl} tabindex="-1">
       <!-- Floating Close Button (when header is disabled but close is needed) -->
       {#if showFloatingCloseButton}
@@ -204,7 +228,7 @@
       {#if showHeader}
         <div class="modal-header" class:no-title={!title}>
           {#if title}
-            <h2 id="modal-title" class="modal-title">{title}</h2>
+            <h2 id="{uid}-title" class="modal-title">{title}</h2>
           {/if}
 
           {#if navigation && navigation.gesamt > 1} <!-- naming:check-ignore (Modal-API `navigation`) -->
@@ -227,7 +251,7 @@
 
       <!-- Scrollable Content -->
       {#if children}
-        <div class="modal-body" class:no-padding={noPadding}>
+        <div class="modal-body" class:no-padding={noPadding} bind:this={bodyEl}>
           {@render children()}
         </div>
       {/if}
@@ -239,6 +263,11 @@
         </div>
       {/if}
     </div>
+    {#if below}
+      <div class="modal-below" bind:this={belowEl}>
+        {@render below()}
+      </div>
+    {/if}
   </div>
 {/if}
 </Portal>
@@ -251,11 +280,21 @@
     height: 100%;
     background-color: rgba(47, 48, 49, 0.6); 
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 0.5rem;
     z-index: 10000;
     backdrop-filter: blur(10px);
     padding: 1rem;
+  }
+  /* On the veil below the box, as wide as the screen allows; its content centres itself. */
+  .modal-below {
+    flex: none;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
   }
   .modal-content {
     background: hsl(var(--color-bg-primary));
@@ -295,6 +334,10 @@
     &.size-fullscreen {
       width: 95%;
       max-width: 1600px;
+    }
+
+    &.size-auto {
+      max-width: 100%;
     }
 
     &.full {
@@ -475,6 +518,15 @@
         width: 100%;
         max-width: none;
       }
+
+      /* The content sets the size here too (the file dialog fills a phone itself). */
+      &.size-auto {
+        width: auto;
+        height: auto;
+      }
+    }
+    .modal-overlay.size-auto {
+      padding: 0;
     }
     .modal-header {
       padding: 0.5rem 0.5rem 0.5rem 1rem;

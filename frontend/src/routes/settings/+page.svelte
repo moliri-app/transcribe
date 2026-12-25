@@ -757,16 +757,25 @@
 	 * @param {string} anker ohne # */
 	const kategorieVon = (anker) => KATEGORIEN.find((k) => k.id === anker || k.abschnitte.some(([id]) => id === anker));
 
-	/** Öffnet, was der #anker nennt: eine Kategorie (von oben) oder einen Abschnitt (in seiner Kategorie).
+	/** Der Abschnitt zu einem #anker. #teil-<name> nennt ein Modell oder eine Komponente (die Meldung eines
+	 * gescheiterten Downloads): in „Speicher und Modelle“, was die GPU braucht, unter „Grafikkarte“
+	 * @param {string} anker ohne # */
+	const abschnittVon = (anker) =>
+		!anker.startsWith('teil-') ? anker : NACH_BEDARF.includes(anker.slice('teil-'.length)) ? 'gpu' : 'speicher';
+
+	/** Öffnet, was der #anker nennt: eine Kategorie (von oben), einen Abschnitt oder ein Modell (in ihrer Kategorie).
 	 * @param {string} anker ohne # */
 	async function zeigen(anker) {
-		const k = kategorieVon(anker);
+		const ziel = abschnittVon(anker);
+		const k = kategorieVon(ziel);
 		if (!k) return;
-		const abschnitt = k.id === anker ? '' : anker;
+		const abschnitt = k.id === ziel ? '' : ziel;
 		kategorie = k.id;
 		aktuell = angeklickt = abschnitt || k.abschnitte[0][0];
 		await tick();
-		if (abschnitt) document.getElementById(abschnitt)?.scrollIntoView();
+		const teil = ziel === anker ? null : document.getElementById(anker);
+		if (teil) teil.scrollIntoView({ block: 'center' });
+		else if (abschnitt) document.getElementById(abschnitt)?.scrollIntoView();
 		else scrollTo({ top: 0 });
 	}
 
@@ -857,7 +866,7 @@
 		// wenn die Abschnitte darüber geladen sind, sonst landet er zu weit oben
 		const anker = () => decodeURIComponent(location.hash.slice(1));
 		if (anker()) {
-			kategorie = kategorieVon(anker())?.id ?? kategorie;
+			kategorie = kategorieVon(abschnittVon(anker()))?.id ?? kategorie;
 			geladen.then(() => zeigen(anker()));
 		}
 		const wechsel = () => zeigen(anker());
@@ -1881,7 +1890,7 @@ ws.onmessage = (e) => {
 					<ul class="liste" aria-label="Models and components">
 						{#each komponenten as c (c.name)}
 							{@const laedt = c.state === 'downloading'}
-							<li class="eintrag">
+							<li class="eintrag" id="teil-{c.name}">
 								<div class="was">
 									<span class="name">{komponente(c.name, c.label || c.name)}</span>
 									{#if c.device}<span class="geraet">runs on the graphics card: {c.device}</span>{/if}

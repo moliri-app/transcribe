@@ -89,7 +89,8 @@
 	}
 </script>
 
-<svelte:window onpointerdown={outside} onkeydown={(e) => m && e.key === 'Escape' && close()} />
+<!-- preventDefault: the Escape is taken here, the dialog around it (ui/Modal) stays open. -->
+<svelte:window onpointerdown={outside} onkeydown={(e) => { if (m && e.key === 'Escape') { e.preventDefault(); close(); } }} />
 
 {#if m}
 	{#key m}

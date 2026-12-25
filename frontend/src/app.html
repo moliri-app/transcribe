@@ -15,6 +15,7 @@
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-code="hover">
-		<div style="display: contents">%sveltekit.body%</div>
+		<!-- data-app-root: made inert while a modal dialog is open (moliri/components/ui/dialogFocus.js) -->
+		<div style="display: contents" data-app-root>%sveltekit.body%</div>
 	</body>
 </html>

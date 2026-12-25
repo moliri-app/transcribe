@@ -8,13 +8,12 @@
 import { loadLocale } from 'wuchale/load-utils';
 
 /**
- * The interface language for wuchale (docs/wuchale-migration-plan.md, target architecture).
+ * The interface language for wuchale (docs/plan/wuchale-migration-plan.md, target architecture).
  *
  * Same exports as Paraglide's runtime had (`getLocale`, `setLocale`, `locales`, `baseLocale`,
  * `isLocale`, `cookieName`, `cookieMaxAge`, `localStorageKey`), so the codemod only swapped the
  * import path. The language is resolved as Paraglide's strategy did it: the stored choice, then the
- * browser languages, then English. It is stored under `MOLIRI_LOCALE`; Paraglide's old
- * `PARAGLIDE_LOCALE` is read once, as long as nothing is stored under the new key, and copied over.
+ * browser languages, then English. It is stored under `MOLIRI_LOCALE`.
  *
  * `LanguageSwitch.svelte` sets the language and then writes the `MOLIRI_LOCALE` cookie for the
  * backend (`localeCookie.js`).
@@ -25,9 +24,6 @@ export const locales = /** @type {const} */ (['en', 'de', 'es', 'fr', 'ja', 'uk'
 export const localStorageKey = 'MOLIRI_LOCALE';
 export const cookieName = 'MOLIRI_LOCALE';
 export const cookieMaxAge = 34560000;
-
-/** Paraglide's key, read once to carry an existing choice over. */
-const legacyKey = 'PARAGLIDE_LOCALE';
 
 /** @typedef {(typeof locales)[number]} Locale */
 
@@ -67,15 +63,7 @@ function fromNavigator() {
 
 /** @returns {Locale} */
 function resolve() {
-	const store = storage();
-	const stored = asLocale(store?.getItem(localStorageKey));
-	if (stored) return stored;
-	const legacy = asLocale(store?.getItem(legacyKey));
-	if (legacy) {
-		store?.setItem(localStorageKey, legacy);
-		return legacy;
-	}
-	return fromNavigator() ?? baseLocale;
+	return asLocale(storage()?.getItem(localStorageKey)) ?? fromNavigator() ?? baseLocale;
 }
 
 /** @returns {Locale} */

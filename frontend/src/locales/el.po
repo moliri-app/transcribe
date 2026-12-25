@@ -404,7 +404,6 @@ msgstr "<0/>Άνοιγμα στον επεξεργαστή"
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
-#: src/lib/moliri/components/ui/SimpleModal.svelte
 msgid "Close"
 msgstr "Κλείσιμο"
 
@@ -3444,15 +3443,13 @@ msgstr "Άδειες χρήσης και στοιχεία τρίτων <0/>"
 msgid "Close dropdown"
 msgstr "Κλείσιμο αναπτυσσόμενου μενού"
 
-#: src/lib/moliri/components/ui/Modal.svelte
-#: src/lib/moliri/components/ui/Modal.svelte
+#: src/lib/verwerfen.js
 msgid "Discard unsaved changes?"
 msgstr "Απόρριψη των μη αποθηκευμένων αλλαγών;"
 
 #: src/lib/moliri/components/ui/Modal.svelte
 #: src/lib/moliri/components/ui/Modal.svelte
 #: src/lib/moliri/components/ui/Modal.svelte
-#: src/lib/moliri/components/ui/SimpleModal.svelte
 msgid "Close modal"
 msgstr "Κλείσιμο παραθύρου"
 
@@ -3624,10 +3621,8 @@ msgctxt "te_filter_hidden_one"
 msgid "{0} hidden"
 msgstr "{0} σε απόκρυψη"
 
-#. 0: off.length
-#: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
-msgid "{0} speakers hidden"
-msgstr "{0} ομιλητές σε απόκρυψη"
+#~ msgid "{0} speakers hidden"
+#~ msgstr "{0} ομιλητές σε απόκρυψη"
 
 #: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
 msgid "Clips not saved, the export was cancelled."
@@ -3676,10 +3671,8 @@ msgstr "Νέο κλιπ"
 msgid "Clip {0}"
 msgstr "Κλιπ {0}"
 
-#. 0: list.length
-#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
-msgid "Export a compilation of {0} clips"
-msgstr "Εξαγωγή μοντάζ από {0} κλιπ"
+#~ msgid "Export a compilation of {0} clips"
+#~ msgstr "Εξαγωγή μοντάζ από {0} κλιπ"
 
 #. 0: list[0]?.title ?? ''
 #. 0: c.title
@@ -3739,10 +3732,8 @@ msgstr "Άκυρο"
 msgid "Create clip"
 msgstr "Δημιουργία κλιπ"
 
-#. 0: list.length
-#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
-msgid "Compilation of {0} clips"
-msgstr "Μοντάζ από {0} κλιπ"
+#~ msgid "Compilation of {0} clips"
+#~ msgstr "Μοντάζ από {0} κλιπ"
 
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 msgid "The clips are joined in time order."
@@ -3837,10 +3828,8 @@ msgstr "αναπτυγμένο"
 msgid "folded"
 msgstr "συμπτυγμένο"
 
-#. 0: b.open ? /* @wc-include */ 'unfolded' \\: /* @wc-include */ 'folded'; 1: b.n
-#: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
-msgid "<0/> {0} · <1/> · {1} words"
-msgstr "<0/> {0} · <1/> · {1} λέξεις"
+#~ msgid "<0/> {0} · <1/> · {1} words"
+#~ msgstr "<0/> {0} · <1/> · {1} λέξεις"
 
 #. 0: fmt(b.start)
 #. 0: fmt(b.start)
@@ -5016,6 +5005,7 @@ msgid "Recognized"
 msgstr "Αναγνωρίστηκαν"
 
 #: src/lib/live/stand.svelte.js
+#: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
 msgid "# word"
 msgid_plural "# words"
 msgstr[0] "# λέξη"
@@ -5758,3 +5748,26 @@ msgstr "Ενημέρωση"
 #: src/routes/editor/+page.svelte
 msgid "The corrections could not be saved. The editor stays open."
 msgstr "Δεν ήταν δυνατή η αποθήκευση των διορθώσεων. Ο επεξεργαστής παραμένει ανοιχτός."
+
+#: src/lib/moliri/components/ui/Toggle.svelte
+msgid "Explanation"
+msgstr "Επεξήγηση"
+
+#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
+msgid "Export a compilation of # clip"
+msgid_plural "Export a compilation of # clips"
+msgstr[0] "Εξαγωγή μοντάζ από # κλιπ"
+msgstr[1] "Εξαγωγή μοντάζ από # κλιπ"
+
+#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
+msgid "Compilation of # clip"
+msgid_plural "Compilation of # clips"
+msgstr[0] "Μοντάζ από # κλιπ"
+msgstr[1] "Μοντάζ από # κλιπ"
+
+#: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
+msgid "# speaker hidden"
+msgid_plural "# speakers hidden"
+msgstr[0] "# ομιλητής σε απόκρυψη"
+msgstr[1] "# ομιλητές σε απόκρυψη"
+

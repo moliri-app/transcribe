@@ -412,7 +412,6 @@ msgstr "<0/>Відкрити в редакторі"
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
-#: src/lib/moliri/components/ui/SimpleModal.svelte
 msgid "Close"
 msgstr "Закрити"
 
@@ -3480,15 +3479,13 @@ msgstr "Ліцензії та сторонні компоненти <0/>"
 msgid "Close dropdown"
 msgstr "Закрити випадне меню"
 
-#: src/lib/moliri/components/ui/Modal.svelte
-#: src/lib/moliri/components/ui/Modal.svelte
+#: src/lib/verwerfen.js
 msgid "Discard unsaved changes?"
 msgstr "Скасувати незбережені зміни?"
 
 #: src/lib/moliri/components/ui/Modal.svelte
 #: src/lib/moliri/components/ui/Modal.svelte
 #: src/lib/moliri/components/ui/Modal.svelte
-#: src/lib/moliri/components/ui/SimpleModal.svelte
 msgid "Close modal"
 msgstr "Закрити модальне вікно"
 
@@ -3660,10 +3657,8 @@ msgctxt "te_filter_hidden_one"
 msgid "{0} hidden"
 msgstr "{0}: приховано"
 
-#. 0: off.length
-#: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
-msgid "{0} speakers hidden"
-msgstr "Приховано мовців: {0}"
+#~ msgid "{0} speakers hidden"
+#~ msgstr "Приховано мовців: {0}"
 
 #: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
 msgid "Clips not saved, the export was cancelled."
@@ -3712,10 +3707,8 @@ msgstr "Новий кліп"
 msgid "Clip {0}"
 msgstr "Кліп {0}"
 
-#. 0: list.length
-#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
-msgid "Export a compilation of {0} clips"
-msgstr "Експортувати добірку кліпів ({0})"
+#~ msgid "Export a compilation of {0} clips"
+#~ msgstr "Експортувати добірку кліпів ({0})"
 
 #. 0: list[0]?.title ?? ''
 #. 0: c.title
@@ -3775,10 +3768,8 @@ msgstr "Скасувати"
 msgid "Create clip"
 msgstr "Створити кліп"
 
-#. 0: list.length
-#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
-msgid "Compilation of {0} clips"
-msgstr "Добірка кліпів ({0})"
+#~ msgid "Compilation of {0} clips"
+#~ msgstr "Добірка кліпів ({0})"
 
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 msgid "The clips are joined in time order."
@@ -3873,10 +3864,8 @@ msgstr "розгорнуто"
 msgid "folded"
 msgstr "згорнуто"
 
-#. 0: b.open ? /* @wc-include */ 'unfolded' \\: /* @wc-include */ 'folded'; 1: b.n
-#: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
-msgid "<0/> {0} · <1/> · {1} words"
-msgstr "<0/> {0} · <1/> · слів: {1}"
+#~ msgid "<0/> {0} · <1/> · {1} words"
+#~ msgstr "<0/> {0} · <1/> · слів: {1}"
 
 #. 0: fmt(b.start)
 #. 0: fmt(b.start)
@@ -5052,6 +5041,7 @@ msgid "Recognized"
 msgstr "Розпізнано"
 
 #: src/lib/live/stand.svelte.js
+#: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
 msgid "# word"
 msgid_plural "# words"
 msgstr[0] "# слово"
@@ -5810,3 +5800,32 @@ msgstr "Оновлення"
 #: src/routes/editor/+page.svelte
 msgid "The corrections could not be saved. The editor stays open."
 msgstr "Не вдалося зберегти виправлення. Редактор залишається відкритим."
+
+#: src/lib/moliri/components/ui/Toggle.svelte
+msgid "Explanation"
+msgstr "Пояснення"
+
+#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
+msgid "Export a compilation of # clip"
+msgid_plural "Export a compilation of # clips"
+msgstr[0] "Експортувати добірку з # фрагмента"
+msgstr[1] "Експортувати добірку з # фрагментів"
+msgstr[2] "Експортувати добірку з # фрагментів"
+msgstr[3] "Експортувати добірку з # фрагмента"
+
+#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
+msgid "Compilation of # clip"
+msgid_plural "Compilation of # clips"
+msgstr[0] "Добірка з # фрагмента"
+msgstr[1] "Добірка з # фрагментів"
+msgstr[2] "Добірка з # фрагментів"
+msgstr[3] "Добірка з # фрагмента"
+
+#: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
+msgid "# speaker hidden"
+msgid_plural "# speakers hidden"
+msgstr[0] "# мовця приховано"
+msgstr[1] "# мовців приховано"
+msgstr[2] "# мовців приховано"
+msgstr[3] "# мовця приховано"
+

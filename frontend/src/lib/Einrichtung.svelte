@@ -27,8 +27,9 @@
 	/** @typedef {{ name: string, label: string, state: string, done: number, total: number, error?: string, errorMsg?: import('$lib/meldungen.js').Meldung }} Teil */
 
 	// ---- Ersteinrichtung ----
-	/** null: nichts zu zeigen */
-	let stand = $state(/** @type {{ text: string, pct: number, fehler: boolean, fertig: boolean } | null} */ (null));
+	/** null: nichts zu zeigen; teil: was nicht geladen werden konnte
+	 * @type {{ text: string, pct: number, fehler: boolean, fertig: boolean, teil?: string } | null} */
+	let stand = $state(null);
 	let beobachtet = false;
 
 	const mb = (/** @type {number} */ n) => (n / 1048576).toFixed(0) + ' MB';
@@ -61,7 +62,8 @@
 				text: /* @wc-include */ `Download failed (${komponente(fehler.name, fehler.label)}): ${meldung(fehler.errorMsg, fehler.error)}`,
 				pct: 0,
 				fehler: true,
-				fertig: false
+				fertig: false,
+				teil: fehler.name
 			};
 			return;
 		}
@@ -279,7 +281,7 @@
 				<IconMaterialSymbolsErrorOutlineRounded class="symbol" aria-hidden="true" />
 				<p>
 					{stand.text} – Restart the app or download again in
-					<a href="/settings#speicher">Settings</a>.
+					<a href="/settings#teil-{stand.teil}">Settings</a>.
 				</p>
 			{:else}
 				<IconMaterialSymbolsDownloadRounded class="symbol" aria-hidden="true" />

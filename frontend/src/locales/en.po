@@ -404,7 +404,6 @@ msgstr "<0/>Open in editor"
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
-#: src/lib/moliri/components/ui/SimpleModal.svelte
 msgid "Close"
 msgstr "Close"
 
@@ -3444,15 +3443,13 @@ msgstr "Licenses and third-party components <0/>"
 msgid "Close dropdown"
 msgstr "Close dropdown"
 
-#: src/lib/moliri/components/ui/Modal.svelte
-#: src/lib/moliri/components/ui/Modal.svelte
+#: src/lib/verwerfen.js
 msgid "Discard unsaved changes?"
 msgstr "Discard unsaved changes?"
 
 #: src/lib/moliri/components/ui/Modal.svelte
 #: src/lib/moliri/components/ui/Modal.svelte
 #: src/lib/moliri/components/ui/Modal.svelte
-#: src/lib/moliri/components/ui/SimpleModal.svelte
 msgid "Close modal"
 msgstr "Close modal"
 
@@ -3624,10 +3621,8 @@ msgctxt "te_filter_hidden_one"
 msgid "{0} hidden"
 msgstr "{0} hidden"
 
-#. 0: off.length
-#: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
-msgid "{0} speakers hidden"
-msgstr "{0} speakers hidden"
+#~ msgid "{0} speakers hidden"
+#~ msgstr "{0} speakers hidden"
 
 #: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
 msgid "Clips not saved, the export was cancelled."
@@ -3676,10 +3671,8 @@ msgstr "New clip"
 msgid "Clip {0}"
 msgstr "Clip {0}"
 
-#. 0: list.length
-#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
-msgid "Export a compilation of {0} clips"
-msgstr "Export a compilation of {0} clips"
+#~ msgid "Export a compilation of {0} clips"
+#~ msgstr "Export a compilation of {0} clips"
 
 #. 0: list[0]?.title ?? ''
 #. 0: c.title
@@ -3739,10 +3732,8 @@ msgstr "Cancel"
 msgid "Create clip"
 msgstr "Create clip"
 
-#. 0: list.length
-#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
-msgid "Compilation of {0} clips"
-msgstr "Compilation of {0} clips"
+#~ msgid "Compilation of {0} clips"
+#~ msgstr "Compilation of {0} clips"
 
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 msgid "The clips are joined in time order."
@@ -3837,10 +3828,8 @@ msgstr "unfolded"
 msgid "folded"
 msgstr "folded"
 
-#. 0: b.open ? /* @wc-include */ 'unfolded' \\: /* @wc-include */ 'folded'; 1: b.n
-#: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
-msgid "<0/> {0} · <1/> · {1} words"
-msgstr "<0/> {0} · <1/> · {1} words"
+#~ msgid "<0/> {0} · <1/> · {1} words"
+#~ msgstr "<0/> {0} · <1/> · {1} words"
 
 #. 0: fmt(b.start)
 #. 0: fmt(b.start)
@@ -5016,6 +5005,7 @@ msgid "Recognized"
 msgstr "Recognized"
 
 #: src/lib/live/stand.svelte.js
+#: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
 msgid "# word"
 msgid_plural "# words"
 msgstr[0] "# word"
@@ -5758,3 +5748,25 @@ msgstr "Update"
 #: src/routes/editor/+page.svelte
 msgid "The corrections could not be saved. The editor stays open."
 msgstr "The corrections could not be saved. The editor stays open."
+
+#: src/lib/moliri/components/ui/Toggle.svelte
+msgid "Explanation"
+msgstr "Explanation"
+
+#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
+msgid "Export a compilation of # clip"
+msgid_plural "Export a compilation of # clips"
+msgstr[0] "Export a compilation of # clip"
+msgstr[1] "Export a compilation of # clips"
+
+#: src/lib/moliri/components/files/transcript/editor/Clip.svelte
+msgid "Compilation of # clip"
+msgid_plural "Compilation of # clips"
+msgstr[0] "Compilation of # clip"
+msgstr[1] "Compilation of # clips"
+
+#: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
+msgid "# speaker hidden"
+msgid_plural "# speakers hidden"
+msgstr[0] "# speaker hidden"
+msgstr[1] "# speakers hidden"
