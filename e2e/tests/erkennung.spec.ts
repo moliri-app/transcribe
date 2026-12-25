@@ -69,9 +69,9 @@ test.describe('Erkennung', () => {
     await page.goto('/settings');
     await page.getByRole('radio', { name: /Nur über eine API/ }).check();
     await expect(page.getByRole('combobox', { name: 'Ganze Aufnahmen' })).toHaveCount(0);
-    // the models are in the category System
-    await page.getByRole('link', { name: 'System' }).click();
-    await expect(page.getByText(/deshalb lädt die App keine Modelle/)).toBeVisible();
+    // then the app needs no models for it
+    await page.getByRole('link', { name: 'Modelle' }).click();
+    await expect(page.getByText('Nicht nötig: ein Dienst erkennt deine Aufnahmen')).toBeVisible();
     await page.getByRole('link', { name: 'Transkribieren' }).click();
     await erkennung(page).getByRole('combobox', { name: 'Dienst' }).selectOption({ label: 'ElevenLabs' });
     const adresse = erkennung(page).getByRole('textbox', { name: 'Adresse' });

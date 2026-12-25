@@ -166,8 +166,20 @@ func ffmpegThere(dataDir string) bool {
 	if exists(filepath.Join(dataDir, "bin", name)) {
 		return true
 	}
+	return ffmpegOnPath(os.Getenv("PATH"))
+}
+
+var onPath sync.Map // PATH -> bool
+
+// ffmpegOnPath reports whether the PATH has ffmpeg and ffprobe. It is looked up once: that is over
+// a thousand file accesses on Windows, and the pages ask every second while something downloads.
+func ffmpegOnPath(path string) bool {
+	if there, ok := onPath.Load(path); ok {
+		return there.(bool)
+	}
 	_, err := exec.LookPath("ffmpeg")
 	_, err2 := exec.LookPath("ffprobe")
+	onPath.Store(path, err == nil && err2 == nil)
 	return err == nil && err2 == nil
 }
 
@@ -269,13 +281,18 @@ func (p *Packages) List() []Package {
 		v := Package{ID: id, State: "absent", Removed: slices.Contains(pr.PackagesOff, id), Size: packageSize(p.DataDir, id),
 			Unneeded: id == Speech && !pr.UsesModels()}
 		v.Whole, _ = weigh(parts)
-		lack := missing(parts, true)
-		v.Download, _ = weigh(lack)
-		own := func(x part) bool { return x.name != "runtime" && x.name != "ffmpeg" && x.have() }
-		switch {
-		case len(missing(parts, false)) == 0:
+		ready, own := true, false
+		for _, x := range parts { // each looked for once: the pages ask often
+			if x.have() {
+				own = own || x.name != "runtime" && x.name != "ffmpeg"
+				continue
+			}
+			v.Download += x.download
+			ready = ready && x.extra
+		}
+		if ready {
 			v.State = "ready"
-		case slices.ContainsFunc(parts, own):
+		} else if own {
 			v.State = "partial"
 		}
 		p.mu.Lock()

@@ -28,9 +28,18 @@ Ort wählen, etwa ein Laufwerk mit mehr Platz; die App zieht die Daten dann dort
 Hatte eine frühere Version die Daten noch in `data/` neben der EXE, bleiben sie dort, bis man sie in
 den Einstellungen umzieht.
 
-Beim ersten Start lädt die App aus dem Internet, was sie zum Erkennen braucht: die
-sherpa-onnx-Laufzeit, FFmpeg und die Sprach-, Sprecher- und Geräuschmodelle (zusammen einige hundert
-Megabyte bis wenige Gigabyte, je nach gewählter Qualität). Danach arbeitet sie ohne Internet.
+Beim ersten Start fragt die App auf einer Seite, was sie aus dem Internet laden soll, und nennt die
+Größe: die **Spracherkennung** (etwa 1,1 GB) und **Text in Bildern** (etwa 100 MB), mit einer
+NVIDIA-Karte dazu, was sie dafür braucht (bis 1 GB). Vorher lädt sie nichts. Aufnahmen kann man schon
+hinzufügen, während es lädt; wie weit der Download ist, steht in der Seitenleiste. Danach arbeitet
+die App ohne Internet.
+
+Unter **Einstellungen › Modelle** stehen die drei Pakete Spracherkennung, Text in Bildern und
+Sprachmodell (4,7 GB, nur für die Suche in eigenen Worten in Moliri) mit Zustand, Größe und dem
+freien Platz auf dem Datenträger. Jedes lässt sich herunterladen und wieder entfernen; ein entferntes
+Paket kommt nicht von selbst zurück. Aufnahmen und Texte bleiben dabei erhalten. Unter „Details“
+stehen die Teile eines Pakets mit ihren Pfaden und die Wahl des Modells. Was selten gebraucht wird,
+lädt die App erst bei Bedarf, etwa das größere Modell für Fremdsprachen (560 MB).
 
 Beim Start und danach einmal am Tag fragt die App bei GitHub nach, ob es ein neueres Release gibt.
 Wenn ja, zeigt sie es in der Seitenleiste, in den Einstellungen („Über Transcribe“) und im Menü des
@@ -53,7 +62,7 @@ tar -xzf transcribe-linux-x64.tar.gz
 Die App öffnet sich in Chrome, Edge, Chromium oder Brave als eigenes Fenster, sonst im
 Standardbrowser. Die Daten liegen unter Linux in `~/.local/share/transcribe`, unter macOS in
 `~/Library/Application Support/Transcribe by Moliri`. Die Erkennung und unter Linux auch FFmpeg lädt
-die App beim ersten Start wie unter Windows; unter macOS braucht sie ein installiertes FFmpeg (`brew
+die App nach der Frage beim ersten Start wie unter Windows; unter macOS braucht sie ein installiertes FFmpeg (`brew
 install ffmpeg`). Das Entpacken der Downloads braucht `tar` mit bzip2 und xz, was Desktop-Systeme
 mitbringen. Das macOS-Programm ist nicht von Apple beglaubigt: Aus dem Browser geladen, startet es
 erst nach `xattr -d com.apple.quarantine transcribe`. Symbol im Infobereich, Diktat per Tastenkürzel
@@ -189,7 +198,10 @@ Satzes spielt ab dort.
 
 Programme wie Moliri lassen Transcribe auch den Text von Bildern lesen (OCR): `POST
 http://localhost:31765/api/ocr` mit dem Bild, zurück kommen Zeilen und Wörter mit ihrer Lage im Bild.
-Webseiten brauchen dieselbe Erlaubnis wie für die Live-Transkription. Tesseract wird nicht mitgeliefert: Unter Windows lädt die App es beim ersten Lesen
+Webseiten brauchen dieselbe Erlaubnis wie für die Live-Transkription. Ohne eine andere Wahl nimmt
+Transcribe für jedes Bild die Erkennung, die es am besten liest: PP-OCR für Druck, Schreibmaschine,
+Handschrift und Fotos, Tesseract für Fraktur, Kyrillisch und Griechisch. Dass eine Seite in Fraktur
+gesetzt ist, merkt es selbst und liest sie dann noch einmal. Tesseract wird nicht mitgeliefert: Unter Windows lädt die App es beim ersten Lesen
 herunter (etwa 6 MB, dazu je Sprache 2–11 MB), unter Linux und macOS liest das installierte
 `tesseract`. Als zweite Erkennung liest PP-OCR (PP-OCRv6 small) gedruckte lateinische Schrift genauer,
 auch Handschrift und fotografierte Seiten besser, auf der Grafikkarte noch schneller; seine Modelle
@@ -209,7 +221,7 @@ KI-Dienst (OpenAI, Anthropic, Google Gemini, Mistral oder ein eigener Server wie
 Handschrift; das Bild geht dann an den Dienst. Er liest nur, wenn ein Programm ihn nennt oder er in
 den Einstellungen als Vorgabe für Programme gewählt ist, nie von selbst; sein Schlüssel ist ein
 anderer als der für die Sprache und liegt ebenfalls nur in `settings.json`. Ausprobieren und
-einrichten lässt sich alles unter **Einstellungen → Texterkennung**. Das Protokoll steht in
+einrichten lässt sich alles unter **Einstellungen › Text in Bildern**. Das Protokoll steht in
 [docs/ocr-api.md](docs/ocr-api.md).
 
 ### Suche nach Bedeutung für Moliri

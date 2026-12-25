@@ -170,7 +170,7 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
         });
         probe.remove();
         return [...document.querySelectorAll('button, a, label')]
-          .filter(e => e.getClientRects().length && getComputedStyle(e).opacity !== '0' && fills.includes(getComputedStyle(e).backgroundColor) && (e.textContent ?? '').trim())
+          .filter(e => e.checkVisibility() && e.getClientRects().length && getComputedStyle(e).opacity !== '0' && fills.includes(getComputedStyle(e).backgroundColor) && (e.textContent ?? '').trim())
           .map(e => e.textContent!.trim());
       });
       expect(filled.length, `${path}: ${filled.join(', ')}`).toBeLessThanOrEqual(1);
@@ -198,7 +198,7 @@ test.describe('wenn ein Modell fehlt', () => {
     await expect(again).toBeInViewport();
     const row = page.getByRole('listitem', { name: 'Spracherkennung', exact: true });
     await expect(row).toContainText('Download fehlgeschlagen. Ist der Rechner mit dem Internet verbunden?');
-    await row.getByText('Technische Details').click();
+    await row.getByText('Einzelheiten').click();
     await expect(row.getByText(/^Spracherkennung \(Whisper base\): /)).toBeVisible();
 
     // also from another category of the settings, which is where the navigation leads

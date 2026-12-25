@@ -107,7 +107,7 @@ test.describe('Einstellungen › Modelle', () => {
     const parakeet = speech.getByText('Spracherkennung (Parakeet v3)', { exact: true });
     await expect(speech).toContainText('Bereit');
     await expect(parakeet).toBeHidden();
-    await speech.getByText('Details', { exact: true }).click();
+    await speech.getByText(/^Details/).click();
     const parts = speech.getByRole('list', { name: 'Teile von Spracherkennung' });
     for (const label of ['Erkennungs-Laufzeit (sherpa-onnx)', 'Spracherkennung (Parakeet v3)', 'Sprechertrennung (pyannote)']) {
       await expect(parts.getByText(label, { exact: true })).toBeVisible();
@@ -119,7 +119,7 @@ test.describe('Einstellungen › Modelle', () => {
     await expect(turbo.getByRole('button', { name: 'Fremdsprachen (Whisper turbo) herunterladen' })).toBeVisible();
 
     const images = row(page, 'Text in Bildern');
-    await images.getByText('Details', { exact: true }).click();
+    await images.getByText(/^Details/).click();
     const model = images.getByRole('combobox', { name: 'Modell für Druck und Fotos' });
     await model.selectOption({ index: 1 });
     await expect.poll(() => app.json('settings.json').ocrModel).toBeTruthy();

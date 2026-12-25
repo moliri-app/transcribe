@@ -1534,7 +1534,7 @@ ws.onmessage = (e) => {
 											: /* @wc-include */ 'Key'}
 										bind:value={ocrSchluessel}
 									/>
-									<Button type="primary" size="large" nativeType="submit" disabled={!ocrSchluessel.trim()} loading={speichertOcrSchluessel}>
+									<Button type="secondary" size="large" nativeType="submit" disabled={!ocrSchluessel.trim()} loading={speichertOcrSchluessel}>
 										{a.keySet ? /* @wc-include */ 'Replace' : /* @wc-include */ 'Save'}
 									</Button>
 									{#if a.keySet}

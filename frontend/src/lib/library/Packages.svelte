@@ -192,8 +192,9 @@
 				type="primary"
 				size="large"
 				onclick={() => {
+					const { id } = p; // p is gone once the dialog closes
 					removing = null;
-					act(p.id, packages.remove);
+					act(id, packages.remove);
 				}}>Remove</Button
 			>
 		{/snippet}
