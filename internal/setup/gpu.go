@@ -64,7 +64,7 @@ func DetectGPU(dataDir string) GPU {
 	g.MemoryMB, _ = strconv.Atoi(strings.TrimSpace(parts[2]))
 	g.Supported = cudaArchiveSupported()
 
-	driverMajor := 12
+	driverMajor := cudaOfDriver(g.Driver)
 	if m := cudaVer.FindStringSubmatch(nvidiaSmi()); m != nil {
 		driverMajor, _ = strconv.Atoi(m[1])
 	}
@@ -92,6 +92,23 @@ func DetectGPU(dataDir string) GPU {
 		}
 	}
 	return g
+}
+
+// cudaOfDriver is the newest CUDA major version a driver runs, by its own version. It stands in where
+// nvidia-smi does not say it (in time, on a busy computer): the wrong one would download 1.5 GB of
+// libraries the card does not need.
+func cudaOfDriver(version string) int {
+	major, _, _ := strings.Cut(version, ".")
+	n, err := strconv.Atoi(major)
+	switch {
+	case err != nil:
+		return 12
+	case n >= 580:
+		return 13
+	case n >= 525:
+		return 12
+	}
+	return 11
 }
 
 func cudaArchiveSupported() bool {
