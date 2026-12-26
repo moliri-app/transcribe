@@ -5,6 +5,7 @@
 package pipeline
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -71,6 +72,30 @@ func TestHeardAs(t *testing.T) {
 		if got := v.Write("Vorher.\n" + c.in); got != "Vorher.\n"+c.want {
 			t.Errorf("text %q: got %q", c.in, got)
 		}
+	}
+}
+
+// In a full transcript a word written for several takes their time and is as sure as the least sure,
+// with the speaker and the marks kept; marks said aloud stay words, and other segments stay as they are.
+func TestWriteSegment(t *testing.T) {
+	v := Voice{Words: []string{"Moliri"}, Heard: map[string][]string{"Moliri": {"Molly Riley"}}, Commands: true}
+	spk := 1
+	w := func(s string, a, b, p float64) model.Word {
+		return model.Word{W: s, Start: a, End: b, P: p, Speaker: &spk, Lid: "en", Fill: true}
+	}
+	sg := model.Segment{Start: 1, End: 4, Text: "Bei Molly Riley, Punkt", Words: []model.Word{
+		w("Bei", 1, 1.4, 0.9), w("Molly", 1.5, 2, 0.8), w("Riley,", 2.1, 2.6, 0.4), w("Punkt", 3, 4, 0.9)}}
+	v.WriteSegment(&sg)
+	want := []model.Word{w("Bei", 1, 1.4, 0.9), w("Moliri,", 1.5, 2.6, 0.4), w("Punkt", 3, 4, 0.9)}
+	if sg.Text != "Bei Moliri, Punkt" || !slices.Equal(sg.Words, want) || sg.Start != 1 || sg.End != 4 {
+		t.Errorf("got %+v", sg)
+	}
+
+	same := model.Segment{Text: "as  it was", Words: said("as it was")}
+	v.WriteSegment(&same)
+	Voice{}.WriteSegment(&same)
+	if same.Text != "as  it was" || len(same.Words) != 3 {
+		t.Errorf("without one of the words: %+v", same)
 	}
 }
 

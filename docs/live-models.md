@@ -166,6 +166,14 @@ same (`fixWords`: „Molly Ri“, „Mollire“ → „Moliri“, „Obeia“ �
 „sherpa-onnx“), cautiously: one sound in five may differ, words of fewer than five sounds only get
 their spelling.
 
+A recording transcribed in full follows the same words since December 2026, so that a name right in the
+live text is not wrong again in the transcript: Parakeet favours them (`Engine.Words`), and
+`Voice.WriteSegment` puts right what any recogniser wrote, Parakeet, the German model, Whisper or a
+service, also in a passage recognised again in another language. Spoken punctuation stays out of it.
+`TestFileBench` with ten hotwords (`file+speakers+fill`; two of them, „Juri“ and „Silero“, are the ones
+higher scores made up), WER clean / headset: 4.7 % / 5.5 % without, 4.5 % / 6.4 % with them, much as
+live, and none of the ten in the text.
+
 
 ## German live: Kroko for the preview, Parakeet for the final text (October 2026)
 

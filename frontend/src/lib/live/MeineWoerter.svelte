@@ -1,10 +1,10 @@
 <!-- This Source Code Form is subject to the terms of the Mozilla Public
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-<!-- „Meine Wörter“ unter „Meine Stimme“: Namen und Fachbegriffe, die der Live-Text so schreibt, wie sie
-     hier stehen. Als Pillen in einem Feld wie die Sprachenwahl; Eingabe oder Verlassen des Felds nimmt das
-     getippte Wort auf, das Kreuz an der Pille nimmt es wieder heraus. Below it "heard as": what live text
-     writes again and again in place of one of these words, and the word it is to be. -->
+<!-- „Meine Wörter“ unter „Meine Stimme“: Namen und Fachbegriffe, die jede Transkription so schreibt, wie sie
+     hier stehen, im Live-Text, beim Diktieren und vollständig. Als Pillen in einem Feld wie die Sprachenwahl; Eingabe oder Verlassen des Felds nimmt das
+     getippte Wort auf, das Kreuz an der Pille nimmt es wieder heraus. Below it "heard as": what the
+     text says again and again in place of one of these words, and the word it is to be. -->
 <script>
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import { live } from './stand.svelte.js';
@@ -74,13 +74,13 @@
 		/>
 	</div>
 	<span class="satz">
-		Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different.
+		Names and technical terms, such as “Moliri”: they are written like this in every new text, even when they sound a little different.
 	</span>
 </div>
 
 <div class="woerter" role="group" aria-labelledby="h-heard">
 	<h3 class="feldname" id="h-heard">Heard as</h3>
-	<span class="satz">When live text keeps writing one of your words wrongly: what it writes, and the word it should be.</span>
+	<span class="satz">When one of your words keeps coming out wrong: what the text says, and the word it should be.</span>
 	{#if heard.length}
 		<ul>
 			{#each heard as { s, w } (`${w}\n${s}`)}
@@ -97,7 +97,7 @@
 			hear();
 		}}
 	>
-		<label><span>Live text writes</span><input class="feld" bind:this={spellingField} bind:value={spelling} maxlength="60" placeholder={/* @wc-include */ 'e.g. Molly Riley'} spellcheck="false" autocomplete="off" /></label>
+		<label><span>The text says</span><input class="feld" bind:this={spellingField} bind:value={spelling} maxlength="60" placeholder={/* @wc-include */ 'e.g. Molly Riley'} spellcheck="false" autocomplete="off" /></label>
 		<label><span>My word</span><input class="feld" bind:value={word} maxlength="60" placeholder={/* @wc-include */ 'e.g. Moliri'} list="own-words" spellcheck="false" autocomplete="off" /></label>
 		<datalist id="own-words">{#each live.woerter as w (w)}<option value={w}></option>{/each}</datalist>
 		<Button type="secondary" size="large" nativeType="submit" disabled={!spelling.trim() || !word.trim()}>Add</Button>

@@ -77,6 +77,8 @@ type Engine struct {
 	// Langs, when two or more, are the languages spoken in the recording: language identification
 	// chooses only among them, so a passage is not taken for a third language.
 	Langs []string
+	// Words are the user's own words, which Parakeet favours (hotwords in voice.go).
+	Words []string
 
 	mu      sync.Mutex
 	rec     map[string]*sherpa.Recognizer
@@ -122,7 +124,8 @@ func (e *Engine) recognizer(ctx context.Context, key string) (*sherpa.Recognizer
 			return nil, err
 		}
 		t := e.M.Parakeet()
-		cfg = sherpa.RecognizerConfig{Kind: "transducer", Encoder: t.Encoder, Decoder: t.Decoder, Joiner: t.Joiner, Tokens: t.Tokens}
+		cfg = sherpa.RecognizerConfig{Kind: "transducer", Encoder: t.Encoder, Decoder: t.Decoder, Joiner: t.Joiner, Tokens: t.Tokens,
+			Hotwords: hotwords(e.Words), HotwordsScore: hotwordScore}
 	case "german":
 		if err := e.M.Ensure(ctx, e.say, "german"); err != nil {
 			return nil, err

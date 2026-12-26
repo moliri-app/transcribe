@@ -55,7 +55,7 @@ type Prefs struct {
 	LiveSource   string   `json:"liveSource,omitempty"`   // what live transcription records: "mic" (""), "system" or "both"
 	LiveLanguage string   `json:"liveLanguage,omitempty"` // what is spoken in a recording: "" (auto) or a code like de
 	LiveOrigins  []string `json:"liveOrigins,omitempty"`  // web pages allowed to use live transcription besides localhost
-	// „Meine Stimme“: the user's own words, which live transcription writes as they are written,
+	// „Meine Stimme“: the user's own words, which every transcription writes as they are written,
 	// and whether punctuation they say aloud („Komma“, „neuer Absatz“) stays a word (on by default).
 	// LiveHeard says, for some of LiveWords, what recognition writes in place of the word („Molly Riley“
 	// for „Moliri“).

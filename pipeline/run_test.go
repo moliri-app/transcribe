@@ -7,10 +7,13 @@ package pipeline
 import (
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/moliri-app/transcribe/audio"
+	"github.com/moliri-app/transcribe/jobs"
 	"github.com/moliri-app/transcribe/model"
 	"github.com/moliri-app/transcribe/models"
 )
@@ -62,5 +65,42 @@ func TestSplitSegmentsAtSpeakerTurns(t *testing.T) {
 	}
 	if want := "0-1 a|1-2 b|2-3 c|4-5 d"; strings.Join(texts, "|") != want {
 		t.Errorf("got %q, want %q", strings.Join(texts, "|"), want)
+	}
+}
+
+// The local models write the user's words in a full transcript too, and in a passage recognised
+// again. Opt-in, with SHERPA_LIB and TRANSCRIBE_MODELS (the app's data/lib and data/models).
+func TestRunWritesOwnWords(t *testing.T) {
+	lib, dir := os.Getenv("SHERPA_LIB"), os.Getenv("TRANSCRIBE_MODELS")
+	if lib == "" || dir == "" {
+		t.Skip("set SHERPA_LIB, TRANSCRIBE_MODELS")
+	}
+	// what the test recording says, in several words and in one
+	v := Voice{Words: []string{"Kieselberg", "Mahlzeit"}, Commands: true,
+		Heard: map[string][]string{"Mahlzeit": {"Guten Tag"}, "Kieselberg": {"Papierfabrik"}}}
+	r := &Runner{Models: models.Set{Dir: dir, Offline: true}, LibDir: lib, Voice: func() Voice { return v }}
+	path := filepath.Join("..", "e2e", "testdata", "audio", "Papierfabrik Interview.mp3")
+	res, err := r.Run(t.Context(), path, jobs.Options{Language: "de", Speakers: 2, Quality: "best"}, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var text string
+	for _, sg := range res.Machine.Segments {
+		text += sg.Text + "\n"
+		for _, w := range sg.Words {
+			if w.Speaker == nil || w.End < w.Start {
+				t.Errorf("word %+v", w)
+			}
+		}
+	}
+	final := fmt.Sprint(res.Final["segments"])
+	for _, w := range v.Words {
+		if !strings.Contains(text, w) || !strings.Contains(final, w) {
+			t.Errorf("no %q in\n%s", w, text)
+		}
+	}
+	ws, err := r.Retranscribe(t.Context(), path, 0, 3, "de")
+	if err != nil || !strings.Contains(JoinWords(ws), "Mahlzeit") {
+		t.Errorf("recognised again: %q, %v", JoinWords(ws), err)
 	}
 }

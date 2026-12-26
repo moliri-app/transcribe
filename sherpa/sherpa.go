@@ -561,7 +561,13 @@ func hotwordFiles(tokens string, hotwords []string) (vocab, words string, err er
 		fmt.Fprintf(&v, "%s\t%g\n", tok, score)
 	}
 	for _, h := range hotwords {
-		if h = strings.Join(strings.Fields(h), " "); h != "" {
+		// at the start of a word, sherpa-onnx takes these for a score, a threshold or a label of its
+		// own, and ends the process when no number follows
+		fields := strings.Fields(h)
+		for i := range fields {
+			fields[i] = strings.TrimLeft(fields[i], ":#@")
+		}
+		if h = strings.Join(strings.Fields(strings.Join(fields, " ")), " "); h != "" {
 			fmt.Fprintln(&w, h)
 		}
 	}

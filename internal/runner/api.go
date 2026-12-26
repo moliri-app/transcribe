@@ -80,6 +80,10 @@ func (r *Runner) runAPI(ctx context.Context, dataDir, audioFile string, o jobs.O
 		return err
 	}
 	segs, events := apiTranscript(res, n == 1, lang)
+	own := voiceOf(prefs.Load(r.DataDir))
+	for i := range segs {
+		own.WriteSegment(&segs[i])
+	}
 	duration := res.Duration
 	if len(segs) > 0 {
 		duration = math.Max(duration, segs[len(segs)-1].End)
@@ -240,7 +244,7 @@ func (a apiRetranscriber) Retranscribe(ctx context.Context, audioPath string, fr
 				P: round(w.P, 3), Lang: lang, Redone: true})
 		}
 	}
-	return out, nil
+	return voiceOf(prefs.Load(a.r.DataDir)).WriteWords(out), nil
 }
 
 func round(v float64, d int) float64 {

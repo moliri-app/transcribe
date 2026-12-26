@@ -66,8 +66,9 @@ type Runner struct {
 	LibDir string     // where the sherpa-onnx runtime lives, when Runtime is nil
 	// Runtime, when set, loads the runtime instead of LibDir.
 	Runtime Runtime
-	// Voice is what the user set for their voice in live transcription (their own words, spoken
-	// punctuation), read whenever a live stream opens; nil = nothing.
+	// Voice is what the user set for their voice, read whenever a live stream opens or a recording
+	// (or a passage of one) is transcribed; nil = nothing. Spoken punctuation counts for live
+	// streams only.
 	Voice func() Voice
 }
 
@@ -198,6 +199,8 @@ func (r *Runner) Run(ctx context.Context, audioPath string, o jobs.Options, ann 
 
 	next("transcribe")
 	eng := NewEngine(m, threads, say)
+	own := r.own()
+	eng.Words = own.Words
 	if len(langs) > 1 {
 		eng.Langs = langs
 	}
@@ -225,6 +228,8 @@ func (r *Runner) Run(ctx context.Context, audioPath string, o jobs.Options, ann 
 
 	out := make([]model.Segment, 0, len(segs))
 	for _, sg := range segs {
+		// before the speakers, so that a word written for several has one speaker
+		own.WriteSegment(&sg.Segment)
 		for i := range sg.Words {
 			w := &sg.Words[i]
 			if spk != nil {
@@ -381,5 +386,5 @@ func (r *Runner) Retranscribe(ctx context.Context, audioPath string, a, b float6
 			out = append(out, w)
 		}
 	}
-	return out, nil
+	return r.own().WriteWords(out), nil
 }

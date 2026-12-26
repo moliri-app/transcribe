@@ -386,7 +386,7 @@ class Live {
 	/** „Meine Stimme“: eigene Wörter, die der Live-Text so schreibt, wie sie hier stehen
 	 * @type {string[]} */
 	woerter = $state([]);
-	/** what live text writes in place of some of these words @type {Record<string, string[]>} */
+	/** what the text says in place of some of these words @type {Record<string, string[]>} */
 	heard = $state({});
 	/** before system audio is recorded, a reminder to ask the others for their consent */
 	consent = $state(true);
@@ -641,7 +641,7 @@ class Live {
 		this.#einstellen('/api/live/words', { words: this.woerter });
 	}
 
-	/** Has live text write word where it wrote spelling; a word that is new becomes one of the own words.
+	/** Has word written where the text said spelling; a word that is new becomes one of the own words.
 	 * @param {string} spelling @param {string} word */
 	hear(spelling, word) {
 		const s = spelling.trim().replace(/\s+/g, ' ');

@@ -28,7 +28,7 @@
 	bind:checked={() => live.ansagen, (v) => live.ansagenSetzen(v)}
 	title="Dictate punctuation"
 	description={live.ansagen
-		? /* @wc-include */ 'Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears. Otherwise the app sets them itself.'
+		? /* @wc-include */ 'Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears in live text and when dictating. Otherwise the app sets them itself.'
 		: /* @wc-include */ 'Off: the app sets all punctuation itself, “comma” stays a word.'}
 />
 

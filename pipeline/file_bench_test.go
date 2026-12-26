@@ -24,7 +24,8 @@ import (
 //
 // It needs what TestLiveBench needs, and the speaker and Whisper models in TRANSCRIBE_MODELS.
 // go test -run FileBench -v -timeout 2h ./pipeline
-// TRANSCRIBE_FILE_VARIANTS (see below) narrows it, TRANSCRIBE_LIVE_TEXT=1 shows the text.
+// TRANSCRIBE_FILE_VARIANTS (see below) narrows it, TRANSCRIBE_LIVE_TEXT=1 shows the text,
+// TRANSCRIBE_LIVE_HOTWORDS (comma-separated) decodes with the user's own words.
 func TestFileBench(t *testing.T) {
 	m, excerpts := loadBench(t)
 	for _, p := range []string{m.Segmentation(), m.CampPlus(), m.Whisper("turbo").Encoder, m.Whisper("base").Encoder} {
@@ -34,6 +35,9 @@ func TestFileBench(t *testing.T) {
 	}
 	ctx := context.Background()
 	eng := NewEngine(m, 4, nil)
+	if h := os.Getenv("TRANSCRIBE_LIVE_HOTWORDS"); h != "" {
+		eng.Words = strings.Split(h, ",")
+	}
 	defer eng.Close()
 	type variant struct {
 		name     string
