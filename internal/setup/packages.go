@@ -224,6 +224,7 @@ type Packages struct {
 type run struct {
 	id       string
 	parts    []part
+	extras   bool  // also what the package only needs later (part.extra)
 	at       int   // the part going on
 	was, saw int64 // bytes of its earlier files, and of the one going on
 	cancel   context.CancelFunc
@@ -378,7 +379,7 @@ func (p *Packages) start(ids []string, extras bool) error {
 			}
 			disk += x.disk
 		}
-		runs = append(runs, &run{id: id, parts: lack, ended: make(chan struct{})})
+		runs = append(runs, &run{id: id, parts: lack, extras: extras, ended: make(chan struct{})})
 	}
 	if free := p.Free(); disk > 0 && free >= 0 && free < disk+spare {
 		return msg.New("package.noSpace", "Auf dem Datenträger ist zu wenig Platz: gebraucht werden {need} MB, frei sind {free} MB.",
@@ -465,18 +466,51 @@ func (p *Packages) work() {
 		}
 		if err == nil {
 			p.settled(r.id)
+			p.resume() // before this one leaves the queue, so that it does not look idle in between
 		}
 		p.mu.Lock()
 		if err != nil && !canceled {
-			if p.failed == nil {
-				p.failed = map[string]*run{}
-			}
 			r.err = err
-			p.failed[r.id] = r
+			p.fail(r)
 		}
 		p.runs = p.runs[1:]
 		p.mu.Unlock()
 		close(r.ended)
+	}
+}
+
+// fail keeps a download that failed, for the pages to show; p.mu is held.
+func (p *Packages) fail(r *run) {
+	if p.failed == nil {
+		p.failed = map[string]*run{}
+	}
+	p.failed[r.id] = r
+}
+
+// resume tries the other packages whose download failed once more: one has just come, so what
+// stopped them, the internet as a rule, is probably back. It is called only after a success, so
+// packages that keep failing do not take turns for ever.
+func (p *Packages) resume() {
+	p.mu.Lock()
+	var again []*run
+	for _, id := range append(slices.Clone(PackageIDs), Turbo) {
+		if r := p.failed[id]; r != nil {
+			again = append(again, r)
+		}
+	}
+	p.mu.Unlock()
+	for _, r := range again {
+		p.tryStart(r.id, r.extras)
+	}
+}
+
+// tryStart starts a download nobody waits for an answer to: when it cannot start, the package shows why.
+func (p *Packages) tryStart(id string, extras bool) {
+	if err := p.start([]string{id}, extras); err != nil {
+		log.Println("setup:", err)
+		p.mu.Lock()
+		p.fail(&run{id: id, extras: extras, err: err})
+		p.mu.Unlock()
 	}
 }
 
@@ -584,15 +618,7 @@ func (p *Packages) Begin() (first bool) {
 		if len(p.of(id)) == 0 {
 			continue // the graphics card is gone
 		}
-		if err := p.start([]string{id}, slices.Contains(pr.PackagesWanted, id)); err != nil {
-			log.Println("setup:", err)
-			p.mu.Lock()
-			if p.failed == nil {
-				p.failed = map[string]*run{}
-			}
-			p.failed[id] = &run{id: id, err: err}
-			p.mu.Unlock()
-		}
+		p.tryStart(id, slices.Contains(pr.PackagesWanted, id))
 	}
 	return false
 }

@@ -28,7 +28,8 @@ Jeder Test startet seine eigene EXE (`--data <kopie> --no-browser --port <frei>`
 Kopie von `testdata/`; die Tests laufen parallel und sehen nie die Korrekturen eines anderen. Die App
 ist dabei offline (Proxy ins Leere): Laufzeit und Modelle liegen als leere Platzhalter im Datenordner,
 damit der erste Start nichts herunterlädt. Eine echte Erkennung läuft in den Tests nie; ein
-eingereihter Auftrag endet deshalb mit „Fehler“. Chromium läuft mit `--disable-audio-output`: die
+eingereihter Auftrag endet deshalb mit „Fehler“. Wo ein Download gelingen soll, antwortet
+`downloads.mjs` anstelle der echten Server (`TRANSCRIBE_DOWNLOAD_URL`). Chromium läuft mit `--disable-audio-output`: die
 Aufnahme spielt mit der richtigen Geschwindigkeit, aber ohne Soundkarte (mit vielen parallelen
 Browsern blieb sie sonst hängen).
 
