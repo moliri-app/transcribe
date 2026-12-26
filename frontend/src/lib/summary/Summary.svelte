@@ -233,7 +233,7 @@
 		display: grid;
 		gap: 0.75rem;
 		padding: 0.5rem 1.25rem 1rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-bg-secondary));
 		color: hsl(var(--color-text-primary));
 		font-size: 1.0625rem;
@@ -271,7 +271,7 @@
 		background: none;
 		color: inherit;
 		font: inherit;
-		font-weight: 700;
+		font-weight: 600;
 		text-align: left;
 		cursor: pointer;
 	}
@@ -299,7 +299,7 @@
 	.agreed {
 		margin: 1rem 0 0;
 		font-size: 1.0625rem;
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.quiet {
 		font-size: 1rem;
@@ -320,7 +320,7 @@
 		min-height: 44px;
 		padding: 0 0.75rem;
 		border: 0;
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		background: none;
 		color: inherit;
 		font: inherit;
@@ -342,7 +342,7 @@
 		justify-items: start;
 		gap: 0.25rem;
 		padding: 0.625rem 0.875rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-primary));
 		font-size: 1rem;
 	}
@@ -380,12 +380,12 @@
 		gap: 0 1rem;
 	}
 	.pct {
-		font-weight: 700;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 	}
 	.bar {
 		height: 0.375rem;
-		border-radius: 1rem;
+		border-radius: 3px;
 		overflow: hidden;
 		background: hsl(var(--color-neutral-100) / 0.12);
 	}

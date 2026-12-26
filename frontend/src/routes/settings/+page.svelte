@@ -2131,45 +2131,44 @@ ws.onmessage = (e) => {
 		align-items: center;
 		min-height: var(--hit);
 		padding: 0 1rem;
-		border-radius: 2rem;
-		font-weight: 600;
+		border-radius: var(--r-control);
+		font-weight: 500;
 		color: hsl(var(--color-text-secondary));
 		text-decoration: none;
 		white-space: nowrap;
 		transition: background-color 0.15s, color 0.15s;
 	}
 	.menue a:hover {
-		background: hsl(var(--color-bg-primary));
+		background: hsl(var(--color-neutral-100) / 0.06);
 		color: hsl(var(--color-text-primary));
 	}
-	/* the open category: paper on the mist like the sidebar's active entry */
+	/* the open category: like the sidebar's active entry */
 	.menue a[aria-current='page'] {
-		background: hsl(var(--color-bg-primary));
+		background: hsl(var(--color-green-100) / 0.14);
 		color: hsl(var(--color-text-primary));
-		font-weight: 700;
+		font-weight: 600;
 	}
 	/* ihre Abschnitte darunter, eingerückt an einer Linie; der, wo man ist, kräftig mit grüner Marke */
 	.menue .unter {
-		margin: 0.25rem 0 0.5rem 1.25rem;
-		padding-left: 0.5rem;
-		border-left: 2px solid hsl(var(--color-border-primary));
+		margin: 0.25rem 0 0.5rem 1rem;
+		border-left: 1px solid hsl(var(--line));
 		gap: 0;
 	}
 	.menue .unter a {
 		min-height: 2.25rem;
 		padding: 0 0.75rem;
-		font-weight: 500;
+		font-weight: 400;
 	}
 	.menue .unter a[aria-current='location'] {
 		background: none;
 		color: hsl(var(--color-text-primary));
-		font-weight: 700;
-		box-shadow: inset 3px 0 0 hsl(var(--color-green-100));
-		border-radius: 0 2rem 2rem 0;
+		font-weight: 600;
+		box-shadow: inset 2px 0 0 hsl(var(--color-green-100));
+		border-radius: 0;
 	}
 	.abschnitte {
 		display: grid;
-		gap: 1.5rem;
+		gap: 1rem;
 		max-width: 56rem;
 	}
 	.abschnitte > section {
@@ -2181,7 +2180,7 @@ ws.onmessage = (e) => {
 	}
 
 	.kopf h1 {
-		font-size: 2rem;
+		font-size: var(--t-title);
 		letter-spacing: -0.01em;
 		margin-bottom: 0.4rem;
 	}
@@ -2192,15 +2191,15 @@ ws.onmessage = (e) => {
 
 	.blatt {
 		background: hsl(var(--color-bg-primary));
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		padding: 1.5rem 1.75rem 1.75rem;
-		box-shadow: 0 1px 2px hsl(var(--color-shadow)), 0 12px 32px -20px hsl(var(--color-neutral-100) / 0.25);
+		box-shadow: var(--sheet-edge);
 		display: grid;
 		gap: 1rem;
 		align-content: start;
 	}
 	h2 {
-		font-size: 1.25rem;
+		font-size: var(--t-section);
 	}
 	/* Überschrift und das, was sie erklärt, rücken zusammen */
 	h2 + .hinweis,
@@ -2266,7 +2265,7 @@ ws.onmessage = (e) => {
 		color: hsl(var(--color-text-secondary));
 	}
 	.erklaerung dt {
-		font-weight: 700;
+		font-weight: 600;
 		color: hsl(var(--color-text-primary));
 	}
 	.erklaerung dd {
@@ -2278,7 +2277,7 @@ ws.onmessage = (e) => {
 		gap: 0.3rem;
 		max-width: 36rem;
 		padding-top: 1rem;
-		border-top: 1px solid hsl(var(--color-border-primary));
+		border-top: 1px solid hsl(var(--line));
 	}
 
 	/* Erkennung: die drei Wege als große Optionsfelder */
@@ -2295,8 +2294,8 @@ ws.onmessage = (e) => {
 		align-items: flex-start;
 		gap: 0.75rem;
 		padding: 0.85rem 1rem;
-		border: 1px solid hsl(var(--color-border-primary));
-		border-radius: 0.6rem;
+		border: 1px solid hsl(var(--line));
+		border-radius: var(--r-control);
 		cursor: pointer;
 		transition: border-color 0.15s;
 	}
@@ -2304,8 +2303,11 @@ ws.onmessage = (e) => {
 		border-color: hsl(var(--color-border-secondary));
 	}
 	.art.gewaehlt {
-		border-color: hsl(var(--color-neutral-100));
-		box-shadow: inset 0 0 0 1px hsl(var(--color-neutral-100));
+		border-color: hsl(var(--color-green-100));
+		background: hsl(var(--color-green-100) / 0.06);
+	}
+	.art strong {
+		font-weight: 600;
 	}
 	.art input {
 		margin-top: 0.15rem;
@@ -2353,7 +2355,7 @@ ws.onmessage = (e) => {
 		padding: 0.05rem 0.4rem;
 		border: 1px solid hsl(var(--color-border-secondary));
 		border-bottom-width: 2px;
-		border-radius: 0.35rem;
+		border-radius: var(--r-tag);
 		background: hsl(var(--color-bg-secondary));
 		color: hsl(var(--color-text-primary));
 		font: inherit;
@@ -2392,7 +2394,7 @@ ws.onmessage = (e) => {
 		align-items: center;
 		gap: 0.4rem 1.25rem;
 		padding: 0.75rem 0;
-		border-top: 1px solid hsl(var(--color-border-primary));
+		border-top: 1px solid hsl(var(--line));
 	}
 	.eintrag:first-child {
 		border-top: 0;
@@ -2404,7 +2406,7 @@ ws.onmessage = (e) => {
 		min-width: 0;
 	}
 	.name {
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.pfad {
 		font-size: 0.9375rem;
@@ -2449,22 +2451,22 @@ ws.onmessage = (e) => {
 	.technik {
 		margin-top: 0.25rem;
 		padding: 0.6rem 0.9rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-bg-secondary));
 		font-size: 0.9375rem;
 		color: hsl(var(--color-text-secondary));
 		overflow-wrap: anywhere;
 	}
 
-	/* Zustand als Pille wie in der Bibliothek */
+	/* Zustand als Marke wie in der Bibliothek */
 	.zustand {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.2rem;
 		padding: 0.1rem 0.65rem;
-		border-radius: 999px;
+		border-radius: var(--r-tag);
 		font-size: 0.875rem;
-		font-weight: 700;
+		font-weight: 600;
 		white-space: nowrap;
 		background: hsl(var(--color-bg-secondary));
 		color: hsl(var(--color-text-secondary));
@@ -2479,7 +2481,7 @@ ws.onmessage = (e) => {
 	}
 	.zustand.laedt {
 		background: hsl(var(--color-green-100));
-		color: hsl(var(--color-neutral-100));
+		color: hsl(var(--color-on-green));
 		font-variant-numeric: tabular-nums;
 	}
 	.zustand.fehlt {
@@ -2489,7 +2491,7 @@ ws.onmessage = (e) => {
 
 	.balken {
 		height: 0.5rem;
-		border-radius: 999px;
+		border-radius: 3px;
 		background: hsl(var(--color-bg-secondary));
 		overflow: hidden;
 	}
@@ -2517,7 +2519,7 @@ ws.onmessage = (e) => {
 		gap: 0.75rem;
 		max-width: 44rem;
 		padding: 1rem 1.25rem 1.25rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-bg-secondary));
 	}
 	.umzug h4 {
@@ -2529,7 +2531,7 @@ ws.onmessage = (e) => {
 		display: grid;
 		gap: 0.75rem;
 		padding: 1rem 1.25rem 1.25rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-green-10));
 	}
 	.update h3 {
@@ -2559,11 +2561,10 @@ ws.onmessage = (e) => {
 		align-items: center;
 		gap: 0.3rem;
 		min-height: var(--hit);
-		font-weight: 700;
+		font-weight: 600;
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
-		text-decoration-thickness: 2px;
-		text-decoration-color: hsl(var(--color-green-100));
+		text-decoration-thickness: 1px;
 	}
 	.weiter:hover {
 		text-decoration-color: currentColor;
@@ -2594,7 +2595,7 @@ ws.onmessage = (e) => {
 		display: grid;
 		gap: 0.5rem;
 		padding: 0.75rem 1.25rem 0.5rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-green-10));
 	}
 	.fragen h3.teil {
@@ -2615,7 +2616,7 @@ ws.onmessage = (e) => {
 	}
 	.apiadresse code {
 		padding: 0.55rem 0.9rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-secondary));
 		font-size: 1.0625rem;
 		overflow-wrap: anywhere;
@@ -2629,7 +2630,7 @@ ws.onmessage = (e) => {
 		border-block: 1px solid hsl(var(--color-border-primary));
 	}
 	.modi dt {
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.modi dt code {
 		display: block;
@@ -2654,7 +2655,7 @@ ws.onmessage = (e) => {
 	.protokoll pre {
 		margin: 0;
 		padding: 0.75rem 1rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-secondary));
 		font-size: 0.875rem;
 		white-space: pre-wrap;
@@ -2682,13 +2683,12 @@ ws.onmessage = (e) => {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		min-height: 3rem;
+		min-height: var(--hit);
 		padding: 0 1.4rem 0 1.1rem;
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-neutral-100));
 		color: hsl(var(--color-neutral-0));
 		font-weight: 600;
-		letter-spacing: 0.05em;
 		cursor: pointer;
 		transition: background-color 0.2s;
 	}
@@ -2717,7 +2717,7 @@ ws.onmessage = (e) => {
 	.seite {
 		width: 100%;
 		max-height: 28rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-secondary));
 	}
 	.seite rect {
@@ -2736,7 +2736,7 @@ ws.onmessage = (e) => {
 		overflow: auto;
 		margin: 0;
 		padding: 0.875rem 1rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-secondary));
 		font-family: var(--font-ui);
 		font-size: 1rem;

@@ -264,7 +264,7 @@
 		place-items: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-green-10));
 		color: hsl(var(--color-text-success));
 	}
@@ -321,7 +321,7 @@
 	.track {
 		height: 0.5rem;
 		margin-top: 0.75rem;
-		border-radius: 999px;
+		border-radius: 3px;
 		background: hsl(var(--color-bg-secondary));
 		overflow: hidden;
 	}
@@ -381,7 +381,7 @@
 	.parts button {
 		min-height: var(--hit);
 		padding: 0 0.5rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		font-weight: 600;
 		text-decoration: underline;
 		text-underline-offset: 0.2em;

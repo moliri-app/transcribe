@@ -148,7 +148,7 @@
 		overflow-y: auto;
 		display: grid;
 		padding: 1.125rem 1.25rem 1.25rem;
-		border-radius: 1rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
 		box-shadow:

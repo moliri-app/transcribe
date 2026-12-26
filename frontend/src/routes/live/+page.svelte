@@ -157,12 +157,12 @@
 		border-bottom: 1px solid hsl(var(--color-neutral-10));
 	}
 	h1 {
-		font-size: 1.375rem;
+		font-size: var(--t-section);
 		letter-spacing: -0.01em;
 	}
 	h2 {
 		margin-top: 0.5rem;
-		font-size: 1.25rem;
+		font-size: var(--t-section);
 	}
 	.sheet {
 		display: grid;
@@ -170,7 +170,7 @@
 		max-width: 48rem;
 		margin: 1.5rem auto;
 		padding: 1.75rem 2.25rem 2rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-bg-primary));
 	}
 	.sheet p {

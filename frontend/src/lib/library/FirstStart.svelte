@@ -135,12 +135,12 @@
 		gap: 1.75rem;
 	}
 	h1 {
-		font-size: 2rem;
+		font-size: var(--t-title);
 		letter-spacing: -0.01em;
 		margin-bottom: 0.5rem;
 	}
 	h2 {
-		font-size: 1.25rem;
+		font-size: var(--t-section);
 	}
 	p {
 		margin: 0;
@@ -155,9 +155,9 @@
 		display: grid;
 		gap: 1.25rem;
 		padding: 1.5rem 1.75rem 1.75rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-bg-primary));
-		box-shadow: 0 1px 2px hsl(var(--color-shadow)), 0 12px 32px -20px hsl(var(--color-neutral-100) / 0.25);
+		box-shadow: var(--sheet-edge);
 	}
 	ul {
 		margin: 0;

@@ -103,10 +103,10 @@
 		margin: auto;
 		padding: 1.5rem 1.75rem;
 		border: 0;
-		border-radius: 0.75rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
-		box-shadow: 0 24px 64px -24px hsl(var(--color-neutral-100) / 0.5);
+		box-shadow: var(--float-shadow);
 	}
 	dialog::backdrop {
 		background: hsl(var(--color-neutral-100) / 0.3);
@@ -117,8 +117,7 @@
 		gap: 0.875rem;
 	}
 	h2 {
-		font-size: 1.375rem;
-		letter-spacing: -0.01em;
+		font-size: var(--t-section);
 	}
 	p {
 		color: hsl(var(--color-text-secondary));

@@ -23,11 +23,11 @@
 		max-width: 46rem;
 		margin: 2rem auto;
 		padding: 1.5rem 2rem 2rem;
-		border-radius: 4px;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-bg-primary));
 	}
 	h1 {
-		font-size: 1.6rem;
+		font-size: var(--t-title);
 		margin-bottom: 0.75rem;
 	}
 	p {

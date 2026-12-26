@@ -76,7 +76,7 @@
 		width: 100%;
 		min-height: 3.5rem;
 		padding: 0.375rem 0.5rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		text-align: left;
 		cursor: pointer;
 	}
@@ -117,10 +117,10 @@
 		margin: auto;
 		padding: 0;
 		border: 0;
-		border-radius: 0.75rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
-		box-shadow: 0 24px 64px -24px hsl(var(--color-neutral-100) / 0.5);
+		box-shadow: var(--float-shadow);
 		overflow: hidden;
 	}
 	dialog[open] {

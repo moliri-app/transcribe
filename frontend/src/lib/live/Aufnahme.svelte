@@ -272,7 +272,7 @@
 	}
 	h1 {
 		min-width: 0;
-		font-size: 1.375rem;
+		font-size: var(--t-section);
 		letter-spacing: -0.01em;
 		overflow-wrap: anywhere;
 	}
@@ -336,17 +336,17 @@
 		color: hsl(var(--color-text-secondary));
 	}
 
-	/* Pillen wie „Bedienung“ im Editor-Kopf: 2 px Tinte, Hover invertiert */
+	/* wie „Bedienung“ im Editor */
 	.pille {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
 		min-height: var(--hit);
 		padding: 0 1.125rem 0 0.875rem;
-		border: 2px solid hsl(var(--color-neutral-100));
-		border-radius: 2rem;
+		border: 1px solid hsl(var(--edge));
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-primary));
-		font-weight: 700;
+		font-weight: 600;
 		white-space: nowrap;
 		cursor: pointer;
 		transition:
@@ -354,8 +354,8 @@
 			color 0.15s;
 	}
 	.pille:hover {
-		background: hsl(var(--color-neutral-100));
-		color: hsl(var(--color-neutral-0));
+		border-color: hsl(var(--color-neutral-100));
+		background: hsl(var(--color-bg-secondary));
 	}
 	.pille :global(svg) {
 		width: 1.25rem;
@@ -370,13 +370,13 @@
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.1rem 0.7rem;
-		border-radius: 2rem;
+		border-radius: var(--r-tag);
 		font-size: 1rem;
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.status.live {
 		background: hsl(var(--color-green-100));
-		color: hsl(var(--color-neutral-100));
+		color: hsl(var(--color-on-green));
 	}
 	.punkt {
 		width: 0.5rem;
@@ -400,10 +400,8 @@
 		margin: 0 auto;
 		padding: 1.5rem 2.75rem 2.5rem;
 		background: hsl(var(--color-bg-primary));
-		border-radius: 0.75rem;
-		box-shadow:
-			0 1px 2px hsl(var(--color-neutral-100) / 0.05),
-			0 12px 32px -20px hsl(var(--color-neutral-100) / 0.2);
+		border-radius: var(--r-sheet);
+		box-shadow: var(--sheet-edge);
 	}
 
 	/* Satz für Satz: Randspalte mit Zeit (und Quelle beim Wechsel), daneben der Text */
@@ -417,7 +415,7 @@
 	.satz {
 		margin-inline: -0.75rem;
 		padding-inline: 0.75rem;
-		border-radius: 0.375rem;
+		border-radius: var(--r-control);
 		transition:
 			background-color 1.2s,
 			box-shadow 1.2s;
@@ -451,7 +449,7 @@
 		gap: 0.125rem;
 		margin: -0.125rem -0.375rem 0 0;
 		padding: 0.125rem 0.375rem;
-		border-radius: 0.375rem;
+		border-radius: var(--r-control);
 		cursor: pointer;
 	}
 	button.zeit :global(svg) {
@@ -486,7 +484,7 @@
 	/* Quellen einer gemischten Aufnahme in den ersten Sprecherfarben des Editors */
 	.quelle {
 		font-size: 1rem;
-		font-weight: 700;
+		font-weight: 600;
 		line-height: 1.3;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -515,7 +513,7 @@
 		animation: atmen 1.2s ease-in-out infinite;
 	}
 	mark {
-		background: hsl(var(--color-green-50));
+		background: hsl(var(--found));
 		color: inherit;
 		border-radius: 3px;
 	}
@@ -532,7 +530,7 @@
 		gap: 0.5rem;
 		margin-bottom: 1rem;
 		padding: 0.75rem 1rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-red-10));
 		color: hsl(var(--color-text-error));
 		font-weight: 600;

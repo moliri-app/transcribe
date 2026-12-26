@@ -21,8 +21,6 @@
 
 @layer base {
 	:root {
-		// Fläche, auf der die Seiten liegen: Moliris Nebelgrau
-		--page-bg: var(--color-bg-secondary);
 		// Mindesthöhe für alles, was man anklickt (PRODUCT.md: große Klickziele)
 		--hit: 44px;
 		// Schriften wie in Moliri (dort in src/app.scss): Atkinson Hyperlegible Next für die
@@ -75,18 +73,18 @@
 	}
 
 	::selection {
-		// Blau, damit sich die Auswahl vom gerade gesprochenen Wort (Signalgrün) unterscheidet
+		// Blau, damit sich die Auswahl vom gerade gesprochenen Wort (Grün) unterscheidet
 		background: hsl(var(--color-blue-50) / 0.55);
 		color: hsl(var(--color-neutral-100));
 	}
 
 	// Native Auswahl- und Eingabefelder (die Tests und Screenreader brauchen echte <select> und
-	// <input>), im Look der Moliri-Felder: Papier, Schieferrahmen, 0,5rem, Klickhöhe 44px.
+	// <input>), im Look der Moliri-Felder: Papier, feiner Rahmen, 6px, Klickhöhe 44px.
 	.feld {
 		height: var(--hit);
 		padding: 0 0.75rem;
-		border: 1px solid hsl(var(--color-border-secondary));
-		border-radius: 0.5rem;
+		border: 1px solid hsl(var(--edge));
+		border-radius: var(--r-control);
 		background-color: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
 		font: inherit;
@@ -120,8 +118,8 @@
 		display: grid;
 		gap: 0.3rem;
 		font-size: 0.9375rem;
-		font-weight: 600;
-		color: hsl(var(--color-text-secondary));
+		font-weight: 500;
+		color: hsl(var(--color-text-primary));
 	}
 
 	// Moliris Reset nimmt allen Feldern die Browserdarstellung (all: unset). Kontrollkästchen,
@@ -152,8 +150,8 @@
 		content: '';
 		width: 0.45rem;
 		height: 0.45rem;
-		border-right: 2px solid currentColor;
-		border-bottom: 2px solid currentColor;
+		border-right: 1.75px solid currentColor;
+		border-bottom: 1.75px solid currentColor;
 		transform: rotate(-45deg);
 		transition: transform 0.15s;
 	}
@@ -193,14 +191,10 @@
 	}
 }
 
-// PRODUCT.md vor Moliri: Moliris große Knöpfe haben die Bedienschrift (16px), sind mit 64px aber
-// höher als nötig. Hier 48px, ohne die gespiegelte Komponente zu ändern. Ungeschichtet und mit
-// body davor, damit es die Stile der Komponente schlägt.
-body .moliri-button.moliri-button-large {
-	padding-block: 0.25rem;
-}
+// Our own look over Moliri's tokens and parts: colours, corners, edges. Without a layer, so it wins.
+@include meta.load-css('system');
 
-// Ebenso Moliris Schalter: Titel 14px und Beschreibung 12px sind unter der Mindestgröße. Hier
+// PRODUCT.md vor Moliri: Moliris Schalter: Titel 14px und Beschreibung 12px sind unter der Mindestgröße. Hier
 // 16px und 15px, die Fläche mindestens so hoch wie ein großer Knopf.
 body .toggle-item {
 	min-height: 3rem;

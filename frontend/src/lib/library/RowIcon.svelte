@@ -32,7 +32,7 @@
 		flex: none;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: 0.625rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-secondary));
 		color: hsl(var(--color-text-secondary));
 		overflow: hidden;

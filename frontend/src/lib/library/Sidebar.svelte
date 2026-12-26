@@ -362,14 +362,14 @@
 		display: flex;
 		align-items: center;
 		min-height: var(--hit);
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		text-decoration: none;
 	}
 	.home {
 		gap: 0.5rem;
 		padding-left: 0.625rem;
 		font-size: 1.0625rem;
-		font-weight: 700;
+		font-weight: 600;
 		letter-spacing: -0.005em;
 	}
 	.home svg {
@@ -404,31 +404,30 @@
 		margin-left: auto;
 	}
 
-	/* ---- Record: an outlined pill, so the page keeps the one filled button; green while it runs ---- */
+	/* ---- Record: outlined, so the page keeps the one filled button; green while it runs ---- */
 	.record {
 		flex: none;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		min-height: 3rem;
+		min-height: var(--hit);
 		padding: 0 1.25rem 0 1rem;
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-primary));
-		box-shadow: inset 0 0 0 2px hsl(var(--color-neutral-100));
-		font-weight: 700;
+		box-shadow: inset 0 0 0 1px hsl(var(--edge));
+		font-weight: 600;
 		white-space: nowrap;
 		cursor: pointer;
 		transition: background-color 0.15s, color 0.15s;
 	}
 	.record:hover:not(:disabled) {
-		background: hsl(var(--color-neutral-100));
-		color: hsl(var(--color-neutral-0));
+		box-shadow: inset 0 0 0 1px hsl(var(--color-neutral-100));
 	}
 	.record.on,
 	.record.on:hover:not(:disabled) {
 		background: hsl(var(--color-green-100));
-		color: hsl(var(--color-neutral-100));
+		color: hsl(var(--color-on-green));
 	}
 	.record:disabled {
 		cursor: progress;
@@ -459,8 +458,8 @@
 		width: 100%;
 		min-height: var(--hit);
 		padding: 0 0.75rem;
-		border-radius: 2rem;
-		font-weight: 500;
+		border-radius: var(--r-control);
+		font-weight: 400;
 		text-align: left;
 		text-decoration: none;
 		cursor: pointer;
@@ -483,13 +482,13 @@
 	.entry:hover {
 		background: hsl(var(--color-neutral-100) / 0.06);
 	}
-	/* where one is: paper on the mist, bold */
+	/* where one is */
 	.entry[aria-current='page'] {
-		background: hsl(var(--color-bg-primary));
-		font-weight: 700;
+		background: hsl(var(--color-green-100) / 0.14);
+		font-weight: 600;
 	}
 	.entry[aria-current='page'] :global(svg) {
-		color: hsl(var(--color-text-primary));
+		color: hsl(var(--color-green-100));
 	}
 	.entry:focus-visible,
 	.line a:focus-visible,
@@ -514,8 +513,8 @@
 		padding-left: 0.75rem;
 	}
 	.head h2 {
-		font-size: 1rem;
-		font-weight: 600;
+		font-size: 0.9375rem;
+		font-weight: 500;
 		color: hsl(var(--color-text-secondary));
 	}
 	.round {
@@ -525,7 +524,7 @@
 		place-items: center;
 		width: var(--hit);
 		height: var(--hit);
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		cursor: pointer;
 		transition: background-color 0.15s;
 	}
@@ -562,7 +561,7 @@
 		min-height: var(--hit);
 		display: grid;
 		align-content: center;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		line-height: 1.3;
 		text-decoration: none;
 	}
@@ -591,7 +590,7 @@
 	.track {
 		height: 0.375rem;
 		margin: 0.25rem 0.75rem 0 0;
-		border-radius: 999px;
+		border-radius: 3px;
 		background: hsl(var(--color-neutral-100) / 0.12);
 		overflow: hidden;
 	}

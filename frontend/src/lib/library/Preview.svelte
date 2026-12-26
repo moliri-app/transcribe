@@ -196,8 +196,7 @@
 		flex: 1;
 		min-width: 0;
 		padding-top: 0.375rem;
-		font-size: 1.375rem;
-		letter-spacing: -0.01em;
+		font-size: var(--t-section);
 		overflow-wrap: anywhere;
 	}
 	.about {
@@ -213,7 +212,7 @@
 		place-items: center;
 		width: var(--hit);
 		height: var(--hit);
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		cursor: pointer;
 	}
 	.more:hover {
@@ -247,7 +246,7 @@
 		min-height: var(--hit);
 		margin-left: -0.625rem;
 		padding: 0 0.625rem;
-		border-radius: 2rem;
+		border-radius: var(--r-tag);
 		cursor: pointer;
 	}
 	.from:hover {
@@ -282,7 +281,7 @@
 		gap: 0.625rem;
 		margin-bottom: 1rem;
 		padding: 1rem 1.25rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-bg-secondary));
 	}
 	.state p {
@@ -291,7 +290,7 @@
 		gap: 1rem;
 	}
 	.pct {
-		font-weight: 700;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 	}
 	.state.failed {
@@ -301,7 +300,7 @@
 	}
 	.bar {
 		height: 0.375rem;
-		border-radius: 1rem;
+		border-radius: 3px;
 		overflow: hidden;
 		background: hsl(var(--color-neutral-100) / 0.12);
 	}
@@ -316,7 +315,7 @@
 		max-width: 100%;
 		max-height: 55vh;
 		margin-bottom: 1rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 	}
 	.quiet {
 		color: hsl(var(--color-text-secondary));

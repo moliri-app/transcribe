@@ -79,7 +79,7 @@
 		max-height: 7rem;
 		overflow: auto;
 		list-style: none;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-secondary));
 		color: hsl(var(--color-text-secondary));
 		overflow-wrap: anywhere;

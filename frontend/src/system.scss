@@ -1,0 +1,244 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+// What Transcribe decides for itself as an app of the system (DESIGN.md, "A tool of the system"):
+// small corners and fine edges instead of pills, fir green instead of signal green.
+//
+// First the values, then what they mean for the parts mirrored from Moliri. The mirrors under
+// lib/moliri stay as Moliri has them (pnpm sync:check); a rule here names the class of the part and
+// begins with `body`, so that it beats the part's own scoped rule. Loaded without a layer, after
+// Moliri's tokens (app.scss).
+
+:root {
+	// ---- colours: Moliri's steps of green, moved to the hue of the mist ----
+	--color-green-10: 152 32% 91%; // soft: done, a hint
+	--color-green-50: 156 42% 78%; // the marker: the word that is being spoken
+	--color-green-100: 158 48% 24%; // fir: runs, is on, is chosen
+	--color-green-200: 158 48% 24%;
+	--color-green-300: 158 55% 24%; // as text
+	--color-on-green: var(--color-neutral-0);
+	--color-switch-knob-on: var(--color-neutral-0);
+	--signal-on-ink: 156 36% 66%; // the same on ink, where fir is too dark
+	--found: 48 95% 77%; // the words a search has found
+	--chosen: 156 24% 86%; // where one is, what is selected
+	--edge: 195 8% 52%; // edges of fields and buttons, 3:1 on paper and mist
+	--line: 180 9% 84%; // edges of sheets, lines between rows
+	--page-bg: 156 10% 95%;
+
+	// ---- corners: Moliri's own steps for field, control and surface ----
+	--r-tag: 4px;
+	--r-control: 6px;
+	--r-sheet: 8px;
+	--r-float: 10px;
+
+	// ---- type: page title, section and dialog; text stays 16px ----
+	--t-title: 1.625rem;
+	--t-section: 1.1875rem;
+
+	--sheet-edge: 0 0 0 1px hsl(var(--line));
+	--float-shadow: 0 0 0 1px hsl(var(--line)), 0 12px 32px -10px hsl(var(--color-neutral-100) / 0.3);
+}
+
+h1,
+h2,
+h3 {
+	font-weight: 600;
+}
+
+// ---- Button (Moliri's rules name up to two classes and their states, so these begin at its container) ----
+body .moliri-button-container .moliri-button {
+	border-width: 1px;
+	letter-spacing: 0;
+
+	&:not(.attached, .moliri-button-group) {
+		border-radius: var(--r-control);
+	}
+	&.moliri-button-medium {
+		padding: 0.1rem 0.75rem;
+	}
+	&.moliri-button-large {
+		min-height: 2.75rem;
+		padding: 0 1.125rem;
+	}
+	&.moliri-button-secondary.moliri-button-default {
+		border-color: hsl(var(--edge));
+		background-color: hsl(var(--color-bg-primary));
+	}
+	// Hover is a tint: filled with ink it would look like a second main button
+	&.moliri-button-secondary.moliri-button-default:hover:not(.disabled) {
+		border-color: hsl(var(--color-neutral-100));
+		background-color: hsl(var(--color-bg-secondary));
+		color: hsl(var(--color-neutral-100));
+	}
+	&.moliri-button-primary.moliri-button-positive,
+	&.moliri-button-positive:hover:not(.disabled) {
+		color: hsl(var(--color-on-green));
+	}
+	&.moliri-button-primary.moliri-button-positive:hover:not(.disabled) {
+		border-color: transparent;
+		background-color: color-mix(in oklab, hsl(var(--color-green-100)) 85%, hsl(var(--color-neutral-0)));
+	}
+}
+
+// ---- Tabs, Dialog, Pager, Dropdown, Switch ----
+body .tabs .tab {
+	letter-spacing: 0;
+}
+body .modal-content:not(.full),
+body .modal-content:not(.full) .modal-header {
+	border-top-left-radius: var(--r-float);
+	border-top-right-radius: var(--r-float);
+}
+body .modal-content:not(.full),
+body .modal-content:not(.full) .modal-footer {
+	border-bottom-left-radius: var(--r-float);
+	border-bottom-right-radius: var(--r-float);
+}
+body .modal-content .modal-title {
+	font-weight: 600;
+}
+body .modal-content .modal-icon-button,
+body .blaetterer button {
+	border-radius: var(--r-control);
+}
+body .dropdown-content {
+	border-radius: var(--r-sheet);
+	box-shadow: var(--float-shadow);
+}
+body .toggle-item {
+	border-radius: var(--r-control);
+}
+
+// ---- the transcript editor ----
+body .editor {
+	// buttons, chips, filters, menus
+	.pille,
+	.tempo,
+	.tempo select,
+	.mitlaufen,
+	.suche,
+	.hilfe-knopf,
+	.klappe-knopf,
+	.filter,
+	.filter button,
+	.zitat,
+	.format,
+	.formate button,
+	.cue-text,
+	.folge,
+	.rund,
+	.sw,
+	.x,
+	.pfeil,
+	.cplay,
+	.zoom button,
+	.wplay,
+	.wclip,
+	.feld,
+	input {
+		border-radius: var(--r-control);
+	}
+	.marke,
+	.tc,
+	.tags span,
+	.clipmarke,
+	.anker-ghost span {
+		border-radius: var(--r-tag);
+	}
+	.blatt,
+	.clipbar,
+	.wortleiste,
+	.tip {
+		border-radius: var(--r-sheet);
+	}
+	.menue,
+	.bereich,
+	.clipdlg,
+	.formate,
+	.hilfe {
+		border-radius: var(--r-float);
+		box-shadow: var(--float-shadow);
+	}
+	.pille,
+	.tempo,
+	.mitlaufen,
+	.suche,
+	.hilfe-knopf,
+	.feld {
+		border: 1px solid hsl(var(--edge));
+	}
+	.blatt {
+		box-shadow: var(--sheet-edge);
+	}
+	.zeitleiste {
+		border-bottom-color: hsl(var(--line));
+		box-shadow: none;
+	}
+	.kopf {
+		border-bottom-color: hsl(var(--line));
+	}
+	.hilfe-knopf,
+	.wplay {
+		font-weight: 600;
+	}
+	.hilfe-knopf:hover:not(:disabled):not([aria-expanded='true'], [aria-pressed='true'], .vorgemerkt) {
+		border-color: var(--ink);
+		background: var(--desk);
+		color: var(--ink);
+	}
+	.hilfe-knopf:disabled {
+		border-color: hsl(var(--line));
+	}
+	.mitlaufen[aria-pressed='true'] {
+		border-color: transparent;
+		background: hsl(var(--chosen));
+		color: var(--ink);
+	}
+
+	// play: fir with the sign in paper, still the one circle one looks for
+	.play {
+		width: 2.75rem;
+		height: 2.75rem;
+		box-shadow: none;
+		color: hsl(var(--color-on-green));
+	}
+	.play:hover {
+		transform: none;
+		filter: brightness(1.18);
+	}
+	.play svg {
+		width: 1.75rem;
+		height: 1.75rem;
+	}
+	.stand::before {
+		box-shadow: none;
+	}
+	.clip.spielt .cplay,
+	.clip.spielt .cplay:hover {
+		color: hsl(var(--color-on-green));
+	}
+
+	// on ink: what is pressed in paper, what runs in the light step of the green
+	.wplay {
+		background: var(--head-ink);
+	}
+	.wplay:hover {
+		background: var(--head-ink-2);
+		filter: none;
+	}
+	.pille[aria-pressed='true'],
+	.sw[aria-pressed='true'],
+	.sw[aria-pressed='true']:hover:not(:disabled),
+	.clipmarke.spielt svg,
+	.rechnen[aria-busy='true'] svg,
+	.strip span.on {
+		color: hsl(var(--signal-on-ink));
+	}
+	.tip .mid {
+		background: hsl(var(--signal-on-ink));
+	}
+	.wortleiste :focus-visible {
+		outline-color: hsl(var(--signal-on-ink));
+	}
+}

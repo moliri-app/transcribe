@@ -104,10 +104,10 @@
 		max-height: calc(100dvh - 1rem);
 		overflow-y: auto;
 		padding: 0.375rem;
-		border-radius: 0.875rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
-		box-shadow: 0 0 0 1px hsl(var(--color-neutral-100) / 0.08), 0 16px 40px -8px hsl(var(--color-neutral-100) / 0.35);
+		box-shadow: var(--float-shadow);
 	}
 	.menu:focus {
 		outline: none;
@@ -119,7 +119,7 @@
 		width: 100%;
 		min-height: var(--hit);
 		padding: 0 1rem 0 0.75rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		font-size: 1rem;
 		text-align: left;
 		white-space: nowrap;
