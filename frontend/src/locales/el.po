@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -197,6 +203,7 @@ msgstr "<0/>Εμφάνιση ξανά"
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/TranscribeAgain.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/image/+page.svelte
@@ -205,6 +212,7 @@ msgid "Cancel"
 msgstr "Άκυρο"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -540,6 +548,7 @@ msgstr "Διαγραφή"
 
 #: src/lib/library/store.svelte.js
 #: src/lib/library/store.svelte.js
+#: src/lib/summary/Summary.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Undo"
 msgstr "Αναίρεση"
@@ -639,6 +648,8 @@ msgstr "άγνωστο"
 
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/summary/ServerSettings.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Remove"
@@ -1005,12 +1016,14 @@ msgid "Request and response"
 msgstr "Αίτημα και απάντηση"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copied"
 msgstr "Αντιγράφηκε"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/image/+page.svelte
 #: src/routes/image/+page.svelte
 msgid "Copy"
@@ -1978,6 +1991,8 @@ msgstr "Εσείς ορίζετε τι χρησιμοποιούν το Live κα
 #. 0: (e).message
 #. 0: (e).message
 #. 0: (e).message
+#. 0: (e).message
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -1985,11 +2000,13 @@ msgstr "Εσείς ορίζετε τι χρησιμοποιούν το Live κα
 msgid "Not saved: {0}"
 msgstr "Δεν αποθηκεύτηκε: {0}"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key saved."
 msgstr "Το κλειδί αποθηκεύτηκε."
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key removed."
@@ -2048,6 +2065,7 @@ msgstr "Ένα ενιαίο μπλοκ κειμένου, όπως μια ετι�
 msgid "Scattered, such as lettering on objects"
 msgstr "Διάσπαρτο, όπως γράμματα πάνω σε αντικείμενα"
 
+#: src/lib/summary/Summary.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copying didn’t work."
 msgstr "Η αντιγραφή δεν πέτυχε."
@@ -2124,8 +2142,9 @@ msgstr "Αποθηκευμένα αιτήματα"
 msgid "AI service"
 msgstr "Υπηρεσία ΤΝ"
 
-#~ msgid "Try it"
-#~ msgstr "Δοκιμή"
+#: src/lib/summary/ServerSettings.svelte
+msgid "Try it"
+msgstr "Δοκιμή"
 
 #: src/lib/live/stand.svelte.js
 #: src/lib/meldungen.js
@@ -2189,11 +2208,13 @@ msgstr "Πού αναγνωρίζεται η ομιλία"
 msgid "Service <0/>"
 msgstr "Υπηρεσία <0/>"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Address <0/>"
 msgstr "Διεύθυνση <0/>"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Model <0/>"
@@ -2219,21 +2240,26 @@ msgstr "Κλειδί API"
 
 #. 0: a.keyHint
 #. 0: a.keyHint
+#. 0: a.keyHint
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "stored (ends in {0})"
 msgstr "αποθηκευμένο (τελειώνει σε {0})"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "stored"
 msgstr "αποθηκευμένο"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key"
 msgstr "Κλειδί"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Replace"
@@ -2937,6 +2963,7 @@ msgstr "Τι νέο υπάρχει;"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
@@ -5130,6 +5157,7 @@ msgstr "Σε παύση"
 
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
+#: src/lib/summary/Summary.svelte
 msgid "Waiting for the live recording"
 msgstr "Αναμονή για τη ζωντανή εγγραφή"
 
@@ -5170,6 +5198,7 @@ msgctxt "sidebar_search"
 msgid "Search"
 msgstr "Αναζήτηση"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "one more waiting"
@@ -6005,9 +6034,8 @@ msgstr "Μετατρέπει ηχογραφήσεις σε κείμενο και
 msgid "Reads the text in photos and scans, such as index cards, letters and Fraktur print."
 msgstr "Διαβάζει το κείμενο σε φωτογραφίες και σαρώσεις, όπως καρτέλες, επιστολές και έντυπα Fraktur."
 
-#: src/lib/library/Packages.svelte
-msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
-msgstr "Απαντά στο Moliri σε αναζητήσεις με απλά λόγια, όπως «φωτογραφίες πριν από το 1950»."
+#~ msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
+#~ msgstr "Απαντά στο Moliri σε αναζητήσεις με απλά λόγια, όπως «φωτογραφίες πριν από το 1950»."
 
 #: src/lib/library/Packages.svelte
 msgid "What recognition needs to run on your NVIDIA card."
@@ -6025,9 +6053,8 @@ msgstr "Τότε οι ηχογραφήσεις δεν θα μπορούν πλέ
 msgid "Text in images can then no longer be read, also for apps such as Moliri, unless you have chosen Windows or an AI service to read it."
 msgstr "Τότε το κείμενο σε εικόνες δεν θα διαβάζεται πλέον, ούτε για προγράμματα όπως το Moliri, εκτός αν έχετε επιλέξει γι’ αυτό τα Windows ή μια υπηρεσία ΤΝ."
 
-#: src/lib/library/Packages.svelte
-msgid "Moliri can then no longer search in plain words."
-msgstr "Τότε το Moliri δεν θα μπορεί πλέον να αναζητά με απλά λόγια."
+#~ msgid "Moliri can then no longer search in plain words."
+#~ msgstr "Τότε το Moliri δεν θα μπορεί πλέον να αναζητά με απλά λόγια."
 
 #: src/lib/library/Packages.svelte
 msgid "Recognition then runs on the processor, which takes longer."
@@ -6191,3 +6218,192 @@ msgstr "Η αναγνώριση τρέχει στον επεξεργαστή. Γ
 msgid "Details: what is where"
 msgstr "Λεπτομέρειες: τι βρίσκεται πού"
 
+#: src/lib/meldungen.js
+msgid "A summary is being made. The package can be removed once it is done."
+msgstr "Δημιουργείται μια περίληψη. Το πακέτο μπορεί να αφαιρεθεί όταν ολοκληρωθεί."
+
+#: src/lib/meldungen.js
+msgid "The package “Language model” has not been downloaded (Settings, Models)."
+msgstr "Το πακέτο «Γλωσσικό μοντέλο» δεν έχει κατέβει (Ρυθμίσεις, Μοντέλα)."
+
+#: src/lib/meldungen.js
+msgid "The language model does not run on this computer. In the settings you can enter a server of your own."
+msgstr "Το γλωσσικό μοντέλο δεν λειτουργεί σε αυτόν τον υπολογιστή. Στις ρυθμίσεις μπορείτε να ορίσετε δικό σας διακομιστή."
+
+#: src/lib/meldungen.js
+msgid "The recording has no transcript yet."
+msgstr "Η ηχογράφηση δεν έχει ακόμη απομαγνητοφώνηση."
+
+#: src/lib/meldungen.js
+msgid "The transcript is too short for a summary."
+msgstr "Η απομαγνητοφώνηση είναι πολύ σύντομη για περίληψη."
+
+#: src/lib/meldungen.js
+msgid "The answer of the language model held no summary. Try again."
+msgstr "Η απάντηση του γλωσσικού μοντέλου δεν περιείχε περίληψη. Δοκιμάστε ξανά."
+
+#: src/lib/meldungen.js
+msgid "The language model can only read very short texts at once. Give it more context on the server."
+msgstr "Το γλωσσικό μοντέλο μπορεί να διαβάζει μόνο πολύ σύντομα κείμενα τη φορά. Δώστε του περισσότερο context στον διακομιστή."
+
+#. 0: a.error
+#: src/lib/meldungen.js
+msgid "The summary did not work: {0}"
+msgstr "Η περίληψη απέτυχε: {0}"
+
+#: src/lib/meldungen.js
+msgid "The address of your own server is missing (Settings, Models)."
+msgstr "Λείπει η διεύθυνση του δικού σας διακομιστή (Ρυθμίσεις, Μοντέλα)."
+
+#: src/lib/meldungen.js
+msgid "The model on your own server is missing (Settings, Models)."
+msgstr "Λείπει το μοντέλο του δικού σας διακομιστή (Ρυθμίσεις, Μοντέλα)."
+
+#: src/lib/meldungen.js
+msgid "The address of your own server must begin with http:// or https:// (Settings, Models)."
+msgstr "Η διεύθυνση του δικού σας διακομιστή πρέπει να αρχίζει με http:// ή https:// (Ρυθμίσεις, Μοντέλα)."
+
+#. 0: a.error
+#: src/lib/meldungen.js
+msgid "Your own server cannot be reached: {0}"
+msgstr "Δεν είναι δυνατή η σύνδεση με τον δικό σας διακομιστή: {0}"
+
+#: src/lib/meldungen.js
+msgid "Your own server rejects the key (Settings, Models)."
+msgstr "Ο δικός σας διακομιστής απορρίπτει το κλειδί (Ρυθμίσεις, Μοντέλα)."
+
+#. 0: a.model
+#: src/lib/meldungen.js
+msgid "Your own server does not know the address or the model “{0}”."
+msgstr "Ο δικός σας διακομιστής δεν γνωρίζει τη διεύθυνση ή το μοντέλο «{0}»."
+
+#. 0: a.status
+#: src/lib/meldungen.js
+msgid "Your own server reports an error ({0})."
+msgstr "Ο δικός σας διακομιστής αναφέρει σφάλμα ({0})."
+
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+msgid "Summaries"
+msgstr "Περιλήψεις"
+
+#: src/routes/settings/+page.svelte
+msgid "“Summarise” above a transcript has a language model write a summary: what it was about, the most important points, decisions and next steps."
+msgstr "Η «Σύνοψη» πάνω από μια απομαγνητοφώνηση βάζει ένα γλωσσικό μοντέλο να γράψει περίληψη: το θέμα, τα σημαντικότερα σημεία, τις αποφάσεις και τα επόμενα βήματα."
+
+#: src/lib/library/Packages.svelte
+msgid "Writes summaries of recordings, and answers searches in plain words in Moliri, such as “photos from before 1950”."
+msgstr "Γράφει περιλήψεις ηχογραφήσεων και απαντά στο Moliri σε αναζητήσεις με απλά λόγια, όπως «φωτογραφίες πριν από το 1950»."
+
+#: src/lib/library/Packages.svelte
+msgid "Summaries can then no longer be written on this computer, and Moliri can no longer search in plain words."
+msgstr "Τότε δεν θα μπορούν πλέον να γράφονται περιλήψεις σε αυτόν τον υπολογιστή και το Moliri δεν θα μπορεί να αναζητά με απλά λόγια."
+
+#: src/lib/library/Sidebar.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Summary"
+msgstr "Περίληψη"
+
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Summarising"
+msgstr "Γίνεται σύνοψη"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "The settings could not be loaded."
+msgstr "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "It works: the server answered as expected."
+msgstr "Λειτουργεί: ο διακομιστής απάντησε όπως αναμενόταν."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Use a server of my own"
+msgstr "Χρήση δικού μου διακομιστή"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "The text of a recording goes to this server when you summarise it."
+msgstr "Το κείμενο μιας ηχογράφησης στέλνεται σε αυτόν τον διακομιστή όταν ζητάτε περίληψη."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Off: the language model on this computer writes them, and nothing leaves it."
+msgstr "Ανενεργό: τις γράφει το γλωσσικό μοντέλο σε αυτόν τον υπολογιστή και τίποτα δεν φεύγει από αυτόν."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "API key (if the server requires one) <0/>"
+msgstr "Κλειδί API (αν το απαιτεί ο διακομιστής) <0/>"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Any server with the OpenAI-compatible interface works, such as Ollama, LM Studio or llama.cpp. With Ollama, give the model a context of 16,000 tokens or more; with less, long recordings take longer and the summary gets coarser."
+msgstr "Λειτουργεί κάθε διακομιστής με διεπαφή συμβατή με το OpenAI, όπως Ollama, LM Studio ή llama.cpp. Στο Ollama δώστε στο μοντέλο context 16.000 token ή περισσότερο· με λιγότερο, οι μεγάλες ηχογραφήσεις αργούν περισσότερο και η περίληψη γίνεται πιο γενική."
+
+#: src/lib/summary/Summary.svelte
+msgid "Writing the summary"
+msgstr "Γράφεται η περίληψη"
+
+#: src/lib/summary/Summary.svelte
+msgid "Loading the language model"
+msgstr "Φορτώνει το γλωσσικό μοντέλο"
+
+#: src/lib/summary/Summary.svelte
+msgid "Waiting for its turn"
+msgstr "Περιμένει τη σειρά της"
+
+#: src/lib/summary/Summary.svelte
+msgid "The corrections could not be saved, so there is no summary yet."
+msgstr "Οι διορθώσεις δεν αποθηκεύτηκαν, γι’ αυτό δεν υπάρχει ακόμη περίληψη."
+
+#: src/lib/summary/Summary.svelte
+msgid "Summary removed."
+msgstr "Η περίληψη αφαιρέθηκε."
+
+#: src/lib/summary/Summary.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Decisions and next steps"
+msgstr "Αποφάσεις και επόμενα βήματα"
+
+#: src/lib/summary/Summary.svelte
+msgid "Open the settings"
+msgstr "Άνοιγμα των ρυθμίσεων"
+
+#: src/lib/summary/Summary.svelte
+msgid "Use a server of your own instead"
+msgstr "Χρήση δικού σας διακομιστή αντί γι’ αυτό"
+
+#: src/lib/summary/Summary.svelte
+msgid "Progress of the summary"
+msgstr "Πρόοδος της περίληψης"
+
+#: src/lib/summary/Summary.svelte
+msgid "This takes several minutes on the processor. You can go on working meanwhile."
+msgstr "Στον επεξεργαστή αυτό διαρκεί αρκετά λεπτά. Στο μεταξύ μπορείτε να συνεχίσετε τη δουλειά σας."
+
+#: src/lib/summary/Summary.svelte
+msgid "You can go on working meanwhile."
+msgstr "Στο μεταξύ μπορείτε να συνεχίσετε τη δουλειά σας."
+
+#: src/lib/summary/Summary.svelte
+msgid "<0/> Summary"
+msgstr "<0/> Περίληψη"
+
+#: src/lib/summary/Summary.svelte
+msgid "The text or a name has changed since this summary was made."
+msgstr "Το κείμενο ή κάποιο όνομα άλλαξε από τότε που γράφτηκε αυτή η περίληψη."
+
+#: src/lib/summary/Summary.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Summarise again"
+msgstr "Νέα σύνοψη"
+
+#. 0: made.model; 1: when
+#: src/lib/summary/Summary.svelte
+msgid "Written by {0} on {1}. A language model can get things wrong: what counts is the text below."
+msgstr "Γράφτηκε από το {0} στις {1}. Ένα γλωσσικό μοντέλο μπορεί να κάνει λάθη: ισχύει το κείμενο από κάτω."
+
+#: src/lib/summary/Summary.svelte
+msgid "Takes several minutes on the processor."
+msgstr "Διαρκεί αρκετά λεπτά στον επεξεργαστή."
+
+#: src/lib/summary/Summary.svelte
+msgid "Summarise"
+msgstr "Σύνοψη"

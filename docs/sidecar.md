@@ -46,6 +46,10 @@ only wants to read it; for subtitles or text, the editor exports SRT, VTT, Word,
 `final` and `machine` are always there; `annotations` and `retranscribed` only when there are any.
 The shapes are those of package `model`.
 
+A summary (docs/summaries.md) stays out: a sidecar carries what recognition and people made of the
+recording, and an older version of the app that saves the sidecar would drop a field it does not
+know. Whoever opens the folder on another computer has a new one made there.
+
 ## How the app keeps it in step
 
 The app works on its own copy in `data/results/<stem>/`, as for any other recording, and writes the

@@ -76,9 +76,10 @@ export async function loadRecording(f) {
 
 /**
  * @param {string} stem die Aufnahme (Ordner unter results/)
+ * @param {() => void} [onsaved] nach jedem Speichern der Korrekturen
  * @returns {import('$lib/moliri/components/files/transcript/editor/editor.svelte.js').Speicher}
  */
-export function transcribeStore(stem) {
+export function transcribeStore(stem, onsaved) {
 	const q = encodeURIComponent(stem);
 
 	return {
@@ -90,7 +91,10 @@ export function transcribeStore(stem) {
 			const body = JSON.stringify({ ...ann, stem });
 			try {
 				const r = await fetch(`/api/annotations?stem=${q}`, { method: 'POST', body, keepalive: body.length < 60000 });
-				if (r.ok) return { status: 'saved' };
+				if (r.ok) {
+					onsaved?.();
+					return { status: 'saved' };
+				}
 				return { status: r.status >= 400 && r.status < 500 ? 'refused' : 'error' };
 			} catch {
 				return { status: 'error' };

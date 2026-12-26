@@ -40,6 +40,10 @@ func path(dataDir, stem string) string {
 	return filepath.Join(media.ResultsDir(dataDir), stem, "_summary.json")
 }
 
+func removedPath(dataDir, stem string) string {
+	return filepath.Join(media.ResultsDir(dataDir), stem, "_summary.removed.json")
+}
+
 // Load reads the summary of a stem; nil if there is none.
 func Load(dataDir, stem string) (*Saved, error) {
 	var s Saved
@@ -56,9 +60,21 @@ func Save(dataDir, stem string, s *Saved) error {
 	return fileutil.WriteJSON(path(dataDir, stem), s)
 }
 
-// Remove deletes the summary of a stem.
+// Remove takes the summary of a stem away; Restore can bring the last one removed back.
 func Remove(dataDir, stem string) error {
-	if err := os.Remove(path(dataDir, stem)); err != nil && !errors.Is(err, os.ErrNotExist) {
+	return move(path(dataDir, stem), removedPath(dataDir, stem))
+}
+
+// Restore undoes Remove, unless a new summary has been made since.
+func Restore(dataDir, stem string) error {
+	if _, err := os.Stat(path(dataDir, stem)); err == nil {
+		return nil
+	}
+	return move(removedPath(dataDir, stem), path(dataDir, stem))
+}
+
+func move(from, to string) error {
+	if err := os.Rename(from, to); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	return nil
@@ -201,7 +217,7 @@ type labels struct{ title, agreed, by, stale string }
 
 var labelsIn = map[string]labels{
 	"en": {"Summary", "Decisions and next steps", "Made by a language model ({model}), {date}. It may contain mistakes.", "The transcript has been changed since."},
-	"de": {"Zusammenfassung", "Beschlüsse und nächste Schritte", "Erstellt von einem Sprachmodell ({model}), {date}. Sie kann Fehler enthalten.", "Das Transkript wurde seitdem geändert."},
+	"de": {"Zusammenfassung", "Entscheidungen und nächste Schritte", "Erstellt von einem Sprachmodell ({model}), {date}. Die Zusammenfassung kann Fehler enthalten.", "Das Transkript wurde seitdem geändert."},
 	"es": {"Resumen", "Decisiones y próximos pasos", "Creado por un modelo de lenguaje ({model}), {date}. Puede contener errores.", "La transcripción se ha modificado desde entonces."},
 	"fr": {"Résumé", "Décisions et prochaines étapes", "Rédigé par un modèle de langage ({model}), {date}. Il peut contenir des erreurs.", "La transcription a été modifiée depuis."},
 	"ja": {"要約", "決定事項と次のステップ", "言語モデル（{model}）が作成、{date}。誤りを含むことがあります。", "その後、文字起こしが変更されました。"},

@@ -17,6 +17,7 @@
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import Toggle from '$lib/moliri/components/ui/Toggle.svelte';
 	import AuftragsOptionen from '$lib/AuftragsOptionen.svelte';
+	import ServerSettings from '$lib/summary/ServerSettings.svelte';
 	import Packages from '$lib/library/Packages.svelte';
 	import { packages, underWay } from '$lib/library/packages.svelte.js';
 	import { ENGINES, einzeln, getJSON, groesse as inEinheiten, lesesprache, post, serverFehler, sprecherAus, verbindung } from '$lib/api.js';
@@ -672,6 +673,10 @@
 				[
 					'pakete',
 					/* @wc-include */ 'Packages'
+				],
+				[
+					'zusammenfassung',
+					/* @wc-include */ 'Summaries'
 				],
 				[
 					'gpu',
@@ -1664,6 +1669,15 @@ ws.onmessage = (e) => {
 						{/if}
 					{/snippet}
 				</Packages>
+			</section>
+
+			<section id="zusammenfassung" class="blatt" aria-labelledby="h-zusammenfassung">
+				<h2 id="h-zusammenfassung">Summaries</h2>
+				<p class="hinweis">
+					“Summarise” above a transcript has a language model write a summary: what it was about, the most important points, decisions
+					and next steps.
+				</p>
+				<ServerSettings />
 			</section>
 
 			<section id="gpu" class="blatt" aria-labelledby="h-gpu">

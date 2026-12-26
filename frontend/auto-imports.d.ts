@@ -83,6 +83,7 @@ declare global {
   const IconMaterialSymbolsSpellcheckRounded: typeof import('~icons/material-symbols/spellcheck-rounded').default
   const IconMaterialSymbolsStopCircleOutlineRounded: typeof import('~icons/material-symbols/stop-circle-outline-rounded').default
   const IconMaterialSymbolsStopRounded: typeof import('~icons/material-symbols/stop-rounded').default
+  const IconMaterialSymbolsSummarizeOutlineRounded: typeof import('~icons/material-symbols/summarize-outline-rounded').default
   const IconMaterialSymbolsTranslateRounded: typeof import('~icons/material-symbols/translate-rounded').default
   const IconMaterialSymbolsTuneRounded: typeof import('~icons/material-symbols/tune-rounded').default
   const IconMaterialSymbolsUndoRounded: typeof import('~icons/material-symbols/undo-rounded').default

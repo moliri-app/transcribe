@@ -32,10 +32,11 @@
 	 *  fullscreen; false where the editor is the whole page (transcribe-go).
 	 *  title: shown in the head beside the play button (transcribe-go: name, date and tags of the recording).
 	 *  lead: shown at the very front of the head (transcribe-go: the way back to the list).
+	 *  intro: shown above the text, on the same sheet, and scrolls with it (transcribe-go: the summary).
 	 *  speakerExtra, speakerNote: what the page offers for a speaker, in the speaker dialog (with the
 	 *  name typed there) and below the speaker in the side column (transcribe-go: remembered voices).
-	 *  @type {{ ed: import('./editor.svelte.js').Editor, onrerun?: () => void, rerunOpen?: boolean, start?: { time: number | null, query: string } | null, compact?: boolean, title?: import('svelte').Snippet, lead?: import('svelte').Snippet, speakerExtra?: import('svelte').Snippet<[number, string]>, speakerNote?: import('svelte').Snippet<[number]> }} */
-	let { ed, onrerun, rerunOpen = false, start = null, compact = true, title, lead, speakerExtra, speakerNote } = $props();
+	 *  @type {{ ed: import('./editor.svelte.js').Editor, onrerun?: () => void, rerunOpen?: boolean, start?: { time: number | null, query: string } | null, compact?: boolean, title?: import('svelte').Snippet, lead?: import('svelte').Snippet, intro?: import('svelte').Snippet, speakerExtra?: import('svelte').Snippet<[number, string]>, speakerNote?: import('svelte').Snippet<[number]> }} */
+	let { ed, onrerun, rerunOpen = false, start = null, compact = true, title, lead, intro, speakerExtra, speakerNote } = $props();
 
 	let help = $state(false);
 	/** @type {HTMLButtonElement | undefined} */ let helpBtn = $state();
@@ -267,7 +268,7 @@
 	<Zeitleiste {ed} />
 
 	<main class="arbeit">
-		<Manuskript {ed} />
+		<Manuskript {ed} {intro} />
 		<Seitenspalte {ed} {speakerNote} />
 	</main>
 

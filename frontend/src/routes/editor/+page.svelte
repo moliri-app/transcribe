@@ -6,13 +6,15 @@
      one the recording opened last. A recording without a transcript leads to its own page (/recording).
      Beside the play button stands the head of an opened recording (OpenedHead.svelte); until one is
      open, the place of the editor says why. On the speakers the page offers to remember a voice, and
-     suggests the name of a remembered one (Stimmen, StimmeMerken.svelte, StimmeVorschlag.svelte). -->
+     suggests the name of a remembered one (Stimmen, StimmeMerken.svelte, StimmeVorschlag.svelte).
+     Above the text stands its summary (Summary.svelte). -->
 <script>
 	import { untrack } from 'svelte';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Editor } from '$lib/moliri/components/files/transcript/editor/editor.svelte.js';
 	import TranscriptEditor from '$lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte';
+	import Summary from '$lib/summary/Summary.svelte';
 	import { loadRecording, merken, transcribeStore } from '$lib/editor/speicher.js';
 	import { Stimmen } from '$lib/editor/stimmen.svelte.js';
 	import StimmeMerken from '$lib/editor/StimmeMerken.svelte';
@@ -30,6 +32,8 @@
 	let stem = $state(null);
 	/** @type {Editor | null} */ let ed = $state.raw(null);
 	/** @type {Stimmen | null} */ let stimmen = $state.raw(null);
+	/** counts the savings: a summary may be out of date after one */
+	let saved = $state(0);
 	/** where the player stands after the transcript was loaded anew @type {{ time: number, query: string } | null} */
 	let start = $state.raw(null);
 	/** none: no transcript in the library yet; gone: the recording in the address is not there
@@ -82,7 +86,7 @@
 			close(library.recordingsLoaded ? 'gone' : 'error', why);
 			return;
 		}
-		const next = new Editor(transcribeStore(s));
+		const next = new Editor(transcribeStore(s, () => saved++));
 		try {
 			const data = await loadRecording(r);
 			if (mine !== asked) return;
@@ -172,11 +176,15 @@
 	{#if stimmen}<StimmeVorschlag {stimmen} {k} />{/if}
 {/snippet}
 
+{#snippet summary()}
+	{#if recording}<Summary r={recording} changed={saved} before={async () => !ed || (await ed.saveNow())} />{/if}
+{/snippet}
+
 <div class="seite" data-bottom-bar>
 	{#if ed && phase === 'ready'}
 		{#if running && job}<JobState {job} slim />{/if}
 		{#key ed}
-			<TranscriptEditor {ed} {start} compact={false} title={head} lead={back} {speakerExtra} {speakerNote} />
+			<TranscriptEditor {ed} {start} compact={false} title={head} lead={back} intro={summary} {speakerExtra} {speakerNote} />
 		{/key}
 	{:else}
 		<header class="kopf">{@render back()}{@render head()}</header>

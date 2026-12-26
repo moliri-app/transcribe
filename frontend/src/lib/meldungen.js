@@ -99,12 +99,44 @@ function text(m) {
 			return /* @wc-include */ 'A job is running or waiting. The package can be removed once all jobs are done.';
 		case 'package.busyRecording':
 			return /* @wc-include */ 'A recording is running. The package can be removed once it has ended.';
+		case 'package.busySummary':
+			return /* @wc-include */ 'A summary is being made. The package can be removed once it is done.';
 		case 'package.busyProgram':
 			return /* @wc-include */ 'Another program, such as Moliri, is working with it right now. Try again in a moment.';
 		case 'package.missing.speech':
 			return /* @wc-include */ 'The package “Speech” has not been downloaded (Settings, Models).';
 		case 'package.missing.images':
 			return /* @wc-include */ 'The package “Text in images” has not been downloaded (Settings, Models).';
+		case 'package.missing.summaries':
+			return /* @wc-include */ 'The package “Language model” has not been downloaded (Settings, Models).';
+
+		// summaries
+		case 'summary.unsupported':
+			return /* @wc-include */ 'The language model does not run on this computer. In the settings you can enter a server of your own.';
+		case 'summary.noTranscript':
+			return /* @wc-include */ 'The recording has no transcript yet.';
+		case 'summary.tooShort':
+			return /* @wc-include */ 'The transcript is too short for a summary.';
+		case 'summary.noAnswer':
+			return /* @wc-include */ 'The answer of the language model held no summary. Try again.';
+		case 'summary.tooLong':
+			return /* @wc-include */ 'The language model can only read very short texts at once. Give it more context on the server.';
+		case 'summary.failed':
+			return /* @wc-include */ `The summary did not work: ${a.error}`;
+		case 'summary.noURL':
+			return /* @wc-include */ 'The address of your own server is missing (Settings, Models).';
+		case 'summary.noModel':
+			return /* @wc-include */ 'The model on your own server is missing (Settings, Models).';
+		case 'summary.badURL':
+			return /* @wc-include */ 'The address of your own server must begin with http:// or https:// (Settings, Models).';
+		case 'summary.unreachable':
+			return /* @wc-include */ `Your own server cannot be reached: ${a.error}`;
+		case 'summary.refused':
+			return /* @wc-include */ 'Your own server rejects the key (Settings, Models).';
+		case 'summary.notFound':
+			return mit(/* @wc-include */ `Your own server does not know the address or the model “${a.model}”.`);
+		case 'summary.serverError':
+			return mit(/* @wc-include */ `Your own server reports an error (${a.status}).`);
 
 		// connected folders, the library
 		case 'folders.relative':

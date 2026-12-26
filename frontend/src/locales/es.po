@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3\n"
 "X-Plurals-Order: one, many, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -198,6 +204,7 @@ msgstr "<0/>Volver a mostrar"
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/TranscribeAgain.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/image/+page.svelte
@@ -206,6 +213,7 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -544,6 +552,7 @@ msgstr "Eliminar"
 
 #: src/lib/library/store.svelte.js
 #: src/lib/library/store.svelte.js
+#: src/lib/summary/Summary.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Undo"
 msgstr "Deshacer"
@@ -644,6 +653,8 @@ msgstr "desconocido"
 
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/summary/ServerSettings.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Remove"
@@ -1011,12 +1022,14 @@ msgid "Request and response"
 msgstr "Solicitud y respuesta"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copied"
 msgstr "Copiado"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/image/+page.svelte
 #: src/routes/image/+page.svelte
 msgid "Copy"
@@ -1990,6 +2003,8 @@ msgstr "Tú decides qué usan Live y las grabaciones completas, y si quieres pue
 #. 0: (e).message
 #. 0: (e).message
 #. 0: (e).message
+#. 0: (e).message
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -1997,11 +2012,13 @@ msgstr "Tú decides qué usan Live y las grabaciones completas, y si quieres pue
 msgid "Not saved: {0}"
 msgstr "No guardado: {0}"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key saved."
 msgstr "Clave guardada."
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key removed."
@@ -2060,6 +2077,7 @@ msgstr "Un solo bloque de texto, como una etiqueta"
 msgid "Scattered, such as lettering on objects"
 msgstr "Disperso, como letras sobre objetos"
 
+#: src/lib/summary/Summary.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copying didn’t work."
 msgstr "No se pudo copiar."
@@ -2136,8 +2154,9 @@ msgstr "Solicitudes guardadas"
 msgid "AI service"
 msgstr "Servicio de IA"
 
-#~ msgid "Try it"
-#~ msgstr "Probar"
+#: src/lib/summary/ServerSettings.svelte
+msgid "Try it"
+msgstr "Probar"
 
 #: src/lib/live/stand.svelte.js
 #: src/lib/meldungen.js
@@ -2201,11 +2220,13 @@ msgstr "Dónde se reconoce la voz"
 msgid "Service <0/>"
 msgstr "Servicio <0/>"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Address <0/>"
 msgstr "Dirección <0/>"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Model <0/>"
@@ -2231,21 +2252,26 @@ msgstr "Clave de API"
 
 #. 0: a.keyHint
 #. 0: a.keyHint
+#. 0: a.keyHint
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "stored (ends in {0})"
 msgstr "guardada (termina en {0})"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "stored"
 msgstr "guardada"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key"
 msgstr "Clave"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Replace"
@@ -2950,6 +2976,7 @@ msgstr "¿Qué hay de nuevo?"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
@@ -5147,6 +5174,7 @@ msgstr "En pausa"
 
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
+#: src/lib/summary/Summary.svelte
 msgid "Waiting for the live recording"
 msgstr "Espera a la grabación en vivo"
 
@@ -5187,6 +5215,7 @@ msgctxt "sidebar_search"
 msgid "Search"
 msgstr "Buscar"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "one more waiting"
@@ -6043,9 +6072,8 @@ msgstr "Convierte grabaciones en texto y distingue a los hablantes. También lo 
 msgid "Reads the text in photos and scans, such as index cards, letters and Fraktur print."
 msgstr "Lee el texto de fotos y escaneos, como fichas, cartas e impresos en Fraktur."
 
-#: src/lib/library/Packages.svelte
-msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
-msgstr "Responde en Moliri a búsquedas en palabras sencillas, como «fotos anteriores a 1950»."
+#~ msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
+#~ msgstr "Responde en Moliri a búsquedas en palabras sencillas, como «fotos anteriores a 1950»."
 
 #: src/lib/library/Packages.svelte
 msgid "What recognition needs to run on your NVIDIA card."
@@ -6063,9 +6091,8 @@ msgstr "Entonces ya no se podrán transcribir grabaciones, y la transcripción e
 msgid "Text in images can then no longer be read, also for apps such as Moliri, unless you have chosen Windows or an AI service to read it."
 msgstr "Entonces ya no se podrá leer texto en imágenes, tampoco para aplicaciones como Moliri, salvo que hayas elegido Windows o un servicio de IA para ello."
 
-#: src/lib/library/Packages.svelte
-msgid "Moliri can then no longer search in plain words."
-msgstr "Entonces Moliri ya no podrá buscar en palabras sencillas."
+#~ msgid "Moliri can then no longer search in plain words."
+#~ msgstr "Entonces Moliri ya no podrá buscar en palabras sencillas."
 
 #: src/lib/library/Packages.svelte
 msgid "Recognition then runs on the processor, which takes longer."
@@ -6229,3 +6256,192 @@ msgstr "El reconocimiento funciona en el procesador. Para usar esta tarjeta hace
 msgid "Details: what is where"
 msgstr "Detalles: dónde está cada cosa"
 
+#: src/lib/meldungen.js
+msgid "A summary is being made. The package can be removed once it is done."
+msgstr "Se está creando un resumen. El paquete se podrá quitar cuando termine."
+
+#: src/lib/meldungen.js
+msgid "The package “Language model” has not been downloaded (Settings, Models)."
+msgstr "El paquete «Modelo de lenguaje» no está descargado (Configuración, Modelos)."
+
+#: src/lib/meldungen.js
+msgid "The language model does not run on this computer. In the settings you can enter a server of your own."
+msgstr "El modelo de lenguaje no funciona en este ordenador. En la configuración puedes indicar un servidor propio."
+
+#: src/lib/meldungen.js
+msgid "The recording has no transcript yet."
+msgstr "La grabación aún no tiene transcripción."
+
+#: src/lib/meldungen.js
+msgid "The transcript is too short for a summary."
+msgstr "La transcripción es demasiado corta para un resumen."
+
+#: src/lib/meldungen.js
+msgid "The answer of the language model held no summary. Try again."
+msgstr "La respuesta del modelo de lenguaje no contenía ningún resumen. Inténtalo de nuevo."
+
+#: src/lib/meldungen.js
+msgid "The language model can only read very short texts at once. Give it more context on the server."
+msgstr "El modelo de lenguaje solo puede leer textos muy cortos de una vez. Dale más contexto en el servidor."
+
+#. 0: a.error
+#: src/lib/meldungen.js
+msgid "The summary did not work: {0}"
+msgstr "El resumen no ha funcionado: {0}"
+
+#: src/lib/meldungen.js
+msgid "The address of your own server is missing (Settings, Models)."
+msgstr "Falta la dirección de tu propio servidor (Configuración, Modelos)."
+
+#: src/lib/meldungen.js
+msgid "The model on your own server is missing (Settings, Models)."
+msgstr "Falta el modelo de tu propio servidor (Configuración, Modelos)."
+
+#: src/lib/meldungen.js
+msgid "The address of your own server must begin with http:// or https:// (Settings, Models)."
+msgstr "La dirección de tu propio servidor debe empezar por http:// o https:// (Configuración, Modelos)."
+
+#. 0: a.error
+#: src/lib/meldungen.js
+msgid "Your own server cannot be reached: {0}"
+msgstr "No se puede acceder a tu propio servidor: {0}"
+
+#: src/lib/meldungen.js
+msgid "Your own server rejects the key (Settings, Models)."
+msgstr "Tu propio servidor rechaza la clave (Configuración, Modelos)."
+
+#. 0: a.model
+#: src/lib/meldungen.js
+msgid "Your own server does not know the address or the model “{0}”."
+msgstr "Tu propio servidor no conoce la dirección o el modelo «{0}»."
+
+#. 0: a.status
+#: src/lib/meldungen.js
+msgid "Your own server reports an error ({0})."
+msgstr "Tu propio servidor informa de un error ({0})."
+
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+msgid "Summaries"
+msgstr "Resúmenes"
+
+#: src/routes/settings/+page.svelte
+msgid "“Summarise” above a transcript has a language model write a summary: what it was about, the most important points, decisions and next steps."
+msgstr "«Resumir», encima de una transcripción, hace que un modelo de lenguaje escriba un resumen: de qué trataba, los puntos más importantes, las decisiones y los próximos pasos."
+
+#: src/lib/library/Packages.svelte
+msgid "Writes summaries of recordings, and answers searches in plain words in Moliri, such as “photos from before 1950”."
+msgstr "Escribe resúmenes de grabaciones y responde en Moliri a búsquedas en palabras sencillas, como «fotos anteriores a 1950»."
+
+#: src/lib/library/Packages.svelte
+msgid "Summaries can then no longer be written on this computer, and Moliri can no longer search in plain words."
+msgstr "Entonces ya no se podrán escribir resúmenes en este ordenador y Moliri ya no podrá buscar en palabras sencillas."
+
+#: src/lib/library/Sidebar.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Summary"
+msgstr "Resumen"
+
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Summarising"
+msgstr "Resumiendo"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "The settings could not be loaded."
+msgstr "No se pudo cargar la configuración."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "It works: the server answered as expected."
+msgstr "Funciona: el servidor ha respondido como se esperaba."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Use a server of my own"
+msgstr "Usar un servidor propio"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "The text of a recording goes to this server when you summarise it."
+msgstr "El texto de una grabación se envía a este servidor cuando la resumes."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Off: the language model on this computer writes them, and nothing leaves it."
+msgstr "Desactivado: los escribe el modelo de lenguaje de este ordenador y nada sale de él."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "API key (if the server requires one) <0/>"
+msgstr "Clave de API (si el servidor la pide) <0/>"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Any server with the OpenAI-compatible interface works, such as Ollama, LM Studio or llama.cpp. With Ollama, give the model a context of 16,000 tokens or more; with less, long recordings take longer and the summary gets coarser."
+msgstr "Sirve cualquier servidor con la interfaz compatible con OpenAI, como Ollama, LM Studio o llama.cpp. En Ollama, dale al modelo un contexto de 16.000 tokens o más; con menos, las grabaciones largas tardan más y el resumen es más general."
+
+#: src/lib/summary/Summary.svelte
+msgid "Writing the summary"
+msgstr "Escribiendo el resumen"
+
+#: src/lib/summary/Summary.svelte
+msgid "Loading the language model"
+msgstr "Cargando el modelo de lenguaje"
+
+#: src/lib/summary/Summary.svelte
+msgid "Waiting for its turn"
+msgstr "Esperando su turno"
+
+#: src/lib/summary/Summary.svelte
+msgid "The corrections could not be saved, so there is no summary yet."
+msgstr "No se pudieron guardar las correcciones, por eso aún no hay resumen."
+
+#: src/lib/summary/Summary.svelte
+msgid "Summary removed."
+msgstr "Resumen quitado."
+
+#: src/lib/summary/Summary.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Decisions and next steps"
+msgstr "Decisiones y próximos pasos"
+
+#: src/lib/summary/Summary.svelte
+msgid "Open the settings"
+msgstr "Abrir la configuración"
+
+#: src/lib/summary/Summary.svelte
+msgid "Use a server of your own instead"
+msgstr "Usar un servidor propio en su lugar"
+
+#: src/lib/summary/Summary.svelte
+msgid "Progress of the summary"
+msgstr "Progreso del resumen"
+
+#: src/lib/summary/Summary.svelte
+msgid "This takes several minutes on the processor. You can go on working meanwhile."
+msgstr "En el procesador tarda varios minutos. Mientras tanto puedes seguir trabajando."
+
+#: src/lib/summary/Summary.svelte
+msgid "You can go on working meanwhile."
+msgstr "Mientras tanto puedes seguir trabajando."
+
+#: src/lib/summary/Summary.svelte
+msgid "<0/> Summary"
+msgstr "<0/> Resumen"
+
+#: src/lib/summary/Summary.svelte
+msgid "The text or a name has changed since this summary was made."
+msgstr "El texto o un nombre ha cambiado desde que se hizo este resumen."
+
+#: src/lib/summary/Summary.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Summarise again"
+msgstr "Resumir de nuevo"
+
+#. 0: made.model; 1: when
+#: src/lib/summary/Summary.svelte
+msgid "Written by {0} on {1}. A language model can get things wrong: what counts is the text below."
+msgstr "Escrito por {0} el {1}. Un modelo de lenguaje puede equivocarse: lo que vale es el texto de abajo."
+
+#: src/lib/summary/Summary.svelte
+msgid "Takes several minutes on the processor."
+msgstr "Tarda varios minutos en el procesador."
+
+#: src/lib/summary/Summary.svelte
+msgid "Summarise"
+msgstr "Resumir"

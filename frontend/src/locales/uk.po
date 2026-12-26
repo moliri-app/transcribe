@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4\n"
 "X-Plurals-Order: one, few, many, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -199,6 +205,7 @@ msgstr "<0/>Показати знову"
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/TranscribeAgain.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/image/+page.svelte
@@ -207,6 +214,7 @@ msgid "Cancel"
 msgstr "Скасувати"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -548,6 +556,7 @@ msgstr "Видалити"
 
 #: src/lib/library/store.svelte.js
 #: src/lib/library/store.svelte.js
+#: src/lib/summary/Summary.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Undo"
 msgstr "Скасувати"
@@ -649,6 +658,8 @@ msgstr "невідомо"
 
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/summary/ServerSettings.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Remove"
@@ -1017,12 +1028,14 @@ msgid "Request and response"
 msgstr "Запит і відповідь"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copied"
 msgstr "Скопійовано"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/image/+page.svelte
 #: src/routes/image/+page.svelte
 msgid "Copy"
@@ -2002,6 +2015,8 @@ msgstr "Ви визначаєте, що використовують Live і ц�
 #. 0: (e).message
 #. 0: (e).message
 #. 0: (e).message
+#. 0: (e).message
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -2009,11 +2024,13 @@ msgstr "Ви визначаєте, що використовують Live і ц�
 msgid "Not saved: {0}"
 msgstr "Не збережено: {0}"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key saved."
 msgstr "Ключ збережено."
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key removed."
@@ -2072,6 +2089,7 @@ msgstr "Один блок тексту, як-от етикетка"
 msgid "Scattered, such as lettering on objects"
 msgstr "Розкиданий текст, як-от написи на предметах"
 
+#: src/lib/summary/Summary.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copying didn’t work."
 msgstr "Не вдалося скопіювати."
@@ -2148,8 +2166,9 @@ msgstr "Збережені запити"
 msgid "AI service"
 msgstr "Сервіс ШІ"
 
-#~ msgid "Try it"
-#~ msgstr "Спробувати"
+#: src/lib/summary/ServerSettings.svelte
+msgid "Try it"
+msgstr "Спробувати"
 
 #: src/lib/live/stand.svelte.js
 #: src/lib/meldungen.js
@@ -2213,11 +2232,13 @@ msgstr "Де розпізнається мовлення"
 msgid "Service <0/>"
 msgstr "Сервіс <0/>"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Address <0/>"
 msgstr "Адреса <0/>"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Model <0/>"
@@ -2243,21 +2264,26 @@ msgstr "Ключ API"
 
 #. 0: a.keyHint
 #. 0: a.keyHint
+#. 0: a.keyHint
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "stored (ends in {0})"
 msgstr "збережено (закінчується на {0})"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "stored"
 msgstr "збережено"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key"
 msgstr "Ключ"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Replace"
@@ -2963,6 +2989,7 @@ msgstr "Що нового?"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
@@ -5164,6 +5191,7 @@ msgstr "Призупинено"
 
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
+#: src/lib/summary/Summary.svelte
 msgid "Waiting for the live recording"
 msgstr "Чекає на живий запис"
 
@@ -5204,6 +5232,7 @@ msgctxt "sidebar_search"
 msgid "Search"
 msgstr "Пошук"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "one more waiting"
@@ -6081,9 +6110,8 @@ msgstr "Перетворює записи на текст і розрізняє 
 msgid "Reads the text in photos and scans, such as index cards, letters and Fraktur print."
 msgstr "Читає текст на фото й сканах: картки, листи, друк фрактурою."
 
-#: src/lib/library/Packages.svelte
-msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
-msgstr "Відповідає в Moliri на пошук звичайними словами, як-от «фото до 1950 року»."
+#~ msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
+#~ msgstr "Відповідає в Moliri на пошук звичайними словами, як-от «фото до 1950 року»."
 
 #: src/lib/library/Packages.svelte
 msgid "What recognition needs to run on your NVIDIA card."
@@ -6101,9 +6129,8 @@ msgstr "Тоді записи більше не можна буде транск
 msgid "Text in images can then no longer be read, also for apps such as Moliri, unless you have chosen Windows or an AI service to read it."
 msgstr "Тоді текст на зображеннях більше не можна буде читати, також для програм на кшталт Moliri, якщо для цього не вибрано Windows або сервіс ШІ."
 
-#: src/lib/library/Packages.svelte
-msgid "Moliri can then no longer search in plain words."
-msgstr "Тоді Moliri більше не зможе шукати звичайними словами."
+#~ msgid "Moliri can then no longer search in plain words."
+#~ msgstr "Тоді Moliri більше не зможе шукати звичайними словами."
 
 #: src/lib/library/Packages.svelte
 msgid "Recognition then runs on the processor, which takes longer."
@@ -6267,3 +6294,192 @@ msgstr "Розпізнавання працює на процесорі. Щоб 
 msgid "Details: what is where"
 msgstr "Подробиці: що де лежить"
 
+#: src/lib/meldungen.js
+msgid "A summary is being made. The package can be removed once it is done."
+msgstr "Створюється підсумок. Пакет можна буде видалити, коли він буде готовий."
+
+#: src/lib/meldungen.js
+msgid "The package “Language model” has not been downloaded (Settings, Models)."
+msgstr "Пакет «Мовна модель» не завантажено (Налаштування, Моделі)."
+
+#: src/lib/meldungen.js
+msgid "The language model does not run on this computer. In the settings you can enter a server of your own."
+msgstr "Мовна модель не працює на цьому комп’ютері. У налаштуваннях можна вказати власний сервер."
+
+#: src/lib/meldungen.js
+msgid "The recording has no transcript yet."
+msgstr "Запис ще не має транскрипту."
+
+#: src/lib/meldungen.js
+msgid "The transcript is too short for a summary."
+msgstr "Транскрипт закороткий для підсумку."
+
+#: src/lib/meldungen.js
+msgid "The answer of the language model held no summary. Try again."
+msgstr "Відповідь мовної моделі не містила підсумку. Спробуйте ще раз."
+
+#: src/lib/meldungen.js
+msgid "The language model can only read very short texts at once. Give it more context on the server."
+msgstr "Мовна модель може читати за раз лише дуже короткі тексти. Збільште контекст на сервері."
+
+#. 0: a.error
+#: src/lib/meldungen.js
+msgid "The summary did not work: {0}"
+msgstr "Не вдалося створити підсумок: {0}"
+
+#: src/lib/meldungen.js
+msgid "The address of your own server is missing (Settings, Models)."
+msgstr "Бракує адреси власного сервера (Налаштування, Моделі)."
+
+#: src/lib/meldungen.js
+msgid "The model on your own server is missing (Settings, Models)."
+msgstr "Бракує моделі власного сервера (Налаштування, Моделі)."
+
+#: src/lib/meldungen.js
+msgid "The address of your own server must begin with http:// or https:// (Settings, Models)."
+msgstr "Адреса власного сервера має починатися з http:// або https:// (Налаштування, Моделі)."
+
+#. 0: a.error
+#: src/lib/meldungen.js
+msgid "Your own server cannot be reached: {0}"
+msgstr "Власний сервер недоступний: {0}"
+
+#: src/lib/meldungen.js
+msgid "Your own server rejects the key (Settings, Models)."
+msgstr "Власний сервер відхиляє ключ (Налаштування, Моделі)."
+
+#. 0: a.model
+#: src/lib/meldungen.js
+msgid "Your own server does not know the address or the model “{0}”."
+msgstr "Власний сервер не знає цієї адреси або моделі «{0}»."
+
+#. 0: a.status
+#: src/lib/meldungen.js
+msgid "Your own server reports an error ({0})."
+msgstr "Власний сервер повідомляє про помилку ({0})."
+
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+msgid "Summaries"
+msgstr "Підсумки"
+
+#: src/routes/settings/+page.svelte
+msgid "“Summarise” above a transcript has a language model write a summary: what it was about, the most important points, decisions and next steps."
+msgstr "«Підсумувати» над транскриптом доручає мовній моделі написати підсумок: про що йшлося, найважливіші моменти, рішення та наступні кроки."
+
+#: src/lib/library/Packages.svelte
+msgid "Writes summaries of recordings, and answers searches in plain words in Moliri, such as “photos from before 1950”."
+msgstr "Пише підсумки записів і відповідає в Moliri на пошук звичайними словами, як-от «фото до 1950 року»."
+
+#: src/lib/library/Packages.svelte
+msgid "Summaries can then no longer be written on this computer, and Moliri can no longer search in plain words."
+msgstr "Тоді на цьому комп’ютері більше не можна буде писати підсумки, а Moliri не зможе шукати звичайними словами."
+
+#: src/lib/library/Sidebar.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Summary"
+msgstr "Підсумок"
+
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Summarising"
+msgstr "Підсумовування"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "The settings could not be loaded."
+msgstr "Не вдалося завантажити налаштування."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "It works: the server answered as expected."
+msgstr "Працює: сервер відповів, як очікувалося."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Use a server of my own"
+msgstr "Використовувати власний сервер"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "The text of a recording goes to this server when you summarise it."
+msgstr "Текст запису надсилається на цей сервер, коли ви його підсумовуєте."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Off: the language model on this computer writes them, and nothing leaves it."
+msgstr "Вимкнено: їх пише мовна модель на цьому комп’ютері, і нічого його не залишає."
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "API key (if the server requires one) <0/>"
+msgstr "Ключ API (якщо сервер його вимагає) <0/>"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Any server with the OpenAI-compatible interface works, such as Ollama, LM Studio or llama.cpp. With Ollama, give the model a context of 16,000 tokens or more; with less, long recordings take longer and the summary gets coarser."
+msgstr "Підходить будь-який сервер із сумісним з OpenAI інтерфейсом, як-от Ollama, LM Studio чи llama.cpp. В Ollama надайте моделі контекст щонайменше 16 000 токенів; з меншим довгі записи обробляються довше, а підсумок стає грубішим."
+
+#: src/lib/summary/Summary.svelte
+msgid "Writing the summary"
+msgstr "Пише підсумок"
+
+#: src/lib/summary/Summary.svelte
+msgid "Loading the language model"
+msgstr "Завантажується мовна модель"
+
+#: src/lib/summary/Summary.svelte
+msgid "Waiting for its turn"
+msgstr "Чекає своєї черги"
+
+#: src/lib/summary/Summary.svelte
+msgid "The corrections could not be saved, so there is no summary yet."
+msgstr "Не вдалося зберегти виправлення, тому підсумку ще немає."
+
+#: src/lib/summary/Summary.svelte
+msgid "Summary removed."
+msgstr "Підсумок видалено."
+
+#: src/lib/summary/Summary.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Decisions and next steps"
+msgstr "Рішення та наступні кроки"
+
+#: src/lib/summary/Summary.svelte
+msgid "Open the settings"
+msgstr "Відкрити налаштування"
+
+#: src/lib/summary/Summary.svelte
+msgid "Use a server of your own instead"
+msgstr "Натомість використати власний сервер"
+
+#: src/lib/summary/Summary.svelte
+msgid "Progress of the summary"
+msgstr "Перебіг підсумовування"
+
+#: src/lib/summary/Summary.svelte
+msgid "This takes several minutes on the processor. You can go on working meanwhile."
+msgstr "На процесорі це триває кілька хвилин. Тим часом можна працювати далі."
+
+#: src/lib/summary/Summary.svelte
+msgid "You can go on working meanwhile."
+msgstr "Тим часом можна працювати далі."
+
+#: src/lib/summary/Summary.svelte
+msgid "<0/> Summary"
+msgstr "<0/> Підсумок"
+
+#: src/lib/summary/Summary.svelte
+msgid "The text or a name has changed since this summary was made."
+msgstr "Відколи створено цей підсумок, текст або ім’я змінилися."
+
+#: src/lib/summary/Summary.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Summarise again"
+msgstr "Підсумувати знову"
+
+#. 0: made.model; 1: when
+#: src/lib/summary/Summary.svelte
+msgid "Written by {0} on {1}. A language model can get things wrong: what counts is the text below."
+msgstr "Написала {0}, {1}. Мовна модель може помилятися: визначальним є текст нижче."
+
+#: src/lib/summary/Summary.svelte
+msgid "Takes several minutes on the processor."
+msgstr "На процесорі триває кілька хвилин."
+
+#: src/lib/summary/Summary.svelte
+msgid "Summarise"
+msgstr "Підсумувати"

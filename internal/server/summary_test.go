@@ -135,6 +135,9 @@ func TestSummaryMadeAndOutOfDate(t *testing.T) {
 	if v = summaryOf(t, s, idle); v.Summary != nil {
 		t.Errorf("removed, but there: %+v", v.Summary)
 	}
+	if w := do(s, "POST", "/api/summary/restore?stem=talk", "", nil); w.Code != 200 || !strings.Contains(w.Body.String(), `"overview":"`) {
+		t.Errorf("not back: %d %s", w.Code, w.Body)
+	}
 }
 
 func TestSummaryCancelledAndFailed(t *testing.T) {

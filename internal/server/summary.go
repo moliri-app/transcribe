@@ -23,8 +23,8 @@ import (
 )
 
 // Summaries of transcripts, for the app's own pages: GET /api/summary?stem=… says what there is
-// and how far one being made has got, POST /api/summary/{make,cancel,remove}?stem=… acts. They are
-// made one after the other, by the language model on this computer or by the user's own server
+// and how far one being made has got, POST /api/summary/{make,cancel,remove,restore}?stem=… acts. They
+// are made one after the other, by the language model on this computer or by the user's own server
 // (settings), and wait while a live recording runs. What waits is lost when the app ends.
 
 // summaryJob is a summary being made, or the last one of a recording that failed.
@@ -33,7 +33,6 @@ type summaryJob struct {
 	// Status: "waiting", "loading" (the model), "running", "failed".
 	Status   string  `json:"status"`
 	Progress float64 `json:"progress"`
-	// Steps: the parts of a long recording and the summary of them; 0 before that is known.
 	Error    string  `json:"error,omitempty"`
 	ErrorMsg *msg.M  `json:"errorMsg,omitempty"`
 	Started  float64 `json:"started,omitempty"` // Unix seconds
@@ -96,7 +95,7 @@ func (s *Server) summaryState(w http.ResponseWriter, stem string) {
 	if have != nil {
 		turns, err := s.transcript(stem)
 		out["summary"] = map[string]any{"overview": have.Overview, "points": have.Points, "agreed": have.Agreed,
-			"model": have.Model, "made": have.Made, "stale": err == nil && summary.Fingerprint(turns) != have.Of}
+			"model": have.Model, "made": have.Made, "language": have.Language, "stale": err == nil && summary.Fingerprint(turns) != have.Of}
 	}
 	p := prefs.Load(s.cfg.DataDir)
 	name, why := s.summaryBy(p)
@@ -143,6 +142,9 @@ func (q *summaries) list() []summaryJob {
 	return out
 }
 
+// Summarising reports whether a summary is made or waits, which the end of the app would lose.
+func (s *Server) Summarising() bool { return s.summaries.busy() }
+
 // busy reports whether a summary is made or waits.
 func (q *summaries) busy() bool {
 	q.mu.Lock()
@@ -170,7 +172,7 @@ func (q *summaries) set(j *summaryJob, change func()) {
 	change()
 }
 
-// summaryAction handles POST /api/summary/{make,cancel,remove}?stem=…, and /api/summary/try, which
+// summaryAction handles POST /api/summary/{make,cancel,remove,restore}?stem=…, and /api/summary/try, which
 // asks the user's own server a short question.
 func (s *Server) summaryAction(w http.ResponseWriter, r *http.Request) {
 	what := strings.TrimPrefix(r.URL.Path, "/api/summary/")
@@ -193,6 +195,11 @@ func (s *Server) summaryAction(w http.ResponseWriter, r *http.Request) {
 		s.summaries.drop(stem)
 	case "remove":
 		if err := summary.Remove(s.cfg.DataDir, stem); err != nil {
+			fail(w, 500, err)
+			return
+		}
+	case "restore":
+		if err := summary.Restore(s.cfg.DataDir, stem); err != nil {
 			fail(w, 500, err)
 			return
 		}

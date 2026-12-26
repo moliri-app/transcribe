@@ -2,8 +2,8 @@
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <!-- The sidebar, on every page: Record, Search, the sections of the library (all recordings, the
-     connected folders, the tags) and Live; at its foot what is downloaded, what is at work with
-     "Pause", an update that waits, the trash and the settings. In a narrow window it opens over the page from a bar at
+     connected folders, the tags) and Live; at its foot what is downloaded, the summary being made,
+     what is at work with "Pause", an update that waits, the trash and the settings. In a narrow window it opens over the page from a bar at
      the top (frame.svelte.js). It stays while one moves from page to page. -->
 <script>
 	import { tick } from 'svelte';
@@ -41,6 +41,8 @@
 							? /* @wc-include */ 'Reading text'
 							: /* @wc-include */ 'Transcribing'
 	);
+	/** the summary being made, or the next one */
+	const summary = $derived(library.offline ? undefined : library.summaries[0]);
 	let switching = $state(false);
 	async function pause() {
 		switching = true;
@@ -270,6 +272,20 @@
 			<a class="entry failed" href="/settings#paket-{failed.id}">
 				<IconMaterialSymbolsErrorOutlineRounded aria-hidden="true" /><span class="name">Download failed: {paketName(failed.id)}</span>
 			</a>
+		{/if}
+		{#if summary}
+			{@const at = Math.round((summary.progress || 0) * 100)}
+			<div class="work" role="group" aria-label="Summary">
+				<div class="line">
+					<a href={`/editor?stem=${encodeURIComponent(summary.stem)}`}>
+						<span class="state">Summarising</span>
+						<span class="more">
+							{library.byStem.get(summary.stem)?.title ?? summary.stem}{#if library.summaries.length > 1}, {plural(library.summaries.length - 1, ['one more waiting', '# more waiting'])}{/if}
+						</span>
+					</a>
+				</div>
+				<div class="track" class:rests={library.liveHolds} role="progressbar" aria-label="Summarising" aria-valuenow={at} aria-valuemin="0" aria-valuemax="100"><i style:width="{at}%"></i></div>
+			</div>
 		{/if}
 		{#if job}
 			<div class="work" role="group" aria-label="In progress">
