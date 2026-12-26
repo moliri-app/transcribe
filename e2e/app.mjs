@@ -97,7 +97,7 @@ const PLACEHOLDERS = {
   ced: ['models/sherpa-onnx-ced-small-audio-tagging-2024-04-19/model.int8.onnx'],
 };
 
-function freePort() {
+export function freePort() {
   return new Promise((resolve, reject) => {
     const s = createServer();
     s.unref();

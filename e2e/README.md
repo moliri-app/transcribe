@@ -15,6 +15,7 @@ pnpm exec playwright install chromium
 pnpm test                      # alle Tests
 pnpm test editor-clips         # eine Datei
 pnpm start                     # die App mit den Testdaten zum Ausprobieren
+pnpm look "/?in=live"          # starts the app, takes a screenshot of that page into _shots/ and stops it again; --dev, --click, --lang …: look.mjs
 pnpm start --big [n]           # dasselbe mit einem verbundenen Ordner aus n erfundenen Dateien (5.000, wenn nicht gesagt)
 pnpm measure [n]               # misst die Bibliothek damit (Öffnen, Bereich wechseln, alles auswählen, Papierkorb …)
 pnpm start --api               # dasselbe, dazu ein Nachbau von Erkennungsdiensten (internal/sttapi/sttapitest)
