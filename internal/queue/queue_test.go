@@ -380,3 +380,56 @@ func mustAdd(t *testing.T, q *Queue, audio string) string {
 	t.Fatal("job not found")
 	return ""
 }
+
+// Again changes the options of what waits, starts what runs anew with other options, and repeats
+// what ended, with the options it had.
+func TestAgain(t *testing.T) {
+	d := newData(t, "a.mp3", "b.mp3", "c.mp3")
+	type start struct{ audio, preset string }
+	started := make(chan start, 8)
+	fail := errors.New("no")
+	q := New(d, func(ctx context.Context, _, audio string, o jobs.Options, _ jobs.Progress) error {
+		started <- start{audio, o.Preset}
+		if audio == "c.mp3" {
+			return fail
+		}
+		<-ctx.Done()
+		return ctx.Err()
+	}, 4)
+	ctx, stop := context.WithCancel(context.Background())
+	defer func() { stop(); q.Wait() }()
+	a, b := mustAdd(t, q, "a.mp3"), mustAdd(t, q, "b.mp3")
+	q.Start(ctx)
+	if got := <-started; got != (start{"a.mp3", "auto"}) {
+		t.Fatal(got)
+	}
+	if n, err := q.Again([]string{"a.mp3", "b.mp3"}, map[string]any{"preset": "auto"}); n != 1 || err != nil {
+		t.Errorf("the running one has these options already: %d %v", n, err)
+	}
+	if n, err := q.Again([]string{"a.mp3", "b.mp3", "gone.mp3"}, map[string]any{"preset": "interview"}); n != 2 || err != nil {
+		t.Errorf("again: %d %v", n, err)
+	}
+	if got := <-started; got != (start{"a.mp3", "interview"}) {
+		t.Errorf("then runs %v", got)
+	}
+	list := q.List()
+	if len(list) != 2 || list[0].Audio != "a.mp3" || list[0].ID == a || list[1].ID != b || list[1].Options.Preset != "interview" {
+		t.Errorf("jobs: %+v", list)
+	}
+	if names := q.CancelStems([]string{"a", "b", "c"}); len(names) != 2 {
+		t.Errorf("cancelled: %v", names)
+	}
+	if n, _ := q.Again([]string{"c.mp3"}, nil); n != 0 {
+		t.Error("a file without a job has no options to repeat")
+	}
+	c := mustAdd(t, q, "c.mp3")
+	<-started
+	waitFor(t, q, c, Failed)
+	if n, _ := q.Again([]string{"c.mp3"}, nil); n != 1 {
+		t.Error("not tried again")
+	}
+	if got := <-started; got.audio != "c.mp3" {
+		t.Errorf("then runs %v", got)
+	}
+	waitFor(t, q, c, Failed)
+}

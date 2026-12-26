@@ -3,9 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 // Package shelf keeps what people say about their recordings in the library: a name of their own,
-// tags, and whether the recording is hidden. None of it touches the recording itself, so it works
-// alike for files in audio/ and in connected folders, where the app never renames or deletes
-// anything. It is one file in the data dir, library.json, keyed by stem (the folder under results/).
+// tags, and whether the recording is in the trash ("hidden", as the file and the API have always
+// called it). None of it touches the recording itself, so it works alike for files in audio/ and in
+// connected folders, where the app never renames or deletes anything. It is one file in the data dir, library.json, keyed by stem (the folder under results/).
 package shelf
 
 import (
@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 	"unicode/utf8"
 
 	"github.com/moliri-app/transcribe/fileutil"
@@ -25,7 +26,9 @@ import (
 type Entry struct {
 	Title  string   `json:"title,omitempty"`
 	Tags   []string `json:"tags,omitempty"`
-	Hidden bool     `json:"hidden,omitempty"`
+	Hidden bool     `json:"hidden,omitempty"` // in the trash
+	// HiddenAt is when it went to the trash (unix seconds); 0 for what was hidden before there was one
+	HiddenAt int64 `json:"hiddenAt,omitempty"`
 }
 
 func (e Entry) empty() bool { return e.Title == "" && len(e.Tags) == 0 && !e.Hidden }
@@ -85,29 +88,49 @@ func Title(dataDir, stem string) string {
 
 // Update lets f change the entry of a stem, cleans it up and saves it; an entry left empty goes.
 func Update(dataDir, stem string, f func(*Entry)) (Entry, error) {
-	mu.Lock()
-	defer mu.Unlock()
-	all := load(dataDir)
-	e := all[stem]
-	f(&e)
-	e = clean(e, stem)
-	if e.empty() {
-		delete(all, stem)
-	} else {
-		all[stem] = e
-	}
-	return e, save(dataDir, all)
+	all, err := UpdateAll(dataDir, []string{stem}, f)
+	return all[stem], err
 }
 
-// Forget drops the entry of a stem, when its recording is deleted.
-func Forget(dataDir, stem string) error {
+// UpdateAll is Update for many stems at once; it returns their entries, by stem.
+func UpdateAll(dataDir string, stems []string, f func(*Entry)) (map[string]Entry, error) {
 	mu.Lock()
 	defer mu.Unlock()
 	all := load(dataDir)
-	if _, ok := all[stem]; !ok {
+	out := make(map[string]Entry, len(stems))
+	for _, stem := range stems {
+		e := all[stem]
+		was := e.Hidden
+		f(&e)
+		e = clean(e, stem)
+		switch {
+		case !e.Hidden:
+			e.HiddenAt = 0
+		case !was:
+			e.HiddenAt = time.Now().Unix()
+		}
+		if e.empty() {
+			delete(all, stem)
+		} else {
+			all[stem] = e
+		}
+		out[stem] = e
+	}
+	return out, save(dataDir, all)
+}
+
+// Forget drops the entries of stems, when their recordings are deleted.
+func Forget(dataDir string, stems ...string) error {
+	mu.Lock()
+	defer mu.Unlock()
+	all := load(dataDir)
+	n := len(all)
+	for _, stem := range stems {
+		delete(all, stem)
+	}
+	if len(all) == n {
 		return nil
 	}
-	delete(all, stem)
 	return save(dataDir, all)
 }
 

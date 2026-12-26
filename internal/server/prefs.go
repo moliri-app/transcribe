@@ -241,7 +241,7 @@ func (s *Server) prefsAPI(w http.ResponseWriter, r *http.Request) {
 			p.Threads = *in.Threads
 		}
 		if in.DropMode != nil {
-			p.DropMode = *in.DropMode
+			p.DropMode, p.DropChosen = *in.DropMode, true
 		}
 		if in.Accel != nil {
 			p.Accel = *in.Accel

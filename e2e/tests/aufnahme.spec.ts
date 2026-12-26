@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import type { Page } from '@playwright/test';
-import { annotationsOf, dialog, type App, expect, INTERVIEW, KORRIGIERT, notice, openEditor, recordingName, selectWord, sidebar, test, word } from './fixtures';
+import { annotationsOf, dialog, type App, expect, INTERVIEW, KORRIGIERT, names, notice, openEditor, recordingName, rows, selectWord, sidebar, test, word } from './fixtures';
 
 // An opened recording: its head (name, date, tags, what can be done with it), its address, and the
 // page of a file without a transcript.
@@ -24,6 +24,7 @@ test.describe('Geöffnete Aufnahme', () => {
     await expect(word(page, 'Habaga')).toBeVisible();
     await page.goto(editorOf(KORRIGIERT));
     await expect(recordingName(page, KORRIGIERT)).toBeVisible();
+    await expect(word(page, 'Gespräch.')).toBeVisible();
     await page.goto('/live');
     await page.goto('/editor');
     await expect(page).toHaveURL(editorOf(KORRIGIERT));
@@ -51,7 +52,7 @@ test.describe('Geöffnete Aufnahme', () => {
     await openEditor(page, KORRIGIERT);
     await more(page).focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('menuitem', { name: 'Name und Schlagworte' })).toBeFocused();
+    await expect(page.getByRole('menuitem', { name: 'Neu transkribieren' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('menuitem')).toHaveCount(0);
     await expect(more(page)).toBeFocused();
@@ -59,34 +60,14 @@ test.describe('Geöffnete Aufnahme', () => {
     await expect(dialog(page)).toContainText(`${KORRIGIERT}.mp3`);
   });
 
-  test('ausgeblendet führt zurück in die Bibliothek, mit „Rückgängig“', async ({ page, app }) => {
+  test('in den Papierkorb führt zurück in die Bibliothek, mit „Rückgängig“', async ({ page }) => {
     await openEditor(page, KORRIGIERT);
-    await choose(page, 'Ausblenden');
+    await choose(page, 'In den Papierkorb');
     await expect(page).toHaveURL('/');
-    await expect(notice(page)).toContainText(`„${KORRIGIERT}“ ist ausgeblendet`);
+    await expect(notice(page)).toContainText(`„${KORRIGIERT}“ liegt im Papierkorb.`);
     await expect(page.getByRole('link', { name: KORRIGIERT, exact: true })).toHaveCount(0);
     await notice(page).getByRole('button', { name: 'Rückgängig' }).click();
     await expect(page.getByRole('link', { name: KORRIGIERT, exact: true })).toBeVisible();
-    expect(app.json('library.json').recordings?.[KORRIGIERT]?.hidden ?? false).toBe(false);
-  });
-
-  test('der Weg zurück führt an dieselbe Stelle der Liste, auch mit der Zurück-Taste', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 520 }); // so low that the list scrolls
-    await page.goto('/');
-    const link = page.getByRole('link', { name: KORRIGIERT, exact: true });
-    await link.scrollIntoViewIfNeeded();
-    await page.mouse.move(700, 300);
-    await page.mouse.wheel(0, 2000);
-    await expect.poll(() => page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 1)).toBe(true);
-    const at = await page.evaluate(() => scrollY);
-    expect(at).toBeGreaterThan(100);
-    for (const goBack of [() => back(page).click(), () => page.goBack()]) {
-      await link.click();
-      await expect(recordingName(page, KORRIGIERT)).toBeVisible();
-      await goBack();
-      await expect(link).toBeFocused();
-      expect(Math.abs((await page.evaluate(() => scrollY)) - at)).toBeLessThan(3);
-    }
   });
 
   test('vor dem Wechsel zu einer anderen Aufnahme wird gespeichert', async ({ page, app }) => {
@@ -100,6 +81,31 @@ test.describe('Geöffnete Aufnahme', () => {
     // until the first save there is no file with corrections, which expect.poll would take for a failure
     await expect(() => expect(JSON.stringify(annotationsOf(app, INTERVIEW))).toContain('Interview.')).toPass({ timeout: 8000 });
     await expect(page).toHaveURL('/');
+  });
+});
+
+test.describe('Zurück in eine lange Liste', () => {
+  test.use({ appOptions: { big: 200 } });
+
+  test('der Weg zurück führt an dieselbe Stelle der Liste, auch mit der Zurück-Taste', async ({ page }) => {
+    await page.goto('/');
+    await expect(rows(page).first()).toHaveAttribute('aria-setsize', '203', { timeout: 30_000 });
+    await page.mouse.move(700, 500);
+    await page.mouse.wheel(0, 5000);
+    await expect(page.locator('[aria-posinset="1"]')).toHaveCount(0);
+    // a row in the middle of the window, by its name: only the rows in sight are in the page
+    const seen = await names(page);
+    const name = seen[Math.floor(seen.length / 2)]!;
+    const link = page.getByRole('link', { name, exact: true });
+    const at = await page.evaluate(() => scrollY);
+    expect(at).toBeGreaterThan(1000);
+    for (const goBack of [() => back(page).click(), () => page.goBack()]) {
+      await link.click();
+      await expect(recordingName(page, name)).toBeVisible();
+      await goBack();
+      await expect(link).toBeFocused();
+      expect(Math.abs((await page.evaluate(() => scrollY)) - at)).toBeLessThan(3);
+    }
   });
 });
 
@@ -117,7 +123,7 @@ test.describe('Aufnahme ohne Transkript', () => {
   test('hat eine eigene Seite: anhören, transkribieren, danach steht dort das Transkript', async ({ page, app }) => {
     await viaApi(page, app);
     await page.goto('/');
-    await page.getByRole('link', { name: `${NEU} öffnen` }).click();
+    await page.getByRole('link', { name: NEU, exact: true }).click();
     await expect(page).toHaveURL(recordingOf(NEU));
     await expect(recordingName(page, NEU)).toBeVisible();
     await expect(page.getByRole('group', { name: 'Aufnahme abspielen' })).toBeVisible();
@@ -140,7 +146,8 @@ test.describe('Aufnahme ohne Transkript', () => {
   test('scheitert es, steht der Grund da und „Erneut versuchen“', async ({ page }) => {
     await page.goto(recordingOf(NEU)); // the test data has no real models
     await page.getByRole('button', { name: 'Transkribieren', exact: true }).click();
-    await expect(page.getByRole('alert')).toContainText('Diese Aufnahme ließ sich nicht transkribieren', { timeout: 20_000 });
+    await expect(page.getByRole('alert')).toContainText('Einzelheiten', { timeout: 20_000 });
+    await expect(page.getByRole('alert')).toContainText(/Es fehlt noch ein Modell|Beim Transkribieren ist etwas schiefgegangen/);
     await expect(page.getByRole('button', { name: 'Erneut versuchen' })).toBeEnabled();
   });
 

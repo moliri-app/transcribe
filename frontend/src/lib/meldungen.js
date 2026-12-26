@@ -125,6 +125,12 @@ function text(m) {
 			return /* @wc-include */ 'The recording is empty: there is no sound in it.';
 		case 'job.tooShort':
 			return /* @wc-include */ `The recording is too short (${a.seconds} s) to recognize anything in it.`;
+		case 'job.unreadable':
+			return /* @wc-include */ 'The file cannot be read. It is damaged, incomplete or has no sound in it.';
+		case 'job.offline':
+			return /* @wc-include */ 'A model is still missing and cannot be downloaded right now. Are you connected to the internet?';
+		case 'job.diskFull':
+			return /* @wc-include */ 'There is no space left on the disk.';
 		case 'job.localOff':
 			return /* @wc-include */ 'Recognition on this computer is turned off (Settings, Recognition: external API only).';
 

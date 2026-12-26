@@ -5,7 +5,7 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { expect, sidebar, test } from './fixtures';
+import { choose, expect, notice, row as recording, sidebar, test } from './fixtures';
 
 // What the app downloads: the first start, which asks for it, and the packages of Einstellungen ›
 // Modelle. The app is offline here, so every download fails at once; that a download arrives is
@@ -50,12 +50,12 @@ test.describe('erster Start', () => {
     const asked = page.waitForRequest('**/api/packages/first');
     await page.getByRole('button', { name: /GB herunterladen$/ }).click();
     expect((await asked).postDataJSON()).toEqual({ packages: ['speech', 'images'], gpu: false });
-    await expect(page.getByRole('heading', { level: 1, name: 'Bibliothek' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Alle' })).toBeVisible();
     const failed = sidebar(page).getByRole('link', { name: 'Download fehlgeschlagen: Spracherkennung' });
     await expect(failed).toBeVisible({ timeout: 15_000 });
     // it does not ask a second time
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: 'Bibliothek' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Alle' })).toBeVisible();
   });
 
   test('ohne das Paket bietet ein Auftrag seinen Download an', async ({ page }) => {
@@ -64,17 +64,29 @@ test.describe('erster Start', () => {
     await page.getByRole('checkbox', { name: /^Spracherkennung/ }).uncheck();
     await page.getByRole('checkbox', { name: /^Text in Bildern/ }).uncheck();
     await page.getByRole('button', { name: 'Ohne Download weiter' }).click();
-    await page.getByRole('checkbox', { name: /^Neue Aufnahme/ }).check();
-    await page.getByRole('button', { name: 'Transkribieren', exact: true }).click();
-    const jobs = page.getByRole('list', { name: 'Aufträge' });
-    await expect(jobs).toContainText('Das Paket „Spracherkennung“ ist nicht heruntergeladen', { timeout: 15_000 });
-    const asked = page.waitForRequest('**/api/packages/download');
-    await jobs.getByRole('button', { name: /^Spracherkennung herunterladen/ }).click();
-    expect((await asked).postDataJSON()).toEqual({ id: 'speech' });
-    // the page of the recording says and offers the same
-    await page.goto('/recording?stem=Neue%20Aufnahme');
+    await choose(page, 'Neue Aufnahme', 'Transkribieren');
+    await expect(recording(page, 'Neue Aufnahme')).toContainText('Das Paket „Spracherkennung“ ist nicht heruntergeladen', { timeout: 15_000 });
+    // the page of the recording says the same and offers the download
+    await recording(page, 'Neue Aufnahme').getByRole('link').click();
     await expect(page.getByRole('alert')).toContainText('Das Paket „Spracherkennung“ ist nicht heruntergeladen');
-    await expect(page.getByRole('main').getByRole('button', { name: /^Spracherkennung herunterladen/ })).toBeVisible();
+    const asked = page.waitForRequest('**/api/packages/download');
+    await page.getByRole('main').getByRole('button', { name: /^Spracherkennung herunterladen/ }).click();
+    expect((await asked).postDataJSON()).toEqual({ id: 'speech' });
+  });
+
+  test('was man hinzufügt, bevor alles da ist, wartet und sagt es', async ({ page }) => {
+    await withCard(page, false);
+    // still downloading: the server holds the jobs, as after the answer to the first start
+    await page.route('**/api/queue', async r => {
+      const a = await r.fetch();
+      await r.fulfill({ response: a, json: { ...(await a.json()), setup: true } });
+    });
+    await page.goto('/');
+    await page.getByRole('checkbox', { name: /^Spracherkennung/ }).uncheck();
+    await page.getByRole('checkbox', { name: /^Text in Bildern/ }).uncheck();
+    await page.getByRole('button', { name: 'Ohne Download weiter' }).click();
+    await choose(page, 'Neue Aufnahme', 'Transkribieren');
+    await expect(notice(page)).toContainText('„Neue Aufnahme“ startet, sobald der Download fertig ist.');
   });
 });
 
@@ -150,5 +162,16 @@ test.describe('Einstellungen › Modelle', () => {
     await expect(page).toHaveURL(/\/settings#gpu$/);
     await expect(page.getByRole('heading', { name: 'Grafikkarte' })).toBeInViewport();
     expect(dismissed).toBe(1);
+  });
+});
+
+test.describe('Bilder ohne eigene Wahl', () => {
+  test.use({ locale: 'fr-FR' });
+
+  test('werden automatisch und in der Sprache der Oberfläche gelesen', async ({ page }) => {
+    await page.goto('/');
+    const asked = page.waitForRequest('**/api/queue/add');
+    await page.locator('header input[type=file]').setInputFiles({ name: 'Page.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
+    expect((await asked).postDataJSON().ocr).toEqual({ engine: '', languages: 'fra', layout: 'auto' });
   });
 });

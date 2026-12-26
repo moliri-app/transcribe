@@ -138,11 +138,7 @@ msgstr "insertado:"
 msgid "replaced:"
 msgstr "sustituido:"
 
-#: src/lib/Bibliothek.svelte
-msgid "Library"
-msgstr "Biblioteca"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Live"
 msgstr "Live"
@@ -180,10 +176,12 @@ msgid "That could not be saved: {0}"
 msgstr "No se pudo guardar: {0}"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Actions.svelte
 msgid "Separate with commas, e.g. interview, paper mill"
 msgstr "Separa con comas, p. ej. entrevista, fábrica de papel"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Actions.svelte
 msgid "Tags in use"
 msgstr "Etiquetas en uso"
 
@@ -192,14 +190,11 @@ msgid "<0/>Show again"
 msgstr "<0/>Volver a mostrar"
 
 #: src/lib/Beschriften.svelte
-msgid "<0/>Hide"
-msgstr "<0/>Ocultar"
-
-#: src/lib/Beschriften.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/lib/Stimmen.svelte
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Actions.svelte
 #: src/lib/library/JobState.svelte
+#: src/lib/library/Options.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/TranscribeAgain.svelte
@@ -218,8 +213,7 @@ msgid "Save"
 msgstr "Guardar"
 
 #: src/lib/Beschriften.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/Actions.svelte
 msgid "Name and tags"
 msgstr "Nombre y etiquetas"
 
@@ -233,6 +227,7 @@ msgid "Only in Transcribe. The file keeps its name “{0}”."
 msgstr "Solo en Transcribe. El archivo conserva su nombre «{0}»."
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Actions.svelte
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 msgid "Tags <0/>"
 msgstr "Etiquetas <0/>"
@@ -286,8 +281,6 @@ msgstr "{0} fps"
 msgid "ready since {0}"
 msgstr "lista desde {0}"
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
 msgid "# speaker"
 msgid_plural "# speakers"
@@ -295,18 +288,17 @@ msgstr[0] "# hablante"
 msgstr[1] "# hablantes"
 msgstr[2] "# hablantes"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/library/Actions.svelte
 msgid "# manual correction"
 msgid_plural "# manual corrections"
 msgstr[0] "# corrección manual"
 msgstr[1] "# correcciones manuales"
 msgstr[2] "# correcciones manuales"
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/library/Actions.svelte
 msgid "# clip"
 msgid_plural "# clips"
 msgstr[0] "# clip"
@@ -322,8 +314,8 @@ msgstr "No se pudieron leer los datos del archivo: {0}"
 msgid "Reading the file…"
 msgstr "Leyendo el archivo…"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/library/Library.svelte
 msgid "Length"
 msgstr "Duración"
 
@@ -394,13 +386,10 @@ msgstr "Transcripción"
 msgid "What is in the file (length, format) cannot be read right now."
 msgstr "Ahora mismo no se puede leer qué contiene el archivo (duración, formato)."
 
-#~ msgid "<0/>Open in editor"
-#~ msgstr "<0/>Abrir en el editor"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
 #: src/lib/library/ConnectFolder.svelte
 #: src/lib/library/ConnectFolder.svelte
+#: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -428,39 +417,13 @@ msgstr "Cerrar"
 msgid "Reading files…"
 msgstr "Leyendo archivos…"
 
-#~ msgid "No audio or video file found."
-#~ msgstr "No se ha encontrado ningún archivo de audio o vídeo."
-
-#. 0: nr; 1: dateien.length; 2: name
-#: src/lib/Einrichtung.svelte
-msgid "Uploading ({0}/{1}): {2}…"
-msgstr "Subiendo ({0}/{1}): {2}…"
-
-#. 0: namen.length
-#: src/lib/Einrichtung.svelte
-msgid "{0} file(s) uploaded. You can transcribe them in the library."
-msgstr "{0} archivo(s) subido(s). Puedes transcribirlos en la biblioteca."
-
-#. 0: n; 1: skipped
-#: src/lib/Einrichtung.svelte
-msgid "{0} file(s) are being transcribed ({1} skipped)."
-msgstr "Se están transcribiendo {0} archivo(s) ({1} omitido(s))."
-
-#. 0: n
-#: src/lib/Einrichtung.svelte
-msgid "{0} file(s) are being transcribed."
-msgstr "Se están transcribiendo {0} archivo(s)."
-
-#: src/lib/Einrichtung.svelte
+#: src/lib/library/intake.svelte.js
 msgid "Go to library"
 msgstr "Ir a la biblioteca"
 
 #: src/lib/Einrichtung.svelte
 msgid "Drop files or folders here"
 msgstr "Suelta aquí archivos o carpetas"
-
-#~ msgid "Audio or video; it goes into the library and gets transcribed"
-#~ msgstr "Audio o vídeo; va a la biblioteca y se transcribe"
 
 #~ msgid "First-time setup"
 #~ msgstr "Configuración inicial"
@@ -492,249 +455,73 @@ msgstr "Suelta aquí archivos o carpetas"
 #~ msgid "Download GPU runtime"
 #~ msgstr "Descargar entorno de GPU"
 
-#: src/lib/Einrichtung.svelte
-msgid "Process # file"
-msgid_plural "Process # files"
-msgstr[0] "Procesar # archivo"
-msgstr[1] "Procesar # archivos"
-msgstr[2] "Procesar # archivos"
-
-#. 0: frage.skipped
-#: src/lib/Einrichtung.svelte
-msgid "The files have been uploaded. {0} other file(s) were skipped."
-msgstr "Los archivos se han subido. Se omitieron otros {0} archivo(s)."
-
-#: src/lib/Einrichtung.svelte
-msgid "The files have been uploaded."
-msgstr "Los archivos se han subido."
-
-#. 0: frage.namen.length - 8
-#: src/lib/Einrichtung.svelte
+#. 0: a.names.length - 8
+#: src/lib/library/Options.svelte
 msgid "… and {0} more"
 msgstr "… y {0} más"
 
-#: src/lib/Einrichtung.svelte
+#: src/lib/library/Options.svelte
 msgid "<0/> From now on, start right away without asking"
 msgstr "<0/> En adelante, empezar enseguida sin preguntar"
 
-#: src/lib/Einrichtung.svelte
+#: src/lib/library/Options.svelte
 msgid "Later"
 msgstr "Más tarde"
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/Einrichtung.svelte
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Options.svelte
+#: src/lib/library/Preview.svelte
 #: src/routes/recording/+page.svelte
 msgid "Transcribe"
 msgstr "Transcribir"
 
-#: src/lib/Bibliothek.svelte
-msgid "waiting"
-msgstr "en espera"
-
-#: src/lib/Bibliothek.svelte
-msgid "running"
-msgstr "en curso"
-
-#: src/lib/Bibliothek.svelte
-msgid "paused"
-msgstr "en pausa"
-
-#: src/lib/Bibliothek.svelte
-msgid "cancelling"
-msgstr "cancelando"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Liste.svelte
 msgid "Error"
 msgstr "Error"
 
-#: src/lib/Bibliothek.svelte
-msgid "Last edited"
-msgstr "Última edición"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Name"
 msgstr "Nombre"
-
-#: src/lib/library/Sidebar.svelte
-msgid "All recordings"
-msgstr "Todas las grabaciones"
-
-#. 0: uhrzeit
-#: src/lib/Bibliothek.svelte
-msgid "today, {0}"
-msgstr "hoy, {0}"
-
-#: src/lib/Bibliothek.svelte
-msgid "yesterday"
-msgstr "ayer"
-
-#. 0: am
-#: src/lib/Bibliothek.svelte
-msgid "Recorded on {0}"
-msgstr "Grabado el {0}"
-
-#. 0: am
-#: src/lib/Bibliothek.svelte
-msgid "Created on {0}"
-msgstr "Creado el {0}"
-
-#. 0: am
-#: src/lib/Bibliothek.svelte
-msgid "Modified on {0}"
-msgstr "Modificado el {0}"
-
-#. 0: fertigAm; 1: am
-#: src/lib/Bibliothek.svelte
-msgid "Transcribed on {0}, recorded on {1}"
-msgstr "Transcrito el {0}, grabado el {1}"
-
-#. 0: fertigAm; 1: am
-#: src/lib/Bibliothek.svelte
-msgid "Transcribed on {0}, created on {1}"
-msgstr "Transcrito el {0}, creado el {1}"
-
-#. 0: fertigAm; 1: am
-#: src/lib/Bibliothek.svelte
-msgid "Transcribed on {0}, modified on {1}"
-msgstr "Transcrito el {0}, modificado el {1}"
-
-#: src/lib/Bibliothek.svelte
-msgid "Speakers: automatic"
-msgstr "Hablantes: automático"
-
-#: src/lib/Bibliothek.svelte
-msgid "via the API"
-msgstr "a través de la API"
 
 #: src/lib/library/ConnectFolder.svelte
 msgid "Please choose a folder or paste its path."
 msgstr "Elige una carpeta o pega su ruta."
-
-#: src/lib/library/store.svelte.js
-msgid "one recording"
-msgid_plural "# recordings"
-msgstr[0] "una grabación"
-msgstr[1] "# grabaciones"
-msgstr[2] "# grabaciones"
 
 #. 0: folder.name; 1: count
 #: src/lib/library/store.svelte.js
 msgid "“{0}” is connected: {1}."
 msgstr "«{0}» está conectada: {1}."
 
-#. 0: f.name
+#. 0: title
 #: src/lib/library/store.svelte.js
-msgid "“{0}” is disconnected. The recordings and transcripts in it stay where they are."
-msgstr "«{0}» está desconectada. Las grabaciones y transcripciones que contiene se quedan donde están."
-
-#: src/lib/Bibliothek.svelte
-msgid "Please choose at least one recording."
-msgstr "Elige al menos una grabación."
-
-#: src/lib/Bibliothek.svelte
-msgid "One recording is being transcribed."
-msgid_plural "# recordings are being transcribed."
-msgstr[0] "Se está transcribiendo una grabación."
-msgstr[1] "Se están transcribiendo # grabaciones."
-msgstr[2] "Se están transcribiendo # grabaciones."
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-msgid "Already in progress."
-msgstr "Ya está en curso."
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "“{0}” is being transcribed again. Your corrections are kept."
-msgstr "«{0}» se está volviendo a transcribir. Tus correcciones se conservan."
-
-#. 0: f.name
-#: src/lib/Bibliothek.svelte
-msgid "Uploading {0}…"
-msgstr "Subiendo {0}…"
-
-#: src/lib/Bibliothek.svelte
-msgid "Uploaded. It is now under “Not transcribed yet”."
-msgstr "Se ha subido. Ahora está en «Aún sin transcribir»."
-
-#: src/lib/Bibliothek.svelte
-msgid "Uploaded."
-msgstr "Se ha subido."
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
 msgid "“{0}” has been deleted."
 msgstr "«{0}» se ha eliminado."
 
-#. 0: stand.title
-#: src/lib/Bibliothek.svelte
+#. 0: s.title
+#: src/lib/library/Actions.svelte
 msgid "“{0}” is saved."
 msgstr "«{0}» se ha guardado."
 
-#. 0: title
-#. 0: title
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/OpenedHead.svelte
-msgid "“{0}” is hidden. The file stays where it is; you can show it again under “Hidden” on the left."
-msgstr "«{0}» está oculta. El archivo se queda donde está; puedes volver a mostrarla en «Ocultas», a la izquierda."
-
-#. 0: title
-#. 0: title
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/OpenedHead.svelte
-msgid "“{0}” is shown again."
-msgstr "«{0}» vuelve a mostrarse."
-
-#. 0: korrekturen; 1: clips
-#: src/lib/Bibliothek.svelte
+#. 0: edits; 1: clips
+#: src/lib/library/Actions.svelte
 msgid "{0} and {1}"
 msgstr "{0} y {1}"
 
-#: src/lib/Bibliothek.svelte
-msgid "Library · Transcribe by Moliri"
-msgstr "Biblioteca · Transcribe by Moliri"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/live/Abspielen.svelte
 #: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
 msgctxt "te_pause_short"
 msgid "Pause"
 msgstr "Pausar"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Actions.svelte
 msgid "Listen"
 msgstr "Escuchar"
 
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Pause {0}"
-msgstr "Pausar {0}"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Listen to {0}"
-msgstr "Escuchar {0}"
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Actions.svelte
 msgid "File details"
 msgstr "Detalles del archivo"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Details for {0}"
-msgstr "Detalles de {0}"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Name and tags of {0}"
-msgstr "Nombre y etiquetas de {0}"
-
-#: src/lib/Bibliothek.svelte
-msgid "Show again"
-msgstr "Volver a mostrar"
 
 #. 0: nm
 #. 0: nm
@@ -743,60 +530,33 @@ msgstr "Volver a mostrar"
 msgid "Show {0} again"
 msgstr "Volver a mostrar {0}"
 
-#: src/lib/Bibliothek.svelte
-msgid "Hide; the file stays in the folder"
-msgstr "Ocultar; el archivo se queda en la carpeta"
-
-#. 0: a.title
 #. 0: nm
 #. 0: nm
-#: src/lib/Bibliothek.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 msgid "Hide {0}"
 msgstr "Ocultar {0}"
 
-#: src/lib/Bibliothek.svelte
-msgid "Being transcribed right now; cancel first, then delete"
-msgstr "Se está transcribiendo ahora; primero cancela, luego elimina"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/Stimmen.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Delete"
 msgstr "Eliminar"
 
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Delete {0}"
-msgstr "Eliminar {0}"
-
-#~ msgid "Your recordings and their transcripts. You can also simply drag new files and whole folders into the window."
-#~ msgstr "Tus grabaciones y sus transcripciones. También puedes arrastrar sin más archivos nuevos y carpetas enteras a la ventana."
-
-#: src/lib/Bibliothek.svelte
-msgid "<0/> Add files <1/>"
-msgstr "<0/> Añadir archivos <1/>"
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/store.svelte.js
+#: src/lib/library/store.svelte.js
 #: src/routes/bausteine/+page.svelte
 msgid "Undo"
 msgstr "Deshacer"
 
-#: src/lib/Bibliothek.svelte
-msgid "If it was closed, the transcription has stopped too: after a restart you can start it again with “Retry”."
-msgstr "Si se cerró, la transcripción también se ha detenido: tras reiniciar, puedes volver a iniciarla con «Reintentar»."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "No connection to Transcribe. Is the app still running? <0/>"
 msgstr "No hay conexión con Transcribe. ¿Sigue abierta la aplicación? <0/>"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "There are many recordings next to Transcribe"
 msgstr "Hay muchas grabaciones junto a Transcribe"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "There is one recording next to Transcribe"
 msgid_plural "There are # recordings next to Transcribe"
 msgstr[0] "Hay una grabación junto a Transcribe"
@@ -804,26 +564,26 @@ msgstr[1] "Hay # grabaciones junto a Transcribe"
 msgstr[2] "Hay # grabaciones junto a Transcribe"
 
 #. 0: h.name
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "In the folder “{0}”. Once connected, it shows up here without being copied, and the transcripts are saved right next to it."
 msgstr "En la carpeta «{0}». Una vez conectada, aparece aquí sin copiarse, y las transcripciones se guardan justo al lado."
 
 #. 0: h.name
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "In the folder “{0}” and its subfolders. Once connected, everything shows up here without being copied, and the transcripts are saved right next to it."
 msgstr "En la carpeta «{0}» y sus subcarpetas. Una vez conectada, todo aparece aquí sin copiarse, y las transcripciones se guardan justo al lado."
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/ConnectFolder.svelte
+#: src/lib/library/Library.svelte
+#: src/lib/library/Library.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Connect folder"
 msgstr "Conectar carpeta"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/Einrichtung.svelte
 #: src/lib/Zugriff.svelte
+#: src/lib/library/Library.svelte
 msgid "No, thanks"
 msgstr "No, gracias"
 
@@ -838,90 +598,50 @@ msgstr "Etiquetas"
 msgid "{0} (not reachable)"
 msgstr "{0} (no accesible)"
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/Sidebar.svelte
-msgid "Hidden"
-msgstr "Ocultas"
-
-#: src/lib/library/Sidebar.svelte
-msgid "Recordings you have hidden; nothing has been deleted"
-msgstr "Grabaciones que has ocultado; no se ha eliminado nada"
-
 #: src/lib/library/Sidebar.svelte
 msgid "Folders"
 msgstr "Carpetas"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "The folder can’t be reached right now."
 msgstr "Ahora mismo no se puede acceder a la carpeta."
 
-#: src/lib/Bibliothek.svelte
-msgid "<0/> Transcripts are saved as files next to the recordings, for everyone who shares the folder."
-msgstr "<0/> Las transcripciones se guardan como archivos junto a las grabaciones, para todos los que comparten la carpeta."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Transcripts stay in Transcribe only (Settings, Folders)."
 msgstr "Las transcripciones se quedan solo en Transcribe (Configuración, Carpetas)."
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Disconnect folder"
 msgstr "Desconectar carpeta"
 
-#: src/lib/Bibliothek.svelte
-msgid "These recordings don’t appear in any other section. Nothing has been deleted, not even their transcripts."
-msgstr "Estas grabaciones no aparecen en ninguna otra sección. No se ha eliminado nada, ni siquiera sus transcripciones."
-
-#: src/lib/Bibliothek.svelte
-msgid "All recordings with this tag."
-msgstr "Todas las grabaciones con esta etiqueta."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Resume"
 msgstr "Reanudar"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Pause"
 msgstr "Pausar"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Cancel all"
 msgstr "Cancelar todo"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "In progress"
 msgstr "En curso"
 
-#: src/lib/Bibliothek.svelte
-msgid "Paused until you resume, even across a restart. The running transcription stays where it is; a live transcription is also running right now."
-msgstr "En pausa hasta que reanudes, incluso tras un reinicio. La transcripción en curso se queda donde está; ahora mismo también hay una transcripción en directo en marcha."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Paused until you resume, even across a restart. The running transcription stays where it is."
 msgstr "En pausa hasta que reanudes, incluso tras un reinicio. La transcripción en curso se queda donde está."
 
-#: src/lib/Bibliothek.svelte
-msgid "Paused while a live transcription is running. Afterwards it continues on its own from the same point."
-msgstr "En pausa mientras haya una transcripción en directo en marcha. Después continúa sola desde el mismo punto."
-
-#: src/lib/Bibliothek.svelte
-msgid "Jobs"
-msgstr "Trabajos"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "unknown"
 msgstr "desconocido"
 
-#: src/lib/Bibliothek.svelte
-msgid "Retry"
-msgstr "Reintentar"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
@@ -929,12 +649,11 @@ msgstr "Reintentar"
 msgid "Remove"
 msgstr "Quitar"
 
-#. 0: titel(j.audio)
-#: src/lib/Bibliothek.svelte
+#. 0: r.title
+#: src/lib/library/Preview.svelte
 msgid "Progress of {0}"
 msgstr "Progreso de {0}"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -942,142 +661,65 @@ msgstr "Progreso de {0}"
 msgid "starting…"
 msgstr "iniciando…"
 
-#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 msgid "Log"
 msgstr "Registro"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Not transcribed yet"
 msgstr "Aún sin transcribir"
 
-#: src/lib/Bibliothek.svelte
-msgid "Recordings without a transcript"
-msgstr "Grabaciones sin transcripción"
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-msgid "Video"
-msgstr "Vídeo"
-
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe # recording"
-msgid_plural "Transcribe # recordings"
-msgstr[0] "Transcribir # grabación"
-msgstr[1] "Transcribir # grabaciones"
-msgstr[2] "Transcribir # grabaciones"
-
-#: src/lib/Bibliothek.svelte
-msgid "Select none"
-msgstr "No seleccionar ninguna"
-
-#: src/lib/Bibliothek.svelte
-msgid "Select all"
-msgstr "Seleccionar todo"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Name, speaker or text"
 msgstr "Nombre, hablante o texto"
 
-#: src/lib/Bibliothek.svelte
-msgid "Search transcripts"
-msgstr "Buscar en transcripciones"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Sort by"
 msgstr "Ordenar por"
 
-#: src/lib/Bibliothek.svelte
-msgid "Transcribed"
-msgstr "Transcritas"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Loading the library…"
 msgstr "Cargando la biblioteca…"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Choose files <0/>"
 msgstr "Elegir archivos <0/>"
 
-#: src/lib/Bibliothek.svelte
-msgid "No recordings yet"
-msgstr "Aún no hay grabaciones"
-
-#: src/lib/Bibliothek.svelte
-msgid "Drag audio or video files into this window, choose them, or connect a folder they are in. Transcribe writes down who says what."
-msgstr "Arrastra archivos de audio o vídeo a esta ventana, elígelos o conecta una carpeta en la que estén. Transcribe anota quién dice qué."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Read the manual"
 msgstr "Leer el manual"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Connect to Moliri"
 msgstr "Conectar con Moliri"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Get to know Moliri"
 msgstr "Conocer Moliri"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/FirstStart.svelte
+#: src/lib/library/Library.svelte
 #: src/routes/+error.svelte
 msgid "Transcribe by Moliri"
 msgstr "Transcribe by Moliri"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Transcribe runs on its own on your computer, without an account, and your recordings stay here. It is also the companion app to the museum database Moliri: once connected, you dictate into Moliri’s text fields, and Transcribe reads the text from scans."
 msgstr "Transcribe funciona por sí solo en tu ordenador, sin cuenta, y tus grabaciones se quedan aquí. También es la aplicación complementaria de la base de datos para museos Moliri: una vez conectado, dictas en los campos de texto de Moliri, y Transcribe lee el texto de los escaneos."
-
-#: src/lib/Bibliothek.svelte
-msgid "No transcript is ready here yet. What you transcribe above will show up here afterwards."
-msgstr "Aquí todavía no hay ninguna transcripción lista. Lo que transcribas arriba aparecerá aquí después."
-
-#: src/lib/Bibliothek.svelte
-msgid "There are no recordings here."
-msgstr "Aquí no hay grabaciones."
 
 #. 0: q
 #: src/lib/live/Liste.svelte
 msgid "Nothing found for “{0}”."
 msgstr "No se ha encontrado nada para «{0}»."
 
-#: src/lib/Bibliothek.svelte
-msgid "Transcribed recordings"
-msgstr "Grabaciones transcritas"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Open {0} in the editor"
-msgstr "Abrir {0} en el editor"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/OpenedHead.svelte
 msgid "All with this tag"
 msgstr "Todas con esta etiqueta"
 
-#: src/lib/Bibliothek.svelte
-msgid "The transcript is saved as a file next to the recording"
-msgstr "La transcripción se guarda como archivo junto a la grabación"
-
-#: src/lib/Bibliothek.svelte
-msgid "Transcript next to the recording"
-msgstr "Transcripción junto a la grabación"
-
-#: src/lib/Bibliothek.svelte
-msgid "being transcribed again"
-msgstr "transcribiéndose de nuevo"
-
-#: src/lib/Bibliothek.svelte
-msgid "new"
-msgstr "nuevo"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "No text recognised."
 msgstr "No se ha reconocido texto."
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
@@ -1087,18 +729,6 @@ msgstr "No se ha reconocido texto."
 msgid "Speakers"
 msgstr "Hablantes"
 
-#: src/lib/Bibliothek.svelte
-msgid "Corrected by hand"
-msgstr "Corregido a mano"
-
-#: src/lib/Bibliothek.svelte
-msgid "# correction"
-msgid_plural "# corrections"
-msgstr[0] "# corrección"
-msgstr[1] "# correcciones"
-msgstr[2] "# correcciones"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
@@ -1107,20 +737,11 @@ msgstr[2] "# correcciones"
 msgid "Clips"
 msgstr "Clips"
 
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe again; corrections made by hand are kept"
-msgstr "Volver a transcribir; las correcciones hechas a mano se conservan"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe {0} again"
-msgstr "Volver a transcribir {0}"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Playback"
 msgstr "Reproducción"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Close playback"
 msgstr "Cerrar reproducción"
 
@@ -1156,39 +777,9 @@ msgstr "Conectar"
 msgid "All recordings in the folder and its subfolders then show up here, without being copied. New ones are added on their own. <0/>"
 msgstr "Todas las grabaciones de la carpeta y sus subcarpetas aparecerán entonces aquí, sin copiarse. Las nuevas se añaden solas. <0/>"
 
-#. 0: arbeitInWorten(s)
-#: src/lib/Bibliothek.svelte
-msgid "It contains {0}."
-msgstr "Contiene {0}."
-
-#: src/lib/Bibliothek.svelte
-msgid "The recording will be deleted from this computer, and with it the transcript including all corrections, speaker names and clips."
-msgstr "La grabación se eliminará de este ordenador, y con ella la transcripción con todas las correcciones, nombres de hablantes y clips."
-
-#: src/lib/Bibliothek.svelte
-msgid "The file will be deleted from the library and from this computer."
-msgstr "El archivo se eliminará de la biblioteca y de este ordenador."
-
-#: src/lib/Bibliothek.svelte
-msgid "It is currently waiting to be transcribed; the job will be cancelled."
-msgstr "Ahora mismo está esperando a transcribirse; el trabajo se cancelará."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Actions.svelte
 msgid "This cannot be undone."
 msgstr "Esto no se puede deshacer."
-
-#: src/lib/Bibliothek.svelte
-msgid "Delete recording and transcript"
-msgstr "Eliminar grabación y transcripción"
-
-#: src/lib/Bibliothek.svelte
-msgid "Delete recording"
-msgstr "Eliminar grabación"
-
-#. 0: loeschen.title
-#: src/lib/Bibliothek.svelte
-msgid "Delete “{0}”?"
-msgstr "¿Eliminar «{0}»?"
 
 #: src/lib/Sprachenwahl.svelte
 #: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
@@ -1536,6 +1127,8 @@ msgstr "<0/>Deteniendo…"
 msgid "<0/>Stop"
 msgstr "<0/>Detener"
 
+#: src/lib/library/Library.svelte
+#: src/lib/library/Preview.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "Starting…"
@@ -1959,7 +1552,6 @@ msgstr "Al cabo de una semana"
 msgid "After 30 days"
 msgstr "Al cabo de 30 días"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/live/stand.svelte.js
 msgid "Text recognition"
 msgstr "Reconocimiento de texto"
@@ -2019,10 +1611,12 @@ msgstr "{0} s"
 msgid "{0}:{1} min"
 msgstr "{0}:{1} min"
 
+#: src/lib/library/Library.svelte
 #: src/lib/live/stand.svelte.js
 msgid "Today"
 msgstr "Hoy"
 
+#: src/lib/library/Library.svelte
 #: src/lib/live/stand.svelte.js
 msgid "Yesterday"
 msgstr "Ayer"
@@ -2233,21 +1827,6 @@ msgid "Editor · Transcribe by Moliri"
 msgstr "Editor · Transcribe by Moliri"
 
 #: src/routes/editor/+page.svelte
-msgid "The list of recordings could not be loaded."
-msgstr "No se pudo cargar la lista de grabaciones."
-
-#~ msgid "The corrections could not be saved. The recording was not switched."
-#~ msgstr "No se pudieron guardar las correcciones. No se ha cambiado de grabación."
-
-#. 0: r.title
-#: src/routes/editor/+page.svelte
-msgid "“{0}” could not be loaded."
-msgstr "No se pudo cargar «{0}»."
-
-#~ msgid "Choose recording"
-#~ msgstr "Elegir grabación"
-
-#: src/routes/editor/+page.svelte
 msgid "Loading the transcript…"
 msgstr "Cargando la transcripción…"
 
@@ -2456,9 +2035,6 @@ msgstr "Escritura latina (alemán, inglés, …)"
 #: src/routes/settings/+page.svelte
 msgid "Reads print and typewriting, with its own models for Fraktur."
 msgstr "Lee texto impreso y mecanografiado, con modelos propios para Fraktur."
-
-#~ msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better."
-#~ msgstr "Lee con mucha precisión la escritura latina impresa, también fichas y listas, y conoce la posición de cada palabra; rápido en la tarjeta gráfica. Para Fraktur, Tesseract es mejor."
 
 #: src/routes/settings/+page.svelte
 msgid "The text recognition built into Windows: available at once and very fast, with the position of each word, but without Fraktur or handwriting. Its languages come from Windows; you add more under Settings › Time & language › Language."
@@ -2699,10 +2275,6 @@ msgid "Whole recordings <0/>"
 msgstr "Grabaciones completas <0/>"
 
 #: src/routes/settings/+page.svelte
-msgid "For whole recordings this is the default: in the library and when you drop files, you choose for each recording what should recognize it."
-msgstr "Para las grabaciones completas, esto es el valor predeterminado: en la biblioteca y al soltar archivos eliges para cada grabación qué debe reconocerla."
-
-#: src/routes/settings/+page.svelte
 msgid "Speech in your recordings is recognized by the models on this computer or by a service through its API, on the internet or on your own network."
 msgstr "La voz de tus grabaciones la reconocen los modelos de este ordenador o un servicio a través de su API, en internet o en tu propia red."
 
@@ -2729,10 +2301,6 @@ msgstr "Desactivado: la aplicación pregunta primero por hablantes e idiomas y e
 #: src/routes/settings/+page.svelte
 msgid "When you drag files or folders into the window"
 msgstr "Cuando arrastras archivos o carpetas a la ventana"
-
-#: src/routes/settings/+page.svelte
-msgid "Every recording you drag into the window or transcribe in the library starts with these. You can change them there for individual recordings."
-msgstr "Toda grabación que arrastres a la ventana o transcribas en la biblioteca empieza con estos valores. Allí puedes cambiarlos para grabaciones concretas."
 
 #. 0: f.name
 #: src/routes/settings/+page.svelte
@@ -3012,9 +2580,6 @@ msgstr "Leer imagen"
 msgid "The image is with the AI service. Large models think about a full page for a while."
 msgstr "La imagen está en el servicio de IA. Los modelos grandes se toman un rato para una página completa."
 
-#~ msgid "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
-#~ msgstr "La primera vez, Transcribe descarga los modelos de PP-OCRv5 (13 MB); tarda un momento."
-
 #: src/routes/settings/+page.svelte
 msgid "The first time, Transcribe downloads Tesseract and the language; this takes a moment."
 msgstr "La primera vez, Transcribe descarga Tesseract y el idioma; tarda un momento."
@@ -3023,7 +2588,6 @@ msgstr "La primera vez, Transcribe descarga Tesseract y el idioma; tarda un mome
 msgid "The image that was read, with the words found outlined"
 msgstr "La imagen leída, con las palabras encontradas recuadradas"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
 #: src/lib/live/stand.svelte.js
 #: src/routes/settings/+page.svelte
@@ -3160,8 +2724,8 @@ msgstr "Configurar GPU"
 msgid "Check again"
 msgstr "Volver a comprobar"
 
+#: src/lib/library/Failure.svelte
 #: src/lib/library/Packages.svelte
-#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Technical details"
@@ -3281,20 +2845,12 @@ msgstr "Sin conexión con Transcribe. ¿Sigue en marcha la aplicación?"
 msgid "Storage locations"
 msgstr "Ubicaciones de almacenamiento"
 
-#. 0: a.title
-#. 0: a.title
-#. 0: a.title
-#. 0: a.title
 #. 0: name
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open {0}"
 msgstr "Abrir {0}"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Actions.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open"
@@ -3391,7 +2947,9 @@ msgstr "Una versión de desarrollo no busca actualizaciones. Las versiones termi
 msgid "What’s new?"
 msgstr "¿Qué hay de nuevo?"
 
+#: src/lib/library/Actions.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/library/Preview.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
@@ -3551,8 +3109,10 @@ msgstr "En esta pausa no hay ninguna palabra. ¿Qué se dice aquí?"
 msgid "Insert"
 msgstr "Insertar"
 
+#. 0: n
 #. 0: ed.spkName(m.k)
 #. 0: +k + 1
+#: src/lib/library/Preview.svelte
 #: src/lib/moliri/components/files/transcript/editor/SprecherMenue.svelte
 #: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
 msgid "Speaker {0}"
@@ -3625,9 +3185,6 @@ msgctxt "te_filter_hidden_one"
 msgid "{0} hidden"
 msgstr "{0}: oculto"
 
-#~ msgid "{0} speakers hidden"
-#~ msgstr "{0} hablantes ocultos"
-
 #: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
 msgid "Clips not saved, the export was cancelled."
 msgstr "Clips no guardados; la exportación se ha cancelado."
@@ -3674,9 +3231,6 @@ msgstr "Nuevo clip"
 #: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
 msgid "Clip {0}"
 msgstr "Clip {0}"
-
-#~ msgid "Export a compilation of {0} clips"
-#~ msgstr "Exportar un montaje de {0} clips"
 
 #. 0: list[0]?.title ?? ''
 #. 0: c.title
@@ -3735,9 +3289,6 @@ msgstr "Cancelar"
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 msgid "Create clip"
 msgstr "Crear clip"
-
-#~ msgid "Compilation of {0} clips"
-#~ msgstr "Montaje de {0} clips"
 
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 msgid "The clips are joined in time order."
@@ -3831,9 +3382,6 @@ msgstr "desplegado"
 #: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
 msgid "folded"
 msgstr "plegado"
-
-#~ msgid "<0/> {0} · <1/> · {1} words"
-#~ msgstr "<0/> {0} · <1/> · {1} palabras"
 
 #. 0: fmt(b.start)
 #. 0: fmt(b.start)
@@ -4005,7 +3553,9 @@ msgstr "volver a mostrar todos los clips"
 msgid "show only clips with “{0}”"
 msgstr "mostrar solo los clips con «{0}»"
 
+#. 0: r.title
 #. 0: c.title
+#: src/lib/library/Library.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 msgid "Select {0}"
 msgstr "Seleccionar {0}"
@@ -4208,15 +3758,6 @@ msgstr "con hablantes y marcas de tiempo"
 msgid "Subtitles (.vtt)"
 msgstr "Subtítulos (.vtt)"
 
-#~ msgid "for video players"
-#~ msgstr "para reproductores de vídeo"
-
-#~ msgid "HTML (Word, MAXQDA)"
-#~ msgstr "HTML (Word, MAXQDA)"
-
-#~ msgid "for further editing"
-#~ msgstr "para seguir editando"
-
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Search the transcript"
@@ -4275,7 +3816,8 @@ msgstr "Recalcular"
 msgid "Recognise the recording once more; the corrections stay"
 msgstr "Volver a reconocer la grabación; las correcciones se mantienen"
 
-#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Actions.svelte
 #: src/lib/library/TranscribeAgain.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Transcribe again"
@@ -4357,9 +3899,6 @@ msgctxt "te_help_timeline_t"
 msgid "Timeline"
 msgstr "Línea de tiempo"
 
-#~ msgid "“Export” at the bottom: text, subtitles or HTML for Word and MAXQDA."
-#~ msgstr "«Exportar» abajo: texto, subtítulos o HTML para Word y MAXQDA."
-
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Space starts and stops, the arrow keys jump 5 seconds."
 msgstr "La barra espaciadora inicia y detiene, las flechas saltan 5 segundos."
@@ -4434,8 +3973,8 @@ msgstr "acercar"
 msgid "whole recording"
 msgstr "toda la grabación"
 
-#. 0: suche
-#: src/lib/Bibliothek.svelte
+#. 0: library.query
+#: src/lib/library/Library.svelte
 msgctxt "library_search"
 msgid "Nothing found for “{0}”."
 msgstr "No se ha encontrado nada para «{0}»."
@@ -4447,18 +3986,6 @@ msgstr "Idioma de la interfaz"
 #: src/routes/settings/+page.svelte
 msgid "Until you choose one, Transcribe follows the language of Windows."
 msgstr "Mientras no elijas uno, Transcribe usa el idioma de Windows."
-
-#: src/lib/Beschriften.svelte
-#: src/lib/library/OpenedHead.svelte
-msgctxt "library_hide"
-msgid "Show again"
-msgstr "Volver a mostrar"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgctxt "library_hide"
-msgid "Show {0} again"
-msgstr "Volver a mostrar {0}"
 
 #: src/lib/meldungen.js
 msgid "Please enter a full path, such as D:\\Transcribe."
@@ -4930,9 +4457,6 @@ msgstr "Reconocimiento de texto: escritura Fraktur"
 msgid "Text recognition Fraktur (frak2021)"
 msgstr "Reconocimiento de texto: Fraktur (frak2021)"
 
-#~ msgid "Text recognition (PP-OCRv5)"
-#~ msgstr "Reconocimiento de texto (PP-OCRv5)"
-
 #: src/lib/meldungen.js
 msgid "Search by meaning (EmbeddingGemma)"
 msgstr "Búsqueda por significado (EmbeddingGemma)"
@@ -5249,84 +4773,14 @@ msgstr "No se puede leer la imagen."
 msgid "recognising the text"
 msgstr "reconociendo el texto"
 
-#. 0: am
-#: src/lib/Bibliothek.svelte
-msgid "Text recognised on {0}"
-msgstr "Texto reconocido el {0}"
-
-#: src/lib/Bibliothek.svelte
-msgid "The text of one image is being recognised."
-msgid_plural "The text of # images is being recognised."
-msgstr[0] "Se está reconociendo el texto de una imagen."
-msgstr[1] "Se está reconociendo el texto de # imágenes."
-msgstr[2] "Se está reconociendo el texto de # imágenes."
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "The text of “{0}” is being recognised again. Your corrections are kept."
-msgstr "El texto de «{0}» se está reconociendo de nuevo. Tus correcciones se conservan."
-
-#: src/lib/Bibliothek.svelte
-msgid "Your recordings and images with their transcripts and texts. You can also simply drag new files and whole folders into the window."
-msgstr "Tus grabaciones e imágenes con sus transcripciones y textos. También puedes arrastrar nuevos archivos y carpetas enteras a la ventana."
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-msgid "Image"
-msgstr "Imagen"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
+#: src/lib/library/Options.svelte
 msgid "Images"
 msgstr "Imágenes"
 
-#: src/lib/Bibliothek.svelte
-msgid "Recognise the text of # image"
-msgid_plural "Recognise the text of # images"
-msgstr[0] "Reconocer el texto de # imagen"
-msgstr[1] "Reconocer el texto de # imágenes"
-msgstr[2] "Reconocer el texto de # imágenes"
-
-#: src/lib/Bibliothek.svelte
 #: src/routes/image/+page.svelte
 msgid "Recognise text"
 msgstr "Reconocer texto"
-
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe and recognise # file"
-msgid_plural "Transcribe and recognise # files"
-msgstr[0] "Transcribir y reconocer # archivo"
-msgstr[1] "Transcribir y reconocer # archivos"
-msgstr[2] "Transcribir y reconocer # archivos"
-
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe and recognise"
-msgstr "Transcribir y reconocer"
-
-#: src/lib/Bibliothek.svelte
-msgid "being recognised again"
-msgstr "reconociéndose de nuevo"
-
-#: src/lib/Bibliothek.svelte
-msgid "Recognise the text again; corrections made by hand are kept"
-msgstr "Reconocer el texto de nuevo; las correcciones manuales se conservan"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Recognise the text of {0} again"
-msgstr "Reconocer de nuevo el texto de {0}"
-
-#: src/lib/Bibliothek.svelte
-msgid "The image will be deleted from this computer, and with it its recognised text including all corrections."
-msgstr "La imagen se eliminará de este ordenador y, con ella, su texto reconocido con todas las correcciones."
-
-#: src/lib/Bibliothek.svelte
-msgid "Delete image and text"
-msgstr "Eliminar imagen y texto"
-
-#: src/lib/Bibliothek.svelte
-msgid "Delete image"
-msgstr "Eliminar imagen"
 
 #: src/lib/Leseoptionen.svelte
 msgid "English"
@@ -5373,10 +4827,7 @@ msgstr "Diseño"
 msgid "not recognised yet"
 msgstr "aún no reconocido"
 
-#~ msgid "<0/>Open text"
-#~ msgstr "<0/>Abrir texto"
-
-#: src/lib/Einrichtung.svelte
+#: src/lib/library/intake.svelte.js
 msgid "No audio, video or image file found."
 msgstr "No se encontró ningún archivo de audio, vídeo o imagen."
 
@@ -5497,9 +4948,6 @@ msgstr "Reconocimiento de texto (PP-OCR)"
 msgid "{0} (recommended, {1})"
 msgstr "{0} (recomendado, {1})"
 
-#~ msgid "PP-OCRv6 also reads handwriting and photographed pages better. PP-OCRv5 stays available for comparison; a model is downloaded the first time it reads."
-#~ msgstr ""
-
 #: src/routes/settings/+page.svelte
 msgid "The first time, Transcribe downloads the PP-OCR model; this takes a moment."
 msgstr "La primera vez, Transcribe descarga el modelo de PP-OCR; tarda un momento."
@@ -5594,9 +5042,6 @@ msgstr "No se ha eliminado: {0}"
 #: src/routes/settings/+page.svelte
 msgid "Remembered voices"
 msgstr "Voces recordadas"
-
-#~ msgid "since {0}, from {1}"
-#~ msgstr "desde el {0}, de {1}"
 
 #. 0: v.name
 #: src/lib/Stimmen.svelte
@@ -5694,6 +5139,8 @@ msgstr "No hay nada en esta dirección. <0>Ir a la biblioteca</0>"
 msgid "Notice"
 msgstr "Aviso"
 
+#: src/lib/library/Library.svelte
+#: src/lib/library/Preview.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Paused"
 msgstr "En pausa"
@@ -5782,6 +5229,7 @@ msgstr[1] "# de hablantes ocultos"
 msgstr[2] "# hablantes ocultos"
 
 #: src/lib/Dateiinfo.svelte
+#: src/lib/library/Preview.svelte
 msgid "Open text"
 msgstr "Abrir texto"
 
@@ -5830,6 +5278,7 @@ msgid "“Export” at the bottom saves the transcript as a file, with speakers 
 msgstr "«Exportar», abajo, guarda la transcripción como archivo, con hablantes y correcciones: como texto o subtítulos."
 
 #: src/lib/library/JobState.svelte
+#: src/lib/library/Library.svelte
 msgid "Cancelling…"
 msgstr "Cancelando…"
 
@@ -5841,19 +5290,14 @@ msgstr "Esperando a las grabaciones anteriores"
 msgid "What can be done with it"
 msgstr "Qué se puede hacer con ella"
 
+#. 0: r.title
 #. 0: x.title
+#. 0: r.title
+#: src/lib/library/Library.svelte
 #: src/lib/library/OpenedHead.svelte
+#: src/lib/library/Preview.svelte
 msgid "More for {0}"
 msgstr "Más para {0}"
-
-#~ msgid "<0/>Transcribe again"
-#~ msgstr ""
-
-#~ msgid "<0/>Name and tags"
-#~ msgstr ""
-
-#~ msgid "<0/>File details"
-#~ msgstr ""
 
 #: src/lib/library/TranscribeAgain.svelte
 msgid "The corrections could not be saved. The recording is not transcribed again."
@@ -5899,27 +5343,495 @@ msgstr "Grabación no encontrada"
 msgid "This recording is not (or no longer) in the library. <0>Go to library</0>"
 msgstr "Esta grabación no está (o ya no está) en la biblioteca. <0>Ir a la biblioteca</0>"
 
-#. 0: reason
-#: src/routes/recording/+page.svelte
-msgid "This recording could not be transcribed: {0}"
-msgstr "No se pudo transcribir esta grabación: {0}"
-
 #: src/routes/recording/+page.svelte
 msgid "There is no transcript yet. “Transcribe” writes down what is said and who says it."
 msgstr "Todavía no hay transcripción. «Transcribir» pone por escrito lo que se dice y quién lo dice."
 
-#: src/lib/library/OpenedHead.svelte
-msgctxt "library_hide"
-msgid "Hide"
-msgstr "Ocultar"
+#: src/lib/meldungen.js
+msgid "The file cannot be read. It is damaged, incomplete or has no sound in it."
+msgstr "No se puede leer el archivo. Está dañado, incompleto o no contiene sonido."
+
+#: src/lib/meldungen.js
+msgid "A model is still missing and cannot be downloaded right now. Are you connected to the internet?"
+msgstr "Todavía falta un modelo y ahora no se puede descargar. ¿Tienes conexión a internet?"
+
+#: src/lib/meldungen.js
+msgid "There is no space left on the disk."
+msgstr "No queda espacio en el disco."
+
+#: src/lib/Einrichtung.svelte
+msgid "Audio, video or images; they start right away"
+msgstr "Audio, vídeo o imágenes; empiezan enseguida"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/store.svelte.js
+msgid "# file"
+msgid_plural "# files"
+msgstr[0] "# archivo"
+msgstr[1] "# archivos"
+msgstr[2] "# archivos"
+
+#: src/lib/library/Actions.svelte
+msgid "Put back"
+msgstr "Restaurar"
+
+#: src/lib/library/Actions.svelte
+msgid "Delete forever"
+msgstr "Eliminar definitivamente"
+
+#: src/lib/library/Actions.svelte
+msgid "Dismiss error"
+msgstr "Descartar el error"
+
+#: src/lib/library/Actions.svelte
+msgid "Read text again"
+msgstr "Volver a leer el texto"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Options.svelte
+#: src/lib/library/Preview.svelte
+msgid "Read text"
+msgstr "Leer el texto"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Options.svelte
+#: src/lib/library/intake.svelte.js
+msgid "Change options"
+msgstr "Cambiar opciones"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Library.svelte
+msgctxt "library_job"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Actions.svelte
+msgid "Add tags"
+msgstr "Añadir etiquetas"
+
+#: src/lib/library/Actions.svelte
+msgid "Move to trash"
+msgstr "Mover a la papelera"
+
+#: src/lib/library/Actions.svelte
+msgid "Transcribe does not delete files in connected folders."
+msgstr "Transcribe no elimina archivos en las carpetas conectadas."
+
+#: src/lib/library/Actions.svelte
+msgid "Add tags to # file"
+msgid_plural "Add tags to # files"
+msgstr[0] "Añadir etiquetas a # archivo"
+msgstr[1] "Añadir etiquetas a # archivos"
+msgstr[2] "Añadir etiquetas a # archivos"
+
+#. 0: one.title
+#: src/lib/library/Actions.svelte
+msgid "Delete “{0}” forever?"
+msgstr "¿Eliminar «{0}» definitivamente?"
+
+#: src/lib/library/Actions.svelte
+msgid "Delete # file forever?"
+msgid_plural "Delete # files forever?"
+msgstr[0] "¿Eliminar # archivo definitivamente?"
+msgstr[1] "¿Eliminar # archivos definitivamente?"
+msgstr[2] "¿Eliminar # archivos definitivamente?"
+
+#: src/lib/library/Actions.svelte
+msgid "The file will be deleted from this computer, and with it its text, all corrections, speaker names and clips."
+msgstr "El archivo se eliminará de este ordenador, y con él su texto, todas las correcciones, los nombres de hablantes y los clips."
+
+#: src/lib/library/Actions.svelte
+msgid "The files will be deleted from this computer, and with them their texts, all corrections, speaker names and clips."
+msgstr "Los archivos se eliminarán de este ordenador, y con ellos sus textos, todas las correcciones, los nombres de hablantes y los clips."
+
+#. 0: work
+#: src/lib/library/Actions.svelte
+msgid "This includes {0}."
+msgstr "Esto incluye {0}."
+
+#: src/lib/library/Actions.svelte
+msgid "# file in a connected folder stays: Transcribe deletes nothing there."
+msgid_plural "# files in connected folders stay: Transcribe deletes nothing there."
+msgstr[0] "# archivo de una carpeta conectada se queda: Transcribe no elimina nada allí."
+msgstr[1] "# archivos de carpetas conectadas se quedan: Transcribe no elimina nada allí."
+msgstr[2] "# archivos de carpetas conectadas se quedan: Transcribe no elimina nada allí."
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Library.svelte
+msgid "<0/>Delete forever"
+msgstr "<0/>Eliminar definitivamente"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Sidebar.svelte
+msgctxt "sidebar_all"
+msgid "All"
+msgstr "Todo"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Trash"
+msgstr "Papelera"
+
+#: src/lib/library/Library.svelte
+msgid "Earlier"
+msgstr "Antes"
+
+#. 0: heading
+#: src/lib/library/Library.svelte
+msgid "{0} · Transcribe by Moliri"
+msgstr "{0} · Transcribe by Moliri"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Add files <1/>"
+msgstr "<0/>Añadir archivos <1/>"
+
+#: src/lib/library/Library.svelte
+msgid "Folder"
+msgstr "Carpeta"
+
+#. 0: folder.name
+#: src/lib/library/Library.svelte
+msgid "Menu of the folder {0}"
+msgstr "Menú de la carpeta {0}"
+
+#: src/lib/library/Library.svelte
+msgid "Search the library"
+msgstr "Buscar en la biblioteca"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Empty trash"
+msgstr "<0/>Vaciar papelera"
+
+#: src/lib/library/Library.svelte
+msgid "Nothing here is deleted on its own. Transcribe never deletes files in connected folders."
+msgstr "Aquí no se elimina nada por sí solo. Transcribe nunca elimina archivos en las carpetas conectadas."
+
+#: src/lib/library/Library.svelte
+msgid "Filter"
+msgstr "Filtro"
+
+#: src/lib/library/Library.svelte
+msgctxt "library_filter"
+msgid "All"
+msgstr "Todo"
+
+#: src/lib/library/Library.svelte
+msgid "In progress<0/>"
+msgstr "En curso<0/>"
+
+#: src/lib/library/Library.svelte
+msgid "To do<0/>"
+msgstr "Pendiente<0/>"
+
+#: src/lib/library/Library.svelte
+msgid "Date"
+msgstr "Fecha"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Library.svelte
+msgid "Preview beside the list"
+msgstr "Vista previa junto a la lista"
+
+#: src/lib/library/Library.svelte
+msgid "If it was closed, the transcription has stopped too: after a restart you can start it again with “Try again”."
+msgstr "Si se cerró, la transcripción también se detuvo: tras reiniciar puedes volver a iniciarla con «Reintentar»."
+
+#: src/lib/library/Library.svelte
+msgid "Paused while a live recording is running. Afterwards it continues on its own from the same point."
+msgstr "En pausa mientras hay una grabación en directo. Después continúa por sí sola desde el mismo punto."
+
+#. 0: count(library.folders.limit ?? 0)
+#: src/lib/library/Library.svelte
+msgid "This folder holds more files than fit into the library ({0} from all connected folders). The others are left out: connect a subfolder instead."
+msgstr "Esta carpeta contiene más archivos de los que caben en la biblioteca ({0} de todas las carpetas conectadas). Los demás quedan fuera: conecta mejor una subcarpeta."
+
+#: src/lib/library/Library.svelte
+msgid "Transcripts are saved as files next to the recordings, for everyone who shares the folder."
+msgstr "Las transcripciones se guardan como archivos junto a las grabaciones, para todos los que comparten la carpeta."
+
+#: src/lib/library/Library.svelte
+msgid "Recordings and images"
+msgstr "Grabaciones e imágenes"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Preview.svelte
+msgid "Waiting"
+msgstr "En espera"
+
+#: src/lib/library/Library.svelte
+msgid "Text not read yet"
+msgstr "Texto aún sin leer"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Preview.svelte
+msgid "More"
+msgstr "Más"
+
+#: src/lib/library/Library.svelte
+msgid "The trash is empty"
+msgstr "La papelera está vacía"
+
+#: src/lib/library/Library.svelte
+msgid "Drop a recording here"
+msgstr "Suelta aquí una grabación"
+
+#: src/lib/library/Library.svelte
+msgid "Audio, video or images. Transcribe starts right away and writes down who says what."
+msgstr "Audio, vídeo o imágenes. Transcribe empieza enseguida y anota quién dice qué."
+
+#: src/lib/library/Library.svelte
+msgid "Nothing to do"
+msgstr "Nada pendiente"
+
+#: src/lib/library/Library.svelte
+msgid "Every recording here is transcribed."
+msgstr "Aquí todas las grabaciones están transcritas."
+
+#: src/lib/library/Library.svelte
+msgid "No images here"
+msgstr "Aquí no hay imágenes"
+
+#: src/lib/library/Library.svelte
+msgid "Nothing in progress"
+msgstr "Nada en curso"
+
+#: src/lib/library/Library.svelte
+msgid "Nothing here yet"
+msgstr "Aquí todavía no hay nada"
+
+#: src/lib/library/Library.svelte
+msgid "Selection"
+msgstr "Selección"
+
+#. 0: count(list.length)
+#: src/lib/library/Library.svelte
+msgid "Select all {0}"
+msgstr "Seleccionar los {0}"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Put back"
+msgstr "<0/>Restaurar"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Transcribe<1/>"
+msgstr "<0/>Transcribir<1/>"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Read text<1/>"
+msgstr "<0/>Leer el texto<1/>"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Add tags"
+msgstr "<0/>Añadir etiquetas"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Move to trash"
+msgstr "<0/>Mover a la papelera"
+
+#: src/lib/library/Library.svelte
+msgid "Clear selection"
+msgstr "Quitar selección"
+
+#: src/lib/library/Library.svelte
+msgid "Clear selection (Esc)"
+msgstr "Quitar selección (Esc)"
+
+#. 0: count(sel.size)
+#: src/lib/library/Library.svelte
+msgid "{0} selected"
+msgstr "Seleccionados: {0}"
+
+#: src/lib/library/Options.svelte
+msgid "Transcribe # file"
+msgid_plural "Transcribe # files"
+msgstr[0] "Transcribir # archivo"
+msgstr[1] "Transcribir # archivos"
+msgstr[2] "Transcribir # archivos"
+
+#: src/lib/library/Options.svelte
+msgid "What is already running starts again from the beginning. Corrections made by hand are kept."
+msgstr "Lo que ya está en marcha vuelve a empezar desde el principio. Las correcciones hechas a mano se conservan."
+
+#: src/lib/library/Options.svelte
+msgid "Start again"
+msgstr "Empezar de nuevo"
+
+#. 0: at
+#: src/lib/library/Preview.svelte
+msgid "Play from {0}"
+msgstr "Reproducir desde {0}"
+
+#: src/lib/library/Preview.svelte
+msgid "Preview"
+msgstr "Vista previa"
+
+#: src/lib/library/Preview.svelte
+msgid "Open editor"
+msgstr "Abrir editor"
+
+#: src/lib/library/Preview.svelte
+msgid "The text could not be loaded."
+msgstr "No se pudo cargar el texto."
+
+#: src/lib/library/Preview.svelte
+msgid "Its text has not been read yet."
+msgstr "Su texto todavía no se ha leído."
+
+#: src/lib/library/Preview.svelte
+msgid "There is no text yet."
+msgstr "Todavía no hay texto."
+
+#: src/lib/library/store.svelte.js
+msgid "Something went wrong while reading the text."
+msgstr "Algo salió mal al leer el texto."
+
+#: src/lib/library/store.svelte.js
+msgid "Something went wrong while transcribing."
+msgstr "Algo salió mal al transcribir."
+
+#. 0: title
+#: src/lib/library/store.svelte.js
+msgid "“{0}” is in the trash."
+msgstr "«{0}» está en la papelera."
+
+#: src/lib/library/store.svelte.js
+msgid "# file is in the trash."
+msgid_plural "# files are in the trash."
+msgstr[0] "# archivo está en la papelera."
+msgstr[1] "# archivos están en la papelera."
+msgstr[2] "# archivos están en la papelera."
+
+#. 0: title
+#: src/lib/library/store.svelte.js
+msgid "“{0}” is back in the library."
+msgstr "«{0}» vuelve a estar en la biblioteca."
+
+#: src/lib/library/store.svelte.js
+msgid "# file is back in the library."
+msgid_plural "# files are back in the library."
+msgstr[0] "# archivo vuelve a estar en la biblioteca."
+msgstr[1] "# archivos vuelven a estar en la biblioteca."
+msgstr[2] "# archivos vuelven a estar en la biblioteca."
+
+#: src/lib/library/store.svelte.js
+msgid "# file is still being transcribed. Try again in a moment."
+msgid_plural "# files are still being transcribed. Try again in a moment."
+msgstr[0] "# archivo todavía se está transcribiendo. Vuelve a intentarlo en un momento."
+msgstr[1] "# archivos todavía se están transcribiendo. Vuelve a intentarlo en un momento."
+msgstr[2] "# archivos todavía se están transcribiendo. Vuelve a intentarlo en un momento."
+
+#: src/lib/library/store.svelte.js
+msgid "# file has been deleted."
+msgid_plural "# files have been deleted."
+msgstr[0] "# archivo eliminado."
+msgstr[1] "# archivos eliminados."
+msgstr[2] "# archivos eliminados."
+
+#. 0: plural(rs.length, ['# file', '# files']); 1: names
+#: src/lib/library/store.svelte.js
+msgid "{0}: tagged {1}."
+msgstr "{0}: etiquetado como {1}."
+
+#: src/lib/library/store.svelte.js
+msgid "one file"
+msgid_plural "# files"
+msgstr[0] "un archivo"
+msgstr[1] "# archivos"
+msgstr[2] "# archivos"
+
+#. 0: f.name
+#: src/lib/library/store.svelte.js
+msgid "“{0}” is disconnected. Its files and their transcripts stay where they are."
+msgstr "«{0}» está desconectada. Sus archivos y transcripciones se quedan donde están."
+
+#. 0: nr; 1: files.length; 2: name
+#: src/lib/library/intake.svelte.js
+msgid "Adding {0} of {1}: {2}…"
+msgstr "Añadiendo {0} de {1}: {2}…"
+
+#. 0: name
+#: src/lib/library/intake.svelte.js
+msgid "Adding {0}…"
+msgstr "Añadiendo {0}…"
+
+#. 0: title
+#: src/lib/library/intake.svelte.js
+msgid "“{0}” is being transcribed."
+msgstr "«{0}» se está transcribiendo."
+
+#. 0: title
+#: src/lib/library/intake.svelte.js
+msgid "The text of “{0}” is being read."
+msgstr "Se está leyendo el texto de «{0}»."
+
+#: src/lib/library/intake.svelte.js
+msgid "# recording is being transcribed."
+msgid_plural "# recordings are being transcribed."
+msgstr[0] "# grabación se está transcribiendo."
+msgstr[1] "# grabaciones se están transcribiendo."
+msgstr[2] "# grabaciones se están transcribiendo."
+
+#: src/lib/library/intake.svelte.js
+msgid "The text of # image is being read."
+msgid_plural "The text of # images is being read."
+msgstr[0] "Se está leyendo el texto de # imagen."
+msgstr[1] "Se está leyendo el texto de # imágenes."
+msgstr[2] "Se está leyendo el texto de # imágenes."
+
+#: src/lib/library/intake.svelte.js
+msgid "# file is being transcribed or read."
+msgid_plural "# files are being transcribed or read."
+msgstr[0] "# archivo se está transcribiendo o leyendo."
+msgstr[1] "# archivos se están transcribiendo o leyendo."
+msgstr[2] "# archivos se están transcribiendo o leyendo."
+
+#: src/lib/library/intake.svelte.js
+msgid "# other file was skipped."
+msgid_plural "# other files were skipped."
+msgstr[0] "Se omitió # archivo más."
+msgstr[1] "Se omitieron # archivos más."
+msgstr[2] "Se omitieron # archivos más."
+
+#: src/lib/library/intake.svelte.js
+msgid "# file starts again with your options."
+msgid_plural "# files start again with your options."
+msgstr[0] "# archivo vuelve a empezar con tus opciones."
+msgstr[1] "# archivos vuelven a empezar con tus opciones."
+msgstr[2] "# archivos vuelven a empezar con tus opciones."
+
+#: src/lib/library/intake.svelte.js
+msgid "It already runs with these options."
+msgstr "Ya está en marcha con estas opciones."
+
+#: src/lib/library/intake.svelte.js
+msgid "# file is in the library, not transcribed."
+msgid_plural "# files are in the library, not transcribed."
+msgstr[0] "# archivo está en la biblioteca, sin transcribir."
+msgstr[1] "# archivos están en la biblioteca, sin transcribir."
+msgstr[2] "# archivos están en la biblioteca, sin transcribir."
+
+#: src/routes/settings/+page.svelte
+msgid "For whole recordings this is the default. With “Change options” you choose something else for a recording, also while it is being transcribed."
+msgstr "Para grabaciones completas, este es el valor predeterminado. Con «Cambiar opciones» eliges otra cosa para una grabación, también mientras se transcribe."
+
+#: src/routes/settings/+page.svelte
+msgid "Every recording you drag into the window or transcribe in the library starts with these. With “Change options” you choose something else for individual recordings, also while they are being transcribed."
+msgstr "Cada grabación que arrastras a la ventana o transcribes en la biblioteca empieza con estos valores. Con «Cambiar opciones» eliges otra cosa para grabaciones concretas, también mientras se transcriben."
+
+#: src/routes/editor/+page.svelte
+msgid "The list of recordings could not be loaded."
+msgstr "No se pudo cargar la lista de grabaciones."
+
+#. 0: r.title
+#: src/routes/editor/+page.svelte
+msgid "“{0}” could not be loaded."
+msgstr "No se pudo cargar «{0}»."
 
 #: src/lib/library/OpenedHead.svelte
 msgid "Tags of this recording"
 msgstr "Etiquetas de esta grabación"
-
-#: src/routes/recording/+page.svelte
-msgid "This recording could not be transcribed. The file may be damaged or hold no sound."
-msgstr "No se pudo transcribir esta grabación. Puede que el archivo esté dañado o no contenga sonido."
 
 #: src/lib/meldungen.js
 msgid "This package does not exist here."
@@ -6019,18 +5931,10 @@ msgstr "Texto en imágenes"
 msgid "Language model"
 msgstr "Modelo de lenguaje"
 
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe is still downloading. The jobs start by themselves as soon as that is done."
-msgstr "Transcribe todavía está descargando. Las tareas empiezan solas en cuanto termine."
-
 #. 0: name
 #: src/lib/Einrichtung.svelte
 msgid "Your {0} can make recognition faster."
 msgstr "Tu {0} puede acelerar el reconocimiento."
-
-#: src/lib/Einrichtung.svelte
-msgid "Recordings, videos and images; they go into the library and become text"
-msgstr "Grabaciones, vídeos e imágenes; van a la biblioteca y se convierten en texto"
 
 #: src/lib/Leseoptionen.svelte
 msgid "Spanish"
@@ -6089,6 +5993,27 @@ msgstr "¿Qué debe descargar Transcribe?"
 #: src/lib/library/FirstStart.svelte
 msgid "You can add recordings while it downloads; they are transcribed as soon as it is done. Everything can be downloaded or removed later in the <0>settings</0>. <1/>"
 msgstr "Puedes añadir grabaciones mientras descarga; se transcriben en cuanto termine. Todo se puede descargar o quitar más tarde en la <0>configuración</0>. <1/>"
+
+#. 0: title
+#: src/lib/library/intake.svelte.js
+msgid "“{0}” starts as soon as the download is done."
+msgstr "«{0}» empieza en cuanto termine la descarga."
+
+#: src/lib/library/intake.svelte.js
+msgid "# file starts as soon as the download is done."
+msgid_plural "# files start as soon as the download is done."
+msgstr[0] "# archivo empieza en cuanto termine la descarga."
+msgstr[1] "# archivos empiezan en cuanto termine la descarga."
+msgstr[2] "# archivos empiezan en cuanto termine la descarga."
+
+#: src/lib/library/JobState.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Waiting for the download"
+msgstr "Esperando la descarga"
+
+#: src/lib/library/Library.svelte
+msgid "Transcribe is still downloading. What waits here starts by itself as soon as that is done."
+msgstr "Transcribe todavía está descargando. Lo que espera aquí empieza solo en cuanto termine."
 
 #. 0: paketName(id)
 #: src/lib/library/PackageOffer.svelte
@@ -6216,11 +6141,6 @@ msgstr "Esto libera {0}. Tus grabaciones y textos se conservan, y puedes volver 
 msgid "Keep"
 msgstr "Conservar"
 
-#: src/lib/library/JobState.svelte
-#: src/lib/library/Sidebar.svelte
-msgid "Waiting for the download"
-msgstr "Esperando la descarga"
-
 #. 0: paketName(failed.id)
 #: src/lib/library/Sidebar.svelte
 msgid "Download failed: {0}"
@@ -6308,3 +6228,4 @@ msgstr "El reconocimiento funciona en el procesador. Para usar esta tarjeta hace
 #: src/routes/settings/+page.svelte
 msgid "Details: what is where"
 msgstr "Detalles: dónde está cada cosa"
+

@@ -11,22 +11,17 @@
 	import AuftragsOptionen from '$lib/AuftragsOptionen.svelte';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import Abspielen from '$lib/live/Abspielen.svelte';
+	import Failure from '$lib/library/Failure.svelte';
 	import JobState from '$lib/library/JobState.svelte';
 	import OpenedBack from '$lib/library/OpenedBack.svelte';
 	import OpenedHead from '$lib/library/OpenedHead.svelte';
-	import PackageOffer from '$lib/library/PackageOffer.svelte';
 	import { ACTIVE, library, recordingUrl } from '$lib/library/store.svelte.js';
 	import { einreihen, vorgaben } from '$lib/api.js';
-	import { meldung } from '$lib/meldungen.js';
 
 	const stem = $derived(page.url.searchParams.get('stem') ?? '');
 	const r = $derived(library.byStem.get(stem) ?? null);
 	const job = $derived(r ? library.jobOf.get(r.name) : undefined);
 	const running = $derived(!!job && ACTIVE.includes(job.status));
-
-	// why it failed, in words of the interface; what only a program says goes under "Technical details"
-	const reason = $derived(job?.errorMsg ? meldung(job.errorMsg, '') : '');
-	const technical = $derived([...(reason || !job?.error ? [] : [job.error]), ...(job?.log ?? [])].join('\n'));
 
 	/** @type {import('$lib/api.js').Optionen} */
 	let options = $state({ speakers: '', language: 'auto' });
@@ -74,15 +69,7 @@
 				<JobState {job} />
 			{:else}
 				{#if job?.status === 'error'}
-					{#if reason}<p class="failed" role="alert">This recording could not be transcribed: {reason}</p>
-					{:else}<p class="failed" role="alert">This recording could not be transcribed. The file may be damaged or hold no sound.</p>{/if}
-					<PackageOffer msg={job.errorMsg} />
-					{#if technical}
-						<details>
-							<summary>Technical details</summary>
-							<pre>{technical}</pre>
-						</details>
-					{/if}
+					<div class="failure" role="alert"><Failure {job} /></div>
 				{:else}
 					<p>There is no transcript yet. “Transcribe” writes down what is said and who says it.</p>
 				{/if}
@@ -143,14 +130,9 @@
 		color: hsl(var(--color-text-primary));
 		text-underline-offset: 0.15em;
 	}
-	summary {
-		min-height: var(--hit);
-	}
-	pre {
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-		font-family: var(--font-mono);
-		font-size: 1rem;
+	.failure {
+		width: 100%;
+		font-size: 1.125rem;
 	}
 	@media (max-width: 720px) {
 		.sheet {

@@ -281,4 +281,5 @@ func main() {
 	srv.Queue.Wait()
 	sidecar.Flush()
 	memo.Flush()
+	srv.FlushIndex()
 }

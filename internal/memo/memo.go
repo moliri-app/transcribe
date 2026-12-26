@@ -10,10 +10,10 @@ package memo
 
 import (
 	"encoding/json"
-	"fmt"
 	"log"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 
@@ -172,5 +172,10 @@ func FileStamp(path string) string {
 
 // Stamp is FileStamp of a file already looked at.
 func Stamp(st os.FileInfo) string {
-	return fmt.Sprintf("%d/%d", st.Size(), st.ModTime().UnixNano())
+	return StampOf(st.Size(), st.ModTime().UnixNano())
+}
+
+// StampOf is the stamp of a file of that size, last changed at mod (unix nanoseconds).
+func StampOf(size, mod int64) string {
+	return strconv.FormatInt(size, 10) + "/" + strconv.FormatInt(mod, 10)
 }

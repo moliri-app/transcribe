@@ -2,9 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { expect, INTERVIEW, notice, test, word } from './fixtures';
+import { choose, expect, INTERVIEW, notice, queue, row, test, word } from './fixtures';
 
-const jobs = (page: import('@playwright/test').Page) => page.getByRole('list', { name: 'Aufträge' }).getByRole('listitem');
 // exact: „Texterkennung“ (OCR) is a region of its own, with its own AI service, address and key
 const erkennung = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Erkennung', exact: true });
 
@@ -44,23 +43,29 @@ test.describe('Erkennung', () => {
     await expect(erkennung(page).getByRole('combobox', { name: 'Dienst' })).toHaveValue('custom');
     await expect(erkennung(page).getByRole('textbox', { name: 'Adresse' })).toHaveValue(`${app.apiUrl}/v1`);
 
+    // the interview is transcribed already, and starts anew with the defaults; "change options" while it waits
     await page.goto('/');
-    const engine = page.getByRole('combobox', { name: 'Erkennung' });
+    expect((await page.request.post('/api/queue/pause')).ok()).toBe(true);
+    await choose(page, INTERVIEW, 'Fehler ausblenden');
+    await expect(row(page, INTERVIEW)).toContainText('Guten Tag.');
+    await choose(page, INTERVIEW, 'Neu transkribieren');
+    await notice(page).getByRole('button', { name: 'Optionen ändern' }).click();
+    const dlg = page.getByRole('dialog', { name: 'Optionen ändern' });
+    const engine = dlg.getByRole('combobox', { name: 'Erkennung' });
     await expect(engine).toHaveValue('local');
     // there is no quality, preset or thread count to choose
-    await expect(page.getByRole('combobox', { name: 'Qualität' })).toHaveCount(0);
-    await expect(page.getByRole('spinbutton', { name: 'Threads' })).toHaveCount(0);
+    await expect(dlg.getByRole('combobox', { name: 'Qualität' })).toHaveCount(0);
+    await expect(dlg.getByRole('spinbutton', { name: 'Threads' })).toHaveCount(0);
     await engine.selectOption({ label: 'Über die API' });
-    await page.getByRole('combobox', { name: 'Sprecher' }).selectOption('2');
-    // the interview is transcribed already: its sheet in the library transcribes it anew
-    await page.getByRole('button', { name: `${INTERVIEW} neu transkribieren` }).click();
-
-    const job = jobs(page).filter({ hasText: 'über die API' });
-    await expect(job).toContainText('2 Sprecher · über die API');
-    // once done, it leaves „In Arbeit“; the sheet holds the new transcript
-    await expect(job).toHaveCount(0, { timeout: 20_000 });
+    await dlg.getByRole('combobox', { name: 'Sprecher' }).selectOption('2');
+    await dlg.getByRole('button', { name: 'Neu starten' }).click();
+    await expect(notice(page)).toContainText('startet neu');
+    expect((await queue(page)).find(j => j.audio.startsWith(INTERVIEW)).options).toMatchObject({ speakers: 2, engine: 'api' });
+    expect((await page.request.post('/api/queue/resume')).ok()).toBe(true);
+    // once done, the row holds the new transcript
+    await expect(row(page, INTERVIEW)).toContainText('Berger', { timeout: 20_000 });
     expect(app.json(`results/${INTERVIEW}/_machine.json`)).toMatchObject({ engine_used: 'api-custom~whisper-1' });
-    await page.getByRole('link', { name: INTERVIEW, exact: true }).click();
+    await row(page, INTERVIEW).getByRole('link').click();
     await expect(word(page, 'Berger.')).toBeVisible();
     await expect(word(page, 'Habaga')).toHaveCount(0);
   });
@@ -82,9 +87,7 @@ test.describe('Erkennung', () => {
 
     // without a key, nothing can be transcribed
     await page.goto('/');
-    await expect(page.getByRole('combobox', { name: 'Erkennung' })).toHaveCount(0);
-    await page.getByRole('checkbox', { name: /^Neue Aufnahme\.mp3/ }).check();
-    await page.getByRole('button', { name: 'Transkribieren', exact: true }).click();
+    await choose(page, 'Neue Aufnahme', 'Transkribieren');
     await expect(notice(page)).toContainText('noch kein Schlüssel');
 
     await page.goto('/settings');
@@ -95,11 +98,9 @@ test.describe('Erkennung', () => {
     await expect(schluessel).toHaveAttribute('placeholder', 'hinterlegt (endet auf wxyz)');
     expect(await page.content()).not.toContain('sk_test');
     await page.goto('/');
-    await page.getByRole('checkbox', { name: /^Neue Aufnahme\.mp3/ }).check();
-    await page.getByRole('button', { name: 'Transkribieren', exact: true }).click();
-    const job = jobs(page).filter({ hasText: 'Neue Aufnahme' });
-    await expect(job).toContainText('über die API');
-    // done: it stands among the transcribed recordings
-    await expect(page.getByRole('heading', { name: 'Neue Aufnahme', exact: true })).toBeVisible({ timeout: 20_000 });
+    await choose(page, 'Neue Aufnahme', 'Transkribieren');
+    await expect(notice(page)).toContainText('„Neue Aufnahme“ wird transkribiert.');
+    // done: its first words stand in the row
+    await expect(row(page, 'Neue Aufnahme')).toContainText('Berger', { timeout: 20_000 });
   });
 });

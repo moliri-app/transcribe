@@ -3,7 +3,7 @@
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <!-- The sidebar, on every page: Record, Search, the sections of the library (all recordings, the
      connected folders, the tags) and Live; at its foot what is downloaded, what is at work with
-     "Pause", an update that waits, hidden recordings and the settings. In a narrow window it opens over the page from a bar at
+     "Pause", an update that waits, the trash and the settings. In a narrow window it opens over the page from a bar at
      the top (frame.svelte.js). It stays while one moves from page to page. -->
 <script>
 	import { tick } from 'svelte';
@@ -18,11 +18,11 @@
 	import plural from '../../locales/plural.js';
 	import { frame } from './frame.svelte.js';
 	import { packages } from './packages.svelte.js';
-	import { library, sectionUrl } from './store.svelte.js';
+	import { library, sectionOf, sectionUrl } from './store.svelte.js';
 
 	const path = $derived(page.url.pathname.replace(/\/+$/, '') || '/');
 	/** the section of the library one is in; '' on other pages */
-	const section = $derived(['/', '/queue'].includes(path) ? (page.url.searchParams.get('in') ?? 'all') : '');
+	const section = $derived(['/', '/queue'].includes(path) ? sectionOf(page.url) : '');
 
 	// ---- what is at work ----
 	const job = $derived(library.offline ? null : library.current);
@@ -73,6 +73,7 @@
 		const t = setInterval(() => (now = Date.now()), 1000);
 		return () => clearInterval(t);
 	});
+	const trashName = $derived(/* @wc-include */ 'Trash');
 	const clock = $derived(recording ? dauer(Math.max(0, (now - new Date(recording.started).getTime()) / 1000)) : '');
 
 	async function record() {
@@ -213,7 +214,7 @@
 		<ul>
 			{@render entry(
 				'all',
-				/* @wc-include */ 'All recordings',
+				/* @wc-context: sidebar_all */ /* @wc-include */ 'All',
 				IconMaterialSymbolsLibraryMusicOutlineRounded
 			)}
 			<li>
@@ -273,7 +274,7 @@
 		{#if job}
 			<div class="work" role="group" aria-label="In progress">
 				<div class="line">
-					<a href="/">
+					<a href={sectionUrl('all', 'active')}>
 						<span class="state">{doing}</span>
 						{#if waiting > 0}<span class="more">{plural(waiting, ['one more waiting', '# more waiting'])}</span>{/if}
 					</a>
@@ -301,14 +302,7 @@
 					</a>
 				</li>
 			{/if}
-			{#if library.anyHidden}
-				{@render entry(
-					'hidden',
-					/* @wc-include */ 'Hidden',
-					IconMaterialSymbolsVisibilityOffOutlineRounded,
-					/* @wc-include */ 'Recordings you have hidden; nothing has been deleted'
-				)}
-			{/if}
+			{@render entry('trash', trashName, IconMaterialSymbolsDeleteOutlineRounded)}
 			<li>
 				<a class="entry" href="/settings" aria-current={['/settings', '/einstellungen'].includes(path) ? 'page' : undefined}>
 					<IconMaterialSymbolsSettingsOutlineRounded aria-hidden="true" /><span class="name">Settings</span>

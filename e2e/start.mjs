@@ -10,6 +10,7 @@
 //   node start.mjs --api                   (and the stand-in for speech recognition services, internal/sttapi/sttapitest)
 //   node start.mjs --home                  (without --data: the data in a user profile of its own, movable in the settings;
 //                                           --pick <folder> stands in for the folder chosen in the dialog)
+//   node start.mjs --big [n]               (and a made-up connected folder with n files, 5000 if not said: big.mjs)
 import { buildExe, buildFake, startApp } from './app.mjs';
 
 const i = process.argv.indexOf('--missing');
@@ -18,9 +19,11 @@ const api = process.argv.includes('--api');
 const home = process.argv.includes('--home');
 const p = process.argv.indexOf('--pick');
 const env = p > 0 ? { TRANSCRIBE_PICK_FOLDER: process.argv[p + 1] } : {};
+const b = process.argv.indexOf('--big');
+const big = b > 0 ? Number(process.argv[b + 1]) || 5000 : 0;
 const exe = buildExe();
 if (api) buildFake();
-const app = await startApp({ exe, missing, api, home, env });
+const app = await startApp({ exe, missing, api, home, env, big });
 console.log(`\nTranscribe läuft: ${app.url}\nTestdaten (Kopie): ${app.dataDir}\n${api ? `API-Nachbau: ${app.apiUrl}/v1 (OpenAI-kompatibel), ${app.apiUrl} (ElevenLabs)\n` : ''}Strg+C beendet.\n`);
 let stopping = false;
 const quit = async () => { if (stopping) return; stopping = true; await app.stop(); process.exit(0); };

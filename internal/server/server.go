@@ -77,6 +77,7 @@ type Server struct {
 	first     firstStart
 	reading   atomic.Int64 // images being read (POST /api/ocr and jobs)
 	embedding atomic.Int64 // requests to the embedding model
+	last     lastIndex
 }
 
 // WindowGone reports whether the UI stopped sending heartbeats: no ping for
@@ -168,6 +169,7 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/api/folders/pick", s.folderPick)
 	m.HandleFunc("/api/delete", s.deleteRecording)
 	m.HandleFunc("/api/recording", s.shelve)
+	m.HandleFunc("/api/recordings", s.shelveMany)
 	m.HandleFunc("/api/fileinfo", s.fileInfo)
 	m.HandleFunc("/api/annotations", s.annotations)
 	m.HandleFunc("/api/apply", s.apply)

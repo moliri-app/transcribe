@@ -6,7 +6,8 @@
   "description": "Verhaltensvertrag: Playwright-Tests gegen die Oberfläche der EXE",
   "scripts": {
     "test": "playwright test",
-    "start": "node start.mjs"
+    "start": "node start.mjs",
+    "measure": "node measure.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",

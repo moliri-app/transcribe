@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { annotationsOf, expect, INTERVIEW, KORRIGIERT, notice, openEditor, selectWord, sidebar, test } from './fixtures';
+import { annotationsOf, choose, expect, INTERVIEW, KORRIGIERT, names, notice, openEditor, row, rows, selectWord, sidebar, test } from './fixtures';
 
 type Page = import('@playwright/test').Page;
 const entry = (page: Page, name: string) => sidebar(page).getByRole('link', { name, exact: true });
@@ -11,12 +11,13 @@ const heading = (page: Page, name: string) => page.getByRole('heading', { level:
 test.describe('Rahmen: Seitenleiste und Hinweis', () => {
   test('die Seitenleiste führt zu allen Seiten und zeigt, wo man ist', async ({ page }) => {
     await page.goto('/');
-    await expect(entry(page, 'Alle Aufnahmen')).toHaveAttribute('aria-current', 'page');
+    await expect(entry(page, 'Alle')).toHaveAttribute('aria-current', 'page');
     // Live has no fixed heading: it shows its newest recording, so check what it always shows
     for (const [link, shown] of [
       ['Live', page.getByRole('searchbox', { name: 'In allen Aufnahmen suchen' })],
       ['Einstellungen', heading(page, 'Einstellungen')],
-      ['Alle Aufnahmen', heading(page, 'Bibliothek')],
+      ['Papierkorb', heading(page, 'Papierkorb')],
+      ['Alle', heading(page, 'Alle')],
     ] as const) {
       await entry(page, link).click();
       await expect(shown).toBeVisible();
@@ -30,10 +31,10 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
   test('„Suchen“ führt von jeder Seite ins Suchfeld der Bibliothek', async ({ page }) => {
     await page.goto('/settings');
     await sidebar(page).getByRole('button', { name: 'Suchen' }).click();
-    await expect(heading(page, 'Bibliothek')).toBeVisible();
+    await expect(heading(page, 'Alle')).toBeVisible();
     await expect(page.getByRole('searchbox')).toBeFocused();
     await page.keyboard.type('Interviewerin');
-    await expect(page.getByRole('list', { name: 'Transkribierte Aufnahmen' }).getByRole('heading')).toHaveText([KORRIGIERT]);
+    await expect.poll(() => names(page)).toEqual([KORRIGIERT]);
     // chosen in the library itself it leads there as well
     await sidebar(page).getByRole('button', { name: 'Suchen' }).click();
     await expect(page.getByRole('searchbox')).toBeFocused();
@@ -42,27 +43,26 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
   test('der Bereich steht in der Adresse; aus dem Editor geht es dorthin zurück', async ({ page, app }) => {
     app.writeJSON('library.json', { recordings: { [KORRIGIERT]: { tags: ['Zeitzeugen'] } } });
     await page.goto('/?in=tag%3AZeitzeugen');
-    const shelf = page.getByRole('list', { name: 'Transkribierte Aufnahmen' });
     await expect(entry(page, 'Zeitzeugen')).toHaveAttribute('aria-current', 'page');
-    await expect(shelf.getByRole('heading')).toHaveText([KORRIGIERT]);
+    await expect.poll(() => names(page)).toEqual([KORRIGIERT]);
 
-    await shelf.getByRole('link', { name: KORRIGIERT, exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1, name: KORRIGIERT })).toBeVisible();
+    await row(page, KORRIGIERT).getByRole('link').click();
+    await expect(heading(page, KORRIGIERT)).toBeVisible();
     await page.getByRole('link', { name: 'Zurück zur Bibliothek' }).click();
     await expect(page).toHaveURL(/\/\?in=tag/);
-    await expect(shelf.getByRole('heading')).toHaveText([KORRIGIERT]);
+    await expect.poll(() => names(page)).toEqual([KORRIGIERT]);
 
     // the browser's own back works between the sections too
-    await entry(page, 'Alle Aufnahmen').click();
-    await expect(shelf.getByRole('heading')).toHaveCount(2);
+    await entry(page, 'Alle').click();
+    await expect(rows(page)).toHaveCount(3);
     await page.goBack();
-    await expect(shelf.getByRole('heading')).toHaveCount(1);
+    await expect(rows(page)).toHaveCount(1);
   });
 
   test('ein Bereich, den es nicht mehr gibt, zeigt alle Aufnahmen', async ({ page }) => {
     await page.goto('/?in=tag%3AWeg');
-    await expect(entry(page, 'Alle Aufnahmen')).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('list', { name: 'Transkribierte Aufnahmen' }).getByRole('heading')).toHaveCount(2);
+    await expect(entry(page, 'Alle')).toHaveAttribute('aria-current', 'page');
+    await expect(rows(page)).toHaveCount(3);
   });
 
   test('was in Arbeit ist, steht auf jeder Seite unten in der Leiste und lässt sich dort anhalten', async ({ page }) => {
@@ -72,8 +72,7 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
     await expect(work).toHaveCount(0);
 
     expect((await page.request.post('/api/queue/pause')).ok()).toBe(true);
-    await page.getByRole('checkbox', { name: /^Neue Aufnahme\.mp3/ }).check();
-    await page.getByRole('button', { name: 'Transkribieren', exact: true }).click();
+    await choose(page, 'Neue Aufnahme', 'Transkribieren');
     await expect(work).toContainText('Pausiert');
     await entry(page, 'Einstellungen').click();
     await expect(heading(page, 'Einstellungen')).toBeVisible();
@@ -138,8 +137,8 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
 
   test('der Hinweis unten lässt sich schließen und bleibt beim Wechsel der Seite stehen', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Transkribieren', exact: true }).click();
-    await expect(notice(page)).toContainText('Bitte mindestens eine Aufnahme wählen.');
+    await choose(page, KORRIGIERT, 'In den Papierkorb');
+    await expect(notice(page)).toContainText('liegt im Papierkorb');
     await entry(page, 'Einstellungen').click();
     await expect(heading(page, 'Einstellungen')).toBeVisible();
     await expect(notice(page)).toBeVisible();
@@ -151,8 +150,8 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
     await openEditor(page);
     await selectWord(page, 'Gespräch.');
     await page.keyboard.type('Interview.');
-    await entry(page, 'Alle Aufnahmen').click();
-    await expect(heading(page, 'Bibliothek')).toBeVisible();
+    await entry(page, 'Alle').click();
+    await expect(heading(page, 'Alle')).toBeVisible();
     await expect.poll(() => JSON.stringify(annotationsOf(app, INTERVIEW))).toContain('Interview.');
   });
 
@@ -179,7 +178,7 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
 
   test('ist alles da, steht nichts von Downloads auf der Seite', async ({ page }) => {
     await page.goto('/editor');
-    await expect(page.getByRole('heading', { level: 1, name: /^Papierfabrik/ })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Transkript' })).toBeVisible();
     await page.waitForTimeout(1500);
     await expect(page.getByText(/Download/)).toHaveCount(0);
   });

@@ -4,12 +4,12 @@
 
 //go:build !windows && !darwin
 
-package server
+package media
 
 import (
 	"os"
 	"time"
 )
 
-// birth is when the file was created on this disk; os.Stat does not say on Linux.
-func birth(os.FileInfo) time.Time { return time.Time{} }
+// Birth is when the file was created on this disk; os.Stat does not say on Linux.
+func Birth(os.FileInfo) time.Time { return time.Time{} }

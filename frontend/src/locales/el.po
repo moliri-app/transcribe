@@ -137,11 +137,7 @@ msgstr "εισήχθη:"
 msgid "replaced:"
 msgstr "αντικαταστάθηκε:"
 
-#: src/lib/Bibliothek.svelte
-msgid "Library"
-msgstr "Βιβλιοθήκη"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Live"
 msgstr "Live"
@@ -179,10 +175,12 @@ msgid "That could not be saved: {0}"
 msgstr "Δεν ήταν δυνατή η αποθήκευση: {0}"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Actions.svelte
 msgid "Separate with commas, e.g. interview, paper mill"
 msgstr "Διαχωρίστε με κόμματα, π.χ. συνέντευξη, χαρτοποιείο"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Actions.svelte
 msgid "Tags in use"
 msgstr "Λέξεις-κλειδιά σε χρήση"
 
@@ -191,14 +189,11 @@ msgid "<0/>Show again"
 msgstr "<0/>Εμφάνιση ξανά"
 
 #: src/lib/Beschriften.svelte
-msgid "<0/>Hide"
-msgstr "<0/>Απόκρυψη"
-
-#: src/lib/Beschriften.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/lib/Stimmen.svelte
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Actions.svelte
 #: src/lib/library/JobState.svelte
+#: src/lib/library/Options.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/TranscribeAgain.svelte
@@ -217,8 +212,7 @@ msgid "Save"
 msgstr "Αποθήκευση"
 
 #: src/lib/Beschriften.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/Actions.svelte
 msgid "Name and tags"
 msgstr "Όνομα και λέξεις-κλειδιά"
 
@@ -232,6 +226,7 @@ msgid "Only in Transcribe. The file keeps its name “{0}”."
 msgstr "Μόνο στο Transcribe. Το αρχείο διατηρεί το όνομά του «{0}»."
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Actions.svelte
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 msgid "Tags <0/>"
 msgstr "Λέξεις-κλειδιά <0/>"
@@ -285,25 +280,22 @@ msgstr "{0} fps"
 msgid "ready since {0}"
 msgstr "έτοιμη από {0}"
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
 msgid "# speaker"
 msgid_plural "# speakers"
 msgstr[0] "# ομιλητής"
 msgstr[1] "# ομιλητές"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/library/Actions.svelte
 msgid "# manual correction"
 msgid_plural "# manual corrections"
 msgstr[0] "# διόρθωση με το χέρι"
 msgstr[1] "# διορθώσεις με το χέρι"
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/library/Actions.svelte
 msgid "# clip"
 msgid_plural "# clips"
 msgstr[0] "# κλιπ"
@@ -318,8 +310,8 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση των στοιχείω
 msgid "Reading the file…"
 msgstr "Ανάγνωση του αρχείου…"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
+#: src/lib/library/Library.svelte
 msgid "Length"
 msgstr "Διάρκεια"
 
@@ -390,13 +382,10 @@ msgstr "Απομαγνητοφώνηση"
 msgid "What is in the file (length, format) cannot be read right now."
 msgstr "Το περιεχόμενο του αρχείου (διάρκεια, μορφή) δεν μπορεί να διαβαστεί αυτή τη στιγμή."
 
-#~ msgid "<0/>Open in editor"
-#~ msgstr "<0/>Άνοιγμα στον επεξεργαστή"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
 #: src/lib/library/ConnectFolder.svelte
 #: src/lib/library/ConnectFolder.svelte
+#: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -424,39 +413,13 @@ msgstr "Κλείσιμο"
 msgid "Reading files…"
 msgstr "Ανάγνωση αρχείων…"
 
-#~ msgid "No audio or video file found."
-#~ msgstr "Δεν βρέθηκε αρχείο ήχου ή βίντεο."
-
-#. 0: nr; 1: dateien.length; 2: name
-#: src/lib/Einrichtung.svelte
-msgid "Uploading ({0}/{1}): {2}…"
-msgstr "Μεταφόρτωση ({0}/{1}): {2}…"
-
-#. 0: namen.length
-#: src/lib/Einrichtung.svelte
-msgid "{0} file(s) uploaded. You can transcribe them in the library."
-msgstr "Μεταφορτώθηκαν {0} αρχείο(α). Μπορείτε να τα απομαγνητοφωνήσετε στη βιβλιοθήκη."
-
-#. 0: n; 1: skipped
-#: src/lib/Einrichtung.svelte
-msgid "{0} file(s) are being transcribed ({1} skipped)."
-msgstr "Απομαγνητοφωνούνται {0} αρχείο(α) ({1} παραλείφθηκαν)."
-
-#. 0: n
-#: src/lib/Einrichtung.svelte
-msgid "{0} file(s) are being transcribed."
-msgstr "Απομαγνητοφωνούνται {0} αρχείο(α)."
-
-#: src/lib/Einrichtung.svelte
+#: src/lib/library/intake.svelte.js
 msgid "Go to library"
 msgstr "Στη βιβλιοθήκη"
 
 #: src/lib/Einrichtung.svelte
 msgid "Drop files or folders here"
 msgstr "Αποθέστε εδώ αρχεία ή φακέλους"
-
-#~ msgid "Audio or video; it goes into the library and gets transcribed"
-#~ msgstr "Ήχος ή βίντεο· μπαίνει στη βιβλιοθήκη και απομαγνητοφωνείται"
 
 #~ msgid "First-time setup"
 #~ msgstr "Αρχική ρύθμιση"
@@ -488,246 +451,73 @@ msgstr "Αποθέστε εδώ αρχεία ή φακέλους"
 #~ msgid "Download GPU runtime"
 #~ msgstr "Λήψη περιβάλλοντος εκτέλεσης GPU"
 
-#: src/lib/Einrichtung.svelte
-msgid "Process # file"
-msgid_plural "Process # files"
-msgstr[0] "Επεξεργασία # αρχείου"
-msgstr[1] "Επεξεργασία # αρχείων"
-
-#. 0: frage.skipped
-#: src/lib/Einrichtung.svelte
-msgid "The files have been uploaded. {0} other file(s) were skipped."
-msgstr "Τα αρχεία μεταφορτώθηκαν. Παραλείφθηκαν {0} άλλο(α) αρχείο(α)."
-
-#: src/lib/Einrichtung.svelte
-msgid "The files have been uploaded."
-msgstr "Τα αρχεία μεταφορτώθηκαν."
-
-#. 0: frage.namen.length - 8
-#: src/lib/Einrichtung.svelte
+#. 0: a.names.length - 8
+#: src/lib/library/Options.svelte
 msgid "… and {0} more"
 msgstr "… και {0} ακόμη"
 
-#: src/lib/Einrichtung.svelte
+#: src/lib/library/Options.svelte
 msgid "<0/> From now on, start right away without asking"
 msgstr "<0/> Από εδώ και πέρα, έναρξη αμέσως χωρίς ερώτηση"
 
-#: src/lib/Einrichtung.svelte
+#: src/lib/library/Options.svelte
 msgid "Later"
 msgstr "Αργότερα"
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/Einrichtung.svelte
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Options.svelte
+#: src/lib/library/Preview.svelte
 #: src/routes/recording/+page.svelte
 msgid "Transcribe"
 msgstr "Απομαγνητοφώνηση"
 
-#: src/lib/Bibliothek.svelte
-msgid "waiting"
-msgstr "σε αναμονή"
-
-#: src/lib/Bibliothek.svelte
-msgid "running"
-msgstr "σε εξέλιξη"
-
-#: src/lib/Bibliothek.svelte
-msgid "paused"
-msgstr "σε παύση"
-
-#: src/lib/Bibliothek.svelte
-msgid "cancelling"
-msgstr "ακυρώνεται"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Liste.svelte
 msgid "Error"
 msgstr "Σφάλμα"
 
-#: src/lib/Bibliothek.svelte
-msgid "Last edited"
-msgstr "Τελευταία επεξεργασία"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Name"
 msgstr "Όνομα"
-
-#: src/lib/library/Sidebar.svelte
-msgid "All recordings"
-msgstr "Όλες οι ηχογραφήσεις"
-
-#. 0: uhrzeit
-#: src/lib/Bibliothek.svelte
-msgid "today, {0}"
-msgstr "σήμερα, {0}"
-
-#: src/lib/Bibliothek.svelte
-msgid "yesterday"
-msgstr "χθες"
-
-#. 0: am
-#: src/lib/Bibliothek.svelte
-msgid "Recorded on {0}"
-msgstr "Ηχογραφήθηκε στις {0}"
-
-#. 0: am
-#: src/lib/Bibliothek.svelte
-msgid "Created on {0}"
-msgstr "Δημιουργήθηκε στις {0}"
-
-#. 0: am
-#: src/lib/Bibliothek.svelte
-msgid "Modified on {0}"
-msgstr "Τροποποιήθηκε στις {0}"
-
-#. 0: fertigAm; 1: am
-#: src/lib/Bibliothek.svelte
-msgid "Transcribed on {0}, recorded on {1}"
-msgstr "Απομαγνητοφωνήθηκε στις {0}, ηχογραφήθηκε στις {1}"
-
-#. 0: fertigAm; 1: am
-#: src/lib/Bibliothek.svelte
-msgid "Transcribed on {0}, created on {1}"
-msgstr "Απομαγνητοφωνήθηκε στις {0}, δημιουργήθηκε στις {1}"
-
-#. 0: fertigAm; 1: am
-#: src/lib/Bibliothek.svelte
-msgid "Transcribed on {0}, modified on {1}"
-msgstr "Απομαγνητοφωνήθηκε στις {0}, τροποποιήθηκε στις {1}"
-
-#: src/lib/Bibliothek.svelte
-msgid "Speakers: automatic"
-msgstr "Ομιλητές: αυτόματα"
-
-#: src/lib/Bibliothek.svelte
-msgid "via the API"
-msgstr "μέσω του API"
 
 #: src/lib/library/ConnectFolder.svelte
 msgid "Please choose a folder or paste its path."
 msgstr "Επιλέξτε έναν φάκελο ή επικολλήστε τη διαδρομή του."
-
-#: src/lib/library/store.svelte.js
-msgid "one recording"
-msgid_plural "# recordings"
-msgstr[0] "μία ηχογράφηση"
-msgstr[1] "# ηχογραφήσεις"
 
 #. 0: folder.name; 1: count
 #: src/lib/library/store.svelte.js
 msgid "“{0}” is connected: {1}."
 msgstr "Ο φάκελος «{0}» συνδέθηκε: {1}."
 
-#. 0: f.name
+#. 0: title
 #: src/lib/library/store.svelte.js
-msgid "“{0}” is disconnected. The recordings and transcripts in it stay where they are."
-msgstr "Ο φάκελος «{0}» αποσυνδέθηκε. Οι ηχογραφήσεις και οι απομαγνητοφωνήσεις του μένουν εκεί που είναι."
-
-#: src/lib/Bibliothek.svelte
-msgid "Please choose at least one recording."
-msgstr "Επιλέξτε τουλάχιστον μία ηχογράφηση."
-
-#: src/lib/Bibliothek.svelte
-msgid "One recording is being transcribed."
-msgid_plural "# recordings are being transcribed."
-msgstr[0] "Μία ηχογράφηση απομαγνητοφωνείται."
-msgstr[1] "# ηχογραφήσεις απομαγνητοφωνούνται."
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-msgid "Already in progress."
-msgstr "Ήδη σε εξέλιξη."
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "“{0}” is being transcribed again. Your corrections are kept."
-msgstr "Το «{0}» απομαγνητοφωνείται ξανά. Οι διορθώσεις σας διατηρούνται."
-
-#. 0: f.name
-#: src/lib/Bibliothek.svelte
-msgid "Uploading {0}…"
-msgstr "Μεταφόρτωση {0}…"
-
-#: src/lib/Bibliothek.svelte
-msgid "Uploaded. It is now under “Not transcribed yet”."
-msgstr "Μεταφορτώθηκε. Βρίσκεται τώρα στην ενότητα «Δεν απομαγνητοφωνήθηκαν ακόμη»."
-
-#: src/lib/Bibliothek.svelte
-msgid "Uploaded."
-msgstr "Μεταφορτώθηκε."
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
 msgid "“{0}” has been deleted."
 msgstr "Το «{0}» διαγράφηκε."
 
-#. 0: stand.title
-#: src/lib/Bibliothek.svelte
+#. 0: s.title
+#: src/lib/library/Actions.svelte
 msgid "“{0}” is saved."
 msgstr "Το «{0}» αποθηκεύτηκε."
 
-#. 0: title
-#. 0: title
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/OpenedHead.svelte
-msgid "“{0}” is hidden. The file stays where it is; you can show it again under “Hidden” on the left."
-msgstr "Το «{0}» αποκρύφθηκε. Το αρχείο μένει εκεί που είναι· μπορείτε να το εμφανίσετε ξανά αριστερά, στην ενότητα «Κρυφά»."
-
-#. 0: title
-#. 0: title
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/OpenedHead.svelte
-msgid "“{0}” is shown again."
-msgstr "Το «{0}» εμφανίζεται ξανά."
-
-#. 0: korrekturen; 1: clips
-#: src/lib/Bibliothek.svelte
+#. 0: edits; 1: clips
+#: src/lib/library/Actions.svelte
 msgid "{0} and {1}"
 msgstr "{0} και {1}"
 
-#: src/lib/Bibliothek.svelte
-msgid "Library · Transcribe by Moliri"
-msgstr "Βιβλιοθήκη · Transcribe by Moliri"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/live/Abspielen.svelte
 #: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
 msgctxt "te_pause_short"
 msgid "Pause"
 msgstr "Παύση"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Actions.svelte
 msgid "Listen"
 msgstr "Ακρόαση"
 
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Pause {0}"
-msgstr "Παύση: {0}"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Listen to {0}"
-msgstr "Ακρόαση: {0}"
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Actions.svelte
 msgid "File details"
 msgstr "Στοιχεία αρχείου"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Details for {0}"
-msgstr "Στοιχεία: {0}"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Name and tags of {0}"
-msgstr "Όνομα και λέξεις-κλειδιά: {0}"
-
-#: src/lib/Bibliothek.svelte
-msgid "Show again"
-msgstr "Εμφάνιση ξανά"
 
 #. 0: nm
 #. 0: nm
@@ -736,86 +526,59 @@ msgstr "Εμφάνιση ξανά"
 msgid "Show {0} again"
 msgstr "Εμφάνιση ξανά {0}"
 
-#: src/lib/Bibliothek.svelte
-msgid "Hide; the file stays in the folder"
-msgstr "Απόκρυψη· το αρχείο μένει στον φάκελο"
-
-#. 0: a.title
 #. 0: nm
 #. 0: nm
-#: src/lib/Bibliothek.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 msgid "Hide {0}"
 msgstr "Απόκρυψη {0}"
 
-#: src/lib/Bibliothek.svelte
-msgid "Being transcribed right now; cancel first, then delete"
-msgstr "Απομαγνητοφωνείται αυτή τη στιγμή· ακυρώστε πρώτα και μετά διαγράψτε"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/Stimmen.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Delete"
 msgstr "Διαγραφή"
 
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Delete {0}"
-msgstr "Διαγραφή: {0}"
-
-#~ msgid "Your recordings and their transcripts. You can also simply drag new files and whole folders into the window."
-#~ msgstr "Οι ηχογραφήσεις σας και οι απομαγνητοφωνήσεις τους. Μπορείτε επίσης απλώς να σύρετε νέα αρχεία και ολόκληρους φακέλους στο παράθυρο."
-
-#: src/lib/Bibliothek.svelte
-msgid "<0/> Add files <1/>"
-msgstr "<0/> Προσθήκη αρχείων <1/>"
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/store.svelte.js
+#: src/lib/library/store.svelte.js
 #: src/routes/bausteine/+page.svelte
 msgid "Undo"
 msgstr "Αναίρεση"
 
-#: src/lib/Bibliothek.svelte
-msgid "If it was closed, the transcription has stopped too: after a restart you can start it again with “Retry”."
-msgstr "Αν η εφαρμογή έκλεισε, σταμάτησε και η απομαγνητοφώνηση: μετά από επανεκκίνηση μπορείτε να την ξεκινήσετε ξανά με «Δοκιμή ξανά»."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "No connection to Transcribe. Is the app still running? <0/>"
 msgstr "Δεν υπάρχει σύνδεση με το Transcribe. Εκτελείται ακόμη η εφαρμογή; <0/>"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "There are many recordings next to Transcribe"
 msgstr "Δίπλα στο Transcribe υπάρχουν πολλές ηχογραφήσεις"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "There is one recording next to Transcribe"
 msgid_plural "There are # recordings next to Transcribe"
 msgstr[0] "Δίπλα στο Transcribe υπάρχει μία ηχογράφηση"
 msgstr[1] "Δίπλα στο Transcribe υπάρχουν # ηχογραφήσεις"
 
 #. 0: h.name
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "In the folder “{0}”. Once connected, it shows up here without being copied, and the transcripts are saved right next to it."
 msgstr "Στον φάκελο «{0}». Μόλις συνδεθεί, εμφανίζεται εδώ χωρίς να αντιγραφεί, και οι απομαγνητοφωνήσεις αποθηκεύονται ακριβώς δίπλα της."
 
 #. 0: h.name
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "In the folder “{0}” and its subfolders. Once connected, everything shows up here without being copied, and the transcripts are saved right next to it."
 msgstr "Στον φάκελο «{0}» και στους υποφακέλους του. Μόλις συνδεθεί, όλα εμφανίζονται εδώ χωρίς να αντιγραφούν, και οι απομαγνητοφωνήσεις αποθηκεύονται ακριβώς δίπλα τους."
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/ConnectFolder.svelte
+#: src/lib/library/Library.svelte
+#: src/lib/library/Library.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Connect folder"
 msgstr "Σύνδεση φακέλου"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/Einrichtung.svelte
 #: src/lib/Zugriff.svelte
+#: src/lib/library/Library.svelte
 msgid "No, thanks"
 msgstr "Όχι, ευχαριστώ"
 
@@ -830,90 +593,50 @@ msgstr "Λέξεις-κλειδιά"
 msgid "{0} (not reachable)"
 msgstr "{0} (μη προσβάσιμο)"
 
-#: src/lib/Bibliothek.svelte
-#: src/lib/library/Sidebar.svelte
-msgid "Hidden"
-msgstr "Κρυφά"
-
-#: src/lib/library/Sidebar.svelte
-msgid "Recordings you have hidden; nothing has been deleted"
-msgstr "Ηχογραφήσεις που αποκρύψατε· τίποτα δεν διαγράφηκε"
-
 #: src/lib/library/Sidebar.svelte
 msgid "Folders"
 msgstr "Φάκελοι"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "The folder can’t be reached right now."
 msgstr "Ο φάκελος δεν είναι προσβάσιμος αυτή τη στιγμή."
 
-#: src/lib/Bibliothek.svelte
-msgid "<0/> Transcripts are saved as files next to the recordings, for everyone who shares the folder."
-msgstr "<0/> Οι απομαγνητοφωνήσεις αποθηκεύονται ως αρχεία δίπλα στις ηχογραφήσεις, για όλους όσοι μοιράζονται τον φάκελο."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Transcripts stay in Transcribe only (Settings, Folders)."
 msgstr "Οι απομαγνητοφωνήσεις μένουν μόνο στο Transcribe (Ρυθμίσεις › Συνδεδεμένοι φάκελοι)."
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Disconnect folder"
 msgstr "Αποσύνδεση φακέλου"
 
-#: src/lib/Bibliothek.svelte
-msgid "These recordings don’t appear in any other section. Nothing has been deleted, not even their transcripts."
-msgstr "Αυτές οι ηχογραφήσεις δεν εμφανίζονται σε καμία άλλη ενότητα. Τίποτα δεν διαγράφηκε, ούτε καν οι απομαγνητοφωνήσεις τους."
-
-#: src/lib/Bibliothek.svelte
-msgid "All recordings with this tag."
-msgstr "Όλες οι ηχογραφήσεις με αυτή τη λέξη-κλειδί."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Resume"
 msgstr "Συνέχιση"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Pause"
 msgstr "Παύση"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Cancel all"
 msgstr "Ακύρωση όλων"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "In progress"
 msgstr "Σε εξέλιξη"
 
-#: src/lib/Bibliothek.svelte
-msgid "Paused until you resume, even across a restart. The running transcription stays where it is; a live transcription is also running right now."
-msgstr "Σε παύση μέχρι να συνεχίσετε, ακόμη και μετά από επανεκκίνηση. Η τρέχουσα απομαγνητοφώνηση μένει στο σημείο όπου βρίσκεται· αυτή τη στιγμή εκτελείται επίσης μια ζωντανή απομαγνητοφώνηση."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Paused until you resume, even across a restart. The running transcription stays where it is."
 msgstr "Σε παύση μέχρι να συνεχίσετε, ακόμη και μετά από επανεκκίνηση. Η τρέχουσα απομαγνητοφώνηση μένει στο σημείο όπου βρίσκεται."
 
-#: src/lib/Bibliothek.svelte
-msgid "Paused while a live transcription is running. Afterwards it continues on its own from the same point."
-msgstr "Σε παύση όσο εκτελείται μια ζωντανή απομαγνητοφώνηση. Έπειτα συνεχίζει αυτόματα από το ίδιο σημείο."
-
-#: src/lib/Bibliothek.svelte
-msgid "Jobs"
-msgstr "Εργασίες"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "unknown"
 msgstr "άγνωστο"
 
-#: src/lib/Bibliothek.svelte
-msgid "Retry"
-msgstr "Δοκιμή ξανά"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
@@ -921,12 +644,11 @@ msgstr "Δοκιμή ξανά"
 msgid "Remove"
 msgstr "Αφαίρεση"
 
-#. 0: titel(j.audio)
-#: src/lib/Bibliothek.svelte
+#. 0: r.title
+#: src/lib/library/Preview.svelte
 msgid "Progress of {0}"
 msgstr "Πρόοδος: {0}"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -934,141 +656,65 @@ msgstr "Πρόοδος: {0}"
 msgid "starting…"
 msgstr "ξεκινά…"
 
-#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 msgid "Log"
 msgstr "Αρχείο καταγραφής"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Not transcribed yet"
 msgstr "Δεν απομαγνητοφωνήθηκαν ακόμη"
 
-#: src/lib/Bibliothek.svelte
-msgid "Recordings without a transcript"
-msgstr "Ηχογραφήσεις χωρίς απομαγνητοφώνηση"
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-msgid "Video"
-msgstr "Βίντεο"
-
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe # recording"
-msgid_plural "Transcribe # recordings"
-msgstr[0] "Απομαγνητοφώνηση # ηχογράφησης"
-msgstr[1] "Απομαγνητοφώνηση # ηχογραφήσεων"
-
-#: src/lib/Bibliothek.svelte
-msgid "Select none"
-msgstr "Αποεπιλογή όλων"
-
-#: src/lib/Bibliothek.svelte
-msgid "Select all"
-msgstr "Επιλογή όλων"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Name, speaker or text"
 msgstr "Όνομα, ομιλητής ή κείμενο"
 
-#: src/lib/Bibliothek.svelte
-msgid "Search transcripts"
-msgstr "Αναζήτηση στις απομαγνητοφωνήσεις"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Sort by"
 msgstr "Ταξινόμηση κατά"
 
-#: src/lib/Bibliothek.svelte
-msgid "Transcribed"
-msgstr "Απομαγνητοφωνημένες"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Loading the library…"
 msgstr "Φόρτωση της βιβλιοθήκης…"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Choose files <0/>"
 msgstr "Επιλογή αρχείων <0/>"
 
-#: src/lib/Bibliothek.svelte
-msgid "No recordings yet"
-msgstr "Δεν υπάρχουν ακόμη ηχογραφήσεις"
-
-#: src/lib/Bibliothek.svelte
-msgid "Drag audio or video files into this window, choose them, or connect a folder they are in. Transcribe writes down who says what."
-msgstr "Σύρετε αρχεία ήχου ή βίντεο σε αυτό το παράθυρο, επιλέξτε τα ή συνδέστε έναν φάκελο στον οποίο βρίσκονται. Το Transcribe καταγράφει ποιος λέει τι."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Read the manual"
 msgstr "Διαβάστε το εγχειρίδιο"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Connect to Moliri"
 msgstr "Σύνδεση με το Moliri"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Get to know Moliri"
 msgstr "Γνωρίστε το Moliri"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/FirstStart.svelte
+#: src/lib/library/Library.svelte
 #: src/routes/+error.svelte
 msgid "Transcribe by Moliri"
 msgstr "Transcribe by Moliri"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Transcribe runs on its own on your computer, without an account, and your recordings stay here. It is also the companion app to the museum database Moliri: once connected, you dictate into Moliri’s text fields, and Transcribe reads the text from scans."
 msgstr "Το Transcribe λειτουργεί αυτόνομα στον υπολογιστή σας, χωρίς λογαριασμό, και οι ηχογραφήσεις σας μένουν εδώ. Είναι επίσης η συνοδευτική εφαρμογή της βάσης δεδομένων μουσείων Moliri: όταν συνδεθεί, υπαγορεύετε στα πεδία κειμένου του Moliri, και το Transcribe διαβάζει το κείμενο από σαρώσεις."
-
-#: src/lib/Bibliothek.svelte
-msgid "No transcript is ready here yet. What you transcribe above will show up here afterwards."
-msgstr "Δεν υπάρχει ακόμη έτοιμη απομαγνητοφώνηση εδώ. Ό,τι απομαγνητοφωνήσετε παραπάνω θα εμφανιστεί στη συνέχεια εδώ."
-
-#: src/lib/Bibliothek.svelte
-msgid "There are no recordings here."
-msgstr "Δεν υπάρχουν ηχογραφήσεις εδώ."
 
 #. 0: q
 #: src/lib/live/Liste.svelte
 msgid "Nothing found for “{0}”."
 msgstr "Δεν βρέθηκε τίποτα για «{0}»."
 
-#: src/lib/Bibliothek.svelte
-msgid "Transcribed recordings"
-msgstr "Απομαγνητοφωνημένες ηχογραφήσεις"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Open {0} in the editor"
-msgstr "Άνοιγμα του {0} στον επεξεργαστή"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/library/OpenedHead.svelte
 msgid "All with this tag"
 msgstr "Όλες με αυτή τη λέξη-κλειδί"
 
-#: src/lib/Bibliothek.svelte
-msgid "The transcript is saved as a file next to the recording"
-msgstr "Η απομαγνητοφώνηση αποθηκεύεται ως αρχείο δίπλα στην ηχογράφηση"
-
-#: src/lib/Bibliothek.svelte
-msgid "Transcript next to the recording"
-msgstr "Απομαγνητοφώνηση δίπλα στην ηχογράφηση"
-
-#: src/lib/Bibliothek.svelte
-msgid "being transcribed again"
-msgstr "απομαγνητοφωνείται ξανά"
-
-#: src/lib/Bibliothek.svelte
-msgid "new"
-msgstr "νέο"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "No text recognised."
 msgstr "Δεν αναγνωρίστηκε κείμενο."
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
@@ -1078,17 +724,6 @@ msgstr "Δεν αναγνωρίστηκε κείμενο."
 msgid "Speakers"
 msgstr "Ομιλητές"
 
-#: src/lib/Bibliothek.svelte
-msgid "Corrected by hand"
-msgstr "Διορθώθηκε με το χέρι"
-
-#: src/lib/Bibliothek.svelte
-msgid "# correction"
-msgid_plural "# corrections"
-msgstr[0] "# διόρθωση"
-msgstr[1] "# διορθώσεις"
-
-#: src/lib/Bibliothek.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
@@ -1097,20 +732,11 @@ msgstr[1] "# διορθώσεις"
 msgid "Clips"
 msgstr "Κλιπ"
 
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe again; corrections made by hand are kept"
-msgstr "Νέα απομαγνητοφώνηση· οι διορθώσεις με το χέρι διατηρούνται"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe {0} again"
-msgstr "Νέα απομαγνητοφώνηση: {0}"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Playback"
 msgstr "Αναπαραγωγή"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
 msgid "Close playback"
 msgstr "Κλείσιμο αναπαραγωγής"
 
@@ -1146,39 +772,9 @@ msgstr "Σύνδεση"
 msgid "All recordings in the folder and its subfolders then show up here, without being copied. New ones are added on their own. <0/>"
 msgstr "Όλες οι ηχογραφήσεις στον φάκελο και στους υποφακέλους του εμφανίζονται τότε εδώ, χωρίς να αντιγραφούν. Οι νέες προστίθενται αυτόματα. <0/>"
 
-#. 0: arbeitInWorten(s)
-#: src/lib/Bibliothek.svelte
-msgid "It contains {0}."
-msgstr "Περιέχει {0}."
-
-#: src/lib/Bibliothek.svelte
-msgid "The recording will be deleted from this computer, and with it the transcript including all corrections, speaker names and clips."
-msgstr "Η ηχογράφηση θα διαγραφεί από αυτόν τον υπολογιστή, και μαζί της η απομαγνητοφώνηση με όλες τις διορθώσεις, τα ονόματα ομιλητών και τα κλιπ."
-
-#: src/lib/Bibliothek.svelte
-msgid "The file will be deleted from the library and from this computer."
-msgstr "Το αρχείο θα διαγραφεί από τη βιβλιοθήκη και από αυτόν τον υπολογιστή."
-
-#: src/lib/Bibliothek.svelte
-msgid "It is currently waiting to be transcribed; the job will be cancelled."
-msgstr "Αυτή τη στιγμή περιμένει να απομαγνητοφωνηθεί· η εργασία θα ακυρωθεί."
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Actions.svelte
 msgid "This cannot be undone."
 msgstr "Αυτό δεν μπορεί να αναιρεθεί."
-
-#: src/lib/Bibliothek.svelte
-msgid "Delete recording and transcript"
-msgstr "Διαγραφή ηχογράφησης και απομαγνητοφώνησης"
-
-#: src/lib/Bibliothek.svelte
-msgid "Delete recording"
-msgstr "Διαγραφή ηχογράφησης"
-
-#. 0: loeschen.title
-#: src/lib/Bibliothek.svelte
-msgid "Delete “{0}”?"
-msgstr "Διαγραφή του «{0}»;"
 
 #: src/lib/Sprachenwahl.svelte
 #: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
@@ -1525,6 +1121,8 @@ msgstr "<0/>Διακοπή…"
 msgid "<0/>Stop"
 msgstr "<0/>Διακοπή"
 
+#: src/lib/library/Library.svelte
+#: src/lib/library/Preview.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "Starting…"
@@ -1942,7 +1540,6 @@ msgstr "Μετά από μία εβδομάδα"
 msgid "After 30 days"
 msgstr "Μετά από 30 ημέρες"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/live/stand.svelte.js
 msgid "Text recognition"
 msgstr "Αναγνώριση κειμένου"
@@ -2002,10 +1599,12 @@ msgstr "{0} δευτ."
 msgid "{0}:{1} min"
 msgstr "{0}:{1} λεπ."
 
+#: src/lib/library/Library.svelte
 #: src/lib/live/stand.svelte.js
 msgid "Today"
 msgstr "Σήμερα"
 
+#: src/lib/library/Library.svelte
 #: src/lib/live/stand.svelte.js
 msgid "Yesterday"
 msgstr "Χθες"
@@ -2216,21 +1815,6 @@ msgid "Editor · Transcribe by Moliri"
 msgstr "Επεξεργαστής · Transcribe by Moliri"
 
 #: src/routes/editor/+page.svelte
-msgid "The list of recordings could not be loaded."
-msgstr "Δεν ήταν δυνατή η φόρτωση της λίστας ηχογραφήσεων."
-
-#~ msgid "The corrections could not be saved. The recording was not switched."
-#~ msgstr "Δεν ήταν δυνατή η αποθήκευση των διορθώσεων. Η ηχογράφηση δεν άλλαξε."
-
-#. 0: r.title
-#: src/routes/editor/+page.svelte
-msgid "“{0}” could not be loaded."
-msgstr "Δεν ήταν δυνατή η φόρτωση του «{0}»."
-
-#~ msgid "Choose recording"
-#~ msgstr "Επιλογή ηχογράφησης"
-
-#: src/routes/editor/+page.svelte
 msgid "Loading the transcript…"
 msgstr "Φόρτωση της απομαγνητοφώνησης…"
 
@@ -2439,9 +2023,6 @@ msgstr "Λατινική γραφή (Γερμανικά, Αγγλικά, …)"
 #: src/routes/settings/+page.svelte
 msgid "Reads print and typewriting, with its own models for Fraktur."
 msgstr "Διαβάζει έντυπα και δακτυλογραφημένα κείμενα, με δικά του μοντέλα για Fraktur."
-
-#~ msgid "Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. For Fraktur, Tesseract is better."
-#~ msgstr "Διαβάζει με μεγάλη ακρίβεια έντυπη λατινική γραφή, ακόμη και καρτέλες ευρετηρίου και λίστες, και γνωρίζει τη θέση κάθε λέξης· γρήγορο στην κάρτα γραφικών. Για Fraktur, το Tesseract είναι καλύτερο."
 
 #: src/routes/settings/+page.svelte
 msgid "The text recognition built into Windows: available at once and very fast, with the position of each word, but without Fraktur or handwriting. Its languages come from Windows; you add more under Settings › Time & language › Language."
@@ -2682,10 +2263,6 @@ msgid "Whole recordings <0/>"
 msgstr "Ολόκληρες ηχογραφήσεις <0/>"
 
 #: src/routes/settings/+page.svelte
-msgid "For whole recordings this is the default: in the library and when you drop files, you choose for each recording what should recognize it."
-msgstr "Για ολόκληρες ηχογραφήσεις αυτή είναι η προεπιλογή: στη βιβλιοθήκη και όταν αποθέτετε αρχεία, επιλέγετε για κάθε ηχογράφηση τι θα την αναγνωρίσει."
-
-#: src/routes/settings/+page.svelte
 msgid "Speech in your recordings is recognized by the models on this computer or by a service through its API, on the internet or on your own network."
 msgstr "Η ομιλία στις ηχογραφήσεις σας αναγνωρίζεται από τα μοντέλα σε αυτόν τον υπολογιστή ή από μια υπηρεσία μέσω του API της, στο διαδίκτυο ή στο δικό σας δίκτυο."
 
@@ -2712,10 +2289,6 @@ msgstr "Ανενεργό: η εφαρμογή ρωτά πρώτα για ομι�
 #: src/routes/settings/+page.svelte
 msgid "When you drag files or folders into the window"
 msgstr "Όταν σύρετε αρχεία ή φακέλους στο παράθυρο"
-
-#: src/routes/settings/+page.svelte
-msgid "Every recording you drag into the window or transcribe in the library starts with these. You can change them there for individual recordings."
-msgstr "Κάθε ηχογράφηση που σύρετε στο παράθυρο ή απομαγνητοφωνείτε στη βιβλιοθήκη ξεκινά με αυτές. Εκεί μπορείτε να τις αλλάξετε για μεμονωμένες ηχογραφήσεις."
 
 #. 0: f.name
 #: src/routes/settings/+page.svelte
@@ -2995,9 +2568,6 @@ msgstr "Ανάγνωση εικόνας"
 msgid "The image is with the AI service. Large models think about a full page for a while."
 msgstr "Η εικόνα βρίσκεται στην υπηρεσία ΤΝ. Τα μεγάλα μοντέλα χρειάζονται λίγη ώρα για μια ολόκληρη σελίδα."
 
-#~ msgid "The first time, Transcribe downloads the PP-OCRv5 models (13 MB); this takes a moment."
-#~ msgstr "Την πρώτη φορά, το Transcribe κατεβάζει τα μοντέλα PP-OCRv5 (13 MB)· αυτό διαρκεί λίγο."
-
 #: src/routes/settings/+page.svelte
 msgid "The first time, Transcribe downloads Tesseract and the language; this takes a moment."
 msgstr "Την πρώτη φορά, το Transcribe κατεβάζει το Tesseract και τη γλώσσα· αυτό διαρκεί λίγο."
@@ -3006,7 +2576,6 @@ msgstr "Την πρώτη φορά, το Transcribe κατεβάζει το Tess
 msgid "The image that was read, with the words found outlined"
 msgstr "Η εικόνα που διαβάστηκε, με πλαίσιο γύρω από τις λέξεις που βρέθηκαν"
 
-#: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
 #: src/lib/live/stand.svelte.js
 #: src/routes/settings/+page.svelte
@@ -3142,8 +2711,8 @@ msgstr "Ρύθμιση GPU"
 msgid "Check again"
 msgstr "Νέος έλεγχος"
 
+#: src/lib/library/Failure.svelte
 #: src/lib/library/Packages.svelte
-#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Technical details"
@@ -3263,20 +2832,12 @@ msgstr "Δεν υπάρχει σύνδεση με το Transcribe. Εκτελε�
 msgid "Storage locations"
 msgstr "Θέσεις αποθήκευσης"
 
-#. 0: a.title
-#. 0: a.title
-#. 0: a.title
-#. 0: a.title
 #. 0: name
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open {0}"
 msgstr "Άνοιγμα {0}"
 
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Actions.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open"
@@ -3373,7 +2934,9 @@ msgstr "Μια έκδοση ανάπτυξης δεν ελέγχει για εν
 msgid "What’s new?"
 msgstr "Τι νέο υπάρχει;"
 
+#: src/lib/library/Actions.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/library/Preview.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
@@ -3533,8 +3096,10 @@ msgstr "Σε αυτή την παύση δεν υπάρχει λέξη. Τι λ�
 msgid "Insert"
 msgstr "Εισαγωγή"
 
+#. 0: n
 #. 0: ed.spkName(m.k)
 #. 0: +k + 1
+#: src/lib/library/Preview.svelte
 #: src/lib/moliri/components/files/transcript/editor/SprecherMenue.svelte
 #: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
 msgid "Speaker {0}"
@@ -3607,9 +3172,6 @@ msgctxt "te_filter_hidden_one"
 msgid "{0} hidden"
 msgstr "{0} σε απόκρυψη"
 
-#~ msgid "{0} speakers hidden"
-#~ msgstr "{0} ομιλητές σε απόκρυψη"
-
 #: src/lib/moliri/components/files/transcript/editor/editor.svelte.js
 msgid "Clips not saved, the export was cancelled."
 msgstr "Τα κλιπ δεν αποθηκεύτηκαν, η εξαγωγή ακυρώθηκε."
@@ -3656,9 +3218,6 @@ msgstr "Νέο κλιπ"
 #: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
 msgid "Clip {0}"
 msgstr "Κλιπ {0}"
-
-#~ msgid "Export a compilation of {0} clips"
-#~ msgstr "Εξαγωγή μοντάζ από {0} κλιπ"
 
 #. 0: list[0]?.title ?? ''
 #. 0: c.title
@@ -3717,9 +3276,6 @@ msgstr "Άκυρο"
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 msgid "Create clip"
 msgstr "Δημιουργία κλιπ"
-
-#~ msgid "Compilation of {0} clips"
-#~ msgstr "Μοντάζ από {0} κλιπ"
 
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 msgid "The clips are joined in time order."
@@ -3813,9 +3369,6 @@ msgstr "αναπτυγμένο"
 #: src/lib/moliri/components/files/transcript/editor/Manuskript.svelte
 msgid "folded"
 msgstr "συμπτυγμένο"
-
-#~ msgid "<0/> {0} · <1/> · {1} words"
-#~ msgstr "<0/> {0} · <1/> · {1} λέξεις"
 
 #. 0: fmt(b.start)
 #. 0: fmt(b.start)
@@ -3987,7 +3540,9 @@ msgstr "εμφάνιση ξανά όλων των κλιπ"
 msgid "show only clips with “{0}”"
 msgstr "εμφάνιση μόνο των κλιπ με «{0}»"
 
+#. 0: r.title
 #. 0: c.title
+#: src/lib/library/Library.svelte
 #: src/lib/moliri/components/files/transcript/editor/Seitenspalte.svelte
 msgid "Select {0}"
 msgstr "Επιλογή {0}"
@@ -4190,15 +3745,6 @@ msgstr "με ομιλητές και χρονικές ενδείξεις"
 msgid "Subtitles (.vtt)"
 msgstr "Υπότιτλοι (.vtt)"
 
-#~ msgid "for video players"
-#~ msgstr "για προγράμματα αναπαραγωγής βίντεο"
-
-#~ msgid "HTML (Word, MAXQDA)"
-#~ msgstr "HTML (Word, MAXQDA)"
-
-#~ msgid "for further editing"
-#~ msgstr "για περαιτέρω επεξεργασία"
-
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Search the transcript"
@@ -4257,7 +3803,8 @@ msgstr "Νέος υπολογισμός"
 msgid "Recognise the recording once more; the corrections stay"
 msgstr "Νέα αναγνώριση της ηχογράφησης· οι διορθώσεις διατηρούνται"
 
-#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Actions.svelte
 #: src/lib/library/TranscribeAgain.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Transcribe again"
@@ -4339,9 +3886,6 @@ msgctxt "te_help_timeline_t"
 msgid "Timeline"
 msgstr "Χρονογραμμή"
 
-#~ msgid "“Export” at the bottom: text, subtitles or HTML for Word and MAXQDA."
-#~ msgstr "«Εξαγωγή» κάτω: ως κείμενο, υπότιτλοι ή HTML για Word και MAXQDA."
-
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Space starts and stops, the arrow keys jump 5 seconds."
 msgstr "Το διάστημα ξεκινά και σταματά, τα βέλη μεταπηδούν 5 δευτερόλεπτα."
@@ -4416,8 +3960,8 @@ msgstr "μεγέθυνση"
 msgid "whole recording"
 msgstr "ολόκληρη η ηχογράφηση"
 
-#. 0: suche
-#: src/lib/Bibliothek.svelte
+#. 0: library.query
+#: src/lib/library/Library.svelte
 msgctxt "library_search"
 msgid "Nothing found for “{0}”."
 msgstr "Δεν βρέθηκε τίποτα για «{0}»."
@@ -4429,18 +3973,6 @@ msgstr "Γλώσσα διεπαφής"
 #: src/routes/settings/+page.svelte
 msgid "Until you choose one, Transcribe follows the language of Windows."
 msgstr "Μέχρι να επιλέξετε, το Transcribe ακολουθεί τη γλώσσα των Windows."
-
-#: src/lib/Beschriften.svelte
-#: src/lib/library/OpenedHead.svelte
-msgctxt "library_hide"
-msgid "Show again"
-msgstr "Εμφάνιση ξανά"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgctxt "library_hide"
-msgid "Show {0} again"
-msgstr "Εμφάνιση ξανά {0}"
 
 #: src/lib/meldungen.js
 msgid "Please enter a full path, such as D:\\Transcribe."
@@ -4912,9 +4444,6 @@ msgstr "Αναγνώριση κειμένου: γραφή Fraktur"
 msgid "Text recognition Fraktur (frak2021)"
 msgstr "Αναγνώριση κειμένου: Fraktur (frak2021)"
 
-#~ msgid "Text recognition (PP-OCRv5)"
-#~ msgstr "Αναγνώριση κειμένου (PP-OCRv5)"
-
 #: src/lib/meldungen.js
 msgid "Search by meaning (EmbeddingGemma)"
 msgstr "Αναζήτηση κατά νόημα (EmbeddingGemma)"
@@ -5229,81 +4758,14 @@ msgstr "Η εικόνα δεν μπορεί να διαβαστεί."
 msgid "recognising the text"
 msgstr "αναγνώριση κειμένου"
 
-#. 0: am
-#: src/lib/Bibliothek.svelte
-msgid "Text recognised on {0}"
-msgstr "Κείμενο αναγνωρίστηκε στις {0}"
-
-#: src/lib/Bibliothek.svelte
-msgid "The text of one image is being recognised."
-msgid_plural "The text of # images is being recognised."
-msgstr[0] "Αναγνωρίζεται το κείμενο μιας εικόνας."
-msgstr[1] "Αναγνωρίζεται το κείμενο # εικόνων."
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "The text of “{0}” is being recognised again. Your corrections are kept."
-msgstr "Το κείμενο του «{0}» αναγνωρίζεται ξανά. Οι διορθώσεις σας διατηρούνται."
-
-#: src/lib/Bibliothek.svelte
-msgid "Your recordings and images with their transcripts and texts. You can also simply drag new files and whole folders into the window."
-msgstr "Οι ηχογραφήσεις και οι εικόνες σας με τις απομαγνητοφωνήσεις και τα κείμενά τους. Μπορείτε επίσης απλώς να σύρετε νέα αρχεία και ολόκληρους φακέλους στο παράθυρο."
-
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-#: src/lib/Bibliothek.svelte
-msgid "Image"
-msgstr "Εικόνα"
-
-#: src/lib/Bibliothek.svelte
+#: src/lib/library/Library.svelte
+#: src/lib/library/Options.svelte
 msgid "Images"
 msgstr "Εικόνες"
 
-#: src/lib/Bibliothek.svelte
-msgid "Recognise the text of # image"
-msgid_plural "Recognise the text of # images"
-msgstr[0] "Αναγνώριση κειμένου # εικόνας"
-msgstr[1] "Αναγνώριση κειμένου # εικόνων"
-
-#: src/lib/Bibliothek.svelte
 #: src/routes/image/+page.svelte
 msgid "Recognise text"
 msgstr "Αναγνώριση κειμένου"
-
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe and recognise # file"
-msgid_plural "Transcribe and recognise # files"
-msgstr[0] "Απομαγνητοφώνηση και αναγνώριση # αρχείου"
-msgstr[1] "Απομαγνητοφώνηση και αναγνώριση # αρχείων"
-
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe and recognise"
-msgstr "Απομαγνητοφώνηση και αναγνώριση"
-
-#: src/lib/Bibliothek.svelte
-msgid "being recognised again"
-msgstr "αναγνωρίζεται ξανά"
-
-#: src/lib/Bibliothek.svelte
-msgid "Recognise the text again; corrections made by hand are kept"
-msgstr "Νέα αναγνώριση κειμένου· οι χειροκίνητες διορθώσεις διατηρούνται"
-
-#. 0: a.title
-#: src/lib/Bibliothek.svelte
-msgid "Recognise the text of {0} again"
-msgstr "Νέα αναγνώριση του κειμένου του {0}"
-
-#: src/lib/Bibliothek.svelte
-msgid "The image will be deleted from this computer, and with it its recognised text including all corrections."
-msgstr "Η εικόνα θα διαγραφεί από αυτόν τον υπολογιστή και μαζί της το αναγνωρισμένο κείμενο με όλες τις διορθώσεις."
-
-#: src/lib/Bibliothek.svelte
-msgid "Delete image and text"
-msgstr "Διαγραφή εικόνας και κειμένου"
-
-#: src/lib/Bibliothek.svelte
-msgid "Delete image"
-msgstr "Διαγραφή εικόνας"
 
 #: src/lib/Leseoptionen.svelte
 msgid "English"
@@ -5350,10 +4812,7 @@ msgstr "Διάταξη"
 msgid "not recognised yet"
 msgstr "δεν έχει αναγνωριστεί ακόμη"
 
-#~ msgid "<0/>Open text"
-#~ msgstr "<0/>Άνοιγμα κειμένου"
-
-#: src/lib/Einrichtung.svelte
+#: src/lib/library/intake.svelte.js
 msgid "No audio, video or image file found."
 msgstr "Δεν βρέθηκε αρχείο ήχου, βίντεο ή εικόνας."
 
@@ -5474,9 +4933,6 @@ msgstr "Αναγνώριση κειμένου (PP-OCR)"
 msgid "{0} (recommended, {1})"
 msgstr "{0} (προτείνεται, {1})"
 
-#~ msgid "PP-OCRv6 also reads handwriting and photographed pages better. PP-OCRv5 stays available for comparison; a model is downloaded the first time it reads."
-#~ msgstr ""
-
 #: src/routes/settings/+page.svelte
 msgid "The first time, Transcribe downloads the PP-OCR model; this takes a moment."
 msgstr "Την πρώτη φορά το Transcribe κατεβάζει το μοντέλο του PP-OCR· αυτό διαρκεί λίγο."
@@ -5569,9 +5025,6 @@ msgstr "Δεν διαγράφηκε: {0}"
 #: src/routes/settings/+page.svelte
 msgid "Remembered voices"
 msgstr "Αποθηκευμένες φωνές"
-
-#~ msgid "since {0}, from {1}"
-#~ msgstr "από {0}, από {1}"
 
 #. 0: v.name
 #: src/lib/Stimmen.svelte
@@ -5669,6 +5122,8 @@ msgstr "Δεν υπάρχει τίποτα σε αυτή τη διεύθυνση
 msgid "Notice"
 msgstr "Ειδοποίηση"
 
+#: src/lib/library/Library.svelte
+#: src/lib/library/Preview.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Paused"
 msgstr "Σε παύση"
@@ -5753,6 +5208,7 @@ msgstr[0] "# ομιλητής σε απόκρυψη"
 msgstr[1] "# ομιλητές σε απόκρυψη"
 
 #: src/lib/Dateiinfo.svelte
+#: src/lib/library/Preview.svelte
 msgid "Open text"
 msgstr "Άνοιγμα κειμένου"
 
@@ -5801,6 +5257,7 @@ msgid "“Export” at the bottom saves the transcript as a file, with speakers 
 msgstr "Η «Εξαγωγή» κάτω αποθηκεύει την απομαγνητοφώνηση ως αρχείο, με ομιλητές και διορθώσεις: ως κείμενο ή υπότιτλους."
 
 #: src/lib/library/JobState.svelte
+#: src/lib/library/Library.svelte
 msgid "Cancelling…"
 msgstr "Ακύρωση…"
 
@@ -5812,19 +5269,14 @@ msgstr "Αναμονή για τις προηγούμενες εγγραφές"
 msgid "What can be done with it"
 msgstr "Τι μπορείτε να κάνετε με αυτήν"
 
+#. 0: r.title
 #. 0: x.title
+#. 0: r.title
+#: src/lib/library/Library.svelte
 #: src/lib/library/OpenedHead.svelte
+#: src/lib/library/Preview.svelte
 msgid "More for {0}"
 msgstr "Περισσότερα για {0}"
-
-#~ msgid "<0/>Transcribe again"
-#~ msgstr ""
-
-#~ msgid "<0/>Name and tags"
-#~ msgstr ""
-
-#~ msgid "<0/>File details"
-#~ msgstr ""
 
 #: src/lib/library/TranscribeAgain.svelte
 msgid "The corrections could not be saved. The recording is not transcribed again."
@@ -5870,27 +5322,479 @@ msgstr "Η εγγραφή δεν βρέθηκε"
 msgid "This recording is not (or no longer) in the library. <0>Go to library</0>"
 msgstr "Αυτή η εγγραφή δεν υπάρχει (πλέον) στη βιβλιοθήκη. <0>Στη βιβλιοθήκη</0>"
 
-#. 0: reason
-#: src/routes/recording/+page.svelte
-msgid "This recording could not be transcribed: {0}"
-msgstr "Δεν ήταν δυνατή η απομαγνητοφώνηση αυτής της εγγραφής: {0}"
-
 #: src/routes/recording/+page.svelte
 msgid "There is no transcript yet. “Transcribe” writes down what is said and who says it."
 msgstr "Δεν υπάρχει ακόμη απομαγνητοφώνηση. Η «Απομαγνητοφώνηση» καταγράφει τι λέγεται και ποιος το λέει."
 
-#: src/lib/library/OpenedHead.svelte
-msgctxt "library_hide"
-msgid "Hide"
-msgstr "Απόκρυψη"
+#: src/lib/meldungen.js
+msgid "The file cannot be read. It is damaged, incomplete or has no sound in it."
+msgstr "Δεν είναι δυνατή η ανάγνωση του αρχείου. Είναι κατεστραμμένο, ελλιπές ή δεν περιέχει ήχο."
+
+#: src/lib/meldungen.js
+msgid "A model is still missing and cannot be downloaded right now. Are you connected to the internet?"
+msgstr "Λείπει ακόμη ένα μοντέλο και δεν είναι δυνατή η λήψη του αυτή τη στιγμή. Είστε συνδεδεμένοι στο διαδίκτυο;"
+
+#: src/lib/meldungen.js
+msgid "There is no space left on the disk."
+msgstr "Δεν υπάρχει άλλος χώρος στον δίσκο."
+
+#: src/lib/Einrichtung.svelte
+msgid "Audio, video or images; they start right away"
+msgstr "Ήχος, βίντεο ή εικόνες· ξεκινούν αμέσως"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/store.svelte.js
+msgid "# file"
+msgid_plural "# files"
+msgstr[0] "# αρχείο"
+msgstr[1] "# αρχεία"
+
+#: src/lib/library/Actions.svelte
+msgid "Put back"
+msgstr "Επαναφορά"
+
+#: src/lib/library/Actions.svelte
+msgid "Delete forever"
+msgstr "Οριστική διαγραφή"
+
+#: src/lib/library/Actions.svelte
+msgid "Dismiss error"
+msgstr "Απόρριψη σφάλματος"
+
+#: src/lib/library/Actions.svelte
+msgid "Read text again"
+msgstr "Νέα ανάγνωση κειμένου"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Options.svelte
+#: src/lib/library/Preview.svelte
+msgid "Read text"
+msgstr "Ανάγνωση κειμένου"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Options.svelte
+#: src/lib/library/intake.svelte.js
+msgid "Change options"
+msgstr "Αλλαγή επιλογών"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Library.svelte
+msgctxt "library_job"
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Actions.svelte
+msgid "Add tags"
+msgstr "Προσθήκη λέξεων-κλειδιών"
+
+#: src/lib/library/Actions.svelte
+msgid "Move to trash"
+msgstr "Μετακίνηση στον κάδο"
+
+#: src/lib/library/Actions.svelte
+msgid "Transcribe does not delete files in connected folders."
+msgstr "Το Transcribe δεν διαγράφει αρχεία σε συνδεδεμένους φακέλους."
+
+#: src/lib/library/Actions.svelte
+msgid "Add tags to # file"
+msgid_plural "Add tags to # files"
+msgstr[0] "Προσθήκη λέξεων-κλειδιών σε # αρχείο"
+msgstr[1] "Προσθήκη λέξεων-κλειδιών σε # αρχεία"
+
+#. 0: one.title
+#: src/lib/library/Actions.svelte
+msgid "Delete “{0}” forever?"
+msgstr "Οριστική διαγραφή του «{0}»;"
+
+#: src/lib/library/Actions.svelte
+msgid "Delete # file forever?"
+msgid_plural "Delete # files forever?"
+msgstr[0] "Οριστική διαγραφή # αρχείου;"
+msgstr[1] "Οριστική διαγραφή # αρχείων;"
+
+#: src/lib/library/Actions.svelte
+msgid "The file will be deleted from this computer, and with it its text, all corrections, speaker names and clips."
+msgstr "Το αρχείο θα διαγραφεί από αυτόν τον υπολογιστή, και μαζί του το κείμενο, όλες οι διορθώσεις, τα ονόματα ομιλητών και τα κλιπ."
+
+#: src/lib/library/Actions.svelte
+msgid "The files will be deleted from this computer, and with them their texts, all corrections, speaker names and clips."
+msgstr "Τα αρχεία θα διαγραφούν από αυτόν τον υπολογιστή, και μαζί τους τα κείμενα, όλες οι διορθώσεις, τα ονόματα ομιλητών και τα κλιπ."
+
+#. 0: work
+#: src/lib/library/Actions.svelte
+msgid "This includes {0}."
+msgstr "Περιλαμβάνονται: {0}."
+
+#: src/lib/library/Actions.svelte
+msgid "# file in a connected folder stays: Transcribe deletes nothing there."
+msgid_plural "# files in connected folders stay: Transcribe deletes nothing there."
+msgstr[0] "# αρχείο σε συνδεδεμένο φάκελο μένει: εκεί το Transcribe δεν διαγράφει τίποτα."
+msgstr[1] "# αρχεία σε συνδεδεμένους φακέλους μένουν: εκεί το Transcribe δεν διαγράφει τίποτα."
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Library.svelte
+msgid "<0/>Delete forever"
+msgstr "<0/>Οριστική διαγραφή"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Sidebar.svelte
+msgctxt "sidebar_all"
+msgid "All"
+msgstr "Όλα"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Trash"
+msgstr "Κάδος"
+
+#: src/lib/library/Library.svelte
+msgid "Earlier"
+msgstr "Παλαιότερα"
+
+#. 0: heading
+#: src/lib/library/Library.svelte
+msgid "{0} · Transcribe by Moliri"
+msgstr "{0} · Transcribe by Moliri"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Add files <1/>"
+msgstr "<0/>Προσθήκη αρχείων <1/>"
+
+#: src/lib/library/Library.svelte
+msgid "Folder"
+msgstr "Φάκελος"
+
+#. 0: folder.name
+#: src/lib/library/Library.svelte
+msgid "Menu of the folder {0}"
+msgstr "Μενού του φακέλου {0}"
+
+#: src/lib/library/Library.svelte
+msgid "Search the library"
+msgstr "Αναζήτηση στη βιβλιοθήκη"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Empty trash"
+msgstr "<0/>Άδειασμα κάδου"
+
+#: src/lib/library/Library.svelte
+msgid "Nothing here is deleted on its own. Transcribe never deletes files in connected folders."
+msgstr "Τίποτα εδώ δεν διαγράφεται από μόνο του. Το Transcribe δεν διαγράφει ποτέ αρχεία σε συνδεδεμένους φακέλους."
+
+#: src/lib/library/Library.svelte
+msgid "Filter"
+msgstr "Φίλτρο"
+
+#: src/lib/library/Library.svelte
+msgctxt "library_filter"
+msgid "All"
+msgstr "Όλα"
+
+#: src/lib/library/Library.svelte
+msgid "In progress<0/>"
+msgstr "Σε εξέλιξη<0/>"
+
+#: src/lib/library/Library.svelte
+msgid "To do<0/>"
+msgstr "Εκκρεμούν<0/>"
+
+#: src/lib/library/Library.svelte
+msgid "Date"
+msgstr "Ημερομηνία"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Library.svelte
+msgid "Preview beside the list"
+msgstr "Προεπισκόπηση δίπλα στη λίστα"
+
+#: src/lib/library/Library.svelte
+msgid "If it was closed, the transcription has stopped too: after a restart you can start it again with “Try again”."
+msgstr "Αν έκλεισε, σταμάτησε και η απομαγνητοφώνηση: μετά την επανεκκίνηση μπορείτε να την ξεκινήσετε πάλι με το «Δοκιμάστε ξανά»."
+
+#: src/lib/library/Library.svelte
+msgid "Paused while a live recording is running. Afterwards it continues on its own from the same point."
+msgstr "Σε παύση όσο διαρκεί μια ζωντανή ηχογράφηση. Μετά συνεχίζει μόνη της από το ίδιο σημείο."
+
+#. 0: count(library.folders.limit ?? 0)
+#: src/lib/library/Library.svelte
+msgid "This folder holds more files than fit into the library ({0} from all connected folders). The others are left out: connect a subfolder instead."
+msgstr "Αυτός ο φάκελος περιέχει περισσότερα αρχεία από όσα χωρούν στη βιβλιοθήκη ({0} από όλους τους συνδεδεμένους φακέλους). Τα υπόλοιπα παραλείπονται: συνδέστε καλύτερα έναν υποφάκελο."
+
+#: src/lib/library/Library.svelte
+msgid "Transcripts are saved as files next to the recordings, for everyone who shares the folder."
+msgstr "Οι απομαγνητοφωνήσεις αποθηκεύονται ως αρχεία δίπλα στις ηχογραφήσεις, για όλους όσοι μοιράζονται τον φάκελο."
+
+#: src/lib/library/Library.svelte
+msgid "Recordings and images"
+msgstr "Ηχογραφήσεις και εικόνες"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Preview.svelte
+msgid "Waiting"
+msgstr "Σε αναμονή"
+
+#: src/lib/library/Library.svelte
+msgid "Text not read yet"
+msgstr "Το κείμενο δεν έχει διαβαστεί ακόμη"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Preview.svelte
+msgid "More"
+msgstr "Περισσότερα"
+
+#: src/lib/library/Library.svelte
+msgid "The trash is empty"
+msgstr "Ο κάδος είναι άδειος"
+
+#: src/lib/library/Library.svelte
+msgid "Drop a recording here"
+msgstr "Αφήστε μια ηχογράφηση εδώ"
+
+#: src/lib/library/Library.svelte
+msgid "Audio, video or images. Transcribe starts right away and writes down who says what."
+msgstr "Ήχος, βίντεο ή εικόνες. Το Transcribe ξεκινά αμέσως και καταγράφει ποιος λέει τι."
+
+#: src/lib/library/Library.svelte
+msgid "Nothing to do"
+msgstr "Δεν εκκρεμεί τίποτα"
+
+#: src/lib/library/Library.svelte
+msgid "Every recording here is transcribed."
+msgstr "Όλες οι ηχογραφήσεις εδώ έχουν απομαγνητοφωνηθεί."
+
+#: src/lib/library/Library.svelte
+msgid "No images here"
+msgstr "Δεν υπάρχουν εικόνες εδώ"
+
+#: src/lib/library/Library.svelte
+msgid "Nothing in progress"
+msgstr "Τίποτα σε εξέλιξη"
+
+#: src/lib/library/Library.svelte
+msgid "Nothing here yet"
+msgstr "Δεν υπάρχει τίποτα εδώ ακόμη"
+
+#: src/lib/library/Library.svelte
+msgid "Selection"
+msgstr "Επιλογή"
+
+#. 0: count(list.length)
+#: src/lib/library/Library.svelte
+msgid "Select all {0}"
+msgstr "Επιλογή και των {0}"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Put back"
+msgstr "<0/>Επαναφορά"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Transcribe<1/>"
+msgstr "<0/>Απομαγνητοφώνηση<1/>"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Read text<1/>"
+msgstr "<0/>Ανάγνωση κειμένου<1/>"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Add tags"
+msgstr "<0/>Λέξεις-κλειδιά"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Move to trash"
+msgstr "<0/>Στον κάδο"
+
+#: src/lib/library/Library.svelte
+msgid "Clear selection"
+msgstr "Κατάργηση επιλογής"
+
+#: src/lib/library/Library.svelte
+msgid "Clear selection (Esc)"
+msgstr "Κατάργηση επιλογής (Esc)"
+
+#. 0: count(sel.size)
+#: src/lib/library/Library.svelte
+msgid "{0} selected"
+msgstr "Επιλεγμένα: {0}"
+
+#: src/lib/library/Options.svelte
+msgid "Transcribe # file"
+msgid_plural "Transcribe # files"
+msgstr[0] "Απομαγνητοφώνηση # αρχείου"
+msgstr[1] "Απομαγνητοφώνηση # αρχείων"
+
+#: src/lib/library/Options.svelte
+msgid "What is already running starts again from the beginning. Corrections made by hand are kept."
+msgstr "Ό,τι εκτελείται ήδη ξεκινά πάλι από την αρχή. Οι διορθώσεις με το χέρι διατηρούνται."
+
+#: src/lib/library/Options.svelte
+msgid "Start again"
+msgstr "Επανεκκίνηση"
+
+#. 0: at
+#: src/lib/library/Preview.svelte
+msgid "Play from {0}"
+msgstr "Αναπαραγωγή από {0}"
+
+#: src/lib/library/Preview.svelte
+msgid "Preview"
+msgstr "Προεπισκόπηση"
+
+#: src/lib/library/Preview.svelte
+msgid "Open editor"
+msgstr "Άνοιγμα επεξεργαστή"
+
+#: src/lib/library/Preview.svelte
+msgid "The text could not be loaded."
+msgstr "Δεν ήταν δυνατή η φόρτωση του κειμένου."
+
+#: src/lib/library/Preview.svelte
+msgid "Its text has not been read yet."
+msgstr "Το κείμενό της δεν έχει διαβαστεί ακόμη."
+
+#: src/lib/library/Preview.svelte
+msgid "There is no text yet."
+msgstr "Δεν υπάρχει κείμενο ακόμη."
+
+#: src/lib/library/store.svelte.js
+msgid "Something went wrong while reading the text."
+msgstr "Κάτι πήγε στραβά κατά την ανάγνωση του κειμένου."
+
+#: src/lib/library/store.svelte.js
+msgid "Something went wrong while transcribing."
+msgstr "Κάτι πήγε στραβά κατά την απομαγνητοφώνηση."
+
+#. 0: title
+#: src/lib/library/store.svelte.js
+msgid "“{0}” is in the trash."
+msgstr "Το «{0}» βρίσκεται στον κάδο."
+
+#: src/lib/library/store.svelte.js
+msgid "# file is in the trash."
+msgid_plural "# files are in the trash."
+msgstr[0] "# αρχείο βρίσκεται στον κάδο."
+msgstr[1] "# αρχεία βρίσκονται στον κάδο."
+
+#. 0: title
+#: src/lib/library/store.svelte.js
+msgid "“{0}” is back in the library."
+msgstr "Το «{0}» βρίσκεται πάλι στη βιβλιοθήκη."
+
+#: src/lib/library/store.svelte.js
+msgid "# file is back in the library."
+msgid_plural "# files are back in the library."
+msgstr[0] "# αρχείο βρίσκεται πάλι στη βιβλιοθήκη."
+msgstr[1] "# αρχεία βρίσκονται πάλι στη βιβλιοθήκη."
+
+#: src/lib/library/store.svelte.js
+msgid "# file is still being transcribed. Try again in a moment."
+msgid_plural "# files are still being transcribed. Try again in a moment."
+msgstr[0] "# αρχείο απομαγνητοφωνείται ακόμη. Δοκιμάστε ξανά σε λίγο."
+msgstr[1] "# αρχεία απομαγνητοφωνούνται ακόμη. Δοκιμάστε ξανά σε λίγο."
+
+#: src/lib/library/store.svelte.js
+msgid "# file has been deleted."
+msgid_plural "# files have been deleted."
+msgstr[0] "# αρχείο διαγράφηκε."
+msgstr[1] "# αρχεία διαγράφηκαν."
+
+#. 0: plural(rs.length, ['# file', '# files']); 1: names
+#: src/lib/library/store.svelte.js
+msgid "{0}: tagged {1}."
+msgstr "{0}: προστέθηκαν οι λέξεις-κλειδιά {1}."
+
+#: src/lib/library/store.svelte.js
+msgid "one file"
+msgid_plural "# files"
+msgstr[0] "ένα αρχείο"
+msgstr[1] "# αρχεία"
+
+#. 0: f.name
+#: src/lib/library/store.svelte.js
+msgid "“{0}” is disconnected. Its files and their transcripts stay where they are."
+msgstr "Ο φάκελος «{0}» αποσυνδέθηκε. Τα αρχεία και οι απομαγνητοφωνήσεις τους μένουν εκεί που είναι."
+
+#. 0: nr; 1: files.length; 2: name
+#: src/lib/library/intake.svelte.js
+msgid "Adding {0} of {1}: {2}…"
+msgstr "Προσθήκη {0} από {1}: {2}…"
+
+#. 0: name
+#: src/lib/library/intake.svelte.js
+msgid "Adding {0}…"
+msgstr "Προσθήκη: {0}…"
+
+#. 0: title
+#: src/lib/library/intake.svelte.js
+msgid "“{0}” is being transcribed."
+msgstr "Το «{0}» απομαγνητοφωνείται."
+
+#. 0: title
+#: src/lib/library/intake.svelte.js
+msgid "The text of “{0}” is being read."
+msgstr "Διαβάζεται το κείμενο του «{0}»."
+
+#: src/lib/library/intake.svelte.js
+msgid "# recording is being transcribed."
+msgid_plural "# recordings are being transcribed."
+msgstr[0] "# ηχογράφηση απομαγνητοφωνείται."
+msgstr[1] "# ηχογραφήσεις απομαγνητοφωνούνται."
+
+#: src/lib/library/intake.svelte.js
+msgid "The text of # image is being read."
+msgid_plural "The text of # images is being read."
+msgstr[0] "Διαβάζεται το κείμενο # εικόνας."
+msgstr[1] "Διαβάζεται το κείμενο # εικόνων."
+
+#: src/lib/library/intake.svelte.js
+msgid "# file is being transcribed or read."
+msgid_plural "# files are being transcribed or read."
+msgstr[0] "# αρχείο απομαγνητοφωνείται ή διαβάζεται."
+msgstr[1] "# αρχεία απομαγνητοφωνούνται ή διαβάζονται."
+
+#: src/lib/library/intake.svelte.js
+msgid "# other file was skipped."
+msgid_plural "# other files were skipped."
+msgstr[0] "# άλλο αρχείο παραλείφθηκε."
+msgstr[1] "# άλλα αρχεία παραλείφθηκαν."
+
+#: src/lib/library/intake.svelte.js
+msgid "# file starts again with your options."
+msgid_plural "# files start again with your options."
+msgstr[0] "# αρχείο ξεκινά πάλι με τις επιλογές σας."
+msgstr[1] "# αρχεία ξεκινούν πάλι με τις επιλογές σας."
+
+#: src/lib/library/intake.svelte.js
+msgid "It already runs with these options."
+msgstr "Εκτελείται ήδη με αυτές τις επιλογές."
+
+#: src/lib/library/intake.svelte.js
+msgid "# file is in the library, not transcribed."
+msgid_plural "# files are in the library, not transcribed."
+msgstr[0] "# αρχείο βρίσκεται στη βιβλιοθήκη, χωρίς απομαγνητοφώνηση."
+msgstr[1] "# αρχεία βρίσκονται στη βιβλιοθήκη, χωρίς απομαγνητοφώνηση."
+
+#: src/routes/settings/+page.svelte
+msgid "For whole recordings this is the default. With “Change options” you choose something else for a recording, also while it is being transcribed."
+msgstr "Για ολόκληρες ηχογραφήσεις αυτή είναι η προεπιλογή. Με το «Αλλαγή επιλογών» επιλέγετε κάτι άλλο για μια ηχογράφηση, ακόμη και όσο απομαγνητοφωνείται."
+
+#: src/routes/settings/+page.svelte
+msgid "Every recording you drag into the window or transcribe in the library starts with these. With “Change options” you choose something else for individual recordings, also while they are being transcribed."
+msgstr "Κάθε ηχογράφηση που σύρετε στο παράθυρο ή απομαγνητοφωνείτε στη βιβλιοθήκη ξεκινά με αυτές. Με το «Αλλαγή επιλογών» επιλέγετε κάτι άλλο για μεμονωμένες ηχογραφήσεις, ακόμη και όσο απομαγνητοφωνούνται."
+
+#: src/routes/editor/+page.svelte
+msgid "The list of recordings could not be loaded."
+msgstr "Δεν ήταν δυνατή η φόρτωση της λίστας ηχογραφήσεων."
+
+#. 0: r.title
+#: src/routes/editor/+page.svelte
+msgid "“{0}” could not be loaded."
+msgstr "Δεν ήταν δυνατή η φόρτωση του «{0}»."
 
 #: src/lib/library/OpenedHead.svelte
 msgid "Tags of this recording"
 msgstr "Λέξεις-κλειδιά αυτής της εγγραφής"
-
-#: src/routes/recording/+page.svelte
-msgid "This recording could not be transcribed. The file may be damaged or hold no sound."
-msgstr "Δεν ήταν δυνατή η απομαγνητοφώνηση αυτής της εγγραφής. Το αρχείο ίσως είναι κατεστραμμένο ή δεν περιέχει ήχο."
 
 #: src/lib/meldungen.js
 msgid "This package does not exist here."
@@ -5990,18 +5894,10 @@ msgstr "Κείμενο σε εικόνες"
 msgid "Language model"
 msgstr "Γλωσσικό μοντέλο"
 
-#: src/lib/Bibliothek.svelte
-msgid "Transcribe is still downloading. The jobs start by themselves as soon as that is done."
-msgstr "Το Transcribe κατεβάζει ακόμη. Οι εργασίες ξεκινούν μόνες τους μόλις τελειώσει."
-
 #. 0: name
 #: src/lib/Einrichtung.svelte
 msgid "Your {0} can make recognition faster."
 msgstr "Η {0} σας μπορεί να επιταχύνει την αναγνώριση."
-
-#: src/lib/Einrichtung.svelte
-msgid "Recordings, videos and images; they go into the library and become text"
-msgstr "Ηχογραφήσεις, βίντεο και εικόνες· μπαίνουν στη βιβλιοθήκη και γίνονται κείμενο"
 
 #: src/lib/Leseoptionen.svelte
 msgid "Spanish"
@@ -6060,6 +5956,26 @@ msgstr "Τι να κατεβάσει το Transcribe;"
 #: src/lib/library/FirstStart.svelte
 msgid "You can add recordings while it downloads; they are transcribed as soon as it is done. Everything can be downloaded or removed later in the <0>settings</0>. <1/>"
 msgstr "Μπορείτε να προσθέσετε ηχογραφήσεις όσο κατεβάζει· μεταγράφονται μόλις τελειώσει. Όλα μπορούν να κατέβουν ή να αφαιρεθούν αργότερα στις <0>ρυθμίσεις</0>. <1/>"
+
+#. 0: title
+#: src/lib/library/intake.svelte.js
+msgid "“{0}” starts as soon as the download is done."
+msgstr "Το «{0}» ξεκινά μόλις ολοκληρωθεί η λήψη."
+
+#: src/lib/library/intake.svelte.js
+msgid "# file starts as soon as the download is done."
+msgid_plural "# files start as soon as the download is done."
+msgstr[0] "# αρχείο ξεκινά μόλις ολοκληρωθεί η λήψη."
+msgstr[1] "# αρχεία ξεκινούν μόλις ολοκληρωθεί η λήψη."
+
+#: src/lib/library/JobState.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Waiting for the download"
+msgstr "Περιμένει τη λήψη"
+
+#: src/lib/library/Library.svelte
+msgid "Transcribe is still downloading. What waits here starts by itself as soon as that is done."
+msgstr "Το Transcribe κατεβάζει ακόμη. Ό,τι περιμένει εδώ ξεκινά μόνο του μόλις ολοκληρωθεί."
 
 #. 0: paketName(id)
 #: src/lib/library/PackageOffer.svelte
@@ -6187,11 +6103,6 @@ msgstr "Έτσι ελευθερώνονται {0}. Οι ηχογραφήσεις
 msgid "Keep"
 msgstr "Διατήρηση"
 
-#: src/lib/library/JobState.svelte
-#: src/lib/library/Sidebar.svelte
-msgid "Waiting for the download"
-msgstr "Περιμένει τη λήψη"
-
 #. 0: paketName(failed.id)
 #: src/lib/library/Sidebar.svelte
 msgid "Download failed: {0}"
@@ -6279,3 +6190,4 @@ msgstr "Η αναγνώριση τρέχει στον επεξεργαστή. Γ
 #: src/routes/settings/+page.svelte
 msgid "Details: what is where"
 msgstr "Λεπτομέρειες: τι βρίσκεται πού"
+

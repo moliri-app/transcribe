@@ -14,9 +14,11 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
-	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 
@@ -53,14 +55,17 @@ type variant struct {
 	File string `json:"file"`
 }
 
-func variants(rdir, stem, kind string) []variant {
+// variants are the results of stem of one kind ("_speakers@pyannote.json"), among files.
+func variants(files []string, stem, kind string) []variant {
 	out := []variant{}
-	files, _ := filepath.Glob(filepath.Join(rdir, "_"+kind+"@*.json"))
-	sort.Strings(files)
-	for _, f := range files {
-		base := filepath.Base(f)
-		id := strings.TrimSuffix(strings.SplitN(base, "@", 2)[1], ".json")
-		out = append(out, variant{id, "results/" + stem + "/" + base})
+	for _, base := range files {
+		rest, ok := strings.CutPrefix(base, "_"+kind+"@")
+		if !ok {
+			continue
+		}
+		if id, ok := strings.CutSuffix(rest, ".json"); ok {
+			out = append(out, variant{id, "results/" + stem + "/" + base})
+		}
 	}
 	return out
 }
@@ -68,62 +73,172 @@ func variants(rdir, stem, kind string) []variant {
 // liveName matches the recordings the Live page saves (internal/live: recordingName).
 var liveName = regexp.MustCompile(`^Live \d{4}-\d{2}-\d{2} \d{2}-\d{2}( \(\d+\))?\.wav$`)
 
-// buildIndex lists the recordings: those in audio/ (uploaded or recorded on the Live page), then
-// those in the connected folders, each with what there is of its transcript. A recording in a
-// connected folder takes a sidecar someone else changed first.
-func (s *Server) buildIndex() []map[string]any {
-	items := []map[string]any{}
-	shelved := shelf.All(s.cfg.DataDir)
+// slots is how many recordings buildIndex looks at side by side: most of the time goes into
+// waiting for the disk.
+const slots = 16
+
+// source is a file of the library as the listing of its folder says it.
+type source struct {
+	name, path       string
+	size, mod, birth int64 // bytes; unix nanoseconds; unix seconds, 0 if the system does not say
+	linked           *media.Linked
+}
+
+// sources are the files of the library: those in audio/ (uploaded or recorded on the Live page),
+// by name, then those in the connected folders.
+func (s *Server) sources() []source {
 	entries, _ := os.ReadDir(s.audioDir())
-	sort.SliceStable(entries, func(i, j int) bool {
-		return strings.ToLower(entries[i].Name()) < strings.ToLower(entries[j].Name())
-	})
+	out := make([]source, 0, len(entries))
 	for _, e := range entries {
-		name := e.Name()
-		if e.IsDir() || !media.InLibrary(name) {
+		if e.IsDir() || !media.InLibrary(e.Name()) {
 			continue
 		}
-		item := s.indexItem(name, filepath.Join(s.audioDir(), name), shelved)
-		item["source"] = map[bool]string{true: "live", false: "upload"}[liveName.MatchString(name)]
-		items = append(items, item)
-	}
-	write := !prefs.Load(s.cfg.DataDir).SidecarOff
-	for _, l := range media.LinkedIn(s.cfg.DataDir) {
-		image := media.IsImage(l.Name)
-		if !image { // the text of an image stays in Transcribe
-			sidecar.Sync(s.cfg.DataDir, media.Stem(l.Name), l.Path, write)
+		f := source{name: e.Name(), path: filepath.Join(s.audioDir(), e.Name())}
+		if st, err := e.Info(); err == nil {
+			f.look(st)
 		}
-		item := s.indexItem(l.Name, l.Path, shelved)
-		item["source"], item["folder"], item["dir"], item["path"] = "folder", l.Folder, l.Dir, l.Path
-		_, err := os.Stat(sidecar.Path(l.Path))
-		item["sidecar"] = err == nil && !image
-		items = append(items, item)
+		out = append(out, f)
 	}
+	sort.SliceStable(out, func(i, j int) bool { return strings.ToLower(out[i].name) < strings.ToLower(out[j].name) })
+	linked := media.LinkedIn(s.cfg.DataDir)
+	for i := range linked {
+		l := &linked[i]
+		f := source{l.Name, l.Path, l.Size, l.Mod, l.Birth, l}
+		if f.mod == 0 { // from a listing an older version kept
+			if st, err := os.Stat(l.Path); err == nil {
+				f.look(st)
+			}
+		}
+		out = append(out, f)
+	}
+	return out
+}
+
+func (f *source) look(st os.FileInfo) {
+	f.size, f.mod = st.Size(), st.ModTime().UnixNano()
+	if b := media.Birth(st); !b.IsZero() {
+		f.birth = b.Unix()
+	}
+}
+
+// buildIndex lists the recordings and images, each with what there is of its transcript or text. A
+// recording in a connected folder takes a sidecar someone else changed first.
+func (s *Server) buildIndex() []map[string]any {
+	files := s.sources()
+	shelved := shelf.All(s.cfg.DataDir)
+	write := !prefs.Load(s.cfg.DataDir).SidecarOff
+	hasResults := map[string]bool{} // most files of a big library have none: nothing to look for
+	dirs, _ := os.ReadDir(s.resultsDir())
+	for _, d := range dirs {
+		hasResults[d.Name()] = d.IsDir()
+	}
+	items := make([]map[string]any, len(files))
+	one := func(i int) {
+		f := files[i]
+		stem := media.Stem(f.name)
+		image := media.IsImage(f.name)
+		if f.linked == nil {
+			items[i] = s.indexItem(f, shelved[stem], hasResults[stem])
+			items[i]["source"] = map[bool]string{true: "live", false: "upload"}[liveName.MatchString(f.name)]
+			return
+		}
+		side := false
+		if !image { // the text of an image stays in Transcribe
+			took := sidecar.Sync(s.cfg.DataDir, stem, f.path, write)
+			_, err := os.Stat(sidecar.Path(f.path))
+			side = err == nil
+			items[i] = s.indexItem(f, shelved[stem], hasResults[stem] || took)
+		} else {
+			items[i] = s.indexItem(f, shelved[stem], hasResults[stem])
+		}
+		items[i]["source"], items[i]["folder"], items[i]["dir"], items[i]["path"] = "folder", f.linked.Folder, f.linked.Dir, f.path
+		items[i]["sidecar"] = side
+	}
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range min(slots, len(files)) {
+		wg.Go(func() {
+			for {
+				i := int(next.Add(1)) - 1
+				if i >= len(files) {
+					return
+				}
+				one(i)
+			}
+		})
+	}
+	wg.Wait()
 	return items
 }
 
-// indexItem is what the pages know of the recording called name, which is at path; shelved is what
-// people said about the recordings (a name of their own, tags, hidden). Nothing in it waits for
-// ffprobe: what it says (length, format, when recorded) comes once it was asked in the background.
-func (s *Server) indexItem(name, path string, shelved map[string]shelf.Entry) map[string]any {
-	stem := media.Stem(name)
-	if media.IsImage(name) {
-		return s.imageItem(name, path, shelved)
+// indexItem is what the pages know of the file f, whose entry on the shelf (a name of its own,
+// tags, in the trash) is e; hasResults is whether there is a folder results/<stem>/. Nothing in it
+// waits for ffprobe: what it says (length, format, when recorded) comes once it was asked in the
+// background.
+func (s *Server) indexItem(f source, e shelf.Entry, hasResults bool) map[string]any {
+	stem, image := media.Stem(f.name), media.IsImage(f.name)
+	engines, speakers, events := []map[string]any{}, []variant{}, []variant{}
+	item := map[string]any{
+		"name": f.name, "stem": stem, "title": cmp.Or(e.Title, media.Title(stem)), "file": media.Title(stem),
+		"tags": append([]string{}, e.Tags...), "hidden": e.Hidden, "url": "audio/" + pyQuote(f.name),
+		"video": !image && media.LooksLikeVideo(f.name),
+		"added": f.mod / 1e9, "size": f.size,
 	}
-	rdir := filepath.Join(s.resultsDir(), stem)
+	if e.HiddenAt != 0 {
+		item["hiddenAt"] = e.HiddenAt
+	}
+	if f.birth != 0 {
+		item["created"] = f.birth
+	}
+	if image {
+		// "image" marks it, "view" is where the page gets it, "summary" is its text
+		item["image"], item["view"] = true, "/api/image/view?name="+pyQuote(f.name)
+		if hasResults {
+			if sum, ok := imageSummary(s.kept(), s.cfg.DataDir, stem); ok {
+				item["summary"] = sum
+			}
+		}
+	} else {
+		if info, pending := media.Known(f.path, memo.StampOf(f.size, f.mod)); info != nil {
+			item["video"] = info.Video != nil
+			item["media"] = map[string]any{"duration": info.Duration, "format": info.Format, "codec": info.Codec, "recorded": info.Recorded}
+		} else if pending {
+			item["probing"] = true
+		}
+		if hasResults {
+			rdir := filepath.Join(s.resultsDir(), stem)
+			var files []string // sorted by name, as ReadDir gives them
+			entries, _ := os.ReadDir(rdir)
+			for _, e := range entries {
+				if strings.HasSuffix(e.Name(), ".json") {
+					files = append(files, e.Name())
+				}
+			}
+			engines = s.engines(rdir, stem, files)
+			speakers, events = variants(files, stem, "speakers"), variants(files, stem, "events")
+			if sum, ok := summarize(s.kept(), rdir); ok {
+				item["summary"] = sum
+			}
+		}
+	}
+	item["engines"], item["speakers"], item["events"] = engines, speakers, events
+	return item
+}
+
+// engines are the transcripts of stem, the finished one first, then those of single engines among
+// the files of rdir.
+func (s *Server) engines(rdir, stem string, files []string) []map[string]any {
 	kept := s.kept()
 	engines := []map[string]any{}
-	if _, err := os.Stat(filepath.Join(rdir, "_final.json")); err == nil {
+	if slices.Contains(files, "_final.json") {
 		engines = append(engines, map[string]any{
 			"id": "★ Ergebnis", "file": "results/" + stem + "/_final.json", "final": true})
 	}
-	files, _ := filepath.Glob(filepath.Join(rdir, "*.json"))
-	sort.Strings(files)
-	for _, f := range files {
-		base := filepath.Base(f)
+	for _, base := range files {
 		if strings.HasPrefix(base, "_") {
 			continue
 		}
+		f := filepath.Join(rdir, base)
 		// what a run of an engine says of itself, read once from its (long) result
 		var meta struct {
 			Engine  json.RawMessage `json:"engine"`
@@ -146,52 +261,7 @@ func (s *Server) indexItem(name, path string, shelved map[string]shelf.Entry) ma
 			"speed": rawOrNull(meta.Speed), "elapsed": rawOrNull(meta.Elapsed), "threads": rawOrNull(meta.Threads),
 		})
 	}
-	item := map[string]any{
-		"name": name, "stem": stem, "title": cmp.Or(shelved[stem].Title, media.Title(stem)), "file": media.Title(stem),
-		"tags": append([]string{}, shelved[stem].Tags...), "hidden": shelved[stem].Hidden, "url": "audio/" + pyQuote(name),
-		"video":   media.LooksLikeVideo(name),
-		"engines": engines, "speakers": variants(rdir, stem, "speakers"), "events": variants(rdir, stem, "events"),
-		"added": time.Now().Unix(), "size": 0,
-	}
-	if st, err := os.Stat(path); err == nil {
-		item["added"], item["size"] = st.ModTime().Unix(), st.Size()
-		if b := birth(st); !b.IsZero() {
-			item["created"] = b.Unix()
-		}
-		if info, pending := media.Known(path, st); info != nil {
-			item["video"] = info.Video != nil
-			item["media"] = map[string]any{"duration": info.Duration, "format": info.Format, "codec": info.Codec, "recorded": info.Recorded}
-		} else if pending {
-			item["probing"] = true
-		}
-	}
-	if sum, ok := summarize(kept, rdir); ok {
-		item["summary"] = sum
-	}
-	return item
-}
-
-// imageItem is what the pages know of the image called name, at path: like a recording, without
-// what ffprobe says; "image" marks it, "view" is where the page gets it, "summary" is its text.
-func (s *Server) imageItem(name, path string, shelved map[string]shelf.Entry) map[string]any {
-	stem := media.Stem(name)
-	item := map[string]any{
-		"name": name, "stem": stem, "title": cmp.Or(shelved[stem].Title, media.Title(stem)), "file": media.Title(stem),
-		"tags": append([]string{}, shelved[stem].Tags...), "hidden": shelved[stem].Hidden, "url": "audio/" + pyQuote(name),
-		"image": true, "view": "/api/image/view?name=" + pyQuote(name), "video": false,
-		"engines": []map[string]any{}, "speakers": []variant{}, "events": []variant{},
-		"added": time.Now().Unix(), "size": 0,
-	}
-	if st, err := os.Stat(path); err == nil {
-		item["added"], item["size"] = st.ModTime().Unix(), st.Size()
-		if b := birth(st); !b.IsZero() {
-			item["created"] = b.Unix()
-		}
-	}
-	if sum, ok := imageSummary(s.kept(), s.cfg.DataDir, stem); ok {
-		item["summary"] = sum
-	}
-	return item
+	return engines
 }
 
 // kept is where the library keeps what took long to read, for the next start too.
@@ -202,21 +272,6 @@ func rawOrNull(r json.RawMessage) json.RawMessage {
 		return json.RawMessage("null")
 	}
 	return r
-}
-
-// index handles GET /api/index. X-Probing says how many of the recordings ffprobe still looks at
-// in the background: asked again a moment later, the list knows more of them.
-func (s *Server) index(w http.ResponseWriter, r *http.Request) {
-	items := s.buildIndex()
-	n := 0
-	for _, it := range items {
-		if it["probing"] == true {
-			n++
-			delete(it, "probing")
-		}
-	}
-	w.Header().Set("X-Probing", strconv.Itoa(n))
-	writeJSON(w, 200, items)
 }
 
 func (s *Server) peaks(w http.ResponseWriter, r *http.Request) {
@@ -399,6 +454,15 @@ func (s *Server) queueList(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, out)
 }
 
+func stringsOf(list []any) []string {
+	out := make([]string, 0, len(list))
+	for _, v := range list {
+		n, _ := v.(string)
+		out = append(out, n)
+	}
+	return out
+}
+
 func readBody(r *http.Request) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(r.Body, 64<<20))
 }
@@ -426,11 +490,7 @@ func (s *Server) queueAction(w http.ResponseWriter, r *http.Request) {
 			err = jobs.JobError("audio: list of file names expected")
 			break
 		}
-		names := make([]string, 0, len(list))
-		for _, v := range list {
-			n, _ := v.(string)
-			names = append(names, n)
-		}
+		names := stringsOf(list)
 		if err = s.chooseEngine(m); err != nil {
 			break
 		}
@@ -439,6 +499,43 @@ func (s *Server) queueAction(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, 200, map[string]any{"ok": true, "added": added})
 			return
 		}
+	case len(parts) == 1 && parts[0] == "again":
+		// {"audio": [names]} with options as for add, or without any: those each had last
+		body, _ := readBody(r)
+		var m map[string]any
+		if m, err = jobs.DecodeOptions(body); err != nil {
+			break
+		}
+		list, _ := m["audio"].([]any)
+		delete(m, "audio")
+		if len(list) == 0 {
+			err = jobs.JobError("audio: list of file names expected")
+			break
+		}
+		if len(m) == 0 {
+			m = nil
+		} else if err = s.chooseEngine(m); err != nil {
+			break
+		}
+		var n int
+		if n, err = s.Queue.Again(stringsOf(list), m); err == nil {
+			writeJSON(w, 200, map[string]any{"ok": true, "queued": n})
+			return
+		}
+	case len(parts) == 1 && parts[0] == "cancel":
+		var in struct {
+			Audio []string `json:"audio"`
+		}
+		body, _ := readBody(r)
+		if json.Unmarshal(body, &in) != nil {
+			err = jobs.JobError("audio: list of file names expected")
+			break
+		}
+		stems := make([]string, len(in.Audio))
+		for i, n := range in.Audio {
+			stems[i] = media.Stem(n)
+		}
+		s.Queue.CancelStems(stems)
 	case len(parts) == 1 && parts[0] == "cancel-all":
 		s.Queue.CancelAll()
 	case len(parts) == 1 && parts[0] == "pause":

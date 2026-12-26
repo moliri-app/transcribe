@@ -78,8 +78,8 @@ In den **Einstellungen** unter „Erkennung“ lässt sich statt der Modelle auf
 - **Nur auf diesem Rechner**: wie bisher, keine Aufnahme verlässt den Rechner.
 - **Nur über eine API**: Aufnahmen gehen zur Erkennung an den Dienst. Die App lädt dann keine
   Modelle, nur FFmpeg.
-- **Beides**: je eine Vorgabe für Live und Diktieren und für ganze Aufnahmen; in der Bibliothek
-  und beim Ablegen von Dateien lässt sich je Aufnahme wählen.
+- **Beides**: je eine Vorgabe für Live und Diktieren und für ganze Aufnahmen; mit „Optionen
+  ändern“ lässt sich je Aufnahme etwas anderes wählen.
 
 Zur Wahl stehen Dienste mit der OpenAI-kompatiblen Schnittstelle (`/v1/audio/transcriptions`:
 OpenAI, Groq, Mistral oder ein eigener Server wie Speaches oder LocalAI, auch im eigenen Netz) und
@@ -108,10 +108,16 @@ freien) und öffnet die Oberfläche in einem eigenen Fenster (Edge, Chrome oder 
 | `--background` | ohne Fenster starten, nur mit dem Symbol im Infobereich (so startet der Autostart) |
 | `--threads <zahl>` | Threads für Aufträge ohne eigene Zahl (sonst etwa einer je Prozessorkern) |
 
-Die Startseite ist die **Bibliothek**: Die transkribierten Aufnahmen stehen dort als Blätter, jedes
-mit dem Anfang seines Transkripts, den Sprechern und den Korrekturen von Hand; ein Klick öffnet es im
-Editor. Darüber steht, was gerade transkribiert wird, und was noch kein Transkript hat. Zu wählen
-sind nur die Sprecher (meist automatisch) und die Sprachen; die Zahl der Threads wählt die App selbst.
+Die Startseite ist die **Bibliothek**: eine Liste aller Aufnahmen und Bilder, nach Tagen geordnet, mit
+den ersten Worten jedes Textes; ein Klick öffnet die Aufnahme. Dateien, die du irgendwo ins Fenster
+ziehst, transkribiert die App sofort. **Optionen ändern** im Hinweis danach (oder im Menü der Zeile)
+wählt Sprecher und Sprachen anders, auch während es schon läuft; wer lieber vorher gefragt wird, stellt
+das in den Einstellungen unter „Neue Aufnahmen“ ein. Scheitert etwas, steht in der Zeile, warum.
+
+Was sich mit einer Aufnahme tun lässt, steht im Menü hinter „…“ und an der rechten Maustaste. Ein Klick
+auf das Symbol vorn wählt sie aus, mit Umschalt einen ganzen Bereich, mit Strg+A alles; unten steht dann,
+was mit allen zugleich geht. Neben der Liste lässt sich eine **Vorschau** einschalten. Der
+**Papierkorb** löscht nichts von selbst: Von dort kommt alles zurück, bis du ihn leerst.
 
 **Pausieren** hält die Transkriptionen an, damit der Rechner frei für anderes ist: Die laufende bleibt
 an ihrer Stelle stehen, mit ihren Modellen im Arbeitsspeicher, die wartenden beginnen nicht.
@@ -128,11 +134,13 @@ Läuft die App schon, holt ein zweiter Start ihr offenes Fenster nach vorn (auch
 ### Ordner verbinden
 
 Die Seitenleiste links steht auf jeder Seite. Sie führt zu allen Aufnahmen, zu Live, zu den
-verbundenen Ordnern und zu den Schlagworten; in einem schmalen Fenster öffnet sie sich über „Menü“.
+verbundenen Ordnern, zu den Schlagworten und zum Papierkorb; in einem schmalen Fenster öffnet sie sich über „Menü“.
 Ins Fenster gezogene oder hinzugefügte Aufnahmen kopiert die App in ihren Datenordner. Das Plus neben
 „Ordner“ verbindet dagegen einen Ordner (auswählen oder seinen Pfad einfügen); alle Aufnahmen darin und in seinen Unterordnern stehen dann in der Bibliothek, ohne kopiert zu werden, und neue
 kommen von selbst dazu. Liegen neben der EXE Aufnahmen, schlägt die Bibliothek vor, diesen Ordner zu
-verbinden. Trennen nimmt einen Ordner nur aus der Bibliothek; Transcribe löscht darin nie etwas.
+verbinden. Trennen (im Menü neben dem Namen des Ordners) nimmt einen Ordner nur aus der Bibliothek;
+Transcribe löscht darin nie etwas. Bis zu 20.000 Dateien aus verbundenen Ordnern nimmt die Bibliothek
+auf; liegen in einem mehr, steht das dort.
 
 Das Transkript einer Aufnahme aus einem verbundenen Ordner legt die App außerdem als Datei daneben
 (`Interview.mp3.transcribe.json`, mit Korrekturen und Clips), und liest beim Laden, was dort liegt.

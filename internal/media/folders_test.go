@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/moliri-app/transcribe/internal/prefs"
 )
@@ -40,5 +41,31 @@ func TestListingKeptForTheNextStart(t *testing.T) {
 	Forget(data)
 	if got := LinkedIn(data); len(got) != 0 {
 		t.Fatalf("after Forget: %v", got)
+	}
+}
+
+// A folder with more files than the library takes says so; the others are listed with their size
+// and date, so nobody has to look at each.
+func TestLeftOut(t *testing.T) {
+	defer func(n int) { maxLinked = n }(maxLinked)
+	maxLinked = 3
+	d, small, big := t.TempDir(), t.TempDir(), t.TempDir()
+	_ = os.WriteFile(filepath.Join(small, "one.mp3"), []byte("abc"), 0o644)
+	for _, n := range []string{"1.png", "2.png", "3.png"} {
+		_ = os.WriteFile(filepath.Join(big, n), []byte("x"), 0o644)
+	}
+	if _, err := prefs.Update(d, func(p *prefs.Prefs) { p.Folders = []string{small, big} }); err != nil {
+		t.Fatal(err)
+	}
+	items := LinkedIn(d)
+	if len(items) != 3 || items[0].Size != 3 || time.Since(time.Unix(0, items[0].Mod)) > time.Minute {
+		t.Errorf("listing: %+v", items)
+	}
+	if out := LeftOut(d); len(out) != 1 || out[0] != big {
+		t.Errorf("left out: %v", out)
+	}
+	f := FilesIn(d)
+	if !f.Has(items[0].Name) || !f.HasStem(Stem(items[0].Name)) || f.Has("one.mp3") {
+		t.Error("FilesIn does not know the listing")
 	}
 }
