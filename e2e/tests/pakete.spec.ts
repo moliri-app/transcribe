@@ -71,6 +71,10 @@ test.describe('erster Start', () => {
     const asked = page.waitForRequest('**/api/packages/download');
     await jobs.getByRole('button', { name: /^Spracherkennung herunterladen/ }).click();
     expect((await asked).postDataJSON()).toEqual({ id: 'speech' });
+    // the page of the recording says and offers the same
+    await page.goto('/recording?stem=Neue%20Aufnahme');
+    await expect(page.getByRole('alert')).toContainText('Das Paket „Spracherkennung“ ist nicht heruntergeladen');
+    await expect(page.getByRole('main').getByRole('button', { name: /^Spracherkennung herunterladen/ })).toBeVisible();
   });
 });
 
