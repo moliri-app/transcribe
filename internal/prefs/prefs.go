@@ -7,6 +7,7 @@ package prefs
 
 import (
 	"encoding/json"
+	"errors"
 	"maps"
 	"os"
 	"path/filepath"
@@ -369,5 +370,17 @@ func Update(dataDir string, f func(*Prefs)) (Prefs, error) {
 	if err := os.WriteFile(tmp, b, 0o644); err != nil {
 		return p, err
 	}
-	return p, os.Rename(tmp, path(dataDir))
+	return p, replace(tmp, path(dataDir))
+}
+
+// replace renames from to to. Windows refuses that while another program has the old file open, as
+// virus scanners, backups and cloud storage do for a moment: then it is tried again, for up to two
+// seconds, so the change is not lost.
+func replace(from, to string) error {
+	for end := time.Now().Add(2 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		err := os.Rename(from, to)
+		if err == nil || runtime.GOOS != "windows" || errors.Is(err, os.ErrNotExist) || time.Now().After(end) {
+			return err
+		}
+	}
 }

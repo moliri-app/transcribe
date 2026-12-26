@@ -74,9 +74,11 @@ export function serverFehler(j, r) {
  * POST mit JSON; wirft mit der Meldung des Servers, wenn er ablehnt.
  * @param {string} url
  * @param {unknown} [body]
+ * @param {RequestInit} [init] what else fetch is to know
  */
-export async function post(url, body) {
+export async function post(url, body, init) {
 	const r = await fetch(url, {
+		...init,
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: body === undefined ? undefined : JSON.stringify(body)

@@ -74,6 +74,10 @@ type Hub struct {
 	starting bool // StartDauer is starting the recording
 
 	sendMicMu sync.Mutex // one mic state told at a time, so an older one never comes after a newer
+
+	voiceMu  sync.Mutex     // one change of the voice settings at a time (voice.go)
+	voiceRev int64          // counts them, on from the time of the start: more than before it
+	voiceNr  map[string]int // the last change of each page (Order)
 }
 
 // Refusal is a page that asked for live transcription without being allowed to.
@@ -85,7 +89,8 @@ type Refusal struct {
 
 func NewHub(dataDir string, open Opener) *Hub {
 	h := &Hub{dataDir: dataDir, open: open, byID: map[string]*Note{}, subs: map[chan []byte]struct{}{},
-		loaded: make(chan struct{}), entries: map[string]*Entry{}}
+		loaded: make(chan struct{}), entries: map[string]*Entry{},
+		voiceRev: time.Now().UnixMilli(), voiceNr: map[string]int{}}
 	h.notes = loadNotes(dataDir)
 	_ = os.RemoveAll(filepath.Join(notesDir(dataDir), "tmp")) // left by versions with a second pass
 	for _, n := range h.notes {
@@ -981,7 +986,10 @@ func (h *Hub) Subscribe() (snapshot []byte, updates <-chan []byte, cancel func()
 	h.mu.Unlock()
 	mic := h.micState()
 	acc := h.access()
+	h.voiceMu.Lock()
 	p := prefs.Load(h.dataDir)
+	voice := h.voiceLocked(p)
+	h.voiceMu.Unlock()
 	source, language := NormSource(p.LiveSource), cmp.Or(p.LiveLanguage, "auto")
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -992,7 +1000,7 @@ func (h *Hub) Subscribe() (snapshot []byte, updates <-chan []byte, cancel func()
 	snapshot, _ = json.Marshal(map[string]any{"type": "snapshot", "notes": notes, "mic": mic, "source": source, "language": language, "system": SystemAudio(),
 		"blocked": acc["blocked"], "allowed": acc["allowed"], "enabled": !p.LiveOff, "warm": h.warm,
 		"apiSave": !p.LiveAPINoSave, "apiKeepHours": p.LiveAPIKeepHours, "consent": !p.LiveNoConsent,
-		"voice": voiceMsg(p)})
+		"voice": voice})
 	if !h.watching {
 		h.watching = true
 		go h.watchDevices()
