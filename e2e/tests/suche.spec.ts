@@ -48,6 +48,10 @@ test.describe('Suche über alles', () => {
     await page.keyboard.press('Control+k');
     await page.keyboard.type('gibt es nicht');
     await expect(search(page).getByRole('status')).toHaveText('Nichts gefunden zu „gibt es nicht“.');
+    await page.keyboard.press('Escape');
+    await expect(search(page)).toBeHidden();
+    await page.keyboard.press('Control+k');
+    await expect(field(page)).toHaveValue('gibt es nicht');
     await page.keyboard.press('Control+k');
     await expect(search(page)).toBeHidden();
   });

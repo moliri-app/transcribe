@@ -188,12 +188,14 @@
 
 <!-- a click beside it closes it, as Esc and the button do -->
 <dialog bind:this={dialog} aria-label="Search everything" onclose={() => ((library.searching = false), (go = false))} onclick={(e) => e.target === dialog && (library.searching = false)}>
+	<!-- no type="search": there Esc would first empty the field -->
 	<div class="field">
 		<IconMaterialSymbolsSearchRounded aria-hidden="true" />
 		<input
 			bind:this={field}
 			bind:value={query}
-			type="search"
+			type="text"
+			enterkeyhint="search"
 			role="combobox"
 			aria-label="Search everything"
 			aria-expanded={hrefs.length > 0}
@@ -324,9 +326,6 @@
 	input::placeholder {
 		color: hsl(var(--color-text-tertiary));
 	}
-	input::-webkit-search-cancel-button {
-		display: none;
-	}
 	.x {
 		display: grid;
 		place-items: center;
@@ -350,10 +349,12 @@
 		padding: 0.5rem;
 		overflow-y: auto;
 		scroll-padding: 0.5rem;
-		transition: opacity 0.15s 0.3s;
+		transition: opacity 0.15s;
 	}
+	/* only when the answer takes a while */
 	.behind {
 		opacity: 0.6;
+		transition-delay: 0.3s;
 	}
 	h2 {
 		padding: 0.5rem 0.75rem;
