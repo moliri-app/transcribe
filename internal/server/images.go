@@ -25,6 +25,7 @@ import (
 	_ "golang.org/x/image/tiff"
 	_ "golang.org/x/image/webp"
 
+	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/internal/imagetext"
 	"github.com/moliri-app/transcribe/internal/media"
 	"github.com/moliri-app/transcribe/internal/memo"
@@ -339,7 +340,7 @@ func toJPEG(path, out string) error {
 		os.Remove(tmp)
 		return err
 	}
-	return os.Rename(tmp, out)
+	return fileutil.Rename(tmp, out)
 }
 
 // imageSize is the size and kind of the image at path ("jpeg", "png", "tiff" …), as the details

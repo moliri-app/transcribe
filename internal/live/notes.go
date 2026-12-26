@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/moliri-app/transcribe/fileutil"
@@ -104,7 +105,14 @@ func validID(id string) bool {
 	return id != "" && !strings.ContainsAny(id, `/\:.`+"\x00")
 }
 
+// noteLock keeps the app from reading a note's file while it replaces or deletes one: Windows
+// refuses both for a file that is open. After the start all notes are read in the background, while
+// the first recordings may be saving theirs already.
+var noteLock sync.RWMutex
+
 func saveNote(dataDir string, n *Note) error {
+	noteLock.Lock()
+	defer noteLock.Unlock()
 	if err := os.MkdirAll(notesDir(dataDir), 0o755); err != nil {
 		return err
 	}
@@ -113,7 +121,9 @@ func saveNote(dataDir string, n *Note) error {
 
 func removeNote(dataDir, id string) error {
 	removeImage(dataDir, id)
-	err := os.Remove(filepath.Join(notesDir(dataDir), id+".json"))
+	noteLock.Lock()
+	defer noteLock.Unlock()
+	err := fileutil.Remove(filepath.Join(notesDir(dataDir), id+".json"))
 	if os.IsNotExist(err) {
 		return nil
 	}
@@ -157,7 +167,9 @@ func noteFiles(dataDir string) []string {
 // readNote reads the note in file name, nil if it is broken. A note that never ended (the app was
 // closed while it ran) ends where its last utterance does.
 func readNote(dataDir, name string) *Note {
+	noteLock.RLock()
 	b, err := os.ReadFile(filepath.Join(notesDir(dataDir), name))
+	noteLock.RUnlock()
 	if err != nil {
 		return nil
 	}

@@ -284,4 +284,5 @@ func main() {
 	sidecar.Flush()
 	memo.Flush()
 	srv.FlushIndex()
+	srv.Live.Flush()
 }

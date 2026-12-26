@@ -10,7 +10,7 @@
 	import { post } from '$lib/api.js';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import Modal from '$lib/moliri/components/ui/Modal.svelte';
-	import plural from '../../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 	import { intake } from './intake.svelte.js';
 	import { library } from './store.svelte.js';
 

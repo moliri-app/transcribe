@@ -52,6 +52,8 @@ type Hub struct {
 	byID     map[string]*Note
 	entries  map[string]*Entry // of all notes but calls (entries.go)
 	changes  int               // see Changes
+	unsaved  map[string]*Note  // whose files could not be written (saveUnsaved)
+	again    *time.Timer       // when saveUnsaved is due
 	subs     map[chan []byte]struct{}
 	watching bool // watchDevices runs
 	blocked  []Refusal
@@ -89,7 +91,7 @@ type Refusal struct {
 
 func NewHub(dataDir string, open Opener) *Hub {
 	h := &Hub{dataDir: dataDir, open: open, byID: map[string]*Note{}, subs: map[chan []byte]struct{}{},
-		loaded: make(chan struct{}), entries: map[string]*Entry{},
+		loaded: make(chan struct{}), entries: map[string]*Entry{}, unsaved: map[string]*Note{},
 		voiceRev: time.Now().UnixMilli(), voiceNr: map[string]int{}}
 	h.notes = loadNotes(dataDir)
 	_ = os.RemoveAll(filepath.Join(notesDir(dataDir), "tmp")) // left by versions with a second pass

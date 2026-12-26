@@ -3,5 +3,9 @@
 # does not leave the file showing as modified.
 frontend/auto-imports.d.ts text eol=lf
 
+# Rewritten by wuchale with LF: the loader, data.js and plural.js on every start of Vite, the catalogues
+# on every extraction. Same reason: `pnpm dev` leaves the working copy clean.
+frontend/src/locales/* text eol=lf
+
 # A licence embedded as published, byte for byte.
 internal/ocria/LICENSE.ocria-nano.txt -text

@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/models"
 	"github.com/moliri-app/transcribe/ocr"
@@ -124,7 +125,7 @@ func FetchPPOCRModel(ctx context.Context, dataDir, file string) error {
 	defer os.Remove(tmp)
 	err := download(ctx, "ppocr", m.url, m.sum, tmp)
 	if err == nil {
-		err = os.Rename(tmp, path)
+		err = fileutil.Rename(tmp, path)
 	}
 	if err != nil {
 		models.Track("ppocr", "error", 0, 0, err)

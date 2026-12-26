@@ -33,7 +33,7 @@
 	import Oberflaechensprache from '$lib/Oberflaechensprache.svelte';
 	import { HANDBUCH, MOLIRI } from '$lib/moliri-links.js';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
-	import plural from '../../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 
 	/** @typedef {{ key: string, path: string, size: number }} Ordner */
 	/** @typedef {import('svelte').ComponentProps<typeof Packages>['parts']} Komponenten */

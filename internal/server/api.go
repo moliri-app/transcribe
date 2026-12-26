@@ -684,7 +684,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "upload interrupted")
 		return
 	}
-	if err := os.Rename(part, target); err != nil {
+	if err := fileutil.Rename(part, target); err != nil {
 		os.Remove(part)
 		fail(w, 500, err)
 		return
