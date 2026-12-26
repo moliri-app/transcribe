@@ -146,7 +146,7 @@
 		color: hsl(var(--color-neutral-0));
 	}
 	.leiste :global(:focus-visible) {
-		outline-color: hsl(var(--color-green-100));
+		outline-color: hsl(var(--signal-on-ink));
 	}
 	.links {
 		grid-column: 1;
@@ -170,17 +170,17 @@
 		white-space: nowrap;
 	}
 
-	/* Beenden: Papierpille, daneben die Laufzeit mit atmendem Signalpunkt */
+	/* Beenden: Papier, daneben die Laufzeit mit atmendem Signalpunkt */
 	.beenden {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
-		min-height: 3.25rem;
+		min-height: var(--hit);
 		padding: 0 1.375rem 0 1rem;
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-neutral-0));
 		color: hsl(var(--color-neutral-100));
-		font-weight: 700;
+		font-weight: 600;
 		font-size: 1.0625rem;
 		cursor: pointer;
 		transition: background-color 0.15s;
@@ -211,7 +211,7 @@
 		width: 0.625rem;
 		height: 0.625rem;
 		border-radius: 50%;
-		background: hsl(var(--color-green-100));
+		background: hsl(var(--signal-on-ink));
 		animation: atmen 1.2s ease-in-out infinite;
 	}
 	@keyframes atmen {
@@ -268,7 +268,7 @@
 		cursor: pointer;
 	}
 
-	/* Pegel: wie laut Mikrofon und Systemaudio gerade sind, in Signalgrün */
+	/* Pegel: wie laut Mikrofon und Systemaudio gerade sind, im hellen Grün */
 	.pegel {
 		grid-column: 3;
 		display: grid;
@@ -286,7 +286,7 @@
 	.balken i {
 		display: block;
 		height: 0.5rem;
-		border-radius: 2rem;
+		border-radius: 3px;
 		background: hsl(var(--color-neutral-0) / 0.16);
 		overflow: hidden;
 	}
@@ -294,11 +294,11 @@
 		display: block;
 		height: 100%;
 		border-radius: inherit;
-		background: hsl(var(--color-green-100));
+		background: hsl(var(--signal-on-ink));
 		transition: width 0.18s linear;
 	}
 
-	/* Einrichten: wie die Tempo-Pille der Player-Leiste */
+	/* Einrichten: wie das Tempo im Editor */
 	.einrichten {
 		grid-column: 4;
 		display: inline-flex;
@@ -307,7 +307,7 @@
 		min-height: var(--hit);
 		padding: 0 1.125rem 0 0.875rem;
 		border: 1px solid hsl(var(--color-neutral-0) / 0.22);
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		font-weight: 600;
 		cursor: pointer;
 		transition: background-color 0.15s;
@@ -335,12 +335,10 @@
 		display: grid;
 		gap: 1.125rem;
 		padding: 1.125rem 1.25rem 1.25rem;
-		border-radius: 1rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
-		box-shadow:
-			0 1px 2px hsl(var(--color-neutral-100) / 0.08),
-			0 14px 30px -10px hsl(var(--color-neutral-100) / 0.3);
+		box-shadow: var(--float-shadow);
 		animation: auf 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 	.fenster :global(:focus-visible) {
@@ -359,7 +357,7 @@
 		margin-bottom: -0.375rem;
 	}
 	h2 {
-		font-size: 1.25rem;
+		font-size: var(--t-section);
 	}
 	.zu {
 		width: var(--hit);
@@ -367,7 +365,7 @@
 		margin: -0.5rem -0.5rem -0.5rem 0;
 		display: grid;
 		place-items: center;
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		cursor: pointer;
 	}
 	.zu:hover {
@@ -379,7 +377,7 @@
 	}
 	.hinweis {
 		padding: 0.5rem 0.75rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-green-10));
 		font-size: 1rem;
 	}
@@ -390,7 +388,7 @@
 		min-height: var(--hit);
 		padding-top: 0.75rem;
 		border-top: 1px solid hsl(var(--color-border-primary));
-		font-weight: 700;
+		font-weight: 600;
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 		text-decoration-thickness: 2px;

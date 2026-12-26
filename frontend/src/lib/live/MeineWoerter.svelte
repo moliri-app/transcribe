@@ -118,7 +118,7 @@
 		min-height: var(--hit);
 		padding: 0.3rem 0.5rem;
 		border: 1px solid hsl(var(--color-border-secondary));
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		background-color: hsl(var(--color-bg-primary));
 		cursor: text;
 		transition: border-color 0.15s;
@@ -137,7 +137,7 @@
 		height: 2rem;
 		max-width: 100%;
 		padding: 0 0.25rem 0 0.75rem;
-		border-radius: 999px;
+		border-radius: var(--r-tag);
 		background: hsl(var(--color-bg-inverse));
 		color: hsl(var(--color-text-inverse));
 		font-size: 0.9375rem;
@@ -151,7 +151,7 @@
 		width: 1.5rem;
 		height: 1.5rem;
 		border: 0;
-		border-radius: 50%;
+		border-radius: var(--r-tag);
 		background: transparent;
 		color: inherit;
 		cursor: pointer;
@@ -212,7 +212,7 @@
 		width: var(--hit);
 		height: var(--hit);
 		margin-left: auto;
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		cursor: pointer;
 	}
 	.off:hover {

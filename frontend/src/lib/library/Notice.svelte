@@ -79,12 +79,10 @@
 		max-width: min(44rem, 100%);
 		min-height: 3.5rem;
 		padding: 0.375rem 0.375rem 0.375rem 1.25rem;
-		border-radius: 1rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
-		box-shadow:
-			0 0 0 1px hsl(var(--color-neutral-100) / 0.1),
-			0 14px 30px -10px hsl(var(--color-neutral-100) / 0.3);
+		box-shadow: var(--float-shadow);
 		animation: rise 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 	@keyframes rise {
@@ -115,9 +113,9 @@
 		align-items: center;
 		min-height: var(--hit);
 		padding: 0 0.875rem;
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		color: hsl(var(--color-text-primary));
-		font-weight: 700;
+		font-weight: 600;
 		text-decoration: underline;
 		text-decoration-color: hsl(var(--color-green-100));
 		text-decoration-thickness: 2px;
@@ -134,7 +132,7 @@
 		place-items: center;
 		width: var(--hit);
 		height: var(--hit);
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		color: hsl(var(--color-text-secondary));
 		cursor: pointer;
 	}

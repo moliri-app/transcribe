@@ -45,7 +45,7 @@ Starke Automatik ohne Zutun, gekoppelt an eine Korrekturschicht, die von der Mas
 
 ## Brand Commitments
 
-Moliri-Look: Name „Transcribe by Moliri“ in Seitenleiste und Fenstertitel, Moliri-Tokens (Schrift, Grautöne, Signalgrün, Radien) und, wo sinnvoll, dieselben Komponenten wie Moliri. Kein Haus-Design eines Museums: Das Werkzeug soll für viele Häuser taugen. Wo Moliris Gestaltung kleiner oder kontrastärmer ist als die Pflichten unter „Accessibility & Inclusion“, gewinnen diese.
+Moliri-Look: Name „Transcribe by Moliri“ in Seitenleiste und Fenstertitel, Moliri-Tokens (Schrift, Grautöne, Radien; das Grün als dunkle Tanne, siehe DESIGN.md) und, wo sinnvoll, dieselben Komponenten wie Moliri. Kein Haus-Design eines Museums: Das Werkzeug soll für viele Häuser taugen. Wo Moliris Gestaltung kleiner oder kontrastärmer ist als die Pflichten unter „Accessibility & Inclusion“, gewinnen diese.
 
 ## Evidence on Hand
 

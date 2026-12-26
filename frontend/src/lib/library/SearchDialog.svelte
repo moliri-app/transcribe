@@ -291,10 +291,10 @@
 		margin: 10dvh auto auto;
 		padding: 0;
 		border: 0;
-		border-radius: 1rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
-		box-shadow: 0 24px 64px -24px hsl(var(--color-neutral-100) / 0.5);
+		box-shadow: var(--float-shadow);
 		overflow: hidden;
 	}
 	dialog[open] {
@@ -335,7 +335,7 @@
 		flex: none;
 		width: var(--hit);
 		height: var(--hit);
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		color: hsl(var(--color-text-secondary));
 		cursor: pointer;
 	}
@@ -373,7 +373,7 @@
 		display: flex;
 		gap: 0.875rem;
 		padding: 0.5rem 0.75rem;
-		border-radius: 0.625rem;
+		border-radius: var(--r-control);
 		text-decoration: none;
 	}
 	.head {
@@ -433,7 +433,7 @@
 		font-weight: 600;
 	}
 	mark {
-		background: hsl(var(--color-green-50));
+		background: hsl(var(--found));
 		color: hsl(var(--color-neutral-100));
 		border-radius: 3px;
 	}

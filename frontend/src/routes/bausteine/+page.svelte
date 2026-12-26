@@ -158,7 +158,7 @@
 		margin-bottom: 1.25rem;
 	}
 	h1 {
-		font-size: 1.75rem;
+		font-size: var(--t-title);
 		margin-bottom: 0.5rem;
 	}
 	h2 {
@@ -175,7 +175,8 @@
 	}
 	section {
 		background: hsl(var(--color-bg-primary));
-		border-radius: 4px;
+		border-radius: var(--r-sheet);
+		box-shadow: var(--sheet-edge);
 		padding: 1.25rem 1.5rem;
 		margin-bottom: 1rem;
 	}
@@ -188,7 +189,7 @@
 	}
 	.row.ink {
 		background: hsl(var(--color-bg-inverse));
-		border-radius: 8px;
+		border-radius: var(--r-control);
 		padding: 0.75rem;
 	}
 	.stack {
@@ -204,7 +205,7 @@
 		align-items: center;
 		min-height: var(--hit);
 		padding: 0 0.75rem 0 1rem;
-		border-radius: 6px;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-secondary));
 		font-weight: 600;
 		cursor: pointer;

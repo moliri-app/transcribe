@@ -235,11 +235,11 @@
 		max-width: 46rem;
 		margin: 0 auto;
 		background: hsl(var(--color-bg-primary));
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		padding: 1.75rem 2.25rem 2rem;
 	}
 	.blatt h2 {
-		font-size: 1.5rem;
+		font-size: var(--t-section);
 		margin-bottom: 0.5rem;
 	}
 	.blatt p {

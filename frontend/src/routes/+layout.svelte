@@ -132,7 +132,7 @@
 		z-index: 70;
 		min-height: var(--hit);
 		padding: 0 1.25rem;
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-neutral-100));
 		color: hsl(var(--color-neutral-0));
 		font-weight: 600;
