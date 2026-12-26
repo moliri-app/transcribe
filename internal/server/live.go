@@ -366,9 +366,6 @@ func (s *Server) liveAPI(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			writeJSON(w, 200, n)
-		case "find":
-			// the notes in whose text q stands, for the library's search field
-			writeJSON(w, 200, map[string]any{"ids": s.Live.Find(r.URL.Query().Get("q"))})
 		case "image":
 			// the image a program had read (text recognition), for the Live page
 			path := s.Live.ImagePath(r.URL.Query().Get("id"))

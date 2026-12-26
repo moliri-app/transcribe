@@ -393,6 +393,8 @@ msgstr "Le contenu du fichier (durée, format) ne peut pas être lu pour le mome
 #: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -672,12 +674,12 @@ msgid "Log"
 msgstr "Journal"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Not transcribed yet"
 msgstr "Pas encore transcrits"
 
-#: src/lib/library/Library.svelte
-msgid "Name, speaker or text"
-msgstr "Nom, locuteur ou texte"
+#~ msgid "Name, speaker or text"
+#~ msgstr "Nom, locuteur ou texte"
 
 #: src/lib/library/Library.svelte
 msgid "Sort by"
@@ -3909,7 +3911,9 @@ msgid "whole recording"
 msgstr "tout l’enregistrement"
 
 #. 0: library.query
+#. 0: words
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgctxt "library_search"
 msgid "Nothing found for “{0}”."
 msgstr "Aucun résultat pour « {0} »."
@@ -5435,9 +5439,8 @@ msgstr "Dossier"
 msgid "Menu of the folder {0}"
 msgstr "Menu du dossier {0}"
 
-#: src/lib/library/Library.svelte
-msgid "Search the library"
-msgstr "Rechercher dans la bibliothèque"
+#~ msgid "Search the library"
+#~ msgstr "Rechercher dans la bibliothèque"
 
 #: src/lib/library/Library.svelte
 msgid "<0/>Empty trash"
@@ -5500,6 +5503,7 @@ msgid "Waiting"
 msgstr "En attente"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Text not read yet"
 msgstr "Texte pas encore lu"
 
@@ -6354,6 +6358,78 @@ msgstr "p. ex. Molly Riley"
 #: src/lib/live/MeineWoerter.svelte
 msgid "e.g. Moliri"
 msgstr "p. ex. Moliri"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Library.svelte
+msgid "Filter this list"
+msgstr "Filtrer cette liste"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Tag"
+msgstr "Étiquette"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "File"
+msgstr "Fichier"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Folder"
+msgstr "Dossier"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "App"
+msgstr "Application"
+
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
+msgid "Search everything"
+msgstr "Rechercher partout"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search names, speakers and everything that was said"
+msgstr "Rechercher des noms, des locuteurs et tout ce qui a été dit"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Newest"
+msgstr "Les plus récents"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Hits"
+msgstr "Résultats"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Found in one place in this text"
+msgid_plural "Found in # places in this text"
+msgstr[0] "Trouvé à un endroit de ce texte"
+msgstr[1] "Trouvé à # endroits de ce texte"
+msgstr[2] "Trouvé à # endroits de ce texte"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search does not work right now. Is Transcribe still running?"
+msgstr "La recherche ne fonctionne pas pour le moment. Transcribe est-il toujours ouvert ?"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Reading the texts for the first time. This takes a moment…"
+msgstr "Première lecture des textes. Cela prend un instant…"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "One more recording has these words. Type more to narrow it down."
+msgid_plural "# more recordings have these words. Type more to narrow it down."
+msgstr[0] "Un autre enregistrement contient ces mots. Précisez votre recherche."
+msgstr[1] "# autres enregistrements contiennent ces mots. Précisez votre recherche."
+msgstr[2] "# autres enregistrements contiennent ces mots. Précisez votre recherche."
+
+#: src/lib/library/Sidebar.svelte
+msgid "Ctrl+K"
+msgstr "Ctrl+K"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Searching…"
+msgstr "Recherche en cours…"
 
 #: src/lib/meldungen.js
 msgid "OCRia nano has not been downloaded (Settings, Models, Text in images)."

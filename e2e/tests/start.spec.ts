@@ -27,18 +27,6 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
     await expect(entry(page, 'Editor')).toHaveCount(0);
   });
 
-  test('„Suchen“ führt von jeder Seite ins Suchfeld der Bibliothek', async ({ page }) => {
-    await page.goto('/settings');
-    await sidebar(page).getByRole('button', { name: 'Suchen' }).click();
-    await expect(heading(page, 'Alle')).toBeVisible();
-    await expect(page.getByRole('searchbox')).toBeFocused();
-    await page.keyboard.type('Interviewerin');
-    await expect.poll(() => names(page)).toEqual([KORRIGIERT]);
-    // chosen in the library itself it leads there as well
-    await sidebar(page).getByRole('button', { name: 'Suchen' }).click();
-    await expect(page.getByRole('searchbox')).toBeFocused();
-  });
-
   test('der Bereich steht in der Adresse; aus dem Editor geht es dorthin zurück', async ({ page, app }) => {
     app.writeJSON('library.json', { recordings: { [KORRIGIERT]: { tags: ['Zeitzeugen'] } } });
     await page.goto('/?in=tag%3AZeitzeugen');

@@ -32,8 +32,8 @@ func TestEntriesFollowTheNotes(t *testing.T) {
 	if h.Changes() == was {
 		t.Error("nobody is told that it ended")
 	}
-	if got := h.Find("TAG, zur führung"); !slices.Equal(got, []string{n.ID}) {
-		t.Errorf("found: %v", got)
+	if got := h.Entries()[0].Lines; len(got) != 2 || got[0].Text != "Guten Tag," {
+		t.Errorf("its text: %+v", got)
 	}
 	if err := h.Delete(n.ID); err != nil || h.Has(n.ID) || len(h.Entries()) != 0 {
 		t.Errorf("deleted: %v, %v", err, h.Entries())

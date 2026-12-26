@@ -21,6 +21,9 @@
 	import { recorder } from './recorder.svelte.js';
 	import { library, sectionOf, sectionUrl } from './store.svelte.js';
 
+	/** the keys that open the search */
+	const SEARCH_KEYS = /Mac/.test(navigator.platform) ? /* @wc-ignore */ '⌘K' : /* @wc-include */ 'Ctrl+K';
+
 	const path = $derived(page.url.pathname.replace(/\/+$/, '') || '/');
 	/** the section of the library one is in; '' on other pages. The page of a live recording belongs to those. */
 	const section = $derived(['/', '/queue'].includes(path) ? sectionOf(page.url) : path === '/live' ? 'live' : '');
@@ -203,8 +206,9 @@
 	</div>
 
 	{@render recordButton()}
-	<button class="entry" type="button" onclick={() => ((frame.open = false), library.search())}>
+	<button class="entry" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onclick={() => ((frame.open = false), (library.searching = true))}>
 		<IconMaterialSymbolsSearchRounded aria-hidden="true" /><span class="name"><!-- @wc-context: sidebar_search -->Search</span>
+		<kbd aria-hidden="true">{SEARCH_KEYS}</kbd>
 	</button>
 
 	<div class="sections" bind:this={sections}>
@@ -426,6 +430,12 @@
 	}
 
 	/* ---- entries ---- */
+	kbd {
+		margin-left: auto;
+		font: inherit;
+		color: hsl(var(--color-text-secondary));
+		white-space: nowrap;
+	}
 	.entry {
 		display: flex;
 		align-items: center;

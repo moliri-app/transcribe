@@ -71,9 +71,6 @@ func TestLibraryListsLiveRecordings(t *testing.T) {
 	if items[live.Stem(id(249))] == nil {
 		t.Error("the text went with its file")
 	}
-	if got := asked(t, s, "/api/live/find?q=nummer+1."); fmt.Sprint(got["ids"]) != fmt.Sprint([]string{id(1)}) {
-		t.Errorf("found: %v", got["ids"])
-	}
 	if got := asked(t, s, "/api/live/recording?id="+id(1)); got["id"] != id(1) {
 		t.Errorf("an older recording: %v", got)
 	}

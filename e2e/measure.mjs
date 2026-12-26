@@ -34,6 +34,17 @@ try {
   line('GET /api/index, for the first time', await index());
   line('GET /api/index, again', median([await index(), await index(), await index()]));
 
+  const search = async q => {
+    const t = performance.now();
+    await (await fetch(`${app.url}/api/search?q=${encodeURIComponent(q)}`)).arrayBuffer();
+    return performance.now() - t;
+  };
+  line('GET /api/search, texts read for the first time', await search(''));
+  const typed = [];
+  for (const q of ['paper turned yellow', 'brandt', 'scan 6', 'e', 'nothing has this']) typed.push(await search(q), await search(q));
+  line('GET /api/search, once warm', median(typed));
+  line('GET /api/search, slowest', Math.max(...typed));
+
   await page.goto(app.url);
   await page.waitForSelector('[role=listitem]');
   await page.waitForTimeout(3000);

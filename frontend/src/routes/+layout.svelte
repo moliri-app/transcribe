@@ -14,10 +14,11 @@
 	import ConnectFolder from '$lib/library/ConnectFolder.svelte';
 	import Notice from '$lib/library/Notice.svelte';
 	import Recorder from '$lib/library/Recorder.svelte';
+	import SearchDialog from '$lib/library/SearchDialog.svelte';
 	import Sidebar from '$lib/library/Sidebar.svelte';
 	import { frame } from '$lib/library/frame.svelte.js';
 	import { packages } from '$lib/library/packages.svelte.js';
-	import { library } from '$lib/library/store.svelte.js';
+	import { library, withoutPlace } from '$lib/library/store.svelte.js';
 	import { beobachteUpdate } from '$lib/update.svelte.js';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 
@@ -37,7 +38,9 @@
 		if (from?.route.id === '/' && to?.route.id !== '/') left = { url: from.url.pathname + from.url.search, y: scrollY };
 	});
 	afterNavigate(async ({ from, to }) => {
-		if (OPENED.includes(to?.route.id ?? '')) opened = `${to?.url.pathname}${to?.url.search}`;
+		// the first page that is opened comes from nowhere
+		if (from?.url && from.url.href === to?.url?.href) library.again++;
+		if (OPENED.includes(to?.route.id ?? '')) opened = withoutPlace(`${to?.url.pathname}${to?.url.search}`);
 		if (to?.route.id !== '/' || !OPENED.includes(from?.route.id ?? '') || left?.url !== to.url.pathname + to.url.search) return;
 		await tick();
 		scrollTo(0, left.y);
@@ -85,6 +88,7 @@
 	<ConnectFolder />
 	<Options />
 	<Recorder />
+	<SearchDialog />
 	<Einrichtung />
 	<Zugriff />
 	<Notice />

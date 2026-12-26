@@ -385,6 +385,8 @@ msgstr "ファイルの内容（長さ、形式）を現在読み取れません
 #: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -662,12 +664,12 @@ msgid "Log"
 msgstr "履歴"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Not transcribed yet"
 msgstr "未文字起こし"
 
-#: src/lib/library/Library.svelte
-msgid "Name, speaker or text"
-msgstr "名前、話者、テキスト"
+#~ msgid "Name, speaker or text"
+#~ msgstr "名前、話者、テキスト"
 
 #: src/lib/library/Library.svelte
 msgid "Sort by"
@@ -3883,7 +3885,9 @@ msgid "whole recording"
 msgstr "録音全体"
 
 #. 0: library.query
+#. 0: words
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgctxt "library_search"
 msgid "Nothing found for “{0}”."
 msgstr "「{0}」に一致するものはありません。"
@@ -5385,9 +5389,8 @@ msgstr "フォルダー"
 msgid "Menu of the folder {0}"
 msgstr "フォルダー {0} のメニュー"
 
-#: src/lib/library/Library.svelte
-msgid "Search the library"
-msgstr "ライブラリを検索"
+#~ msgid "Search the library"
+#~ msgstr "ライブラリを検索"
 
 #: src/lib/library/Library.svelte
 msgid "<0/>Empty trash"
@@ -5450,6 +5453,7 @@ msgid "Waiting"
 msgstr "待機中"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Text not read yet"
 msgstr "テキストは未読み取り"
 
@@ -6277,6 +6281,74 @@ msgstr "例：モリ・リ"
 #: src/lib/live/MeineWoerter.svelte
 msgid "e.g. Moliri"
 msgstr "例：Moliri"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Library.svelte
+msgid "Filter this list"
+msgstr "この一覧を絞り込む"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Tag"
+msgstr "タグ"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "File"
+msgstr "ファイル"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Folder"
+msgstr "フォルダー"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "App"
+msgstr "アプリ"
+
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
+msgid "Search everything"
+msgstr "すべてを検索"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search names, speakers and everything that was said"
+msgstr "名前、話者、話された内容をすべて検索"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Newest"
+msgstr "最新"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Hits"
+msgstr "検索結果"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Found in one place in this text"
+msgid_plural "Found in # places in this text"
+msgstr[0] "このテキスト内に # か所あります"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search does not work right now. Is Transcribe still running?"
+msgstr "現在、検索できません。Transcribe はまだ動いていますか？"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Reading the texts for the first time. This takes a moment…"
+msgstr "テキストを初めて読み込んでいます。少し時間がかかります…"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "One more recording has these words. Type more to narrow it down."
+msgid_plural "# more recordings have these words. Type more to narrow it down."
+msgstr[0] "これらの語を含む録音がほかに # 件あります。さらに入力すると絞り込めます。"
+
+#: src/lib/library/Sidebar.svelte
+msgid "Ctrl+K"
+msgstr "Ctrl+K"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Searching…"
+msgstr "検索中…"
 
 #: src/lib/meldungen.js
 msgid "OCRia nano has not been downloaded (Settings, Models, Text in images)."

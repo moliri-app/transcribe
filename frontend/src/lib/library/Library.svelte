@@ -74,17 +74,19 @@
 	);
 
 	const words = $derived(library.query.trim().toLowerCase());
-	/** the live recordings in whose whole text the words stand: the list has only the beginning of it @type {Set<string>} */
+	/** the recordings the server finds for the words, also in their whole texts and whatever the accents:
+	 * the list itself has only the beginnings @type {Set<string>} */
 	let inText = $state.raw(new Set());
 	$effect(() => {
 		const q = words;
-		if (q.length < 2) {
+		library.recordings; // a new transcript may hold them
+		if (!q) {
 			inText = new Set();
 			return;
 		}
 		const t = setTimeout(async () => {
-			const r = await getJSON(`/api/live/find?q=${encodeURIComponent(q)}`).catch(() => null);
-			if (r && q === words) inText = new Set(r.ids);
+			const r = await getJSON(`/api/search?list&q=${encodeURIComponent(q)}`).catch(() => null);
+			if (r && q === words) inText = new Set(r.stems);
 		}, 150);
 		return () => clearTimeout(t);
 	});
@@ -92,7 +94,7 @@
 		words
 			? filtered.filter(
 					(r) =>
-						(r.live && inText.has(r.live.id)) ||
+						inText.has(r.stem) ||
 						[r.title, r.file, r.dir ?? '', r.summary?.preview ?? '', r.live?.preview ?? '', ...r.tags, ...(r.summary?.speakers ?? []).map((s) => s.name)].some((t) => t.toLowerCase().includes(words))
 				)
 			: filtered
@@ -393,7 +395,7 @@
 			active = 0;
 		});
 	});
-	// a search belongs to the section; it stays when one opens a recording and comes back
+	// what the list is narrowed down to belongs to the section; it stays when one opens a recording and comes back
 	let searchedIn = '';
 	$effect(() => {
 		const s = section;
@@ -408,15 +410,6 @@
 	});
 	// where "back" from an opened recording leads
 	$effect(() => library.setBack(sectionUrl(section, show)));
-
-	// "Search" in the sidebar leads into the search field
-	/** @type {HTMLInputElement | undefined} */
-	let searchField = $state();
-	$effect(() => {
-		if (!library.searchWanted || !searchField) return;
-		library.searchWanted = false;
-		searchField.focus();
-	});
 
 	// what was just added is shown, wherever its day puts it
 	$effect(() => {
@@ -436,7 +429,6 @@
 		library.loadJobs();
 		return () => {
 			library.watched = false;
-			library.searchWanted = false;
 			library.added = '';
 		};
 	});
@@ -473,14 +465,13 @@
 				<span class="space"></span>
 				{#if library.recordings?.length}
 					<label class="search">
-						<IconMaterialSymbolsSearchRounded aria-hidden="true" />
-						<span class="sr">Search the library</span>
+						<IconMaterialSymbolsFilterListRounded aria-hidden="true" />
+						<span class="sr">Filter this list</span>
 						<input
 							class="feld"
 							type="search"
-							placeholder="Name, speaker or text"
+							placeholder="Filter this list"
 							bind:value={library.query}
-							bind:this={searchField}
 							onkeydown={(e) => {
 								if (e.key === 'ArrowDown') {
 									e.preventDefault();

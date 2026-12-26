@@ -252,6 +252,7 @@ func (s *Server) removeRecordings(names []string) error {
 	for _, stem := range stems {
 		s.kept().Delete("summary:" + stem)
 		s.kept().Delete("image:" + stem)
+		s.texts.forget(s.cfg.DataDir, stem)
 		if err := os.RemoveAll(filepath.Join(s.resultsDir(), stem)); err != nil {
 			failed = err
 		}

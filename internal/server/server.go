@@ -78,7 +78,8 @@ type Server struct {
 	first     firstStart
 	reading   atomic.Int64 // images being read (POST /api/ocr and jobs)
 	embedding atomic.Int64 // requests to the embedding model
-	last     lastIndex
+	last      lastIndex
+	texts     texts // what the search reads
 }
 
 // WindowGone reports whether the UI stopped sending heartbeats: no ping for
@@ -161,6 +162,7 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/api/gpu/enable", s.gpuChoice(true))
 	m.HandleFunc("/api/gpu/dismiss", s.gpuChoice(false))
 	m.HandleFunc("/api/index", s.index)
+	m.HandleFunc("/api/search", s.search)
 	m.HandleFunc("/api/peaks", s.peaks)
 	m.HandleFunc("/api/thumbs", s.thumbs)
 	m.HandleFunc("/api/export", s.export)
