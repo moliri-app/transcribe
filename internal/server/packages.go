@@ -196,6 +196,8 @@ func (s *Server) packageBusy(id string) *msg.M {
 		return msg.New("package.busyJob", "Gerade läuft oder wartet ein Auftrag. Das Paket lässt sich entfernen, wenn alle Aufträge fertig sind.")
 	case speech && s.Live != nil && s.Live.Busy():
 		return msg.New("package.busyRecording", "Gerade läuft eine Aufnahme. Das Paket lässt sich entfernen, wenn sie beendet ist.")
+	case id == setup.Summaries && s.summaries.busy() && !prefs.Load(s.cfg.DataDir).SummaryServer:
+		return msg.New("package.busySummary", "Gerade entsteht eine Zusammenfassung. Das Paket lässt sich entfernen, wenn sie fertig ist.")
 	case images && s.reading.Load() > 0, id == setup.Summaries && s.filters.busy(), id == setup.Embed && s.embedding.Load() > 0:
 		return msg.New("package.busyProgram", "Gerade arbeitet ein anderes Programm damit, etwa Moliri. Versuche es gleich noch einmal.")
 	}

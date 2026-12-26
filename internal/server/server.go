@@ -73,6 +73,8 @@ type Server struct {
 	uiLocale atomic.Value // string: the interface language the pages last reported, as stored
 	move     moving
 	filters  filterQueue
+	// summaries being made of transcripts
+	summaries summaries
 	// Packages are the models and programs the app downloads and removes.
 	Packages  *setup.Packages
 	first     firstStart
@@ -193,6 +195,8 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/api/embed/download", s.embedDownload)
 	m.HandleFunc("/api/voices", s.voicesList)
 	m.HandleFunc("/api/voices/", s.voicesAction)
+	m.HandleFunc("/api/summary", s.summaryAPI)
+	m.HandleFunc("/api/summary/", s.summaryAction)
 	m.HandleFunc("/api/filter", s.filterAPI)
 	m.HandleFunc("/api/filter/cancel", s.filterCancel)
 	m.HandleFunc("/api/filter/download", s.filterDownload)

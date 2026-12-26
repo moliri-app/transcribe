@@ -23,6 +23,7 @@ import (
 	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/internal/media"
 	"github.com/moliri-app/transcribe/internal/shelf"
+	"github.com/moliri-app/transcribe/internal/summary"
 	"github.com/moliri-app/transcribe/model"
 )
 
@@ -195,6 +196,11 @@ func Export(dataDir, stem, format string) ([]byte, string, string, error) {
 	final, ann, err := Load(dataDir, stem)
 	if err != nil {
 		return nil, "", "", err
+	}
+	// with its summary, which says so where the text has changed since; without one nothing is missing
+	if s, err := summary.Load(dataDir, stem); err == nil && s != nil {
+		words, ann, err := Words(dataDir, stem)
+		final.Summary = s.Export(err != nil || summary.Fingerprint(summary.Turns(words, ann)) != s.Of)
 	}
 	body, ctype, err := export.Render(format, final, ann, "")
 	return body, ctype, shelf.FileName(dataDir, stem) + "." + format, err

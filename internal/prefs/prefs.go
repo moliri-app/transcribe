@@ -90,6 +90,10 @@ type Prefs struct {
 	// default). PP-OCRv5 stays selectable until PP-OCRv6 has proven itself in the app.
 	OCRModel string `json:"ocrModel,omitempty"`
 
+	// Summaries are written by the language model on this computer, or with SummaryServer by the
+	// user's own server SummaryAPI (address, model, key; its Provider stays empty).
+	SummaryServer bool    `json:"summaryServer,omitempty"`
+	SummaryAPI    Service `json:"summaryApi,omitzero"`
 	// Terms are the terms of use the user agreed to, by what they are for: the package of OCRia nano
 	// ("ocria", its licence) and services of internal/ocrapi ("llamaparse").
 	Terms map[string]Agreed `json:"terms,omitempty"`

@@ -195,7 +195,7 @@ func main() {
 	defer removeInstance(*data)
 	var tr *tray
 	if upd != nil {
-		upd.Idle = func() bool { return !srv.Queue.Busy() && !srv.Live.Busy() }
+		upd.Idle = func() bool { return !srv.Queue.Busy() && !srv.Live.Busy() && !srv.Summarising() }
 		upd.Restart = restart
 		upd.Found = func(v string) {
 			tr.notify(tx("Transcribe %s is available", strings.TrimPrefix(v, "v")),
@@ -262,8 +262,8 @@ func main() {
 							tx("Jobs and live requests carry on. Click the icon to open the window again."))
 						told = true
 					}
-				case !srv.Queue.Busy() && !srv.Live.Busy():
-					// window closed, no job or live transcription active
+				case !srv.Queue.Busy() && !srv.Live.Busy() && !srv.Summarising():
+					// window closed, no job, live transcription or summary active
 					log.Println("window closed, shutting down")
 					stop()
 					return

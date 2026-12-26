@@ -170,6 +170,25 @@ im geteilten Ordner, in einem Export oder in der API für Programme. In den **Ei
 „Transkribieren › Gemerkte Stimmen“ lassen sie sich einzeln oder alle löschen. Wie sicher der
 Vergleich ist, steht in [docs/voices.md](docs/voices.md).
 
+### Zusammenfassen
+
+**Zusammenfassen** über einem Transkript, im Editor und in der Vorschau neben der Liste, lässt ein
+Sprachmodell eine Zusammenfassung schreiben: worum es ging, die wichtigsten Punkte und, wo es welche
+gibt, Entscheidungen und nächste Schritte. Sie entsteht nur auf Wunsch, auch bei stundenlangen
+Aufnahmen, und ersetzt das Transkript nie. Ändert sich danach der Text oder ein Name, sagt die Seite,
+dass die Zusammenfassung nicht mehr aktuell ist. Im Export steht sie vor dem Transkript, mit Modell
+und Datum. Ein Sprachmodell kann sich irren, gerade darin, wer was übernimmt; es gilt der Text
+darunter.
+
+Das Modell läuft auf dem Rechner und kommt mit dem Paket „Sprachmodell“ (**Einstellungen ›
+Modelle**), das auch Moliris Filter beantwortet; der Text verlässt den Rechner nicht. Mit einer
+NVIDIA-Grafikkarte dauert eine Zusammenfassung etwa eine Minute, auf dem Prozessor eines Laptops
+einige Minuten, bei einer Stunde Gespräch rund eine halbe Stunde. Wer einen eigenen Server mit
+OpenAI-kompatibler Schnittstelle hat (Ollama, LM Studio, llama.cpp), trägt ihn dort unter
+„Zusammenfassungen“ ein; der Text geht dann an ihn. Wie es gemacht ist, steht in
+[docs/summaries.md](docs/summaries.md), der Vergleich der Modelle in
+[docs/summary-models.md](docs/summary-models.md).
+
 ### Mit Windows starten, im Hintergrund weiterlaufen
 
 In den **Einstellungen** unter „Programme › Im Hintergrund“:
@@ -269,16 +288,17 @@ dieselbe Erlaubnis wie für die Texterkennung. Das Protokoll steht in
 
 Moliris Detailsuche macht aus einem Satz wie „Gemälde nach 1900 ohne Standort“ die Bedingungen
 eines Filters. Statt das KI-Konto der Instanz zu fragen, kann Moliri Transcribe fragen: Ein
-Sprachmodell auf dem Rechner (Qwen 2.5 7B auf dem Server-Programm von llama.cpp) liest den Satz und
+Sprachmodell auf dem Rechner (Gemma 4 E4B auf dem Server-Programm von llama.cpp, dasselbe, das
+Aufnahmen zusammenfasst) liest den Satz und
 den Feldkatalog des Projekts, beides verlässt den Rechner nicht. Modell und Programm (zusammen
-4,5 GB) kommen erst, wenn Moliri oder die Einstellungen danach fragen. Auf dem Prozessor eines
-Laptops dauert die erste Frage zu einem Projekt knapp zwei Minuten, jede weitere etwa eine halbe bis
+5,2 GB) kommen erst, wenn Moliri oder die Einstellungen danach fragen. Auf dem Prozessor eines
+Laptops dauert die erste Frage zu einem Projekt zwei bis fünf Minuten, jede weitere etwa eine halbe bis
 eine Minute, weil das Modell den gelesenen Feldkatalog behält, auch über einen Neustart. Mit einer
 NVIDIA-Grafikkarte läuft das Modell auf ihr (llama.cpp für CUDA, gut 0,6 GB dazu): auf einer RTX
-A3000 im Laptop 14 s für die erste Frage, 2 bis 3 s für jede weitere. Andere Grafikkarten, auch die
+A3000 im Laptop 10 bis 25 s für die erste Frage, 2 bis 3 s für jede weitere. Andere Grafikkarten, auch die
 in Intel- und AMD-Prozessoren eingebauten, nutzt das Modell über Vulkan, wenn eine Messung beim
 ersten Start zeigt, dass sie schneller sind als der Prozessor. Die Frage
-läuft im Hintergrund, Moliri zeigt, wie weit sie ist. Geladen belegt das Modell rund 5,5 GB
+läuft im Hintergrund, Moliri zeigt, wie weit sie ist. Geladen belegt das Modell rund 4 bis 7 GB
 Arbeitsspeicher und gibt sie nach einer Viertelstunde ohne Frage wieder frei. Webseiten brauchen
 dieselbe Erlaubnis wie für die Texterkennung. Das Protokoll steht in
 [docs/filter-api.md](docs/filter-api.md).

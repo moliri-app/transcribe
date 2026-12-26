@@ -2,12 +2,12 @@
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <!-- The preview beside the list: one recording to listen to and read, and the way into the editor.
-     Nothing is edited here. `summary` is the place of its summary, above the text; without one
-     (nothing makes summaries yet) nothing stands there. -->
+     Nothing is edited here. Above the text stands its summary (Summary.svelte). -->
 <script>
 	import Abspielen from '$lib/live/Abspielen.svelte';
 	import { dauer, getJSON } from '$lib/api.js';
 	import { schritt } from '$lib/meldungen.js';
+	import Summary from '$lib/summary/Summary.svelte';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 	import Failure from './Failure.svelte';
@@ -16,8 +16,8 @@
 	import { ACTIVE, hasFile, library, recordingUrl } from './store.svelte.js';
 
 	/** onmenu: the "…"; ontranscribe: the button of a recording without a text
-	 * @type {{ r: import('./store.svelte.js').Recording, onmenu: (e: MouseEvent) => void, ontranscribe: () => void, summary?: import('svelte').Snippet<[import('./store.svelte.js').Recording]> }} */
-	let { r, onmenu, ontranscribe, summary } = $props();
+	 * @type {{ r: import('./store.svelte.js').Recording, onmenu: (e: MouseEvent) => void, ontranscribe: () => void }} */
+	let { r, onmenu, ontranscribe } = $props();
 
 	/** @typedef {{ start: number, end: number, speaker?: number | null, text: string }} Sentence */
 	/** @type {Sentence[] | null} */
@@ -138,7 +138,7 @@
 		{/if}
 
 		{#if r.image}<img src={r.view} alt="" />{/if}
-		{#if summary && r.summary}{@render summary(r)}{/if}
+		{#if r.summary && !r.image}<div class="summary"><Summary {r} level={3} /></div>{/if}
 
 		{#if failed}
 			<p class="quiet">The text could not be loaded.</p>
@@ -230,6 +230,9 @@
 	}
 	.read > * {
 		max-width: 44rem;
+	}
+	.summary {
+		margin-bottom: 1.25rem;
 	}
 	.turn {
 		margin-bottom: 0.75rem;

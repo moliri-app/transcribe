@@ -319,11 +319,11 @@ the computer has a graphics card it is for, never shipped)
   (cudart-llama-bin-win-cuda-*.zip) under the CUDA Toolkit End User License
   Agreement (https://docs.nvidia.com/cuda/eula/).
 
-Qwen2.5-7B-Instruct (Q4_K_M GGUF, two files; downloaded with llama.cpp, never
-shipped)
-  Apache License 2.0. Copyright (c) Alibaba Cloud (Qwen team).
-  https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF (revision
-  bb5d59e06d9551d752d08b292a50eb208b07ab1f).
+Gemma 4 E4B (quantization-aware trained, Q4_0 GGUF; downloaded with llama.cpp,
+never shipped)
+  Apache License 2.0. Copyright Google LLC.
+  https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf (revision
+  4b4a2c1d584be7264f87aac328a1bc739ce81b6c).
 
 Not open source
 ---------------
@@ -349,7 +349,7 @@ checksums pinned in internal/ocria/files.go)
 
 All licenses were checked again at the sources named above on 2026-11-03,
 PP-OCRv5, RapidOCR and golang.org/x/image when they were added that day,
-EmbeddingGemma on 2026-11-05, llama.cpp and Qwen2.5 on 2026-11-07, PP-OCRv6
+EmbeddingGemma on 2026-11-05, llama.cpp on 2026-11-07, Gemma 4 on 2026-12-26, PP-OCRv6
 when it was added on 2026-12-13, PP-LCNet_x1_0_doc_ori and UVDoc when they were
 added on 2026-12-13, PP-DocLayoutV4 and SLANet_plus when they were added on
 2026-12-14, OCRia nano and LiteParse when they were added on 2026-12-26.

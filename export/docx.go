@@ -47,6 +47,12 @@ const (
 		`<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="320" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr></w:style>` +
 		`<w:style w:type="paragraph" w:customStyle="1" w:styleId="Speaker"><w:name w:val="Speaker"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="120" w:after="20"/></w:pPr><w:rPr><w:b/></w:rPr></w:style>` +
 		`<w:style w:type="paragraph" w:customStyle="1" w:styleId="Sound"><w:name w:val="Sound"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:rPr><w:i/><w:color w:val="595959"/></w:rPr></w:style>` +
+		`<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="120" w:after="80"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>` +
+		`<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="160" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>` +
+		// a point of the summary: the bullet hangs before the text
+		`<w:style w:type="paragraph" w:customStyle="1" w:styleId="Point"><w:name w:val="Point"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:tabs><w:tab w:val="left" w:pos="357"/></w:tabs><w:spacing w:after="80"/><w:ind w:left="357" w:hanging="357"/></w:pPr></w:style>` +
+		// who made the summary, with a line below that parts it from the transcript
+		`<w:style w:type="paragraph" w:customStyle="1" w:styleId="SummaryNote"><w:name w:val="Summary note"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="10" w:color="A6A6A6"/></w:pBdr><w:spacing w:before="160" w:after="320"/></w:pPr><w:rPr><w:color w:val="595959"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>` +
 		`<w:style w:type="paragraph" w:styleId="Footer"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr><w:rPr><w:color w:val="595959"/><w:sz w:val="18"/></w:rPr></w:style>` +
 		`<w:style w:type="character" w:customStyle="1" w:styleId="Time"><w:name w:val="Time"/><w:qFormat/><w:rPr><w:b w:val="0"/><w:color w:val="595959"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>` +
 		`</w:styles>`
@@ -85,6 +91,21 @@ func ToDOCX(f *Final, ann *annotate.Annotations) []byte {
 	title := titleOf(f)
 	var doc strings.Builder
 	doc.WriteString(docxHead + `<w:document ` + docxNS + `><w:body>` + docxPara("Title", docxRun("", title)))
+	if s := f.Summary; s != nil {
+		list := func(points []string) {
+			for _, p := range points {
+				doc.WriteString(docxPara("Point", `<w:r><w:t>•</w:t></w:r><w:r><w:tab/></w:r>`, docxRun("", p)))
+			}
+		}
+		doc.WriteString(docxPara("Heading1", docxRun("", s.Title)))
+		doc.WriteString(docxPara("", docxRun("", s.Overview)))
+		list(s.Points)
+		if len(s.Agreed) > 0 {
+			doc.WriteString(docxPara("Heading2", docxRun("", s.AgreedTitle)))
+			list(s.Agreed)
+		}
+		doc.WriteString(docxPara("SummaryNote", docxRun("", s.Note)))
+	}
 	for _, b := range blocks(f, ann) {
 		text := docxRun("", joined(b.sentences))
 		switch {

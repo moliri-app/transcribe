@@ -20,8 +20,9 @@
 	import { spkColor } from './editor.svelte.js';
 	import plural from '$lib/moliri/i18n/plural.js';
 
-	/** @type {{ ed: import('./editor.svelte.js').Editor }} */
-	let { ed } = $props();
+	/** intro: what the page shows above the text (TranscriptEditor)
+	 *  @type {{ ed: import('./editor.svelte.js').Editor, intro?: import('svelte').Snippet }} */
+	let { ed, intro } = $props();
 
 	/** @type {HTMLDivElement} */ let box;
 	/** @type {HTMLDivElement | undefined} */ let bar = $state();
@@ -695,6 +696,7 @@
 	onwheel={() => (ed.userScroll = Date.now() + 4000)}
 >
 	<div class="blatt">
+		{#if intro}<div class="vorweg">{@render intro()}</div>{/if}
 		{#each ed.text.blocks as b (b.key + ':' + ed.textGen)}
 			{#if b.kind === 'klappe'}
 				<div class="absatz klappe">
@@ -864,6 +866,10 @@
 		border-radius: 0.75rem;
 		padding: 1rem 2.75rem 3rem;
 		box-shadow: 0 1px 2px hsl(var(--color-neutral-100) / 0.05), 0 12px 32px -20px hsl(var(--color-neutral-100) / 0.2);
+	}
+
+	.vorweg {
+		margin-bottom: 1.25rem;
 	}
 
 	.absatz {

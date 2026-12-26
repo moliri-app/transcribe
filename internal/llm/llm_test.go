@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
@@ -75,6 +76,26 @@ func TestFallBack(t *testing.T) {
 	s.broken["cpu"] = true
 	if bs, _ := s.builds(ctx); len(bs) != 1 || bs[0].Name != "cpu" {
 		t.Errorf("the last build is passed over: %v", buildNames(bs))
+	}
+}
+
+// TestFreshConnections: every question goes over a connection of its own, since the server may be
+// closing the last one.
+func TestFreshConnections(t *testing.T) {
+	seen := map[string]int{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen[r.RemoteAddr]++
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\ndata: [DONE]\n\n")
+	}))
+	defer srv.Close()
+	s := &Server{}
+	for range 5 {
+		if ans, err := s.complete(context.Background(), srv.URL, Request{}, func(Progress) {}); err != nil || ans.Content != "ok" {
+			t.Fatalf("answer %q, %v", ans.Content, err)
+		}
+	}
+	if len(seen) != 5 {
+		t.Errorf("5 questions over %d connections", len(seen))
 	}
 }
 

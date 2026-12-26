@@ -7,8 +7,8 @@
 // ended after a quarter of an hour without one. Moliri's filter in plain words asks it
 // (docs/filter-api.md).
 //
-// A model on a laptop's processor reads a long prompt slowly (Qwen 2.5 7B: some minutes for a
-// field catalog of 3000 tokens), so the server keeps what it read: in memory for the prompts of
+// A model on a laptop's processor reads a long prompt slowly (Gemma 4 E4B: a minute or more
+// for a field catalog of 3000 tokens), so the server keeps what it read: in memory for the prompts of
 // the last questions, and on disk under a key the caller gives (the catalog's), so that the next
 // question with the same beginning reads only what differs, also after a restart of the app.
 package llm
@@ -283,8 +283,8 @@ func (s *Server) launch(ctx context.Context, b Build) (string, error) {
 		"-c", strconv.Itoa(n), "-np", "1", "--no-webui", "--no-warmup",
 		// Progress comes per batch: 512 tokens are some ten seconds of reading on a laptop.
 		"-b", "512",
-		// llama.cpp keeps the prompts of the last questions in memory: about 0.06 MB a token
-		// for Qwen 2.5 7B, so 2 GB hold some ten field catalogs.
+		// llama.cpp keeps the prompts of the last questions in memory: about 0.02 MB a token
+		// for Gemma 4 E4B, so 2 GB hold the field catalogs of many projects.
 		"--cache-ram", "2048"}
 	args = append(args, b.Args...)
 	if s.Threads > 0 {
@@ -365,6 +365,16 @@ func (s *Server) ended() bool {
 	return true
 }
 
+// lastWords is the end of what the server wrote, for the log.
+func (s *Server) lastWords() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.log == nil {
+		return ""
+	}
+	return s.log.last(6)
+}
+
 // failure says why the server ended, in its own last words.
 func (s *Server) failure() error {
 	s.mu.Lock()
@@ -406,11 +416,16 @@ func (s *Server) Stop() {
 	}
 }
 
+// client opens a connection of its own for every request. The server closes a connection some time
+// after an answer without saying so, and a question sent on it just then was lost, about one in
+// forty (TestFreshConnections).
+var client = &http.Client{Transport: &http.Transport{DisableKeepAlives: true}}
+
 func healthy(ctx context.Context, base string) bool {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
 	req, _ := http.NewRequestWithContext(ctx, "GET", base+"/health", nil)
-	res, err := http.DefaultClient.Do(req)
+	res, err := client.Do(req)
 	if err != nil {
 		return false
 	}
@@ -448,7 +463,7 @@ func (s *Server) Chat(ctx context.Context, req Request, progress func(Progress))
 	if err != nil && ctx.Err() == nil && !errors.Is(err, ErrTooLong) && s.ended() {
 		// The server fell over during the question (a graphics card out of memory or lost):
 		// the next build answers it.
-		log.Printf("llm: the server ended during a question, asking again: %v", err)
+		log.Printf("llm: the server ended during a question, asking again: %v (%s)", err, s.lastWords())
 		progress(Progress{Stage: "loading"})
 		if base, err = s.start(ctx); err != nil {
 			return Answer{}, err
@@ -482,6 +497,9 @@ func (s *Server) complete(ctx context.Context, base string, req Request, progres
 		"id_slot":         0,
 		"temperature":     0,
 		"max_tokens":      maxTokens,
+		// Newer models think at length before they answer; these questions need none of it, and
+		// on a processor it would take minutes. A model that knows no such switch ignores it.
+		"chat_template_kwargs": map[string]any{"enable_thinking": false},
 	}
 	if req.JSON {
 		body["response_format"] = map[string]string{"type": "json_object"}
@@ -489,7 +507,7 @@ func (s *Server) complete(ctx context.Context, base string, req Request, progres
 	data, _ := json.Marshal(body)
 	hreq, _ := http.NewRequestWithContext(ctx, "POST", base+"/v1/chat/completions", bytes.NewReader(data))
 	hreq.Header.Set("Content-Type", "application/json")
-	res, err := http.DefaultClient.Do(hreq)
+	res, err := client.Do(hreq)
 	if err != nil {
 		if ctx.Err() != nil {
 			return Answer{}, ctx.Err()
@@ -621,7 +639,7 @@ func measureOnce(ctx context.Context, base, prompt string, n int) (Speed, error)
 		"cache_prompt": false, "ignore_eos": true})
 	req, _ := http.NewRequestWithContext(ctx, "POST", base+"/completion", bytes.NewReader(data))
 	req.Header.Set("Content-Type", "application/json")
-	res, err := http.DefaultClient.Do(req)
+	res, err := client.Do(req)
 	if err != nil {
 		return Speed{}, fmt.Errorf("llm: %w", err)
 	}
@@ -713,7 +731,7 @@ func slotAction(ctx context.Context, base, action, filename string) error {
 	data, _ := json.Marshal(map[string]string{"filename": filename})
 	req, _ := http.NewRequestWithContext(ctx, "POST", base+"/slots/0?action="+action, bytes.NewReader(data))
 	req.Header.Set("Content-Type", "application/json")
-	res, err := http.DefaultClient.Do(req)
+	res, err := client.Do(req)
 	if err != nil {
 		return err
 	}
