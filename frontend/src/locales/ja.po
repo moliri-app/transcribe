@@ -1357,9 +1357,8 @@ msgstr "+ 単語"
 msgid "My words"
 msgstr "自分の単語"
 
-#: src/lib/live/MeineWoerter.svelte
-msgid "Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different."
-msgstr "「Moliri」のような名前や専門用語。少し違って聞こえても、ライブテキストはこの表記で書きます。"
+#~ msgid "Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different."
+#~ msgstr "「Moliri」のような名前や専門用語。少し違って聞こえても、ライブテキストはこの表記で書きます。"
 
 #: src/routes/settings/+page.svelte
 msgid "Recordings"
@@ -1593,9 +1592,8 @@ msgstr "ライブテキストは言語を自動で判別します。この選択
 msgid "Dictate punctuation"
 msgstr "句読点を音声で入力"
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears. Otherwise the app sets them itself."
-msgstr "「comma」「period」「question mark」「new paragraph」と言うと、その記号が入力されます。それ以外の場合は、アプリが自動で句読点を付けます。"
+#~ msgid "Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears. Otherwise the app sets them itself."
+#~ msgstr "「comma」「period」「question mark」「new paragraph」と言うと、その記号が入力されます。それ以外の場合は、アプリが自動で句読点を付けます。"
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Off: the app sets all punctuation itself, “comma” stays a word."
@@ -2549,9 +2547,8 @@ msgstr "{0}（{1} 秒{2}）"
 #~ msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
 #~ msgstr "<0>Live</0> ページ、音声入力、聞き取りを任せるアプリでは、Transcribe はこの設定で録音します。音源、マイク、言語はそこの「セットアップ」からも設定できます。"
 
-#: src/routes/settings/+page.svelte
-msgid "What is spoken and how the live text writes it, also when dictating."
-msgstr "話される言語と、ライブテキストの書き方（音声入力時も含む）。"
+#~ msgid "What is spoken and how the live text writes it, also when dictating."
+#~ msgstr "話される言語と、ライブテキストの書き方（音声入力時も含む）。"
 
 #~ msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
 #~ msgstr "任意のアプリで <0/> を押して話し、もう一度押します。<1/> でキャンセルします。タスクバーの上に小さなウィンドウが表示され、Transcribe が聞き取っていることと、認識した内容が字幕のように表示されます。クリックすると、Live ページでその音声入力が開きます。"
@@ -6228,9 +6225,8 @@ msgstr "終了後、話者を区別した完全な文字起こしが自動的に
 msgid "becomes"
 msgstr "→"
 
-#: src/lib/live/MeineWoerter.svelte
-msgid "Live text writes"
-msgstr "ライブテキストの表記"
+#~ msgid "Live text writes"
+#~ msgstr "ライブテキストの表記"
 
 #: src/lib/live/MeineWoerter.svelte
 msgid "My word"
@@ -6244,9 +6240,8 @@ msgstr "追加"
 msgid "Heard as"
 msgstr "聞こえ方"
 
-#: src/lib/live/MeineWoerter.svelte
-msgid "When live text keeps writing one of your words wrongly: what it writes, and the word it should be."
-msgstr "ライブテキストが単語を繰り返し間違えて書く場合に、その表記と正しい単語を登録します。"
+#~ msgid "When live text keeps writing one of your words wrongly: what it writes, and the word it should be."
+#~ msgstr "ライブテキストが単語を繰り返し間違えて書く場合に、その表記と正しい単語を登録します。"
 
 #: src/lib/live/stand.svelte.js
 msgid "recorded by hand"
@@ -6783,3 +6778,23 @@ msgstr "要約"
 #: src/routes/settings/+page.svelte
 msgid "“Summarise” above a transcript has a language model write a summary: what it was about, the most important points, decisions and next steps."
 msgstr "文字起こしの上にある「要約する」を押すと、言語モデルが要約を書きます。何の話だったか、重要な点、決定事項と次のステップです。"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Names and technical terms, such as “Moliri”: they are written like this in every new text, even when they sound a little different."
+msgstr "「Moliri」のような名前や専門用語。少し違って聞こえても、新しいテキストではすべてこの表記で書かれます。"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "The text says"
+msgstr "テキストの表記"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "When one of your words keeps coming out wrong: what the text says, and the word it should be."
+msgstr "単語が繰り返し間違って書かれる場合に、テキストに出てくる表記と正しい単語を登録します。"
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears in live text and when dictating. Otherwise the app sets them itself."
+msgstr "「comma」「period」「question mark」「new paragraph」と言うと、ライブテキストと音声入力でその記号が入力されます。それ以外の場合は、アプリが自動で句読点を付けます。"
+
+#: src/routes/settings/+page.svelte
+msgid "What is spoken and how it is written: in live text, when dictating and in every full transcription. Finished transcripts stay as they are."
+msgstr "話される言語と、その書き方。ライブテキスト、音声入力、すべての完全な文字起こしに適用されます。完成済みの文字起こしは変わりません。"

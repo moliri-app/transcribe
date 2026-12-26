@@ -165,7 +165,7 @@ test.describe('Setting up a recording', () => {
     // a word that is not among the own ones yet becomes one
     const heard = stimme.getByRole('group', { name: 'Gehört als' });
     const hear = async (spelling: string, own: string) => {
-      await heard.getByRole('textbox', { name: 'Live-Text schreibt' }).fill(spelling);
+      await heard.getByRole('textbox', { name: 'Im Text steht' }).fill(spelling);
       await heard.getByLabel('Mein Wort').fill(own);
       await heard.getByRole('button', { name: 'Hinzufügen' }).click();
     };

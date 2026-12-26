@@ -1641,7 +1641,7 @@ ws.onmessage = (e) => {
 
 				<section id="stimme" class="blatt" aria-labelledby="h-stimme">
 					<h2 id="h-stimme">My voice</h2>
-					<p class="hinweis">What is spoken and how the live text writes it, also when dictating.</p>
+					<p class="hinweis">What is spoken and how it is written: in live text, when dictating and in every full transcription. Finished transcripts stay as they are.</p>
 					<div class="schalter"><StimmeWahl /></div>
 				</section>
 
