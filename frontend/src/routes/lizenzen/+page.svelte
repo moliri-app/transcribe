@@ -56,6 +56,24 @@
 		</section>
 	{/each}
 
+	<section aria-labelledby="h-extra">
+		<h2 id="h-extra">Not open source</h2>
+		<p class="text">
+			One extra is downloaded only if you ask for it and agree to its license. It is not part of the app.
+		</p>
+		<ul class="extra">
+			<li>
+				<a href="https://huggingface.co/llamaindex/OCRia-nano" target="_blank" rel="noreferrer">OCRia nano</a>
+				<span class="version">1.5</span>
+				<span class="note">
+					Text recognition by LlamaIndex, Inc. Free for research, personal use and organizations with at most $2 million in
+					yearly revenue and at most $2 million in funding; not for products that compete with LlamaIndex.
+					<a href="/api/packages/terms?id=ocria" target="_blank" rel="noreferrer">Read the whole license</a>
+				</span>
+			</li>
+		</ul>
+	</section>
+
 	<section aria-labelledby="h-notice">
 		<h2 id="h-notice">Notices (NOTICE)</h2>
 		<p class="text">
@@ -125,6 +143,9 @@
 		columns: 2 18rem;
 		column-gap: 2rem;
 	}
+	ul.extra {
+		columns: auto;
+	}
 	li {
 		break-inside: avoid;
 		padding: 0.15rem 0;
@@ -150,14 +171,6 @@
 		font-weight: 600;
 		gap: 0.4rem;
 		cursor: pointer;
-	}
-	/* der Reset nimmt summary den Pfeil */
-	summary::before {
-		content: '▸';
-		transition: rotate 0.15s;
-	}
-	details[open] summary::before {
-		rotate: 90deg;
 	}
 	pre {
 		margin-top: 0.5rem;

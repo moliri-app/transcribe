@@ -7,12 +7,14 @@ package prefs
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"sync"
+	"time"
 	"unicode/utf8"
 )
 
@@ -84,6 +86,10 @@ type Prefs struct {
 	// default). PP-OCRv5 stays selectable until PP-OCRv6 has proven itself in the app.
 	OCRModel string `json:"ocrModel,omitempty"`
 
+	// Terms are the terms of use the user agreed to, by what they are for: the package of OCRia nano
+	// ("ocria", its licence) and services of internal/ocrapi ("llamaparse").
+	Terms map[string]Agreed `json:"terms,omitempty"`
+
 	// UILocale is the interface language the pages last reported (one of UILocales), for what the
 	// EXE shows itself: the tray menu, notifications, the dictation window. "" until a page reported.
 	UILocale string `json:"uiLocale,omitempty"`
@@ -110,6 +116,22 @@ type Service struct {
 	URL      string `json:"url,omitempty"`
 	Model    string `json:"model,omitempty"`
 	Key      string `json:"key,omitempty"`
+}
+
+// Agreed is which version of some terms the user agreed to, and when.
+type Agreed struct {
+	Version string    `json:"version"`
+	At      time.Time `json:"at"`
+}
+
+// Agree notes that the user agreed to version of the terms for what.
+func (p *Prefs) Agree(what, version string) {
+	t := maps.Clone(p.Terms)
+	if t == nil {
+		t = map[string]Agreed{}
+	}
+	t[what] = Agreed{Version: version, At: time.Now().UTC().Truncate(time.Second)}
+	p.Terms = t
 }
 
 // UILocales are the interface languages (Moliri's, frontend/src/lib/moliri/i18n/locale.js).

@@ -2,7 +2,7 @@
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <!-- Wie der Text eines Bildes gelesen wird, wie in Moliris Reiter „Text“: womit (automatisch, was jedes
-     Bild am besten liest, oder eine der Texterkennungen der App, GET /api/ocr/engines; nur wenn es mehr
+     Bild am besten liest, oder eine der Texterkennungen der App, GET /api/image/engines; nur wenn es mehr
      als eine gibt), welche Sprache und welcher Aufbau der Seite. Für die Bibliothek (Bilder einreihen) und die Seite eines Bildes (neu erkennen). -->
 <script>
 	import { onMount } from 'svelte';
@@ -22,7 +22,7 @@
 
 	onMount(async () => {
 		try {
-			const r = await getJSON('/api/ocr/engines');
+			const r = await getJSON('/api/image/engines');
 			leser = (r.engines ?? []).filter((/** @type {Leser} */ e) => e.usable);
 			automatisch = !!r.automatic;
 			if (!leser.some((e) => e.id === lesen.engine)) lesen.engine = automatisch ? '' : r.default || leser[0]?.id || '';
@@ -109,6 +109,9 @@
 			</select>
 		</label>
 	{/if}
+	{#if lesen.engine === 'ocria'}
+		<p class="hinweis">OCRia nano tells the script and the layout of the page by itself.</p>
+	{:else}
 	<label class="feldname">
 		Language
 		<select class="feld" bind:value={lesen.languages} data-testid="ocr-languages">
@@ -121,6 +124,7 @@
 			{#each OCR_LAYOUTS as l (l)}<option value={l}>{aufbau(l)}</option>{/each}
 		</select>
 	</label>
+	{/if}
 </div>
 
 <style>
@@ -129,5 +133,10 @@
 		flex-wrap: wrap;
 		align-items: flex-start;
 		gap: 1rem 1.25rem;
+	}
+	.hinweis {
+		align-self: center;
+		margin: 0;
+		color: hsl(var(--color-text-secondary));
 	}
 </style>

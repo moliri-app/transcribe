@@ -33,6 +33,7 @@ func init() {
 		"tesseract-ell":      "Texterkennung Griechisch",
 		"tesseract-grc":      "Texterkennung Altgriechisch",
 		"ppocr":              "Texterkennung (PP-OCR)",
+		"ocria":              "Texterkennung (OCRia nano)",
 		"embed":              "Suche nach Bedeutung (EmbeddingGemma)",
 		"llm":                "Filter in eigenen Worten (Qwen 2.5 7B)",
 	} {

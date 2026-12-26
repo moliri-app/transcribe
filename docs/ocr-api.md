@@ -247,7 +247,30 @@ every request, so a new key counts at once.
 | Anthropic | `https://api.anthropic.com/v1` | `claude-opus-5-5` |
 | Google Gemini | `https://generativelanguage.googleapis.com/v1beta` | `gemini-2.5-pro` |
 | Mistral | `https://api.mistral.ai/v1` | `mistral-medium-latest` |
+| LlamaIndex OCRia 1.7 (LlamaParse) | `https://api.cloud.eu.llamaindex.ai` (EU region) | `ocria-1.7-2b` |
 | Own server (OpenAI-compatible, no key) | `http://localhost:11434/v1` (Ollama) | `qwen2.5vl:7b` |
+
+**OCRia 1.7** (`internal/ocrapi/llamaparse.go`) works differently from the others: it takes no prompt.
+The image (JPEG, longest side at most 3000 pixels, sent as `image.jpg`, never under its own name) is
+uploaded to LlamaParse, a job reads it, and the result has a box for every line and word (`boxes` is
+`words`).
+
+- Models: `ocria-1.7-2b` is LlamaParse's tier `cost_effective`, about $3.75 for 1,000 images;
+  `ocria-1.7-4b` is `agentic`, about $12.50. The version of the service is fixed (`parseVersion`).
+- Nothing is sent before the user agreed in the settings to what it costs and that LlamaIndex keeps
+  images for 48 hours; until then `api` is not `usable`. The date and the version of what the user
+  agreed to are kept in `settings.json` (`terms`).
+- Two regions, the EU and North America, each with accounts and keys of its own. The EU region stores
+  and processes in the EU; its interface and versions are the same as North America's (checked against
+  the published descriptions on 2026-12-26, not with an account).
+
+### OCRia nano is not offered here
+
+The app's own pages can also read with OCRia nano (`internal/ocria`), an extra the user downloads after
+agreeing to its licence. That licence rules out products that compete with LlamaIndex, so the app does
+not offer it to other programs: `/api/ocr/engines` does not list it, `/api/ocr` does not know it, and
+where the user chose it as the engine in the settings, a request without `engine` gets the automatic
+choice.
 
 ### Tesseract
 
@@ -357,7 +380,7 @@ The text of an image in a connected folder stays in Transcribe: it is not writte
 
 ## Tests
 
-`go test ./internal/ocrapi` checks the AI service against fakes of the three interfaces (request
+`go test ./internal/ocrapi` checks the AI service against fakes of its interfaces (request
 shape, headers, image part, answers, errors) and the reading of answers against Moliri's
 expectations. `go test ./ocr/...` checks the format, the schema and the engine list; with the tesseract
 program installed it also reads the test set (`testdata/ocr`, the same as Moliri's

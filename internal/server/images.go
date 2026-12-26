@@ -16,6 +16,7 @@ import (
 	_ "image/png"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -28,6 +29,7 @@ import (
 	"github.com/moliri-app/transcribe/internal/media"
 	"github.com/moliri-app/transcribe/internal/memo"
 	"github.com/moliri-app/transcribe/internal/msg"
+	"github.com/moliri-app/transcribe/internal/ocria"
 	"github.com/moliri-app/transcribe/internal/queue"
 	"github.com/moliri-app/transcribe/internal/shelf"
 	"github.com/moliri-app/transcribe/jobs"
@@ -42,6 +44,8 @@ import (
 //   GET  /api/image?stem=<stem>              the image, its text (with the corrections) and the options it was read with
 //   POST /api/image/corrections?stem=<stem>  the corrections, {"lines": [{"page", "bbox", "text"}]}; answers with the text
 //   GET  /api/image/view?name=<name>         the image as a browser shows it (a TIFF as JPEG)
+//   GET  /api/image/engines                  the engines these pages read with, as /api/ocr/engines
+//   POST /api/image/read                     reads an image without keeping it, as /api/ocr
 
 // errNoOCR is the error of a job for an image in an app without text recognition.
 var errNoOCR = msg.New("ocr.unavailable", "Texterkennung ist nicht verfügbar")
@@ -64,7 +68,8 @@ func (s *Server) dispatch(run queue.Runner) queue.Runner {
 // it was read the last time, else with the defaults (the engine chosen in the settings, the language of the interface,
 // the layout of a page). The corrections stay.
 func (s *Server) readImage(ctx context.Context, dataDir, name string, o jobs.Options, p jobs.Progress) error {
-	if s.cfg.OCR == nil {
+	reg := s.ownOCR()
+	if reg == nil {
 		return errNoOCR
 	}
 	path := media.Path(dataDir, name)
@@ -79,9 +84,9 @@ func (s *Server) readImage(ctx context.Context, dataDir, name string, o jobs.Opt
 		asked = before.Options
 	}
 	p(1, 1, "recognize text")
-	engine, oo, err := s.cfg.OCR.Prepare(asked.Engine, ocr.Options{Languages: asked.Languages, Layout: asked.Layout})
+	engine, oo, err := reg.Prepare(asked.Engine, ocr.Options{Languages: asked.Languages, Layout: asked.Layout})
 	if err != nil {
-		return err
+		return ownError(asked.Engine, err)
 	}
 	if err := s.packageFor(engine); err != nil {
 		return err
@@ -89,12 +94,60 @@ func (s *Server) readImage(ctx context.Context, dataDir, name string, o jobs.Opt
 	s.reading.Add(1)
 	defer s.reading.Add(-1)
 	queue.Logf(ctx, "%s, %s, %s", engineName(engine.Info()), cmp.Or(oo.Languages, "-"), cmp.Or(oo.Layout, "-"))
-	res, err := s.cfg.OCR.Read(ctx, engine, path, oo, o.Threads)
+	res, err := reg.Read(ctx, engine, path, oo, o.Threads)
 	if err != nil {
 		return imageError(err)
 	}
 	queue.Logf(ctx, "%d words", res.Words())
 	return imagetext.SaveMachine(dataDir, stem, imagetext.Machine{Options: asked, Result: res})
+}
+
+// ownError is why an engine named for reading cannot read, as the pages can say it.
+func ownError(engine string, err error) error {
+	if engine == ocria.ID && errors.Is(err, ocr.ErrUnavailable) {
+		return msg.New("package.missing.ocria", "OCRia nano ist nicht heruntergeladen (Einstellungen, Modelle, Text in Bildern).")
+	}
+	return err
+}
+
+// ownPage reports whether the request comes from a page of the app itself, not from another
+// program or page.
+func ownPage(r *http.Request) bool {
+	if !allowedPost(r) {
+		return false
+	}
+	if r.Header.Get("Sec-Fetch-Site") == "same-origin" {
+		return true
+	}
+	u, err := url.Parse(r.Header.Get("Origin"))
+	return err == nil && u.Host != "" && u.Host == r.Host
+}
+
+// asksForOCRia reports whether a job's options name OCRia nano, which only the app's pages may.
+func asksForOCRia(m map[string]any) bool {
+	o, _ := m["ocr"].(map[string]any)
+	id, _ := o["engine"].(string)
+	return strings.EqualFold(strings.TrimSpace(id), ocria.ID)
+}
+
+func (s *Server) imageEngines(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.NotFound(w, r)
+		return
+	}
+	s.listEngines(w, s.ownOCR())
+}
+
+func (s *Server) imageRead(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.NotFound(w, r)
+		return
+	}
+	if !ownPage(r) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	s.readRequest(w, r, s.ownOCR())
 }
 
 // imageError is an engine's error as the interface can say it: an image it cannot read is a message

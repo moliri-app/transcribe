@@ -530,6 +530,10 @@ func (s *Server) queueAction(w http.ResponseWriter, r *http.Request) {
 		if m, err = jobs.DecodeOptions(body); err != nil {
 			break
 		}
+		if asksForOCRia(m) && !ownPage(r) {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return
+		}
 		list, ok := m["audio"].([]any)
 		if !ok || len(list) == 0 {
 			err = jobs.JobError("audio: list of file names expected")
@@ -550,6 +554,10 @@ func (s *Server) queueAction(w http.ResponseWriter, r *http.Request) {
 		var m map[string]any
 		if m, err = jobs.DecodeOptions(body); err != nil {
 			break
+		}
+		if asksForOCRia(m) && !ownPage(r) {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return
 		}
 		list, _ := m["audio"].([]any)
 		delete(m, "audio")
