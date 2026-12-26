@@ -87,7 +87,12 @@ func (s *Server) ocrEngines(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	if s.cfg.OCR == nil {
+	s.listEngines(w, s.cfg.OCR)
+}
+
+// listEngines answers with the engines of reg.
+func (s *Server) listEngines(w http.ResponseWriter, reg *ocr.Registry) {
+	if reg == nil {
 		fail(w, http.StatusServiceUnavailable, msg.New("ocr.unavailable", "Texterkennung ist nicht verfügbar"))
 		return
 	}
@@ -98,12 +103,12 @@ func (s *Server) ocrEngines(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{
 		"ok":      true,
 		"format":  ocr.Format,
-		"place":   s.cfg.OCR.Place,
+		"place":   reg.Place,
 		"accel":   accel, // the app's GPU choice; each engine says whether it runs on the GPU
-		"default": s.cfg.OCR.DefaultEngine(),
+		"default": reg.DefaultEngine(),
 		// no engine is chosen in the settings: each image goes to the one that reads it best
-		"automatic": s.cfg.OCR.Automatic(),
-		"engines":   ocrEngines(s.cfg.OCR.Engines()),
+		"automatic": reg.Automatic(),
+		"engines":   ocrEngines(reg.Engines()),
 	})
 }
 
@@ -123,7 +128,7 @@ func ocrEngines(infos []ocr.Info) []ocrEngine {
 		if info.Error == ocr.ErrNotFetched.Error() {
 			out[i].ErrorMsg = msg.New("ocr.tesseractLater", info.Error)
 		}
-		for _, m := range []*msg.M{osocr.ErrNoLanguages, ocrapi.ErrNoURL, ocrapi.ErrNoModel, ocrapi.ErrNoKey} {
+		for _, m := range []*msg.M{osocr.ErrNoLanguages, ocrapi.ErrNotAgreed, ocrapi.ErrNoURL, ocrapi.ErrNoModel, ocrapi.ErrNoKey} {
 			if info.Error == m.Error() {
 				out[i].ErrorMsg = m
 			}
@@ -150,7 +155,12 @@ func (s *Server) ocrRead(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	if s.cfg.OCR == nil {
+	s.readRequest(w, r, s.cfg.OCR)
+}
+
+// readRequest reads the image of a request with the engines of reg.
+func (s *Server) readRequest(w http.ResponseWriter, r *http.Request, reg *ocr.Registry) {
+	if reg == nil {
 		fail(w, http.StatusServiceUnavailable, msg.New("ocr.unavailable", "Texterkennung ist nicht verfügbar"))
 		return
 	}
@@ -174,8 +184,11 @@ func (s *Server) ocrRead(w http.ResponseWriter, r *http.Request) {
 		image = strings.TrimSpace(hdr.Filename + ", " + hdr.Header.Get("Content-Type"))
 	}
 	asked := ocr.Options{Languages: field("languages"), Layout: field("layout"), Structure: yes(field("structure"))}
-	engine, o, err := s.cfg.OCR.Prepare(field("engine"), asked)
+	engine, o, err := reg.Prepare(field("engine"), asked)
 	if err != nil {
+		if reg != s.cfg.OCR {
+			err = ownError(field("engine"), err)
+		}
 		s.Live.Logged(live.KindOCR, clientName(r), field("engine"), ocrRequest(image, 0, asked), err)
 		fail(w, ocrStatus(err), err)
 		return
@@ -216,7 +229,7 @@ func (s *Server) ocrRead(w http.ResponseWriter, r *http.Request) {
 	}
 	call := s.Live.Call(live.KindOCR, clientName(r), engineName(info), ocrRequest(image, n, o), facts...)
 	call.Image(tmp.Name())
-	res, err := s.cfg.OCR.Read(r.Context(), engine, tmp.Name(), o, s.cfg.Threads)
+	res, err := reg.Read(r.Context(), engine, tmp.Name(), o, s.cfg.Threads)
 	if err != nil {
 		if r.Context().Err() != nil {
 			call.End("", errGone)

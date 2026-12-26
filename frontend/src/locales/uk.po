@@ -187,11 +187,13 @@ msgid "<0/>Show again"
 msgstr "<0/>Показати знову"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/ParseTerms.svelte
 #: src/lib/Stimmen.svelte
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Actions.svelte
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Options.svelte
+#: src/lib/library/PackageTerms.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Recorder.svelte
@@ -2479,9 +2481,8 @@ msgstr "{0} ще не читає; доти Transcribe вибирає автом�
 msgid "Speaks the OpenAI-compatible interface, like OpenAI, Mistral or a server of your own (such as Ollama). The model must be able to read images, such as qwen2.5vl."
 msgstr "Працює через OpenAI-сумісний інтерфейс, як-от OpenAI, Mistral або власний сервер (наприклад, Ollama). Модель має вміти читати зображення, як-от qwen2.5vl."
 
-#: src/routes/settings/+page.svelte
-msgid "You create the key in your account at <0/>. Billing is per token, for each image and for the text the model writes."
-msgstr "Ключ створюється у вашому обліковому записі на <0/>. Оплата за токени — за кожне зображення і за текст, який пише модель."
+#~ msgid "You create the key in your account at <0/>. Billing is per token, for each image and for the text the model writes."
+#~ msgstr "Ключ створюється у вашому обліковому записі на <0/>. Оплата за токени — за кожне зображення і за текст, який пише модель."
 
 #: src/routes/settings/+page.svelte
 msgid "<0/> The key stays in the settings on this computer; Moliri does not get it."
@@ -6471,3 +6472,216 @@ msgstr "Ctrl+K"
 #: src/lib/library/SearchDialog.svelte
 msgid "Searching…"
 msgstr "Триває пошук…"
+
+#: src/lib/meldungen.js
+msgid "OCRia nano has not been downloaded (Settings, Models, Text in images)."
+msgstr "OCRia nano не завантажено (Налаштування, Моделі, Текст на зображеннях)."
+
+#: src/lib/meldungen.js
+msgid "Agree to the license of this package first."
+msgstr "Спершу погодьтеся з ліцензією цього пакета."
+
+#: src/lib/meldungen.js
+msgid "First confirm in the settings (Text in images) what this service costs and how long it keeps images"
+msgstr "Спершу підтвердьте в налаштуваннях (Текст на зображеннях), скільки коштує цей сервіс і як довго він зберігає зображення"
+
+#: src/lib/meldungen.js
+msgid "Text recognition (OCRia nano)"
+msgstr "Розпізнавання тексту (OCRia nano)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "OCRia nano tells the script and the layout of the page by itself."
+msgstr "OCRia nano сам визначає письмо й будову сторінки."
+
+#: src/lib/ParseTerms.svelte
+msgid "Before you use OCRia 1.7"
+msgstr "Перш ніж користуватися OCRia 1.7"
+
+#: src/lib/ParseTerms.svelte
+msgid "It costs money"
+msgstr "Це коштує грошей"
+
+#: src/lib/ParseTerms.svelte
+msgid "LlamaIndex charges your account there for every image: about $3.75 for 1,000 images with the small model (2B), about $12.50 with the large one (4B). The free credits of each month cover about 3,300 images with the small model or 1,000 with the large one. (As of December 2026.)"
+msgstr "LlamaIndex стягує плату з вашого облікового запису за кожне зображення: близько 3,75 $ за 1000 зображень із малою моделлю (2B) і близько 12,50 $ із великою (4B). Безкоштовних кредитів на місяць вистачає приблизно на 3300 зображень із малою моделлю або на 1000 із великою. (Станом на грудень 2026 року.)"
+
+#: src/lib/ParseTerms.svelte
+msgid "The images leave your computer"
+msgstr "Зображення залишають ваш комп’ютер"
+
+#: src/lib/ParseTerms.svelte
+msgid "Every image you have it read goes to LlamaIndex. In the EU region, which is preselected, it is stored and processed in the EU; LlamaIndex itself is a company in the USA."
+msgstr "Кожне зображення, яке ви даєте прочитати, надходить до LlamaIndex. У регіоні ЄС, вибраному наперед, його зберігають і обробляють в ЄС; сама LlamaIndex — компанія зі США."
+
+#: src/lib/ParseTerms.svelte
+msgid "They stay there for 48 hours"
+msgstr "Вони зберігаються там 48 годин"
+
+#: src/lib/ParseTerms.svelte
+msgid "LlamaIndex keeps the image and its text for 48 hours and then deletes them."
+msgstr "LlamaIndex зберігає зображення та його текст 48 годин, а потім видаляє."
+
+#: src/lib/ParseTerms.svelte
+msgid "OCRia 1.7 is LlamaIndex’s large reading model. It runs only as a paid service on the internet, LlamaParse."
+msgstr "OCRia 1.7 — велика модель читання від LlamaIndex. Вона працює лише як платний сервіс в інтернеті, LlamaParse."
+
+#: src/lib/ParseTerms.svelte
+msgid "It reads only once your key is entered and you choose “AI service” for reading. How well it reads old print and handwriting is not tested in Transcribe yet: try it with a few images first."
+msgstr "Вона читає лише після того, як ви введете свій ключ і виберете для читання «Сервіс ШІ». Наскільки добре вона читає старий друк і рукопис, у Transcribe ще не перевірено: спершу спробуйте на кількох зображеннях."
+
+#: src/lib/ParseTerms.svelte
+msgid "Agree and set up"
+msgstr "Погодитися й налаштувати"
+
+#. 0: paketName(id)
+#: src/lib/library/PackageOffer.svelte
+msgid "Download {0} in the settings"
+msgstr "Завантажити {0} в налаштуваннях"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "May you use OCRia nano?"
+msgstr "Чи можна вам користуватися OCRia nano?"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "for research, teaching and study that is not commercial, and to try out how well it reads,"
+msgstr "для досліджень, викладання й навчання без комерційної мети та щоб перевірити, наскільки добре вона читає,"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "for yourself, privately,"
+msgstr "для себе, приватно,"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "in an organization with at most $2 million in revenue last year and at most $2 million raised in funding, loans included."
+msgstr "в організації з доходом щонайбільше 2 млн доларів за минулий рік і щонайбільше 2 млн доларів залученого фінансування, разом із позиками."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "in or for a product or service that competes with LlamaIndex, such as one that reads documents for others,"
+msgstr "у продукті чи сервісі, що конкурує з LlamaIndex, або для нього, наприклад у сервісі, який читає документи для інших,"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "for what the license rules out for everyone, such as anything against the law."
+msgstr "для того, що ліцензія забороняє всім, наприклад для будь-чого протизаконного."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "I have checked this: the license allows my use."
+msgstr "Мною перевірено: ліцензія дозволяє моє використання."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "OCRia nano is made by LlamaIndex. It is not open source: its license says who may use it, free of charge."
+msgstr "OCRia nano створила LlamaIndex. Це не відкритий код: ліцензія визначає, хто може користуватися нею безкоштовно."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "You may use it"
+msgstr "Користуватися можна"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "You may not use it"
+msgstr "Користуватися не можна"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "This is a summary; the license itself is what counts: <0>read the whole license</0> (<1>at its publisher</1>)."
+msgstr "Це стислий виклад; чинною є сама ліцензія: <0>прочитати всю ліцензію</0> (<1>на сторінці видавця</1>)."
+
+#. 0: groesse(p.download)
+#: src/lib/library/PackageTerms.svelte
+msgid "The download ({0}) comes straight from LlamaIndex’s page at Hugging Face. Transcribe notes that you agreed, with the date and the version of the license, on this computer only."
+msgstr "Завантаження ({0}) іде просто зі сторінки LlamaIndex на Hugging Face. Transcribe записує вашу згоду з датою та версією ліцензії лише на цьому комп’ютері."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "Agree and download"
+msgstr "Погодитися й завантажити"
+
+#: src/lib/library/Packages.svelte
+msgid "An extra from LlamaIndex. Reads typewriting and Fraktur print very well, handwriting poorly, and not Greek or Japanese. Transcribe never picks it by itself: you choose it for an image or in the settings under “Text in images”. Other apps cannot use it."
+msgstr "Додаток від LlamaIndex. Дуже добре читає машинопис і друк фрактурою, погано — рукопис, а грецьку та японську не читає. Transcribe ніколи не вибирає його самостійно: ви вибираєте його для зображення або в налаштуваннях у розділі «Текст на зображеннях». Інші програми не можуть ним користуватися."
+
+#: src/lib/library/Packages.svelte
+msgid "Transcribe then reads images with its other text recognition again. Nothing else changes."
+msgstr "Тоді Transcribe знову читатиме зображення іншим розпізнаванням тексту. Більше нічого не зміниться."
+
+#. 0: day(p.terms.agreed)
+#: src/lib/library/Packages.svelte
+msgid ", agreed to on {0}"
+msgstr ", погоджено {0}"
+
+#. 0.0: day(p.terms.version)
+#: src/lib/library/Packages.svelte
+msgid "Not open source: free for research, private use and smaller organizations. <0>License of {0}</0><1/>"
+msgstr "Не відкритий код: безкоштовно для досліджень, приватного користування та невеликих організацій. <0>Ліцензія від {0}</0><1/>"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "OCRia nano"
+msgstr "OCRia nano"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "Text recognition by LlamaIndex, Inc. Free for research, personal use and organizations with at most $2 million in yearly revenue and at most $2 million in funding; not for products that compete with LlamaIndex. <0>Read the whole license</0>"
+msgstr "Розпізнавання тексту від LlamaIndex, Inc. Безкоштовно для досліджень, особистого користування та організацій із річним доходом до 2 млн доларів і фінансуванням до 2 млн доларів; не для продуктів, що конкурують із LlamaIndex. <0>Прочитати всю ліцензію</0>"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "Not open source"
+msgstr "Не відкритий код"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "One extra is downloaded only if you ask for it and agree to its license. It is not part of the app."
+msgstr "Один додаток завантажується, лише якщо ви цього хочете й погоджуєтеся з його ліцензією. Він не є частиною програми."
+
+#: src/routes/settings/+page.svelte
+msgid "LlamaIndex’s small model, an extra to download. Reads typewriting and Fraktur print very well, handwriting poorly, and not Greek or Japanese; it knows where each word is. “Automatic” never picks it, and other apps cannot use it."
+msgstr "Мала модель від LlamaIndex, додаток для завантаження. Дуже добре читає машинопис і друк фрактурою, погано — рукопис, а грецьку та японську не читає; знає, де стоїть кожне слово. «Автоматично» ніколи її не вибирає, а інші програми не можуть нею користуватися."
+
+#: src/routes/settings/+page.svelte
+msgid "LlamaIndex’s large model OCRia 1.7 reads the image and knows where each word is. For this, the image goes to LlamaIndex, where it stays for 48 hours; your account there pays for it."
+msgstr "Велика модель OCRia 1.7 від LlamaIndex читає зображення і знає, де стоїть кожне слово. Для цього зображення надходить до LlamaIndex і зберігається там 48 годин; оплата йде з вашого облікового запису там."
+
+#: src/routes/settings/+page.svelte
+msgid "OCRia 1.7 2B (about $3.75 for 1,000 images)"
+msgstr "OCRia 1.7 2B (близько 3,75 $ за 1000 зображень)"
+
+#: src/routes/settings/+page.svelte
+msgid "OCRia 1.7 4B, larger (about $12.50 for 1,000 images)"
+msgstr "OCRia 1.7 4B, більша (близько 12,50 $ за 1000 зображень)"
+
+#: src/routes/settings/+page.svelte
+msgid "Look at it under Models"
+msgstr "Переглянути в розділі «Моделі»"
+
+#: src/routes/settings/+page.svelte
+msgid "European Union"
+msgstr "Європейський Союз"
+
+#: src/routes/settings/+page.svelte
+msgid "North America"
+msgstr "Північна Америка"
+
+#: src/routes/settings/+page.svelte
+msgid "Region <0/>"
+msgstr "Регіон <0/>"
+
+#. 0: new Date(od.terms?.[dienst.id]?.at ?? 0).toLocaleDateString(getLocale(), { dateStyle\\: 'long' })
+#: src/routes/settings/+page.svelte
+msgid "Agreed to on {0}."
+msgstr "Погоджено {0}."
+
+#: src/routes/settings/+page.svelte
+msgid "Each image goes to LlamaIndex and stays there for 48 hours; your account there pays for it. <0/> <1>What it costs and keeps</1>"
+msgstr "Кожне зображення надходить до LlamaIndex і зберігається там 48 годин; оплата йде з вашого облікового запису там. <0/> <1>Скільки це коштує і що зберігається</1>"
+
+#: src/routes/settings/+page.svelte
+msgid "Each region has accounts and keys of its own: after changing the region, enter a key from there."
+msgstr "У кожного регіону свої облікові записи та ключі: змінивши регіон, введіть ключ звідти."
+
+#: src/routes/settings/+page.svelte
+msgid "Billing is per image."
+msgstr "Оплата — за кожне зображення."
+
+#: src/routes/settings/+page.svelte
+msgid "Billing is per token, for each image and for the text the model writes."
+msgstr "Оплата за токени — за кожне зображення і за текст, який пише модель."
+
+#: src/routes/settings/+page.svelte
+msgid "You create the key in your account at <0/>. <1/>"
+msgstr "Ключ створюється у вашому обліковому записі на <0/>. <1/>"
+
+#: src/routes/settings/+page.svelte
+msgid "Extra for text in images"
+msgstr "Додаток для тексту на зображеннях"

@@ -29,6 +29,8 @@
 // engine the language asks for, and pages that turn out to be Fraktur read again; the Fraktur models
 // of the set are left out of the request, so that it has to notice. -tessdata reads Tesseract's models from another folder (one with rus, ell, jpn …
 // besides the app's). onnx-gpu runs in a child process: a process holds only one onnxruntime.
+// ocria reads with OCRia nano (internal/ocria), which the user has to have downloaded in the app
+// (ocria-nano/).
 // -results writes every result as <DIR>/<setting>/<sample>.json, the input of Moliri's baseline of
 // the import heuristics (src/lib/components/ImExport/OcrImport/bench), with the seconds per sample in
 // <DIR>/<setting>/times.json. -rescore ROWS.json reads nothing and scores the rows of an earlier run
@@ -51,6 +53,7 @@ import (
 	"time"
 
 	"github.com/moliri-app/transcribe/internal/datadir"
+	"github.com/moliri-app/transcribe/internal/ocria"
 	"github.com/moliri-app/transcribe/internal/setup"
 	"github.com/moliri-app/transcribe/internal/tesslib"
 	"github.com/moliri-app/transcribe/ocr"
@@ -66,7 +69,7 @@ var also string
 
 func main() {
 	data := flag.String("data", datadir.Default(), "the app's data folder")
-	engines := flag.String("engines", "tesseract,onnx,onnx-gpu", "settings to read with: tesseract, onnx, onnx-gpu, auto")
+	engines := flag.String("engines", "tesseract,onnx,onnx-gpu", "settings to read with: tesseract, onnx, onnx-gpu, auto, ocria")
 	only := flag.String("only", "", "only these kinds or samples, comma-separated")
 	tessdata := flag.String("tessdata", "", "Tesseract's models from this folder instead of the app's")
 	threads := flag.Int("threads", 4, "threads per reading")
@@ -132,6 +135,12 @@ func main() {
 		case "tesseract":
 			reg := ocr.NewRegistry("bench", tess)
 			rows = append(rows, ocrtest.Bench(ctx, reg, ocrtest.Setting{Name: "tesseract", Engine: "tesseract", Device: "cpu", Repeat: repeat},
+				samples, *threads, keep(*results, name))...)
+		case "ocria":
+			lib := filepath.Join(*data, "lib")
+			reg := ocr.NewRegistry("bench", &ocria.Engine{Dir: ocria.Dir(*data),
+				Nets: &ort.Nets{Runtime: func(context.Context) (string, bool, error) { return lib, false, nil }}})
+			rows = append(rows, ocrtest.Bench(ctx, reg, ocrtest.Setting{Name: "ocria", Engine: ocria.ID, Device: "cpu", Repeat: repeat},
 				samples, *threads, keep(*results, name))...)
 		case "onnx":
 			rows = append(rows, ppocr(ctx, *data, false, model, straighten, structure, label, samples, *threads, keep(*results, label))...)

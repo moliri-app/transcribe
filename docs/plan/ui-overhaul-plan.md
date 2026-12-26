@@ -1,6 +1,6 @@
 # Transcribe's interface overhaul: one calm list, simple models, good defaults
 
-Status: **planned 2026-12-25**, W0 to W6 and W8 landed, the rest open. One repository, with companion changes in Moliri
+Status: **planned 2026-12-25**, all landed but W7. One repository, with companion changes in Moliri
 (the mirrored transcript editor: W5, W7, W8) and `moliri.app` (handbook and website).
 
 Question: how does Transcribe become calm, quick with thousands of files, and good without setting
@@ -286,7 +286,8 @@ choose stays.
 
 ### 3.11 OCRia
 
-**Nano 1.5** runs on this computer: 55 MB, no graphics card needed. Character errors / words found:
+**Nano 1.5** runs on this computer: 55 MB (28 MB without the table model, which Transcribe leaves out), no
+graphics card needed. Character errors / words found:
 
 | Pages | OCRia nano 1.5 | PP-OCRv6 (used today) | Tesseract |
 |---|--:|--:|--:|
@@ -319,8 +320,10 @@ found. It becomes another choice under "AI service", with the user's own key and
 
 - **Cost:** about $3.75 (2B) or $12.50 (4B) per 1,000 pages. The free monthly credits cover about 3,300 or
   1,000 pages.
-- **Data:** files are kept for 48 hours. LlamaParse has an EU region; whether 1.7 runs there still has to
-  be checked.
+- **Data:** files are kept for 48 hours. LlamaParse has an EU region
+  (`https://api.cloud.eu.llamaindex.ai`) that stores and processes in the EU, with accounts and keys of its
+  own. On 2026-12-26 its published interface and versions were the same as North America's, so 1.7 should
+  run there; seeing it read there needs an account.
 - **Quality on our pages is untested**, because that needs an account.
 
 ---
@@ -370,7 +373,7 @@ quality test, W4's server part and W8 need nothing before them.
 - [x] **W6:** Models, defaults, first start. The three packages of §3.6 with real states, sizes, "Download", "Remove" and free disk space; "Details" with parts, paths and choosing a model. Downloads in the sidebar. The automatic choice for images of §3.7, measured on the OCR test set. The defaults of §3.8 marked W6, for new and existing installations. First start as one screen: what is downloaded and how large it is, the graphics card preselected with NVIDIA's two agreements named beside the button as today, files can be added meanwhile. Settings shortened: every entry people do not need goes under "Details" or away. Companion change in `moliri.app`: the website says clearly that no installation is needed. Depends on W1. **Landed 2026-12-26:** `internal/setup/packages.go` with `/api/packages` (list, first, download, cancel, remove; replaces `/api/setup`), in the interface `Packages`, `FirstStart` and `PackageOffer` in `frontend/src/lib/library/`. Sizes: speech 1.14 GB to download (1.72 GB on disk), text in images 104 MB, language model 4.7 GB, graphics card up to 911 MB. The third package is called "Language model" and answers Moliri's searches in plain words until W7 makes summaries of it. A new installation downloads nothing before the first start is answered; an existing one keeps what it has and is told of the graphics card once. A removed package stays away, and what needs it offers the download on the spot. Automatic reading (`ocr/automatic.go`, measured in `paddleocr-plan.md` §5.10): PP-OCR for print, typescript, handwriting and photographs, Tesseract for Fraktur, Cyrillic and Greek, Fraktur recognised by its long s; it is the engine's, so Moliri gets it with the next tag. Settings: six categories, what few need closed under "Details".
 - [ ] **W7:** Summaries. First the quality test (§3.9): Qwen 2.5 7B against at least one newer model on German recordings of different kinds and lengths, on the processor and an NVIDIA card, with time, memory and download size; a short report in `docs/` with the summaries side by side, for the owner to choose the model. Then: "Summarise" in the editor and the preview, progress and cancel as a job, recordings longer than the model's context, the summary kept in `results/<stem>/` and in the export, marked when the text has changed since; the user's own server as an alternative. The place in the editor is a slot made in Moliri. Test depends on nothing, interface on W2 and W6.
 - [x] **W8:** Remembered voices. §3.10: "Remember this voice" on a named speaker, computed from their passages in the recording; later transcriptions compare and suggest the name, to accept or decline; a list in the settings to delete one or all. When to suggest is measured on recordings with known speakers, and rather no suggestion than a wrong one. The engine hands out profiles only when asked, as an option, so nothing changes for Moliri's server. A test that no profile reaches a sidecar, an export or the API. The entry in the speaker menu is made in Moliri. Depends on nothing. *Landed 2026-12-25: `internal/voices`, `pipeline.Runner.Profiles`, [`docs/voices.md`](../voices.md). Measured with ten remembered people on 138 known speakers: suggested in 100 % (meetings, headset), 85 % (table microphone), 89 % (audiobooks) and 74 % (telephone sound) of the cases, no wrong name in 118,000 comparisons; another microphone than the remembered one costs suggestions (about 6 of 10 left). In Moliri only slots in the speaker dialog and list; the texts are Transcribe's.*
-- [ ] **W9:** OCRia. Nano 1.5 as in §3.11: first check its files, licence text and version on Hugging Face (LlamaIndex's own tool runs it on ONNX Runtime, so `ort` should carry it); then the engine under `internal/`, reading for Transcribe's own pages only, the entry under Text in images › Details, the licence dialog with date and version kept, download at a fixed version with checksums, "Remove", licence page and `NOTICE`. Check that its numbers match §3.11 with `cmd/ocrbench`. OCRia 1.7 as a service under "AI service" with the user's own key, off by default, saying before the first use what it costs and that files are kept for 48 hours; check the EU region first. Depends on W6 for the place in the settings.
+- [x] **W9:** OCRia. Nano 1.5 as in §3.11: first check its files, licence text and version on Hugging Face (LlamaIndex's own tool runs it on ONNX Runtime, so `ort` should carry it); then the engine under `internal/`, reading for Transcribe's own pages only, the entry under Text in images › Details, the licence dialog with date and version kept, download at a fixed version with checksums, "Remove", licence page and `NOTICE`. Check that its numbers match §3.11 with `cmd/ocrbench`. OCRia 1.7 as a service under "AI service" with the user's own key, off by default, saying before the first use what it costs and that files are kept for 48 hours; check the EU region first. Depends on W6 for the place in the settings. **Landed 2026-12-26:** `internal/ocria` reads with release 1.5.2 on ONNX Runtime (`ort`), its steps ported from LlamaIndex's LiteParse (Apache 2.0); files and licence (its text of 2026-12-10, it has no version number) are pinned in `files.go`. The model for tables is left out: 28 MB instead of 55, and the numbers hold without it. Measured with `cmd/ocrbench -engines ocria` on the processor with 4 threads (character errors / words found / s a page): typed cards 0.1 % / 99 % / 1.7, typescript 0.4 % / 98 % / 3.3, photographed 25 % / 99 % / 2.9, Fraktur 22 % / 96 % / 4.5 (1.7 % and 0.8 % without the two-column page), handwriting 24 % / 48 % / 3.9; Greek 23 % / 16 % and Japanese 98 % / 13 %, so it cannot read those. The app's own pages have a registry of their own (`/api/image/engines`, `/api/image/read`), programs get neither the engine nor a job with it. Licence dialog `PackageTerms.svelte`, agreement in `settings.json` under `terms`. OCRia 1.7 is the provider `llamaparse` (`internal/ocrapi/llamaparse.go`) with both sizes, the EU region preselected, and a dialog before the first use (`ParseTerms.svelte`); tested against a stand-in, not with an account.
 
 ---
 
@@ -405,5 +408,5 @@ Agent work, without the owner's reviews.
 
 ## 8. Open questions
 
-None. Two things come back to the owner on the way: the model for summaries after W7's test, and what W9
-finds about OCRia 1.7's EU region.
+None. One thing comes back to the owner on the way: the model for summaries after W7's test. What W9 found
+about OCRia 1.7's EU region is in §3.11.

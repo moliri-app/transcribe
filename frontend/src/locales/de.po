@@ -185,11 +185,13 @@ msgid "<0/>Show again"
 msgstr "<0/>Wieder zeigen"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/ParseTerms.svelte
 #: src/lib/Stimmen.svelte
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Actions.svelte
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Options.svelte
+#: src/lib/library/PackageTerms.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Recorder.svelte
@@ -2455,9 +2457,8 @@ msgstr "{0} liest noch nicht, bis dahin wählt Transcribe automatisch."
 msgid "Speaks the OpenAI-compatible interface, like OpenAI, Mistral or a server of your own (such as Ollama). The model must be able to read images, such as qwen2.5vl."
 msgstr "Spricht die OpenAI-kompatible Schnittstelle, wie OpenAI, Mistral oder ein eigener Server (etwa Ollama). Das Modell muss Bilder lesen können, etwa qwen2.5vl."
 
-#: src/routes/settings/+page.svelte
-msgid "You create the key in your account at <0/>. Billing is per token, for each image and for the text the model writes."
-msgstr "Den Schlüssel legst du in deinem Konto bei <0/> an. Abgerechnet wird nach Tokens, für jedes Bild und den Text, den das Modell schreibt."
+#~ msgid "You create the key in your account at <0/>. Billing is per token, for each image and for the text the model writes."
+#~ msgstr "Den Schlüssel legst du in deinem Konto bei <0/> an. Abgerechnet wird nach Tokens, für jedes Bild und den Text, den das Modell schreibt."
 
 #: src/routes/settings/+page.svelte
 msgid "<0/> The key stays in the settings on this computer; Moliri does not get it."
@@ -6389,3 +6390,216 @@ msgstr "Strg+K"
 #: src/lib/library/SearchDialog.svelte
 msgid "Searching…"
 msgstr "Suche läuft …"
+
+#: src/lib/meldungen.js
+msgid "OCRia nano has not been downloaded (Settings, Models, Text in images)."
+msgstr "OCRia nano ist nicht heruntergeladen (Einstellungen, Modelle, Text in Bildern)."
+
+#: src/lib/meldungen.js
+msgid "Agree to the license of this package first."
+msgstr "Stimme zuerst der Lizenz dieses Pakets zu."
+
+#: src/lib/meldungen.js
+msgid "First confirm in the settings (Text in images) what this service costs and how long it keeps images"
+msgstr "Bestätige zuerst in den Einstellungen (Text in Bildern), was dieser Dienst kostet und wie lange er Bilder behält"
+
+#: src/lib/meldungen.js
+msgid "Text recognition (OCRia nano)"
+msgstr "Texterkennung (OCRia nano)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "OCRia nano tells the script and the layout of the page by itself."
+msgstr "OCRia nano erkennt Schrift und Aufbau der Seite selbst."
+
+#: src/lib/ParseTerms.svelte
+msgid "Before you use OCRia 1.7"
+msgstr "Bevor du OCRia 1.7 nutzt"
+
+#: src/lib/ParseTerms.svelte
+msgid "It costs money"
+msgstr "Es kostet Geld"
+
+#: src/lib/ParseTerms.svelte
+msgid "LlamaIndex charges your account there for every image: about $3.75 for 1,000 images with the small model (2B), about $12.50 with the large one (4B). The free credits of each month cover about 3,300 images with the small model or 1,000 with the large one. (As of December 2026.)"
+msgstr "LlamaIndex berechnet deinem Konto dort jedes Bild: etwa 3,75 $ für 1.000 Bilder mit dem kleinen Modell (2B), etwa 12,50 $ mit dem großen (4B). Das kostenlose Guthaben jedes Monats reicht für etwa 3.300 Bilder mit dem kleinen oder 1.000 mit dem großen Modell. (Stand Dezember 2026.)"
+
+#: src/lib/ParseTerms.svelte
+msgid "The images leave your computer"
+msgstr "Die Bilder verlassen deinen Rechner"
+
+#: src/lib/ParseTerms.svelte
+msgid "Every image you have it read goes to LlamaIndex. In the EU region, which is preselected, it is stored and processed in the EU; LlamaIndex itself is a company in the USA."
+msgstr "Jedes Bild, das du damit lesen lässt, geht an LlamaIndex. In der voreingestellten Region EU wird es in der EU gespeichert und verarbeitet; LlamaIndex selbst ist eine Firma in den USA."
+
+#: src/lib/ParseTerms.svelte
+msgid "They stay there for 48 hours"
+msgstr "Sie bleiben dort 48 Stunden"
+
+#: src/lib/ParseTerms.svelte
+msgid "LlamaIndex keeps the image and its text for 48 hours and then deletes them."
+msgstr "LlamaIndex behält das Bild und seinen Text 48 Stunden und löscht sie dann."
+
+#: src/lib/ParseTerms.svelte
+msgid "OCRia 1.7 is LlamaIndex’s large reading model. It runs only as a paid service on the internet, LlamaParse."
+msgstr "OCRia 1.7 ist das große Lesemodell von LlamaIndex. Es läuft nur als kostenpflichtiger Dienst im Internet, LlamaParse."
+
+#: src/lib/ParseTerms.svelte
+msgid "It reads only once your key is entered and you choose “AI service” for reading. How well it reads old print and handwriting is not tested in Transcribe yet: try it with a few images first."
+msgstr "Es liest erst, wenn dein Schlüssel eingetragen ist und du zum Lesen „KI-Dienst“ wählst. Wie gut es alte Drucke und Handschrift liest, ist in Transcribe noch nicht getestet: Probiere es zuerst mit ein paar Bildern aus."
+
+#: src/lib/ParseTerms.svelte
+msgid "Agree and set up"
+msgstr "Zustimmen und einrichten"
+
+#. 0: paketName(id)
+#: src/lib/library/PackageOffer.svelte
+msgid "Download {0} in the settings"
+msgstr "{0} in den Einstellungen herunterladen"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "May you use OCRia nano?"
+msgstr "Darfst du OCRia nano nutzen?"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "for research, teaching and study that is not commercial, and to try out how well it reads,"
+msgstr "für Forschung, Lehre und Studium ohne kommerziellen Zweck und um auszuprobieren, wie gut es liest,"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "for yourself, privately,"
+msgstr "für dich selbst, privat,"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "in an organization with at most $2 million in revenue last year and at most $2 million raised in funding, loans included."
+msgstr "in einer Organisation mit höchstens 2 Millionen $ Einnahmen im letzten Jahr und höchstens 2 Millionen $ eingeworbenem Kapital, Kredite eingeschlossen."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "in or for a product or service that competes with LlamaIndex, such as one that reads documents for others,"
+msgstr "in oder für ein Produkt oder einen Dienst, der mit LlamaIndex konkurriert, etwa einen, der für andere Dokumente liest,"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "for what the license rules out for everyone, such as anything against the law."
+msgstr "für das, was die Lizenz allen verbietet, etwa alles, was gegen Gesetze verstößt."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "I have checked this: the license allows my use."
+msgstr "Ich habe das geprüft: Die Lizenz erlaubt meine Nutzung."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "OCRia nano is made by LlamaIndex. It is not open source: its license says who may use it, free of charge."
+msgstr "OCRia nano stammt von LlamaIndex. Es ist kein Open Source: Seine Lizenz sagt, wer es kostenlos nutzen darf."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "You may use it"
+msgstr "Du darfst es nutzen"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "You may not use it"
+msgstr "Du darfst es nicht nutzen"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "This is a summary; the license itself is what counts: <0>read the whole license</0> (<1>at its publisher</1>)."
+msgstr "Das ist eine Zusammenfassung; es gilt die Lizenz selbst: <0>ganze Lizenz lesen</0> (<1>beim Herausgeber</1>)."
+
+#. 0: groesse(p.download)
+#: src/lib/library/PackageTerms.svelte
+msgid "The download ({0}) comes straight from LlamaIndex’s page at Hugging Face. Transcribe notes that you agreed, with the date and the version of the license, on this computer only."
+msgstr "Der Download ({0}) kommt direkt von der Seite von LlamaIndex bei Hugging Face. Transcribe merkt sich deine Zustimmung mit Datum und Fassung der Lizenz, nur auf diesem Rechner."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "Agree and download"
+msgstr "Zustimmen und herunterladen"
+
+#: src/lib/library/Packages.svelte
+msgid "An extra from LlamaIndex. Reads typewriting and Fraktur print very well, handwriting poorly, and not Greek or Japanese. Transcribe never picks it by itself: you choose it for an image or in the settings under “Text in images”. Other apps cannot use it."
+msgstr "Ein Extra von LlamaIndex. Liest Schreibmaschine und Frakturdruck sehr gut, Handschrift schlecht, Griechisch und Japanisch nicht. Transcribe nimmt es nie von selbst: Du wählst es für ein Bild oder in den Einstellungen unter „Text in Bildern“. Andere Programme können es nicht nutzen."
+
+#: src/lib/library/Packages.svelte
+msgid "Transcribe then reads images with its other text recognition again. Nothing else changes."
+msgstr "Transcribe liest Bilder dann wieder mit seiner anderen Texterkennung. Sonst ändert sich nichts."
+
+#. 0: day(p.terms.agreed)
+#: src/lib/library/Packages.svelte
+msgid ", agreed to on {0}"
+msgstr ", zugestimmt am {0}"
+
+#. 0.0: day(p.terms.version)
+#: src/lib/library/Packages.svelte
+msgid "Not open source: free for research, private use and smaller organizations. <0>License of {0}</0><1/>"
+msgstr "Kein Open Source: kostenlos für Forschung, privat und für kleinere Organisationen. <0>Lizenz vom {0}</0><1/>"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "OCRia nano"
+msgstr "OCRia nano"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "Text recognition by LlamaIndex, Inc. Free for research, personal use and organizations with at most $2 million in yearly revenue and at most $2 million in funding; not for products that compete with LlamaIndex. <0>Read the whole license</0>"
+msgstr "Texterkennung von LlamaIndex, Inc. Kostenlos für Forschung, privat und für Organisationen mit höchstens 2 Millionen $ Einnahmen im Jahr und höchstens 2 Millionen $ Kapital; nicht für Produkte, die mit LlamaIndex konkurrieren. <0>Ganze Lizenz lesen</0>"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "Not open source"
+msgstr "Kein Open Source"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "One extra is downloaded only if you ask for it and agree to its license. It is not part of the app."
+msgstr "Ein Extra wird nur heruntergeladen, wenn du es willst und seiner Lizenz zustimmst. Es ist nicht Teil der App."
+
+#: src/routes/settings/+page.svelte
+msgid "LlamaIndex’s small model, an extra to download. Reads typewriting and Fraktur print very well, handwriting poorly, and not Greek or Japanese; it knows where each word is. “Automatic” never picks it, and other apps cannot use it."
+msgstr "Das kleine Modell von LlamaIndex, ein Extra zum Herunterladen. Liest Schreibmaschine und Frakturdruck sehr gut, Handschrift schlecht, Griechisch und Japanisch nicht; es weiß, wo jedes Wort steht. „Automatisch“ nimmt es nie, und andere Programme können es nicht nutzen."
+
+#: src/routes/settings/+page.svelte
+msgid "LlamaIndex’s large model OCRia 1.7 reads the image and knows where each word is. For this, the image goes to LlamaIndex, where it stays for 48 hours; your account there pays for it."
+msgstr "Das große Modell OCRia 1.7 von LlamaIndex liest das Bild und weiß, wo jedes Wort steht. Das Bild geht dafür an LlamaIndex und bleibt dort 48 Stunden; bezahlt wird über dein Konto dort."
+
+#: src/routes/settings/+page.svelte
+msgid "OCRia 1.7 2B (about $3.75 for 1,000 images)"
+msgstr "OCRia 1.7 2B (etwa 3,75 $ für 1.000 Bilder)"
+
+#: src/routes/settings/+page.svelte
+msgid "OCRia 1.7 4B, larger (about $12.50 for 1,000 images)"
+msgstr "OCRia 1.7 4B, größer (etwa 12,50 $ für 1.000 Bilder)"
+
+#: src/routes/settings/+page.svelte
+msgid "Look at it under Models"
+msgstr "Unter „Modelle“ ansehen"
+
+#: src/routes/settings/+page.svelte
+msgid "European Union"
+msgstr "Europäische Union"
+
+#: src/routes/settings/+page.svelte
+msgid "North America"
+msgstr "Nordamerika"
+
+#: src/routes/settings/+page.svelte
+msgid "Region <0/>"
+msgstr "Region <0/>"
+
+#. 0: new Date(od.terms?.[dienst.id]?.at ?? 0).toLocaleDateString(getLocale(), { dateStyle\\: 'long' })
+#: src/routes/settings/+page.svelte
+msgid "Agreed to on {0}."
+msgstr "Zugestimmt am {0}."
+
+#: src/routes/settings/+page.svelte
+msgid "Each image goes to LlamaIndex and stays there for 48 hours; your account there pays for it. <0/> <1>What it costs and keeps</1>"
+msgstr "Jedes Bild geht an LlamaIndex und bleibt dort 48 Stunden; bezahlt wird über dein Konto dort. <0/> <1>Was es kostet und behält</1>"
+
+#: src/routes/settings/+page.svelte
+msgid "Each region has accounts and keys of its own: after changing the region, enter a key from there."
+msgstr "Jede Region hat eigene Konten und Schlüssel: Trage nach einem Wechsel der Region einen Schlüssel von dort ein."
+
+#: src/routes/settings/+page.svelte
+msgid "Billing is per image."
+msgstr "Abgerechnet wird pro Bild."
+
+#: src/routes/settings/+page.svelte
+msgid "Billing is per token, for each image and for the text the model writes."
+msgstr "Abgerechnet wird nach Tokens, für jedes Bild und den Text, den das Modell schreibt."
+
+#: src/routes/settings/+page.svelte
+msgid "You create the key in your account at <0/>. <1/>"
+msgstr "Den Schlüssel legst du in deinem Konto bei <0/> an. <1/>"
+
+#: src/routes/settings/+page.svelte
+msgid "Extra for text in images"
+msgstr "Extra für Text in Bildern"

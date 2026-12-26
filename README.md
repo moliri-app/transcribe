@@ -45,6 +45,14 @@ Paket kommt nicht von selbst zurück. Aufnahmen und Texte bleiben dabei erhalten
 stehen die Teile eines Pakets mit ihren Pfaden und die Wahl des Modells. Was selten gebraucht wird,
 lädt die App erst bei Bedarf, etwa das größere Modell für Fremdsprachen (560 MB).
 
+Bei „Text in Bildern“ steht unter „Details“ ein Extra: **OCRia nano** von LlamaIndex (28 MB), das
+Schreibmaschine und Frakturdruck sehr gut liest, Handschrift schlecht, Griechisch und Japanisch nicht.
+Es ist kein Open Source: Seine Lizenz erlaubt es kostenlos für Forschung, privat und in Organisationen
+mit höchstens 2 Millionen Dollar Einnahmen im Jahr und höchstens 2 Millionen Dollar Kapital, nicht in
+Produkten, die mit LlamaIndex konkurrieren. Vor dem Download zeigt die App diese Bedingungen und merkt
+sich die Zustimmung mit Datum und Fassung der Lizenz. „Automatisch“ nimmt es nie, und andere Programme
+bekommen es nicht. Entfernen lässt es sich, ohne dass sich sonst etwas ändert.
+
 Beim Start und danach einmal am Tag fragt die App bei GitHub nach, ob es ein neueres Release gibt.
 Wenn ja, zeigt sie es in der Seitenleiste, in den Einstellungen („Über Transcribe“) und im Menü des
 Symbols im Infobereich. Erst ein Klick auf „Jetzt aktualisieren“ lädt die neue EXE, legt sie an die
@@ -238,8 +246,9 @@ Einstellungen lässt sich stattdessen
 PP-OCRv5 (13 MB) oder PP-OCRv6 tiny oder medium wählen. Unter Windows liest auf
 Wunsch auch die Texterkennung von Windows selbst, mit den dort installierten Sprachen: sofort da und
 sehr schnell, aber ohne Fraktur und Handschrift. Mit einem eigenen Schlüssel liest außerdem ein
-KI-Dienst (OpenAI, Anthropic, Google Gemini, Mistral oder ein eigener Server wie Ollama), auch
-Handschrift; das Bild geht dann an den Dienst. Er liest nur, wenn ein Programm ihn nennt oder er in
+KI-Dienst (OpenAI, Anthropic, Google Gemini, Mistral, OCRia 1.7 von LlamaIndex oder ein eigener
+Server wie Ollama), auch Handschrift; das Bild geht dann an den Dienst. Bei OCRia 1.7 sagt die App vor
+dem Einrichten, was es kostet und dass Bilder dort 48 Stunden bleiben; voreingestellt ist die Region EU. Er liest nur, wenn ein Programm ihn nennt oder er in
 den Einstellungen als Vorgabe für Programme gewählt ist, nie von selbst; sein Schlüssel ist ein
 anderer als der für die Sprache und liegt ebenfalls nur in `settings.json`. Ausprobieren und
 einrichten lässt sich alles unter **Einstellungen › Text in Bildern**. Das Protokoll steht in

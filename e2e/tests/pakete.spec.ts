@@ -153,6 +153,73 @@ test.describe('Einstellungen › Modelle', () => {
     await expect(page.getByText('Transcribe nimmt für jedes Bild, was es am besten liest')).toHaveCount(0);
   });
 
+  test('OCRia nano: erst die Lizenz, dann der Download, und nur für die eigenen Seiten', async ({ page, app }) => {
+    await page.goto('/settings#ocr');
+    await page.getByText('Details: was jede Erkennung liest').click();
+    await page.getByRole('link', { name: 'Unter „Modelle“ ansehen' }).click();
+    const nano = page.getByRole('list', { name: 'Extra für Text in Bildern' }).getByRole('listitem', { name: 'OCRia nano' });
+    await expect(nano).toBeInViewport();
+    await expect(nano).toContainText('Kein Open Source');
+    const download = nano.getByRole('button', { name: 'OCRia nano herunterladen' });
+
+    // closing the question downloads nothing
+    await download.click();
+    const ask = page.getByRole('dialog', { name: 'Darfst du OCRia nano nutzen?' });
+    await expect(ask).toContainText('höchstens 2 Millionen $');
+    await ask.getByRole('button', { name: 'Abbrechen' }).click();
+    expect(app.json('settings.json').terms).toBeUndefined();
+
+    // the whole license is a link away
+    await download.click();
+    const text = await page.request.get((await ask.getByRole('link', { name: 'ganze Lizenz lesen' }).getAttribute('href'))!);
+    expect(await text.text()).toContain('OCRia-nano MODEL LICENSE');
+    const agree = ask.getByRole('button', { name: 'Zustimmen und herunterladen' });
+    await expect(agree).toBeDisabled();
+    await ask.getByRole('checkbox').check();
+    const asked = page.waitForRequest('**/api/packages/download');
+    await agree.click();
+    expect((await asked).postDataJSON()).toEqual({ id: 'ocria', agreed: '2026-12-10' });
+    await expect(ask).toHaveCount(0);
+    await expect(nano).toContainText('zugestimmt am', { timeout: 15_000 });
+    const kept = app.json('settings.json').terms.ocria;
+    expect(kept.version).toBe('2026-12-10');
+    expect(Date.now() - Date.parse(kept.at)).toBeLessThan(60_000);
+
+    // a program neither sees it nor gets it
+    const ids = async (path: string) => (await (await page.request.get(path)).json()).engines.map((e: any) => e.id);
+    expect(await ids('/api/image/engines')).toContain('ocria');
+    expect(await ids('/api/ocr/engines')).not.toContain('ocria');
+  });
+
+  test('OCRia 1.7: sagt vorher, was es kostet und wie lange Bilder dort bleiben', async ({ page, app }) => {
+    await page.goto('/settings#ocr-ki');
+    const service = page.locator('#ocr-ki');
+    await service.getByText('Dienst einrichten').click();
+    const provider = service.getByRole('combobox', { name: 'Dienst' });
+    const before = await provider.inputValue();
+    await provider.selectOption('llamaparse');
+    const ask = page.getByRole('dialog', { name: 'Bevor du OCRia 1.7 nutzt' });
+    await expect(ask).toContainText('3,75 $');
+    await expect(ask).toContainText('48 Stunden');
+    await ask.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(provider).toHaveValue(before);
+    expect(app.json('settings.json').ocrApi?.provider ?? '').not.toBe('llamaparse');
+
+    await provider.selectOption('llamaparse');
+    await ask.getByRole('button', { name: 'Zustimmen und einrichten' }).click();
+    await expect(service.getByText(/^Jedes Bild geht an LlamaIndex/)).toContainText('Zugestimmt am');
+    await expect(service.getByRole('combobox', { name: 'Region' })).toHaveValue('https://api.cloud.eu.llamaindex.ai');
+    expect(app.json('settings.json').terms.llamaparse.version).toBeTruthy();
+    // another region has keys of its own: the old key is gone
+    await service.getByLabel('API-Schlüssel').fill('llx-0123456789abcd');
+    await service.getByRole('button', { name: 'Speichern' }).click();
+    await expect.poll(() => app.json('settings.json').ocrApi.key).toBe('llx-0123456789abcd');
+    await service.getByRole('combobox', { name: 'Region' }).selectOption({ label: 'Nordamerika' });
+    await expect.poll(() => app.json('settings.json').ocrApi.key ?? '').toBe('');
+    // it does not read by itself
+    await expect(page.getByRole('combobox', { name: 'Lesen mit' })).toHaveValue('');
+  });
+
   test('wer schon arbeitet, erfährt einmal von der Grafikkarte', async ({ page }) => {
     await withCard(page, true);
     let dismissed = 0;

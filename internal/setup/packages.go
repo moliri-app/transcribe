@@ -17,13 +17,15 @@ import (
 	"sync"
 
 	"github.com/moliri-app/transcribe/internal/msg"
+	"github.com/moliri-app/transcribe/internal/ocria"
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/models"
 )
 
 // What the app downloads comes in packages, each for one thing people want to do
 // (docs/plan/ui-overhaul-plan.md §3.6). The first three are the model packages of the settings; the
-// other two belong to a setting of their own (the graphics card) and to Moliri's field search.
+// next two belong to a setting of their own (the graphics card) and to Moliri's field search, the
+// last (OCRia) is an extra beside Images.
 const (
 	Speech    = "speech"
 	Images    = "images"
@@ -37,7 +39,7 @@ const (
 const Turbo = "whisper-turbo"
 
 // PackageIDs are the packages in the order they are shown.
-var PackageIDs = []string{Speech, Images, Summaries, GPUParts, Embed}
+var PackageIDs = []string{Speech, Images, Summaries, GPUParts, Embed, OCRia}
 
 // part is one component of a package, with what it weighs.
 type part struct {
@@ -141,6 +143,14 @@ func (p *Packages) parts(id string) []part {
 	case Embed:
 		return []part{lib, p.part("embed", func() bool { return EmbedInstalled(dir) },
 			func(ctx context.Context) error { return FetchEmbedModel(ctx, dir) })}
+	case OCRia:
+		out := []part{lib}
+		for _, f := range ocria.Files() {
+			out = append(out, part{name: OCRia, download: f.Size, disk: f.Size,
+				have:  func() bool { return ocriaThere(dir, f) },
+				fetch: func(ctx context.Context) error { return FetchOCRia(ctx, dir, f) }})
+		}
+		return out
 	case Turbo:
 		s := models.Set{Dir: filepath.Join(dir, "models")}
 		return []part{p.part(Turbo, func() bool { check, _, _ := s.Locate(Turbo); return exists(check) },
@@ -204,6 +214,9 @@ type Package struct {
 
 	Error    string `json:"error,omitempty"`
 	ErrorMsg *msg.M `json:"errorMsg,omitempty"`
+
+	// Terms is the licence to agree to first, for a package that has one.
+	Terms *Terms `json:"terms,omitempty"`
 }
 
 // Packages downloads and removes the packages of a data folder, one download at a time.
@@ -280,7 +293,7 @@ func (p *Packages) List() []Package {
 			continue
 		}
 		v := Package{ID: id, State: "absent", Removed: slices.Contains(pr.PackagesOff, id), Size: packageSize(p.DataDir, id),
-			Unneeded: id == Speech && !pr.UsesModels()}
+			Unneeded: id == Speech && !pr.UsesModels(), Terms: termsOf(id, pr)}
 		v.Whole, _ = weigh(parts)
 		ready, own := true, false
 		for _, x := range parts { // each looked for once: the pages ask often
@@ -360,10 +373,14 @@ func (p *Packages) start(ids []string, extras bool) error {
 	var there []string // nothing of them lacks
 	var disk int64
 	lib := false
+	pr := prefs.Load(p.DataDir)
 	for _, id := range ids {
 		parts := p.of(id)
 		if len(parts) == 0 {
 			return msg.New("package.unknown", "Dieses Paket gibt es hier nicht.")
+		}
+		if t := termsOf(id, pr); t != nil && t.Agreed == nil {
+			return errTerms
 		}
 		lack := missing(parts, extras)
 		if len(lack) == 0 {
@@ -703,12 +720,14 @@ func folders(dataDir, id string) []string {
 		return []string{CudaLibDir(dataDir), NvidiaLibDir(dataDir)}
 	case Embed:
 		return []string{EmbedDir(dataDir)}
+	case OCRia:
+		return []string{ocria.Dir(dataDir)}
 	}
 	return nil
 }
 
 // usesRuntime: the packages that run on the speech recognition runtime (lib/).
-func usesRuntime(id string) bool { return id == Speech || id == Images || id == Embed }
+func usesRuntime(id string) bool { return id == Speech || id == Images || id == Embed || id == OCRia }
 
 func packageSize(dataDir, id string) int64 {
 	var n int64
@@ -740,6 +759,9 @@ func (p *Packages) Remove(id string) error {
 		}
 		if id == GPUParts {
 			pr.Accel = "cpu"
+		}
+		if id == OCRia && pr.OCREngine == ocria.ID {
+			pr.OCREngine = ""
 		}
 	}); err != nil {
 		return err

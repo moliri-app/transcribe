@@ -32,9 +32,19 @@ Go image decoders (golang.org/x/image: BMP, TIFF, WebP, for text recognition)
   BSD 3-Clause License. Copyright 2009 The Go Authors.
   https://pkg.go.dev/golang.org/x/image
 
-Go text packages (golang.org/x/text: letters without their accents, for the search)
+Go Unicode tables (golang.org/x/text) and system calls (golang.org/x/sys)
   BSD 3-Clause License. Copyright 2009 The Go Authors.
-  https://pkg.go.dev/golang.org/x/text
+  https://pkg.go.dev/golang.org/x/text, https://pkg.go.dev/golang.org/x/sys
+
+LiteParse (github.com/run-llama/liteparse), the part that reads with OCRia nano
+  Apache License 2.0. Copyright LlamaIndex, Inc.
+  https://github.com/run-llama/liteparse
+  The steps before and after the models in internal/ocria (scaling, boxes,
+  choice of the recognizer, decoding, reading order) follow its Rust code
+  (commit 88aa20860b4767a33dd5722d88d17127446be7b3), rewritten in Go and
+  changed; its table model is left out. The models themselves are not
+  included, see "Not open source" below.
+  https://www.apache.org/licenses/LICENSE-2.0
 
 Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono (in the build of the
 interface, from @fontsource-variable/atkinson-hyperlegible-next and
@@ -315,9 +325,31 @@ shipped)
   https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF (revision
   bb5d59e06d9551d752d08b292a50eb208b07ab1f).
 
+Not open source
+---------------
+
+OCRia nano 1.5 (text recognition in images, an extra; ONNX, revision and
+checksums pinned in internal/ocria/files.go)
+  OCRia-nano MODEL LICENSE of 2026-12-10, based on Open RAIL-M. This is NOT an
+  open source license. Copyright LlamaIndex, Inc.
+  https://huggingface.co/llamaindex/OCRia-nano
+  Free of charge for research, for personal use and for organizations with at
+  most $2 million in gross revenue in the prior year and at most $2 million
+  raised in equity or debt; never as part of a product or service that
+  competes with LlamaIndex (except for research); with further use
+  restrictions. The full text is in internal/ocria/LICENSE.ocria-nano.txt and
+  in the application under /api/packages/terms?id=ocria.
+  Downloaded straight from Hugging Face, and only after the user has seen these
+  terms in the settings and confirmed that they allow their use; never shipped
+  or hosted by Moliri. Used by the pages of Transcribe alone; its interface for
+  other programs (/api/ocr) does not offer it. The license is stored beside
+  the models.
+  Changes: none. The files stay as published; the release's model for tables
+  is not downloaded.
+
 All licenses were checked again at the sources named above on 2026-11-03,
 PP-OCRv5, RapidOCR and golang.org/x/image when they were added that day,
 EmbeddingGemma on 2026-11-05, llama.cpp and Qwen2.5 on 2026-11-07, PP-OCRv6
 when it was added on 2026-12-13, PP-LCNet_x1_0_doc_ori and UVDoc when they were
 added on 2026-12-13, PP-DocLayoutV4 and SLANet_plus when they were added on
-2026-12-14.
+2026-12-14, OCRia nano and LiteParse when they were added on 2026-12-26.

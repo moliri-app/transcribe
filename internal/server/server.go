@@ -38,6 +38,7 @@ type Config struct {
 	Live          live.Opener     // may be nil: no live transcription
 	Warmer        live.Warmer     // may be nil: live recognition is loaded only when a recording starts
 	OCR           *ocr.Registry   // may be nil: no text recognition
+	OwnOCR        *ocr.Registry   // the engines of the app's own pages; nil: those of OCR
 	Updater       *update.Updater // may be nil: a build that never looks for updates
 	Embed         *embed.Model    // may be nil: no embeddings for Moliri's field search
 	// EmbedFetch downloads the embedding model's files (may be nil: they are not downloadable).
@@ -151,6 +152,7 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/results/", s.results)
 	m.HandleFunc("/api/packages", s.packagesAPI)
 	m.HandleFunc("/api/packages/", s.packageAction)
+	m.HandleFunc("/api/packages/terms", s.packageTerms)
 	m.HandleFunc("/api/settings", s.settings)
 	m.HandleFunc("/api/settings/open", s.settingsOpen)
 	m.HandleFunc("/api/settings/location", s.locationMove)
@@ -182,6 +184,8 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/api/image", s.imageAPI)
 	m.HandleFunc("/api/image/corrections", s.imageCorrections)
 	m.HandleFunc("/api/image/view", s.imageView)
+	m.HandleFunc("/api/image/engines", s.imageEngines)
+	m.HandleFunc("/api/image/read", s.imageRead)
 	m.HandleFunc("/api/ocr", s.ocrRead)
 	m.HandleFunc("/api/ocr/engines", s.ocrEngines)
 	m.HandleFunc("/api/ocr/schema", s.ocrSchema)
