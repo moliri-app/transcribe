@@ -55,8 +55,14 @@ type Prefs struct {
 	LiveOrigins  []string `json:"liveOrigins,omitempty"`  // web pages allowed to use live transcription besides localhost
 	// „Meine Stimme“: the user's own words, which live transcription writes as they are written,
 	// and whether punctuation they say aloud („Komma“, „neuer Absatz“) stays a word (on by default).
-	LiveWords      []string `json:"liveWords,omitempty"`
-	LiveNoCommands bool     `json:"liveNoCommands,omitempty"`
+	// LiveHeard says, for some of LiveWords, what recognition writes in place of the word („Molly Riley“
+	// for „Moliri“).
+	LiveWords      []string            `json:"liveWords,omitempty"`
+	LiveHeard      map[string][]string `json:"liveHeard,omitempty"`
+	LiveNoCommands bool                `json:"liveNoCommands,omitempty"`
+	// LiveNoConsent: no reminder to ask the others for their consent before a recording started by hand
+	// takes in the system audio, as that is how calls are recorded.
+	LiveNoConsent bool `json:"liveNoConsent,omitempty"`
 
 	// What programs transcribe over the live API is kept as notes on the Live page, unless
 	// LiveAPINoSave; with LiveAPIKeepHours, those notes are deleted that long after they ended
@@ -222,6 +228,7 @@ func (p *Prefs) normalize() {
 	p.UILocale = UILocale(p.UILocale)
 	p.LiveAPIKeepHours = max(0, p.LiveAPIKeepHours)
 	p.LiveWords = normWords(p.LiveWords)
+	p.LiveHeard = normHeard(p.LiveHeard, p.LiveWords)
 	p.Folders = normFolders(p.Folders)
 	if p.DictateKey != "off" && DictateLabel(p.DictateKey) == p.DictateKey {
 		p.DictateKey = DictateKeys[0].Key
@@ -283,6 +290,26 @@ func normWords(in []string) []string {
 		}
 		seen[strings.ToLower(w)] = true
 		out = append(out, w)
+	}
+	return out
+}
+
+// MaxLiveHeard is how many spellings one own word may be heard as.
+const MaxLiveHeard = 10
+
+// normHeard keeps the spellings of own words that are left, tidied like the words themselves and
+// without the word itself; nil when none are.
+func normHeard(in map[string][]string, words []string) map[string][]string {
+	var out map[string][]string
+	for _, w := range words {
+		list := slices.DeleteFunc(normWords(in[w]), func(h string) bool { return h == w })
+		if len(list) == 0 {
+			continue
+		}
+		if out == nil {
+			out = map[string][]string{}
+		}
+		out[w] = list[:min(len(list), MaxLiveHeard)]
 	}
 	return out
 }

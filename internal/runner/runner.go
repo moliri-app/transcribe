@@ -54,7 +54,7 @@ func New(dataDir string) *Runner {
 		Runtime: runtime{r},
 		Voice: func() pipeline.Voice {
 			p := prefs.Load(dataDir)
-			return pipeline.Voice{Words: p.LiveWords, Commands: !p.LiveNoCommands}
+			return pipeline.Voice{Words: p.LiveWords, Heard: p.LiveHeard, Commands: !p.LiveNoCommands}
 		},
 	}
 	return r

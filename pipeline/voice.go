@@ -14,8 +14,9 @@ import (
 	"github.com/moliri-app/transcribe/stream"
 )
 
-// „Meine Stimme“ on the Live page: the user's own words, which live transcription should write as
-// they are written, and punctuation they say aloud. Both apply to live text and its preview, not to
+// „Meine Stimme“ in the settings: the user's own words, which live transcription should write as
+// they are written, with what the models write in their place if they get one wrong time and again,
+// and punctuation they say aloud. Both apply to live text and its preview, not to
 // transcribing a recording in full.
 //
 // The words are hotwords of Parakeet (liveRecognizer, recKey): modified beam search favours them,
@@ -27,14 +28,23 @@ import (
 
 // voice is what the user set for their voice; the zero value changes nothing.
 type voice struct {
-	words    []string // their own words, as they are written
-	commands bool     // spoken punctuation is turned into marks
+	words    []string  // their own words, as they are written
+	heard    []heardAs // what the models write in their place
+	commands bool      // spoken punctuation is turned into marks
 }
 
-// Voice is what the user set for their voice: their own words, as they are written, and whether
-// punctuation they say aloud becomes marks.
+// heardAs is a word of the user's and the letters of what the models write in its place.
+type heardAs struct {
+	letters string // see lettersOf
+	words   int    // how many words it was typed as
+	word    string // as the user writes it
+}
+
+// Voice is what the user set for their voice: their own words, as they are written, what some of
+// them are heard as (by the word), and whether punctuation they say aloud becomes marks.
 type Voice struct {
 	Words    []string
+	Heard    map[string][]string
 	Commands bool
 }
 
@@ -44,7 +54,33 @@ func (r *Runner) voice() voice {
 		return voice{}
 	}
 	v := r.Voice()
-	return voice{words: v.Words, commands: v.Commands}
+	return voice{words: v.Words, heard: heardList(v), commands: v.Commands}
+}
+
+// heardList is what v's words are heard as, the longest first, so that a part never wins over the
+// whole.
+func heardList(v Voice) []heardAs {
+	var out []heardAs
+	for _, w := range v.Words {
+		for _, h := range v.Heard[w] {
+			if l := lettersOf(h); l != "" {
+				out = append(out, heardAs{l, len(strings.Fields(h)), w})
+			}
+		}
+	}
+	slices.SortStableFunc(out, func(a, b heardAs) int { return len(b.letters) - len(a.letters) })
+	return out
+}
+
+// lettersOf is s in lower case with nothing but its letters and digits: how a model divides and
+// punctuates what it heard differs from one time to the next.
+func lettersOf(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return unicode.ToLower(r)
+		}
+		return -1
+	}, s)
 }
 
 // hotwordScore is how much a hotword's tokens are favoured: sherpa-onnx's default. With 2.5 and 4
@@ -70,8 +106,9 @@ func hotwords(words []string) []string {
 // fixWords writes what sounds nearly like one of words, in one to three words recognised, as that
 // one is written: „Molly Ri“ as „Moliri“, „sherpa on X“ as „sherpa-onnx“. Cautious: a word must
 // sound the same but for one sound in five, begin with the same sound and have five sounds at
-// least; shorter ones only get their spelling (case, hyphens).
-func fixWords(ws []model.Word, words []string) []model.Word {
+// least; shorter ones only get their spelling (case, hyphens). What the user says a word is heard as
+// becomes that word wherever it stands, letter for letter, however little it sounds like it.
+func fixWords(ws []model.Word, words []string, heard []heardAs) []model.Word {
 	if len(words) == 0 || len(ws) == 0 {
 		return ws
 	}
@@ -81,7 +118,10 @@ func fixWords(ws []model.Word, words []string) []model.Word {
 	}
 	var out []model.Word
 	for i := 0; i < len(ws); {
-		n, w := matchOwn(ws[i:], words, keys)
+		n, w := matchHeard(ws[i:], heard)
+		if n == 0 {
+			n, w = matchOwn(ws[i:], words, keys)
+		}
 		if n == 0 {
 			out = append(out, ws[i])
 			i++
@@ -97,6 +137,25 @@ func fixWords(ws []model.Word, words []string) []model.Word {
 		i += n
 	}
 	return out
+}
+
+// matchHeard finds what one of the user's words is heard as at the start of ws: how many words that
+// takes and the user's word, 0 if none.
+func matchHeard(ws []model.Word, heard []heardAs) (int, string) {
+	for _, h := range heard {
+		got := ""
+		// a word more than typed, for a model that divides it again
+		for n := 1; n <= min(h.words+1, len(ws)); n++ {
+			got += lettersOf(ws[n-1].W)
+			if got == h.letters {
+				return n, h.word
+			}
+			if !strings.HasPrefix(h.letters, got) || strings.ContainsAny(ws[n-1].W, stream.Marks) {
+				break // something else, or a sentence or clause ends inside
+			}
+		}
+	}
+	return 0, ""
 }
 
 // matchOwn finds the user's word the words at the start of ws sound like, the most words first:

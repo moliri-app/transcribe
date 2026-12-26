@@ -94,7 +94,8 @@ func (n *Note) clone() *Note {
 // byProgram reports whether notes of kind come from a program: over the live API, or calls.
 func byProgram(kind string) bool { return kind == KindAudio || kind == KindMic || isCall(kind) }
 
-// keepNotes is how many notes the Live page gets, and as many calls; older ones stay on disk.
+// keepNotes is how many notes the pages follow as they change, and as many calls. Older ones stay on
+// disk; the library lists them all the same (entries.go).
 const keepNotes = 200
 
 func notesDir(dataDir string) string { return filepath.Join(dataDir, "live") }
