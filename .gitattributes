@@ -2,3 +2,6 @@
 # with LF. Keep LF in the working copy too, so a build on Windows (autocrlf=true)
 # does not leave the file showing as modified.
 frontend/auto-imports.d.ts text eol=lf
+
+# A licence embedded as published, byte for byte.
+internal/ocria/LICENSE.ocria-nano.txt -text
