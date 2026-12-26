@@ -48,6 +48,7 @@
 
 	$effect(() => {
 		if (library.searching && !dialog.open) {
+			go = false;
 			dialog.showModal();
 			field.select();
 			// the server reads the texts it does not have yet while one types
@@ -148,6 +149,11 @@
 		goto(href);
 	}
 
+	/** The close event comes a little after the closing; by then it may be open again. */
+	function closed() {
+		if (!dialog.open) library.searching = false;
+	}
+
 	/** @param {KeyboardEvent} e */
 	function key(e) {
 		if (e.isComposing) return;
@@ -162,8 +168,15 @@
 	}
 
 	/** Ctrl+K opens it on every page, unless another dialog waits for an answer; pressed again it closes it.
+	 * Esc closes it here and not in the browser, which would only tell in the close event, a little later:
+	 * a Ctrl+K before that found it still open.
 	 * @param {KeyboardEvent} e */
-	function open(e) {
+	function shortcut(e) {
+		if (e.key === 'Escape' && library.searching && !e.isComposing) {
+			e.preventDefault();
+			library.searching = false;
+			return;
+		}
 		if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'k') return;
 		e.preventDefault();
 		if (library.searching || !document.querySelector('dialog[open], [role=dialog][aria-modal=true]')) library.searching = !library.searching;
@@ -185,12 +198,12 @@
 					: /* @wc-context: search_field */ /* @wc-include */ 'App';
 </script>
 
-<svelte:window onkeydown={open} />
+<svelte:window onkeydown={shortcut} />
 
 {#snippet marked(/** @type {Part[]} */ parts)}{#each parts as p, i (i)}{#if p.on}<mark>{p.t}</mark>{:else}{p.t}{/if}{/each}{/snippet}
 
 <!-- a click beside it closes it, as Esc and the button do -->
-<dialog bind:this={dialog} aria-label="Search everything" onclose={() => ((library.searching = false), (go = false))} onclick={(e) => e.target === dialog && (library.searching = false)}>
+<dialog bind:this={dialog} aria-label="Search everything" onclose={closed} onclick={(e) => e.target === dialog && (library.searching = false)}>
 	<!-- no type="search": there Esc would first empty the field -->
 	<div class="field">
 		<IconMaterialSymbolsSearchRounded aria-hidden="true" />
