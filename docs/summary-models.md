@@ -5,7 +5,7 @@ question: is Qwen 2.5 7B, the model that answered Moliri's filter until now ([fi
 good enough for summaries in German, or is a newer one better? The model that wins should serve both,
 so that nobody keeps two models of several gigabytes.
 
-**Chosen: Gemma 4 E4B for both** (the owner, on 26 December 2026, as recommended). It catches nearly everything that was said and decided and
+**Chosen: Gemma 4 E4B for both.** It catches nearly everything that was said and decided and
 gets little wrong, understands the filter as well as Qwen 2.5 (13 against 14 of 18 questions), is as
 fast on a graphics card and leaves more room on it. It costs 0.5 GB more to download.
 
