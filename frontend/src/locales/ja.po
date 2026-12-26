@@ -34,34 +34,27 @@ msgstr[0] "# バイト"
 msgid "Transcribe does not answer"
 msgstr "Transcribe が応答しません"
 
-#: src/lib/live/suche.js
-msgid "All"
-msgstr "すべて"
+#~ msgid "All"
+#~ msgstr "すべて"
 
 #: src/lib/live/stand.svelte.js
-#: src/lib/live/suche.js
 msgid "Manual"
 msgstr "手動"
 
-#: src/lib/live/suche.js
-msgid "Via API"
-msgstr "API 経由"
+#~ msgid "Via API"
+#~ msgstr "API 経由"
 
-#: src/lib/live/suche.js
-msgid "AI & OCR"
-msgstr "AI と OCR"
+#~ msgid "AI & OCR"
+#~ msgstr "AI と OCR"
 
-#: src/lib/live/suche.js
-msgid "Newest first"
-msgstr "新しい順"
+#~ msgid "Newest first"
+#~ msgstr "新しい順"
 
-#: src/lib/live/suche.js
-msgid "Oldest first"
-msgstr "古い順"
+#~ msgid "Oldest first"
+#~ msgstr "古い順"
 
-#: src/lib/live/suche.js
-msgid "Longest first"
-msgstr "長い順"
+#~ msgid "Longest first"
+#~ msgstr "長い順"
 
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 #: src/lib/moliri/components/files/transcript/editor/model.js
@@ -137,7 +130,8 @@ msgid "replaced:"
 msgstr "置換："
 
 #: src/lib/library/Library.svelte
-#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Library.svelte
+#: src/routes/live/+page.svelte
 msgid "Live"
 msgstr "Live"
 
@@ -169,7 +163,9 @@ msgid "Version {0} is available: install it in Settings"
 msgstr "バージョン {0} が利用できます：設定からインストールしてください"
 
 #. 0: (e).message
+#. 0: (e).message
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 msgid "That could not be saved: {0}"
 msgstr "保存できませんでした：{0}"
 
@@ -195,6 +191,7 @@ msgstr "<0/>再表示"
 #: src/lib/library/Options.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/library/Recorder.svelte
 #: src/lib/library/TranscribeAgain.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
@@ -204,6 +201,7 @@ msgid "Cancel"
 msgstr "キャンセル"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -216,6 +214,7 @@ msgid "Name and tags"
 msgstr "名前とタグ"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 msgid "Name <0/>"
 msgstr "名前 <0/>"
 
@@ -384,6 +383,8 @@ msgstr "ファイルの内容（長さ、形式）を現在読み取れません
 #: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
+#: src/lib/live/Anfrage.svelte
+#: src/lib/live/Anfrage.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
@@ -463,12 +464,12 @@ msgstr "後で"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Options.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/live/Aufnahme.svelte
 #: src/routes/recording/+page.svelte
 msgid "Transcribe"
 msgstr "文字起こし"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Liste.svelte
 msgid "Error"
 msgstr "エラー"
 
@@ -490,8 +491,10 @@ msgstr "「{0}」を接続しました：{1}。"
 msgid "“{0}” has been deleted."
 msgstr "「{0}」を削除しました。"
 
-#. 0: s.title
+#. 0: shown.title
+#. 0: title
 #: src/lib/library/Actions.svelte
+#: src/lib/library/intake.svelte.js
 msgid "“{0}” is saved."
 msgstr "「{0}」を保存しました。"
 
@@ -634,6 +637,7 @@ msgstr "不明"
 
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/live/MeineWoerter.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Remove"
@@ -697,10 +701,8 @@ msgstr "Transcribe by Moliri"
 msgid "Transcribe runs on its own on your computer, without an account, and your recordings stay here. It is also the companion app to the museum database Moliri: once connected, you dictate into Moliri’s text fields, and Transcribe reads the text from scans."
 msgstr "Transcribe はアカウント不要で、お使いのコンピューター上で単独で動作し、録音はここに保存されたままです。また、ミュージアムデータベース Moliri のコンパニオンアプリでもあります。接続すると Moliri のテキスト欄に音声入力でき、スキャン画像の文字を Transcribe が読み取ります。"
 
-#. 0: q
-#: src/lib/live/Liste.svelte
-msgid "Nothing found for “{0}”."
-msgstr "「{0}」に一致するものは見つかりませんでした。"
+#~ msgid "Nothing found for “{0}”."
+#~ msgstr "「{0}」に一致するものは見つかりませんでした。"
 
 #: src/lib/library/OpenedHead.svelte
 msgid "All with this tag"
@@ -783,8 +785,10 @@ msgstr "言語"
 #. 0: langName(c)
 #. 0: name
 #. 0: w
+#. 0: s
 #: src/lib/Sprachenwahl.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/live/MeineWoerter.svelte
 #: src/lib/live/MeineWoerter.svelte
 msgid "Remove {0}"
 msgstr "{0} を削除"
@@ -944,14 +948,10 @@ msgstr "{0} / {1}"
 msgid "Copying did not work."
 msgstr "コピーできませんでした。"
 
-#: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>All recordings"
-msgstr "<0/>すべての録音"
+#~ msgid "<0/>All recordings"
+#~ msgstr "<0/>すべての録音"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "<0/>running"
 msgstr "<0/>実行中"
 
@@ -990,7 +990,6 @@ msgid "Delete request {0}, {1}"
 msgstr "{0} {1} のリクエストを削除"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
 msgid "<0/>Delete"
 msgstr "<0/>削除"
 
@@ -1011,6 +1010,7 @@ msgid "Copy"
 msgstr "コピー"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Request"
 msgstr "リクエスト"
 
@@ -1027,7 +1027,7 @@ msgid "Response"
 msgstr "応答"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Liste.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Running…"
 msgstr "実行中…"
 
@@ -1061,6 +1061,7 @@ msgstr "完了"
 msgid "Service"
 msgstr "サービス"
 
+#: src/lib/library/store.svelte.js
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/stand.svelte.js
 msgid "App"
@@ -1075,7 +1076,6 @@ msgid "Duration"
 msgstr "所要時間"
 
 #: src/lib/live/Aufnahmeleiste.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
 msgid "saving audio"
 msgstr "保存中"
 
@@ -1083,29 +1083,24 @@ msgstr "保存中"
 msgid "text only"
 msgstr "テキストのみ"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "off"
-msgstr "オフ"
+#~ msgid "off"
+#~ msgstr "オフ"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "on, ready at once"
-msgstr "オン、すぐに使用可能"
+#~ msgid "on, ready at once"
+#~ msgstr "オン、すぐに使用可能"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "loading recognition…"
-msgstr "認識を読み込み中…"
+#~ msgid "loading recognition…"
+#~ msgstr "認識を読み込み中…"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "on"
-msgstr "オン"
+#~ msgid "on"
+#~ msgstr "オン"
 
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "the microphone"
 msgstr "マイク"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Record"
-msgstr "録音"
+#~ msgid "Record"
+#~ msgstr "録音"
 
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "<0/>Stopping…"
@@ -1118,11 +1113,12 @@ msgstr "<0/>停止"
 #: src/lib/library/Library.svelte
 #: src/lib/library/Preview.svelte
 #: src/lib/library/Sidebar.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/live/+page.svelte
 msgid "Starting…"
 msgstr "開始中…"
 
-#: src/lib/live/Aufnahmeleiste.svelte
+#: src/lib/library/Recorder.svelte
+#: src/routes/live/+page.svelte
 msgid "Start recording"
 msgstr "録音を開始"
 
@@ -1153,19 +1149,15 @@ msgstr "マイク"
 msgid "System"
 msgstr "システム"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/settings/+page.svelte
 msgid "Ready in the background"
 msgstr "バックグラウンドで待機"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "On: Other apps like Moliri may have Transcribe record from the microphone, and the recognition stays loaded so everything starts at once. This takes about 1 GB of memory. Transcribe always processes audio and images that an app sends."
-msgstr "オン：Moliri などのほかのアプリが Transcribe を通じてマイクで録音でき、認識が読み込まれたままになるので、すべてすぐに始まります。約 1 GB のメモリを使用します。アプリから送られた音声や画像は、Transcribe が常に処理します。"
+#~ msgid "On: Other apps like Moliri may have Transcribe record from the microphone, and the recognition stays loaded so everything starts at once. This takes about 1 GB of memory. Transcribe always processes audio and images that an app sends."
+#~ msgstr "オン：Moliri などのほかのアプリが Transcribe を通じてマイクで録音でき、認識が読み込まれたままになるので、すべてすぐに始まります。約 1 GB のメモリを使用します。アプリから送られた音声や画像は、Transcribe が常に処理します。"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
-msgstr "オフ：ほかのアプリは Transcribe を通じてマイクで録音できず、何も読み込まれたままになりません。アプリから送られた音声や画像は、引き続き Transcribe が処理します。手動での録音もできますが、開始が少し遅くなります。"
+#~ msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
+#~ msgstr "オフ：ほかのアプリは Transcribe を通じてマイクで録音できず、何も読み込まれたままになりません。アプリから送られた音声や画像は、引き続き Transcribe が処理します。手動での録音もできますが、開始が少し遅くなります。"
 
 #: src/lib/Einrichtung.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -1173,6 +1165,7 @@ msgid "Set up"
 msgstr "セットアップ"
 
 #: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/live/+page.svelte
 msgid "Set up recording"
 msgstr "録音のセットアップ"
 
@@ -1180,44 +1173,36 @@ msgstr "録音のセットアップ"
 msgid "Changes apply from the next recording on."
 msgstr "変更は次の録音から適用されます。"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Custom words, punctuation and dictation: all settings for Live <0/>"
-msgstr "自分の単語、句読点、音声入力：Live のすべての設定 <0/>"
+#~ msgid "Custom words, punctuation and dictation: all settings for Live <0/>"
+#~ msgstr "自分の単語、句読点、音声入力：Live のすべての設定 <0/>"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Copying didn't work."
 msgstr "コピーできませんでした。"
 
-#: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
-msgid "cancelled"
-msgstr "キャンセル済み"
+#~ msgid "cancelled"
+#~ msgstr "キャンセル済み"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "<0/>Dictated with a keyboard shortcut"
 msgstr "<0/>ショートカットキーで音声入力"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>By hand, on this page"
-msgstr "<0/>手動、このページで"
+#~ msgid "<0/>By hand, on this page"
+#~ msgstr "<0/>手動、このページで"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Source <0/>"
 msgstr "入力元 <0/>"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "# sentence"
-msgid_plural "# sentences"
-msgstr[0] "# 文"
+#~ msgid "# sentence"
+#~ msgid_plural "# sentences"
+#~ msgstr[0] "# 文"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "no sentences"
-msgstr "0 文"
+#~ msgid "no sentences"
+#~ msgstr "0 文"
 
-#. 0: treffer ? plural(treffer, ['# sentence', '# sentences']) \\: /* @wc-include */ 'no sentences'; 1: suche
-#: src/lib/live/Aufnahme.svelte
-msgid "{0} with “{1}”"
-msgstr "「{1}」を含む {0}"
+#~ msgid "{0} with “{1}”"
+#~ msgstr "「{1}」を含む {0}"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Length <0/>"
@@ -1228,23 +1213,18 @@ msgstr "長さ <0/>"
 msgid "Language <0/>"
 msgstr "言語 <0/>"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>Transcribe in full"
-msgstr "<0/>完全に文字起こし"
+#~ msgid "<0/>Transcribe in full"
+#~ msgstr "<0/>完全に文字起こし"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "<0/>Copy text"
 msgstr "<0/>テキストをコピー"
 
-#. 0: uhrzeit(n.started)
-#: src/lib/live/Aufnahme.svelte
-msgid "Share recording {0}"
-msgstr "録音 {0} を共有"
+#~ msgid "Share recording {0}"
+#~ msgstr "録音 {0} を共有"
 
-#. 0: tag(n.started, live.jetzt); 1: uhrzeit(n.started)
-#: src/lib/live/Aufnahme.svelte
-msgid "Delete recording {0}, {1}"
-msgstr "{0} {1} の録音を削除"
+#~ msgid "Delete recording {0}, {1}"
+#~ msgstr "{0} {1} の録音を削除"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Recording text"
@@ -1255,7 +1235,6 @@ msgid "Play from here"
 msgstr "ここから再生"
 
 #: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "Loading recognition…"
 msgstr "認識を読み込み中…"
 
@@ -1263,19 +1242,16 @@ msgstr "認識を読み込み中…"
 msgid "Listening… just start speaking."
 msgstr "聞き取り中…そのまま話し始めてください。"
 
+#: src/lib/library/Library.svelte
 #: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "Nothing was recognised."
 msgstr "何も認識されませんでした。"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "Once fully transcribed, it gets speakers and can be corrected in the editor."
-msgstr "完全に文字起こしすると、話者が割り当てられ、エディターで修正できるようになります。"
+#~ msgid "Once fully transcribed, it gets speakers and can be corrected in the editor."
+#~ msgstr "完全に文字起こしすると、話者が割り当てられ、エディターで修正できるようになります。"
 
-#. 0: n.audio
-#: src/lib/live/Aufnahme.svelte
-msgid "Recording saved as “{0}”."
-msgstr "録音を「{0}」として保存しました。"
+#~ msgid "Recording saved as “{0}”."
+#~ msgstr "録音を「{0}」として保存しました。"
 
 #: src/lib/live/AufnahmeWahl.svelte
 msgid "What is said into the microphone."
@@ -1349,9 +1325,8 @@ msgstr "マイク <0/> <1/>"
 msgid "Save recording"
 msgstr "録音を保存"
 
-#: src/lib/live/AufnahmeWahl.svelte
-msgid "It goes to your recordings and can be fully transcribed afterwards, with speakers."
-msgstr "録音一覧に追加され、後から話者付きで完全に文字起こしできます。"
+#~ msgid "It goes to your recordings and can be fully transcribed afterwards, with speakers."
+#~ msgstr "録音一覧に追加され、後から話者付きで完全に文字起こしできます。"
 
 #: src/lib/live/AufnahmeWahl.svelte
 msgid "Off: only the text is kept."
@@ -1369,120 +1344,90 @@ msgstr "自分の単語"
 msgid "Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different."
 msgstr "「Moliri」のような名前や専門用語。少し違って聞こえても、ライブテキストはこの表記で書きます。"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recordings"
 msgstr "録音"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "Search all recordings"
-msgstr "すべての録音を検索"
+#~ msgid "Search all recordings"
+#~ msgstr "すべての録音を検索"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "Clear search"
-msgstr "検索をクリア"
+#~ msgid "Clear search"
+#~ msgstr "検索をクリア"
 
-#: src/lib/live/Liste.svelte
-msgid "Origin"
-msgstr "入力元"
+#~ msgid "Origin"
+#~ msgstr "入力元"
 
-#: src/lib/live/Liste.svelte
-msgid "# match"
-msgid_plural "# matches"
-msgstr[0] "# 件の一致"
+#~ msgid "# match"
+#~ msgid_plural "# matches"
+#~ msgstr[0] "# 件の一致"
 
-#: src/lib/live/Liste.svelte
-msgid "no matches"
-msgstr "一致なし"
+#~ msgid "no matches"
+#~ msgstr "一致なし"
 
-#: src/lib/live/Liste.svelte
-msgid "# request"
-msgid_plural "# requests"
-msgstr[0] "# 件のリクエスト"
+#~ msgid "# request"
+#~ msgid_plural "# requests"
+#~ msgstr[0] "# 件のリクエスト"
 
 #: src/lib/Stimmen.svelte
-#: src/lib/live/Liste.svelte
 msgid "# recording"
 msgid_plural "# recordings"
 msgstr[0] "# 件の録音"
 
-#: src/lib/live/Liste.svelte
-msgid "When searching, the best matches come first"
-msgstr "検索時は、関連度の高いものが上に表示されます"
+#~ msgid "When searching, the best matches come first"
+#~ msgstr "検索時は、関連度の高いものが上に表示されます"
 
-#: src/lib/live/Liste.svelte
-msgid "Best matches"
-msgstr "関連度順"
+#~ msgid "Best matches"
+#~ msgstr "関連度順"
 
-#: src/lib/live/Liste.svelte
-msgid "Sorting"
-msgstr "並べ替え"
+#~ msgid "Sorting"
+#~ msgstr "並べ替え"
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings yet. Start one below, or have an app send speech through the API."
-msgstr "まだ録音はありません。下から録音を開始するか、アプリから API で音声を送ってください。"
+#~ msgid "No recordings yet. Start one below, or have an app send speech through the API."
+#~ msgstr "まだ録音はありません。下から録音を開始するか、アプリから API で音声を送ってください。"
 
-#. 0: q; 1: HERKUNFT[herkunft]
-#: src/lib/live/Liste.svelte
-msgid "Nothing found for “{0}” in “{1}”."
-msgstr "「{1}」で「{0}」に一致するものは見つかりませんでした。"
+#~ msgid "Nothing found for “{0}” in “{1}”."
+#~ msgstr "「{1}」で「{0}」に一致するものは見つかりませんでした。"
 
-#: src/lib/live/Liste.svelte
-msgid "No requests to AI or text recognition yet."
-msgstr "AI や文字認識へのリクエストはまだありません。"
+#~ msgid "No requests to AI or text recognition yet."
+#~ msgstr "AI や文字認識へのリクエストはまだありません。"
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings made by hand."
-msgstr "手動の録音はありません。"
+#~ msgid "No recordings made by hand."
+#~ msgstr "手動の録音はありません。"
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings via API."
-msgstr "API 経由の録音はありません。"
+#~ msgid "No recordings via API."
+#~ msgstr "API 経由の録音はありません。"
 
-#: src/lib/live/Liste.svelte
-msgid "Show all"
-msgstr "すべて表示"
+#~ msgid "Show all"
+#~ msgstr "すべて表示"
 
-#: src/lib/live/Liste.svelte
-msgid ", via API"
-msgstr "、API 経由"
+#~ msgid ", via API"
+#~ msgstr "、API 経由"
 
-#: src/lib/live/Liste.svelte
-msgid "not saved"
-msgstr "未保存"
+#~ msgid "not saved"
+#~ msgstr "未保存"
 
-#: src/lib/live/Liste.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Empty response"
 msgstr "空の応答"
 
-#: src/lib/live/Liste.svelte
-msgid "No text"
-msgstr "テキストなし"
+#~ msgid "No text"
+#~ msgstr "テキストなし"
 
-#: src/lib/live/Liste.svelte
-msgid "Listening …"
-msgstr "聞き取り中…"
+#~ msgid "Listening …"
+#~ msgstr "聞き取り中…"
 
-#: src/lib/live/Liste.svelte
-msgid "Recording saved"
-msgstr "録音を保存しました"
+#~ msgid "Recording saved"
+#~ msgstr "録音を保存しました"
 
-#: src/lib/live/Liste.svelte
-msgid "saved"
-msgstr "保存済み"
+#~ msgid "saved"
+#~ msgstr "保存済み"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "# site wanted to connect"
-msgid_plural "# sites wanted to connect"
-msgstr[0] "# 件のサイトが接続を求めました"
+#~ msgid "# site wanted to connect"
+#~ msgid_plural "# sites wanted to connect"
+#~ msgstr[0] "# 件のサイトが接続を求めました"
 
-#: src/lib/live/Liste.svelte
-msgid "Connect apps"
-msgstr "アプリを接続"
+#~ msgid "Connect apps"
+#~ msgstr "アプリを接続"
 
 #: src/lib/live/stand.svelte.js
 msgid "Microphone and system audio"
@@ -1544,6 +1489,7 @@ msgstr "自分の言葉でフィルター"
 msgid "Search by meaning"
 msgstr "意味で検索"
 
+#: src/lib/library/store.svelte.js
 #: src/lib/live/stand.svelte.js
 msgctxt "live_who"
 msgid "Dictation"
@@ -1557,9 +1503,8 @@ msgstr "音声を送信"
 msgid "let the app listen in"
 msgstr "アプリに聞き取りを許可"
 
-#: src/lib/live/stand.svelte.js
-msgid "recorded on this page"
-msgstr "このページで録音"
+#~ msgid "recorded on this page"
+#~ msgstr "このページで録音"
 
 #: src/lib/live/stand.svelte.js
 msgid "dictated with the keyboard shortcut"
@@ -1605,13 +1550,11 @@ msgstr "音声認識を読み込み中です。初回は少し時間がかかり
 msgid "Applies from the next recording on."
 msgstr "次の録音から適用されます。"
 
-#: src/lib/live/stand.svelte.js
-msgid "Being transcribed, then it will be in the library."
-msgstr "文字起こし中です。完了後にライブラリに表示されます。"
+#~ msgid "Being transcribed, then it will be in the library."
+#~ msgstr "文字起こし中です。完了後にライブラリに表示されます。"
 
-#: src/lib/live/stand.svelte.js
-msgid "Already being transcribed."
-msgstr "すでに文字起こし中です。"
+#~ msgid "Already being transcribed."
+#~ msgstr "すでに文字起こし中です。"
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
@@ -1826,34 +1769,27 @@ msgstr "うまくいきませんでした"
 msgid "{0} Is Transcribe still running? Then reload the page."
 msgstr "{0} Transcribe はまだ動いていますか？動いていればページを再読み込みしてください。"
 
-#: src/routes/live/+page.svelte
-msgid "Live · Transcribe by Moliri"
-msgstr "Live · Transcribe by Moliri"
+#~ msgid "Live · Transcribe by Moliri"
+#~ msgstr "Live · Transcribe by Moliri"
 
 #: src/routes/live/+page.svelte
 msgid "<0/>No connection to the app. Is it still running?"
 msgstr "<0/>アプリに接続できません。まだ動いていますか？"
 
-#: src/routes/live/+page.svelte
-msgid "stays on the left as a recording."
-msgstr "録音として左側に残ります。"
+#~ msgid "stays on the left as a recording."
+#~ msgstr "録音として左側に残ります。"
 
-#: src/routes/live/+page.svelte
-msgid "shows on the left while it runs."
-msgstr "実行中は左側に表示されます。"
+#~ msgid "shows on the left while it runs."
+#~ msgstr "実行中は左側に表示されます。"
 
-#: src/routes/live/+page.svelte
-msgid "Speech as text, instantly"
-msgstr "話した言葉をすぐテキストに"
+#~ msgid "Speech as text, instantly"
+#~ msgstr "話した言葉をすぐテキストに"
 
-#: src/routes/live/+page.svelte
-msgid "Start a recording below: through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting. The text appears here while people speak."
-msgstr "下で録音を開始してください。マイクから録音し、必要ならコンピューターで再生している音声（オンライン会議の相手の声など）も一緒に録音できます。話している間に、ここにテキストが表示されます。"
+#~ msgid "Start a recording below: through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting. The text appears here while people speak."
+#~ msgstr "下で録音を開始してください。マイクから録音し、必要ならコンピューターで再生している音声（オンライン会議の相手の声など）も一緒に録音できます。話している間に、ここにテキストが表示されます。"
 
-#. 0: live.apiSpeichern ? /* @wc-include */ 'stays on the left as a recording.' \\: /* @wc-include */ 'shows on the left while it runs.'
-#: src/routes/live/+page.svelte
-msgid "Or let apps like Moliri send speech through the <0>live API</0>. Each request {0}"
-msgstr "または、Moliri などのアプリから<0>Live API</0>で音声を送ることもできます。各リクエストは{0}"
+#~ msgid "Or let apps like Moliri send speech through the <0>live API</0>. Each request {0}"
+#~ msgstr "または、Moliri などのアプリから<0>Live API</0>で音声を送ることもできます。各リクエストは{0}"
 
 #: src/routes/lizenzen/+page.svelte
 msgid "User interface"
@@ -2065,12 +2001,15 @@ msgstr "接続したフォルダー"
 msgid "Live and dictation"
 msgstr "Live と音声入力"
 
+#: src/lib/live/Aufnahme.svelte
+#: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recording"
 msgstr "録音"
 
+#: src/routes/live/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "My voice"
@@ -2414,21 +2353,17 @@ msgstr "音声はバイナリメッセージとして送ります。返ってく
 msgid "Apps reach Transcribe at this address. In Moliri, you enter it in your profile:"
 msgstr "アプリはこのアドレスで Transcribe にアクセスします。Moliri では、プロフィールに入力します："
 
-#: src/routes/settings/+page.svelte
-msgid "Every request appears on the <0>Live</0> page as a recording “Via API”; what apps have read, ask the language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering text to an app, it does not quit."
-msgstr "各リクエストは<0>Live</0> ページに録音「API 経由」として表示されます。アプリによる読み取り、言語モデルへの質問、意味検索用の変換は、そこの「AI と OCR」に表示されます。Transcribe がアプリにテキストを送っている間は終了しません。"
+#~ msgid "Every request appears on the <0>Live</0> page as a recording “Via API”; what apps have read, ask the language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering text to an app, it does not quit."
+#~ msgstr "各リクエストは<0>Live</0> ページに録音「API 経由」として表示されます。アプリによる読み取り、言語モデルへの質問、意味検索用の変換は、そこの「AI と OCR」に表示されます。Transcribe がアプリにテキストを送っている間は終了しません。"
 
-#: src/routes/settings/+page.svelte
-msgid "Save requests as recordings"
-msgstr "リクエストを録音として保存"
+#~ msgid "Save requests as recordings"
+#~ msgstr "リクエストを録音として保存"
 
-#: src/routes/settings/+page.svelte
-msgid "Every request stays on the Live page, with its text, even after a restart."
-msgstr "各リクエストはテキストとともに Live ページに残ります。再起動後も残ります。"
+#~ msgid "Every request stays on the Live page, with its text, even after a restart."
+#~ msgstr "各リクエストはテキストとともに Live ページに残ります。再起動後も残ります。"
 
-#: src/routes/settings/+page.svelte
-msgid "Off: a request only appears on the Live page while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
-msgstr "オフ：リクエストが Live ページに表示されるのは、実行中とその後の数分間だけです。コンピューターには何も残りません。"
+#~ msgid "Off: a request only appears on the Live page while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
+#~ msgstr "オフ：リクエストが Live ページに表示されるのは、実行中とその後の数分間だけです。コンピューターには何も残りません。"
 
 #. 0: live.apiLoeschen
 #: src/routes/settings/+page.svelte
@@ -2439,9 +2374,8 @@ msgstr "{0} 時間後"
 msgid "Delete automatically <0/>"
 msgstr "自動的に削除 <0/>"
 
-#: src/routes/settings/+page.svelte
-msgid "Counted from the end of a request; this also applies to those already saved. Recordings you start on the Live page and dictations are kept."
-msgstr "リクエストの終了時から数えます。すでに保存されているものにも適用されます。Live ページで開始した録音と音声入力は残ります。"
+#~ msgid "Counted from the end of a request; this also applies to those already saved. Recordings you start on the Live page and dictations are kept."
+#~ msgstr "リクエストの終了時から数えます。すでに保存されているものにも適用されます。Live ページで開始した録音と音声入力は残ります。"
 
 #. 0: l.version
 #: src/routes/settings/+page.svelte
@@ -2583,17 +2517,15 @@ msgstr "{0}（{1} 秒{2}）"
 #~ msgid "Read an image of your own, with the engine, language and kind of text you choose."
 #~ msgstr "エンジン、言語、テキストの種類を選んで、自分の画像を読み取ってみましょう。"
 
-#: src/routes/settings/+page.svelte
-msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
-msgstr "<0>Live</0> ページ、音声入力、聞き取りを任せるアプリでは、Transcribe はこの設定で録音します。音源、マイク、言語はそこの「セットアップ」からも設定できます。"
+#~ msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
+#~ msgstr "<0>Live</0> ページ、音声入力、聞き取りを任せるアプリでは、Transcribe はこの設定で録音します。音源、マイク、言語はそこの「セットアップ」からも設定できます。"
 
 #: src/routes/settings/+page.svelte
 msgid "What is spoken and how the live text writes it, also when dictating."
 msgstr "話される言語と、ライブテキストの書き方（音声入力時も含む）。"
 
-#: src/routes/settings/+page.svelte
-msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
-msgstr "任意のアプリで <0/> を押して話し、もう一度押します。<1/> でキャンセルします。タスクバーの上に小さなウィンドウが表示され、Transcribe が聞き取っていることと、認識した内容が字幕のように表示されます。クリックすると、Live ページでその音声入力が開きます。"
+#~ msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
+#~ msgstr "任意のアプリで <0/> を押して話し、もう一度押します。<1/> でキャンセルします。タスクバーの上に小さなウィンドウが表示され、Transcribe が聞き取っていることと、認識した内容が字幕のように表示されます。クリックすると、Live ページでその音声入力が開きます。"
 
 #: src/routes/settings/+page.svelte
 msgid "With a keyboard shortcut you dictate into any app: text that appears where the cursor is."
@@ -2631,17 +2563,16 @@ msgstr "オフ：クリップボードは変更されません。"
 msgid "Keyboard shortcut <0/>"
 msgstr "ショートカットキー <0/>"
 
-#: src/routes/settings/+page.svelte
-msgid "Both off: the dictation only appears in the small window and stays on the Live page, as a note or for copying by hand."
-msgstr "両方オフ：音声入力は小さなウィンドウにのみ表示され、メモとして、または手動でコピーできるように Live ページに残ります。"
+#~ msgid "Both off: the dictation only appears in the small window and stays on the Live page, as a note or for copying by hand."
+#~ msgstr "両方オフ：音声入力は小さなウィンドウにのみ表示され、メモとして、または手動でコピーできるように Live ページに残ります。"
 
+#: src/routes/live/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Dictate into any app"
 msgstr "どのアプリにも音声入力"
 
-#: src/routes/settings/+page.svelte
-msgid "Dictation uses the microphone and language set on the <0>Live</0> page. Every dictation then appears there too."
-msgstr "音声入力には、<0>Live</0> ページで設定したマイクと言語が使われます。各音声入力はそこにも表示されます。"
+#~ msgid "Dictation uses the microphone and language set on the <0>Live</0> page. Every dictation then appears there too."
+#~ msgstr "音声入力には、<0>Live</0> ページで設定したマイクと言語が使われます。各音声入力はそこにも表示されます。"
 
 #: src/routes/settings/+page.svelte
 msgid "Checking the graphics card…"
@@ -2825,6 +2756,8 @@ msgid "Open {0}"
 msgstr "{0} を開く"
 
 #: src/lib/library/Actions.svelte
+#: src/lib/library/Preview.svelte
+#: src/lib/library/intake.svelte.js
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open"
@@ -2924,6 +2857,7 @@ msgstr "新機能"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/live/Aufnahme.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
@@ -5292,6 +5226,7 @@ msgid "This is the new transcript. Your corrections are kept."
 msgstr "新しい文字起こしです。修正内容は保持されています。"
 
 #: src/routes/editor/+page.svelte
+#: src/routes/live/+page.svelte
 #: src/routes/recording/+page.svelte
 msgid "Recording not found"
 msgstr "録音が見つかりません"
@@ -5352,6 +5287,7 @@ msgstr "テキストを読み取る"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Options.svelte
+#: src/lib/library/intake.svelte.js
 #: src/lib/library/intake.svelte.js
 msgid "Change options"
 msgstr "オプションを変更"
@@ -5429,7 +5365,9 @@ msgid "Earlier"
 msgstr "以前"
 
 #. 0: heading
+#. 0: r?.title ?? /* @wc-include */ 'Live'
 #: src/lib/library/Library.svelte
+#: src/routes/live/+page.svelte
 msgid "{0} · Transcribe by Moliri"
 msgstr "{0} · Transcribe by Moliri"
 
@@ -5695,6 +5633,8 @@ msgid "Adding {0}…"
 msgstr "{0} を追加中…"
 
 #. 0: title
+#. 0: title
+#: src/lib/library/intake.svelte.js
 #: src/lib/library/intake.svelte.js
 msgid "“{0}” is being transcribed."
 msgstr "「{0}」を文字起こししています。"
@@ -6153,3 +6093,186 @@ msgstr "認識はプロセッサーで動いています。このカードで計
 msgid "Details: what is where"
 msgstr "詳細: 保存場所"
 
+#: src/lib/library/Actions.svelte
+msgid "Stop recording"
+msgstr "録音を停止"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Preview.svelte
+msgid "This recording is still running."
+msgstr "この録音はまだ進行中です。"
+
+#: src/lib/library/Actions.svelte
+msgid "What was written down will be deleted from this computer."
+msgstr "書き起こしたテキストはこのコンピューターから削除されます。"
+
+#: src/lib/library/Library.svelte
+msgid "By hand"
+msgstr "手動"
+
+#: src/lib/library/Library.svelte
+msgid "Dictations"
+msgstr "口述"
+
+#: src/lib/library/Library.svelte
+msgid "From apps"
+msgstr "アプリから"
+
+#: src/lib/library/Library.svelte
+#: src/lib/live/Aufnahme.svelte
+msgid "<0/>Set up recording"
+msgstr "<0/>録音を設定"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Recording…"
+msgstr "<0/>録音中…"
+
+#: src/lib/library/Library.svelte
+msgid "No live recordings yet"
+msgstr "ライブ録音はまだありません"
+
+#: src/lib/library/Library.svelte
+msgid "“Record” in the sidebar writes down what is said while people speak. Dictations and what apps send are kept here too."
+msgstr "サイドバーの「録音」は、話している間に内容を書き起こします。口述やアプリから送られたものもここに保存されます。"
+
+#: src/lib/library/Recorder.svelte
+msgid "Does everyone agree to be recorded?"
+msgstr "全員が録音に同意していますか？"
+
+#: src/lib/library/Recorder.svelte
+msgid "This recording takes in what the computer plays, so also the others in a call. Tell them before you start: in many countries, recording someone without their consent is an offence."
+msgstr "この録音にはコンピューターが再生する音、つまり通話の相手の声も入ります。始める前に伝えてください。多くの国では、同意なしに人を録音することは違法です。"
+
+#: src/lib/library/Recorder.svelte
+msgid "<0/>Don’t remind me again"
+msgstr "<0/>今後は表示しない"
+
+#: src/lib/library/Recorder.svelte
+msgid "The full transcription with speakers starts by itself."
+msgstr "話者を区別した完全な文字起こしが自動的に始まります。"
+
+#: src/lib/library/Recorder.svelte
+msgid "Name the recording"
+msgstr "録音に名前を付ける"
+
+#: src/lib/library/recorder.svelte.js
+msgid "Nothing was recorded."
+msgstr "何も録音されませんでした。"
+
+#: src/lib/live/Aufnahme.svelte
+msgid "running"
+msgstr "進行中"
+
+#. 0: title
+#: src/lib/live/Aufnahme.svelte
+msgid "Share “{0}”"
+msgstr "「{0}」を共有"
+
+#: src/lib/live/Anfragen.svelte
+msgid "Show # request"
+msgid_plural "Show all # requests"
+msgstr[0] "# 件のリクエストをすべて表示"
+
+#: src/lib/live/Anfragen.svelte
+msgid "No app has had an image read or asked the language model yet."
+msgstr "まだどのアプリも画像の読み取りや言語モデルへの問い合わせをしていません。"
+
+#: src/lib/live/Aufnahmeleiste.svelte
+msgid "All settings for Live and dictation <0/>"
+msgstr "Live と口述のすべての設定 <0/>"
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Remind me to ask for consent"
+msgstr "同意の確認を促す"
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Before a recording that takes in the system audio, so also the others in a call."
+msgstr "システム音声、つまり通話の相手の声も入る録音の前に表示します。"
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Afterwards it is transcribed in full by itself, with speakers."
+msgstr "終了後、話者を区別した完全な文字起こしが自動的に行われます。"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "becomes"
+msgstr "→"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Live text writes"
+msgstr "ライブテキストの表記"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "My word"
+msgstr "自分の単語"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Add"
+msgstr "追加"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Heard as"
+msgstr "聞こえ方"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "When live text keeps writing one of your words wrongly: what it writes, and the word it should be."
+msgstr "ライブテキストが単語を繰り返し間違えて書く場合に、その表記と正しい単語を登録します。"
+
+#: src/lib/live/stand.svelte.js
+msgid "recorded by hand"
+msgstr "手動で録音"
+
+#: src/routes/live/+page.svelte
+msgid "This recording is not (or no longer) in the library. <0>Go to the live recordings</0>"
+msgstr "この録音はライブラリにありません（または削除されました）。<0>ライブ録音へ</0>"
+
+#: src/routes/live/+page.svelte
+msgid "New recording"
+msgstr "新しい録音"
+
+#: src/routes/live/+page.svelte
+msgid "The text appears while people speak, through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting."
+msgstr "話している間にテキストが表示されます。マイクに加え、必要ならオンライン会議の相手の声などコンピューターが再生する音も録音できます。"
+
+#: src/routes/settings/+page.svelte
+msgid "What apps say is in the library under <0>Live</0>; what they have read, ask the language model or convert for search by meaning is listed below under <1>Saved requests</1>. As long as Transcribe is delivering text to an app, it does not quit."
+msgstr "アプリからの音声はライブラリの<0>Live</0>にあります。読み取り、言語モデルへの問い合わせ、意味検索用の変換は、下の<1>保存したリクエスト</1>に一覧表示されます。アプリにテキストを渡している間、Transcribe は終了しません。"
+
+#: src/routes/settings/+page.svelte
+msgid "Save requests"
+msgstr "リクエストを保存"
+
+#: src/routes/settings/+page.svelte
+msgid "Every request is kept with its text, even after a restart: speech in the library under Live, all others here."
+msgstr "すべてのリクエストは再起動後もテキストとともに保存されます。音声はライブラリの「Live」、その他はここに表示されます。"
+
+#: src/routes/settings/+page.svelte
+msgid "Off: a request is only listed while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
+msgstr "オフ：リクエストは実行中と終了後の数分間だけ表示されます。コンピューターには何も残りません。"
+
+#: src/routes/settings/+page.svelte
+msgid "Counted from the end of a request; this also applies to those already saved. What you record or dictate yourself is kept, and so is what you have given a name or tags."
+msgstr "リクエストの終了時から数えます。保存済みのものにも適用されます。自分で録音・口述したものや、名前やタグを付けたものは残ります。"
+
+#: src/routes/settings/+page.svelte
+msgid "This is how Transcribe records with “Record”, when dictating and for apps that let it listen in. The same choices are on the page <0>New recording</0>."
+msgstr "「録音」、口述、聞き取りを任せるアプリでは、この設定で録音します。同じ設定は<0>新しい録音</0>のページにもあります。"
+
+#: src/routes/settings/+page.svelte
+msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation."
+msgstr "どのアプリでも <0/> を押して話し、もう一度押します。<1/> でキャンセルします。タスクバーの上の小さなウィンドウに、聞き取り中であることと認識した内容が字幕のように表示されます。クリックすると口述が開きます。"
+
+#: src/routes/settings/+page.svelte
+msgid "Both off: the dictation only appears in the small window and stays in the library under Live, as a note or for copying by hand."
+msgstr "両方オフ：口述は小さなウィンドウにだけ表示され、メモや手動コピー用としてライブラリの「Live」に残ります。"
+
+#: src/routes/settings/+page.svelte
+msgid "Dictation uses the microphone and language set here. Every dictation is then in the library under <0>Live</0>."
+msgstr "口述にはここで設定したマイクと言語が使われます。口述はその後、ライブラリの<0>Live</0>に入ります。"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "e.g. Molly Riley"
+msgstr "例：モリ・リ"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "e.g. Moliri"
+msgstr "例：Moliri"

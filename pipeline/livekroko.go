@@ -347,7 +347,7 @@ func (s *krokoStream) collect() []stream.Event {
 
 // own is liveStream.own for the preview, which comes after the finals given out.
 func (s *krokoStream) own(ws []model.Word, open bool) []model.Word {
-	ws = fixWords(ws, s.voice.words)
+	ws = fixWords(ws, s.voice.words, s.voice.heard)
 	if !s.voice.commands {
 		return ws
 	}

@@ -12,9 +12,8 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
   test('die Seitenleiste führt zu allen Seiten und zeigt, wo man ist', async ({ page }) => {
     await page.goto('/');
     await expect(entry(page, 'Alle')).toHaveAttribute('aria-current', 'page');
-    // Live has no fixed heading: it shows its newest recording, so check what it always shows
     for (const [link, shown] of [
-      ['Live', page.getByRole('searchbox', { name: 'In allen Aufnahmen suchen' })],
+      ['Live', heading(page, 'Live')],
       ['Einstellungen', heading(page, 'Einstellungen')],
       ['Papierkorb', heading(page, 'Papierkorb')],
       ['Alle', heading(page, 'Alle')],
@@ -119,7 +118,7 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
 
     await menu.click();
     await entry(page, 'Live').click();
-    await expect(page.getByRole('searchbox', { name: 'In allen Aufnahmen suchen' })).toBeVisible();
+    await expect(heading(page, 'Live')).toBeVisible();
     await expect(sidebar(page)).toHaveCount(0);
   });
 

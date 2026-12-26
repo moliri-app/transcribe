@@ -11,7 +11,7 @@ import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { BILD, einreihen, erneut, leseweise, upload, vorgaben } from '$lib/api.js';
 import plural from '../../locales/plural.js';
-import { ACTIVE, library } from './store.svelte.js';
+import { ACTIVE, hasFile, library, liveUrl } from './store.svelte.js';
 import { notice } from './notice.svelte.js';
 
 /** @typedef {import('$lib/api.js').Optionen} Options */
@@ -109,6 +109,20 @@ class Intake {
 		} catch (e) {
 			notice.fail(e);
 		}
+	}
+
+	/** Says that a recording made live is transcribed in full now: the server began that when it ended.
+	 * @param {import('./store.svelte.js').Recording} r */
+	recorded(r) {
+		const title = r.title;
+		const open = { label: /* @wc-include */ 'Open', href: liveUrl(/** @type {import('./store.svelte.js').LiveEntry} */ (r.live).id) };
+		// on its own page there is nothing to open
+		const there = page.url.pathname === '/live' ? [] : [open];
+		if (hasFile(r) && ACTIVE.includes(library.jobOf.get(r.name)?.status ?? ''))
+			notice.say(/* @wc-include */ `“${title}” is being transcribed.`, {
+				actions: [{ label: /* @wc-include */ 'Change options', run: () => this.change([r.name]) }, ...there]
+			});
+		else notice.say(/* @wc-include */ `“${title}” is saved.`, { actions: there });
 	}
 
 	/** "Try again": with the options each had.

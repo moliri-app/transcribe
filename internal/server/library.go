@@ -19,6 +19,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/moliri-app/transcribe/fileutil"
+	"github.com/moliri-app/transcribe/internal/live"
 	"github.com/moliri-app/transcribe/internal/media"
 	"github.com/moliri-app/transcribe/internal/memo"
 	"github.com/moliri-app/transcribe/internal/msg"
@@ -175,8 +176,8 @@ func (s *Server) deleteRecording(w http.ResponseWriter, r *http.Request) {
 const deleteWait = 10 * time.Second
 
 // deleteMany handles POST /api/delete with {"names": [files in audio/]}: "Delete forever" and
-// "Empty trash". Names that are no file in audio/ are left out, above all those in connected
-// folders, where the app deletes nothing. It answers with the names that are gone now ("deleted")
+// "Empty trash"; a live recording without a file goes by its stem (live.Stem). Names that are no file
+// in audio/ are left out, above all those in connected folders, where the app deletes nothing. It answers with the names that are gone now ("deleted")
 // and those still being transcribed ("busy").
 func (s *Server) deleteMany(w http.ResponseWriter, r *http.Request) {
 	var in struct {
@@ -199,6 +200,17 @@ func (s *Server) deleteMany(w http.ResponseWriter, r *http.Request) {
 			names = append(names, n)
 		}
 	}
+	var notes []string // live recordings without a file, by their stems
+	for _, n := range in.Names {
+		if s.isNote(n) {
+			id, _ := live.IDOf(n)
+			if err := s.Live.Delete(id); err != nil { // it still runs
+				fail(w, 400, err)
+				return
+			}
+			notes = append(notes, n)
+		}
+	}
 	busy := s.Queue.ForgetAll(names)
 	for end := time.Now().Add(deleteWait); len(busy) > 0 && s.Queue.OnlyCanceling(busy) && time.Now().Before(end) && r.Context().Err() == nil; {
 		time.Sleep(100 * time.Millisecond)
@@ -209,7 +221,7 @@ func (s *Server) deleteMany(w http.ResponseWriter, r *http.Request) {
 		fail(w, 500, err)
 		return
 	}
-	writeJSON(w, 200, map[string]any{"ok": true, "deleted": append([]string{}, names...), "busy": append([]string{}, busy...)})
+	writeJSON(w, 200, map[string]any{"ok": true, "deleted": append(append([]string{}, names...), notes...), "busy": append([]string{}, busy...)})
 }
 
 // removeRecordings deletes the files names of audio/ and, unless another file of the same stem is
@@ -221,6 +233,9 @@ func (s *Server) removeRecordings(names []string) error {
 		if err := os.Remove(filepath.Join(s.audioDir(), name)); err != nil && !os.IsNotExist(err) {
 			failed = err
 			continue
+		}
+		if s.Live != nil {
+			s.Live.DeleteAudio(name) // what was written down while it was recorded
 		}
 		gone[media.Stem(name)] = true
 	}
@@ -287,11 +302,21 @@ func (s *Server) change(stems []string, c shelfChange) (entries map[string]shelf
 
 // shelfView is an entry as the pages know it from the index.
 func shelfView(stem string, e shelf.Entry) map[string]any {
-	v := map[string]any{"title": cmp.Or(e.Title, media.Title(stem)), "tags": append([]string{}, e.Tags...), "hidden": e.Hidden}
+	title := e.Title
+	if _, note := live.IDOf(stem); !note {
+		title = cmp.Or(title, media.Title(stem))
+	}
+	v := map[string]any{"title": title, "tags": append([]string{}, e.Tags...), "hidden": e.Hidden}
 	if e.HiddenAt != 0 {
 		v["hiddenAt"] = e.HiddenAt
 	}
 	return v
+}
+
+// isNote reports whether stem is that of a live recording without a file.
+func (s *Server) isNote(stem string) bool {
+	id, ok := live.IDOf(stem)
+	return ok && s.Live != nil && s.Live.Has(id)
 }
 
 // shelve handles POST /api/recording?stem=<stem> with a shelfChange: what people say about a
@@ -307,7 +332,7 @@ func (s *Server) shelve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	stem := r.URL.Query().Get("stem")
-	if !validStem(stem) || media.FindMedia(s.cfg.DataDir, stem) == "" {
+	if !s.isNote(stem) && (!validStem(stem) || media.FindMedia(s.cfg.DataDir, stem) == "") {
 		fail(w, 404, "unknown recording")
 		return
 	}
@@ -349,7 +374,7 @@ func (s *Server) shelveMany(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	files := media.FilesIn(s.cfg.DataDir)
-	stems := slices.DeleteFunc(in.Stems, func(stem string) bool { return !files.HasStem(stem) })
+	stems := slices.DeleteFunc(in.Stems, func(stem string) bool { return !files.HasStem(stem) && !s.isNote(stem) })
 	entries, cancelled, err := s.change(stems, in.shelfChange)
 	if err != nil {
 		fail(w, 500, err)

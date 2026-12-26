@@ -29,7 +29,9 @@ Kopie von `testdata/`; die Tests laufen parallel und sehen nie die Korrekturen e
 ist dabei offline (Proxy ins Leere): Laufzeit und Modelle liegen als leere Platzhalter im Datenordner,
 damit der erste Start nichts herunterlädt. Eine echte Erkennung läuft in den Tests nie; ein
 eingereihter Auftrag endet deshalb mit „Fehler“. Wo ein Download gelingen soll, antwortet
-`downloads.mjs` anstelle der echten Server (`TRANSCRIBE_DOWNLOAD_URL`). Chromium läuft mit `--disable-audio-output`: die
+`downloads.mjs` anstelle der echten Server (`TRANSCRIBE_DOWNLOAD_URL`). Tests that record play a file in
+place of the microphone (`appOptions: { env: { TRANSCRIBE_LIVE_INPUT } }`) and send it to the stand-in for a
+recognition service. Chromium läuft mit `--disable-audio-output`: die
 Aufnahme spielt mit der richtigen Geschwindigkeit, aber ohne Soundkarte (mit vielen parallelen
 Browsern blieb sie sonst hängen).
 
@@ -46,6 +48,9 @@ Browsern blieb sie sonst hängen).
 - `Papierfabrik mit Korrekturen`: dieselbe Aufnahme mit vorbereitetem `_annotations.json` (Sprecher
   Interviewerin und Herr Berger, „Habaga“ ersetzt, Clips „Anfang als Lehrling“ und „Filze waschen“).
 - `audio/Neue Aufnahme.mp3`: noch nicht transkribiert.
+- `live/` holds seven live recordings (three made by hand, four from programs), and
+  `audio/Live 2026-10-27 14-30.mp3` the sound of one of them. `pnpm start` has them; a test gets them with
+  `appOptions: { live: true }`, so that the others count only their three files.
 - `results/_queue.json`: ein fertiger und ein gescheiterter Auftrag; `settings.json`: Vorgaben, die
   GPU-Frage ist schon beantwortet.
 
@@ -67,8 +72,12 @@ Die Namen und Rollen, über die die Tests gehen (alle Texte deutsch):
 | Dialoge | `dialog` mit „Name“, `combobox` „Sprache“ (Suchfeld, dessen Vorschläge `option`s mit dem Namen vorn sind, siehe `chooseLanguage`) und „Zusammenlegen“, „Übernehmen“, „Abbrechen“; `button` „Neu berechnen“ (gesperrt, bis Sprache oder Zusammenlegen vorgemerkt ist); für eine Auswahl „Abspielen“, „Als Clip“, `combobox` „Sprecher“ und „Sprache“, „Schließen“; für Clips „Titel“, „Schlagworte“, „Ende“, „Clip anlegen“, „Löschen“, „Audio (MP3)“, „Text mit Titel und Schlagworten (.txt)“ |
 | Export | `button` „Transkript exportieren“, dann `link` „Word (.docx)“, „Text (.txt)“, „Markdown (.md)“, „Untertitel (.srt)“, „Untertitel (.vtt)“, „HTML (.html)“ |
 | Library | section and filter in the address (`/`, `/?in=<folder>`, `/?in=tag:<tag>`, `/?in=trash`; `show=todo`, `images`, `active`); `list` „Aufnahmen und Bilder“ with a `listitem` per row in sight (`aria-setsize` says how many there are), in it a `link` with the name, `checkbox` „<name> auswählen“ and `button` „Mehr zu <name>“, which like the right mouse button opens a `menu` with `menuitem`s; `searchbox`, `navigation` „Filter“, `combobox` „Sortieren nach“, „Dateien hinzufügen“; `toolbar` „Auswahl“ while something is selected; `region` „Vorschau“ |
+| Live in the library (`/?in=live`) | rows like all others; filters „Alle“, „Von Hand“, „Diktate“, „Aus Programmen“ (`show=hand`, `dictated`, `apps`); `link` „Aufnahme einrichten“ |
+| New recording (`/live`) | `heading` „Neue Aufnahme“, `button` „Aufnahme starten“, `radio`s „Mikrofon“, „Systemaudio“, „Beides gemischt“, `combobox` „Mikrofon“, `switch`es „An das Einverständnis erinnern“ (with system audio), „Aufnahme speichern“; `group` „Gehört als“ with „Live-Text schreibt“, „Mein Wort“, „Hinzufügen“ |
+| Live recording (`/live?aufnahme=<id>`) | head of an opened recording, `log` „Text der Aufnahme“; while it runs `group` „Aufnahme“ with `button` „Beenden“. Once its full transcript is there, the editor takes over |
+| Recording (every page) | `dialog` „Sind alle mit der Aufnahme einverstanden?“ before system audio is recorded, `dialog` „Aufnahme benennen“ with „Name“ after the end |
 | Options | `dialog` „Optionen ändern“ or „# Dateien transkribieren“ with `combobox` „Sprecher“, „Sprachen“, „Erkennung“, for images „Texterkennung“ |
-| Einstellungen | „Voreinstellung“, „Threads“, `switch` „Sofort mit diesen Vorgaben starten“, `status` „Gespeichert.“, `region` „Datenordner“ und „Über Transcribe“, was man selten braucht unter „Details“ |
+| Einstellungen | „Voreinstellung“, „Threads“, `switch` „Sofort mit diesen Vorgaben starten“, `status` „Gespeichert.“, `region` „Datenordner“ und „Über Transcribe“, was man selten braucht unter „Details“; `region` „Gespeicherte Anfragen“ with a `listitem` per request of a program, which opens a `dialog` with `region` „Anfrage und Antwort“ |
 | Modelle | `list` „Modelle“ mit einem `listitem` je Paket („Spracherkennung“, „Text in Bildern“, „Sprachmodell“): Zustand und Größe, `button` „<Paket> herunterladen“, „Download von <Paket> abbrechen“, „<Paket> entfernen“ (dann ein `dialog` mit „Behalten“ und „Entfernen“), „Details“ mit `list` „Teile von <Paket>“; ein gescheiterter Download als `link` „Download fehlgeschlagen: <Paket>“ in der Seitenleiste |
 | Erster Start | anstelle der Bibliothek „Willkommen bei Transcribe“, `checkbox`en „Spracherkennung …“, „Text in Bildern …“, „Grafikkarte …“, `button` „<Größe> herunterladen“ oder „Ohne Download weiter“ |
 

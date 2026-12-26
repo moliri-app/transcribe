@@ -25,6 +25,7 @@ import (
 	"github.com/moliri-app/transcribe/annotate"
 	"github.com/moliri-app/transcribe/export"
 	"github.com/moliri-app/transcribe/fileutil"
+	"github.com/moliri-app/transcribe/internal/live"
 	"github.com/moliri-app/transcribe/internal/media"
 	"github.com/moliri-app/transcribe/internal/memo"
 	"github.com/moliri-app/transcribe/internal/prefs"
@@ -132,14 +133,39 @@ func (s *Server) buildIndex() []map[string]any {
 	for _, d := range dirs {
 		hasResults[d.Name()] = d.IsDir()
 	}
-	items := make([]map[string]any, len(files))
+	// live recordings: beside the file they saved, else as an entry of their own
+	noteOf := map[string]live.Entry{}
+	var alone []live.Entry
+	if s.Live != nil {
+		there := map[string]bool{}
+		for _, f := range files {
+			there[f.name] = f.linked == nil
+		}
+		for _, n := range s.Live.Entries() {
+			if n.Audio != "" && there[n.Audio] {
+				noteOf[n.Audio] = n
+			} else {
+				alone = append(alone, n)
+			}
+		}
+	}
+	items := make([]map[string]any, len(files), len(files)+len(alone))
 	one := func(i int) {
 		f := files[i]
 		stem := media.Stem(f.name)
 		image := media.IsImage(f.name)
 		if f.linked == nil {
+			n, isLive := noteOf[f.name]
+			if isLive && n.Running { // its file still grows: nothing to look at yet
+				items[i] = noteItem(n, media.Stem(f.name), shelved[stem])
+				items[i]["name"], items[i]["file"] = f.name, media.Title(stem)
+				return
+			}
 			items[i] = s.indexItem(f, shelved[stem], hasResults[stem])
-			items[i]["source"] = map[bool]string{true: "live", false: "upload"}[liveName.MatchString(f.name)]
+			items[i]["source"] = map[bool]string{true: "live", false: "upload"}[isLive || liveName.MatchString(f.name)]
+			if isLive {
+				items[i]["live"] = n
+			}
 			return
 		}
 		side := false
@@ -168,7 +194,25 @@ func (s *Server) buildIndex() []map[string]any {
 		})
 	}
 	wg.Wait()
+	for _, n := range alone {
+		stem := live.Stem(n.ID)
+		items = append(items, noteItem(n, stem, shelved[stem]))
+	}
 	return items
+}
+
+// noteItem is what the pages know of a live recording without a file of its own (yet): its text is
+// all there is. "live" is what the library shows of it, the title is empty until someone gave it one.
+func noteItem(n live.Entry, stem string, e shelf.Entry) map[string]any {
+	at := n.Started.Unix()
+	item := map[string]any{
+		"name": stem, "stem": stem, "title": e.Title, "file": "", "tags": append([]string{}, e.Tags...), "hidden": e.Hidden,
+		"video": false, "added": at, "created": at, "size": 0, "source": "live", "live": n,
+	}
+	if e.HiddenAt != 0 {
+		item["hiddenAt"] = e.HiddenAt
+	}
+	return item
 }
 
 // indexItem is what the pages know of the file f, whose entry on the shelf (a name of its own,
@@ -450,6 +494,7 @@ func (s *Server) queueList(w http.ResponseWriter, r *http.Request) {
 		if rec := s.Live.Recording(); rec != nil {
 			out["recording"] = rec
 		}
+		out["liveChanges"] = s.Live.Changes() // grown: the library has other live recordings now
 	}
 	writeJSON(w, 200, out)
 }

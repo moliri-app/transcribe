@@ -52,12 +52,14 @@ func New(dataDir string) *Runner {
 	r.engine = &pipeline.Runner{
 		Models:  models.Set{Dir: filepath.Join(dataDir, "models")},
 		Runtime: runtime{r},
-		Voice: func() pipeline.Voice {
-			p := prefs.Load(dataDir)
-			return pipeline.Voice{Words: p.LiveWords, Commands: !p.LiveNoCommands}
-		},
+		Voice:   func() pipeline.Voice { return voiceOf(prefs.Load(dataDir)) },
 	}
 	return r
+}
+
+// voiceOf is what the user set under „My voice“.
+func voiceOf(p prefs.Prefs) pipeline.Voice {
+	return pipeline.Voice{Words: p.LiveWords, Heard: p.LiveHeard, Commands: !p.LiveNoCommands}
 }
 
 // Engine is the pipeline the runner drives.
@@ -248,12 +250,39 @@ func (r *Runner) Retranscribe(ctx context.Context, audioPath string, a, b float6
 func (r *Runner) OpenLive(ctx context.Context, lang string) (stream.Stream, error) {
 	p := prefs.Load(r.DataDir)
 	if p.Engine("", p.LiveEngine) == prefs.API {
-		return sttapi.OpenLive(ctx, apiConfig(p), lang)
+		s, err := sttapi.OpenLive(ctx, apiConfig(p), lang)
+		if err != nil || len(p.LiveWords) == 0 {
+			return s, err
+		}
+		return ownWords{s, voiceOf(p)}, nil
 	}
 	if err := setup.Allowed(r.DataDir, setup.Speech); err != nil {
 		return nil, err
 	}
 	return r.engine.OpenLive(ctx, lang)
+}
+
+// ownWords is a service's stream with the user's own words written as they are written; the
+// engine's streams do that themselves. Marks said aloud stay what the service made of them.
+type ownWords struct {
+	stream.Stream
+	voice pipeline.Voice
+}
+
+func (s ownWords) write(evs []stream.Event) []stream.Event {
+	for i := range evs {
+		evs[i].Text = s.voice.Write(evs[i].Text)
+	}
+	return evs
+}
+
+func (s ownWords) Accept(pcm []float32) []stream.Event { return s.write(s.Stream.Accept(pcm)) }
+func (s ownWords) Flush() []stream.Event               { return s.write(s.Stream.Flush()) }
+
+func (s ownWords) Preview() (stream.Event, bool) {
+	ev, ok := s.Stream.Preview()
+	ev.Text = s.voice.Write(ev.Text)
+	return ev, ok
 }
 
 // KeepWarm implements live.Warmer (pipeline.Runner.KeepWarm).

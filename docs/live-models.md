@@ -127,7 +127,7 @@ audio (on a busy machine):
 
 ## The user's own words: hotwords (October 2026)
 
-„Meine Stimme“ on the Live page keeps a list of the user's own words (names, terms) that live
+„Meine Stimme“ in the settings keeps a list of the user's own words (names, terms) that live
 transcription should write as they are written (`pipeline/voice.go`). sherpa-onnx can
 favour words while decoding (hotwords, with modified beam search instead of greedy search). Both
 NeMo transducers accept them; what they need is a vocabulary to split a hotword into the model's

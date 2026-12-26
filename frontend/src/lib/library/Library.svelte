@@ -11,9 +11,9 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { ANNEHMEN, dauer } from '$lib/api.js';
+	import { ANNEHMEN, dauer, getJSON } from '$lib/api.js';
 	import Abspielen from '$lib/live/Abspielen.svelte';
-	import { schritt } from '$lib/meldungen.js';
+	import { meldung, schritt } from '$lib/meldungen.js';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 	import { HANDBUCH, MIT_MOLIRI, MOLIRI } from '$lib/moliri-links.js';
@@ -25,7 +25,7 @@
 	import Preview from './Preview.svelte';
 	import RowIcon from './RowIcon.svelte';
 	import RowMenu from './RowMenu.svelte';
-	import { ACTIVE, FILTERS, inSection, library, reason, recordingUrl, sectionOf, sectionUrl } from './store.svelte.js';
+	import { ACTIVE, FILTERS, hasFile, inSection, library, reason, recordingUrl, sectionOf, sectionUrl } from './store.svelte.js';
 
 	/** @typedef {import('./store.svelte.js').Recording} Recording */
 
@@ -46,30 +46,60 @@
 			? /* @wc-context: sidebar_all */ /* @wc-include */ 'All'
 			: section === 'trash'
 				? /* @wc-include */ 'Trash'
-				: section.startsWith('tag:')
-					? section.slice(4)
-					: (folder?.name ?? '')
+				: section === 'live'
+					? /* @wc-include */ 'Live'
+					: section.startsWith('tag:')
+						? section.slice(4)
+						: (folder?.name ?? '')
 	);
 
 	const here = $derived((library.recordings ?? []).filter((r) => inSection(r, section)));
 	/** what waits or runs, by name; a string, so that a mere progress leaves the list alone */
 	const busyKey = $derived(library.active.map((j) => j.audio).join('\n'));
 	const busy = $derived(new Set(busyKey ? busyKey.split('\n') : []));
-	const todo = $derived(here.filter((r) => !r.summary && !r.image && !busy.has(r.name)));
+	const todo = $derived(here.filter((r) => !r.summary && !r.image && hasFile(r) && !busy.has(r.name)));
 	const working = $derived(here.filter((r) => busy.has(r.name)));
-	const filtered = $derived(section === 'trash' || show === 'all' ? here : show === 'todo' ? todo : show === 'images' ? here.filter((r) => r.image) : working);
+	/** who had a live recording made; one whose note is gone was made by hand @param {Recording} r */
+	const maker = (r) => (r.source !== 'live' ? '' : !r.live || r.live.kind === 'dauer' ? 'hand' : r.live.kind === 'diktat' ? 'dictated' : 'apps');
+	const filtered = $derived(
+		section === 'trash' || show === 'all'
+			? here
+			: show === 'todo'
+				? todo
+				: show === 'images'
+					? here.filter((r) => r.image)
+					: show === 'active'
+						? working
+						: here.filter((r) => maker(r) === show)
+	);
 
 	const words = $derived(library.query.trim().toLowerCase());
+	/** the live recordings in whose whole text the words stand: the list has only the beginning of it @type {Set<string>} */
+	let inText = $state.raw(new Set());
+	$effect(() => {
+		const q = words;
+		if (q.length < 2) {
+			inText = new Set();
+			return;
+		}
+		const t = setTimeout(async () => {
+			const r = await getJSON(`/api/live/find?q=${encodeURIComponent(q)}`).catch(() => null);
+			if (r && q === words) inText = new Set(r.ids);
+		}, 150);
+		return () => clearTimeout(t);
+	});
 	const found = $derived(
 		words
-			? filtered.filter((r) =>
-					[r.title, r.file, r.dir ?? '', r.summary?.preview ?? '', ...r.tags, ...(r.summary?.speakers ?? []).map((s) => s.name)].some((t) => t.toLowerCase().includes(words))
+			? filtered.filter(
+					(r) =>
+						(r.live && inText.has(r.live.id)) ||
+						[r.title, r.file, r.dir ?? '', r.summary?.preview ?? '', r.live?.preview ?? '', ...r.tags, ...(r.summary?.speakers ?? []).map((s) => s.name)].some((t) => t.toLowerCase().includes(words))
 				)
 			: filtered
 	);
 	/** the day something stands under: in the trash, the day it went there @param {Recording} r */
 	const when = (r) => (section === 'trash' ? (r.hiddenAt ?? 0) : r.when);
-	const length = (/** @type {Recording} */ r) => r.summary?.duration || r.media?.duration || 0;
+	const length = (/** @type {Recording} */ r) => r.summary?.duration || r.media?.duration || r.live?.duration || 0;
 	const collator = new Intl.Collator(getLocale(), { numeric: true });
 	const list = $derived(
 		found.toSorted(
@@ -80,6 +110,13 @@
 					: (a, b) => when(b) - when(a) || collator.compare(a.title, b.title)
 		)
 	);
+
+	/** the filters of the live recordings: who had them made */
+	const LIVE_FILTERS = [
+		{ show: 'hand', name: /* @wc-include */ 'By hand' },
+		{ show: 'dictated', name: /* @wc-include */ 'Dictations' },
+		{ show: 'apps', name: /* @wc-include */ 'From apps' }
+	];
 
 	// ---- days and rows, with where each one stands ----
 	const dayOf = (/** @type {number} */ sec) => {
@@ -185,7 +222,7 @@
 	const ending = (/** @type {string} */ n) => (n.match(/\.([^.]+)$/)?.[1] ?? '').toUpperCase();
 	/** where it lies, as far as the section does not say so @param {Recording} r */
 	function where(r) {
-		if (r.source === 'live') return /* @wc-include */ 'Live';
+		if (r.source === 'live') return section === 'live' ? '' : /* @wc-include */ 'Live';
 		if (r.source !== 'folder') return '';
 		return section === r.folder ? (r.dir ?? '') : (library.folders.folders.find((f) => f.path === r.folder)?.name ?? '');
 	}
@@ -266,7 +303,7 @@
 	/** where a range begins (Shift) */
 	let anchor = -1;
 	const picked = $derived(sel.size ? list.filter((r) => sel.has(r.name)) : []);
-	const pickedSound = $derived(picked.filter((r) => !r.image && !r.summary && !busy.has(r.name)));
+	const pickedSound = $derived(picked.filter((r) => !r.image && !r.summary && hasFile(r) && !busy.has(r.name)));
 	const pickedImages = $derived(picked.filter((r) => r.image && !r.summary && !busy.has(r.name)));
 	const pickedBusy = $derived(picked.filter((r) => busy.has(r.name)));
 	const pickedOwn = $derived(picked.filter((r) => r.source !== 'folder'));
@@ -458,6 +495,8 @@
 					{#if mine.length}
 						<button type="button" class="add" onclick={() => actions.erase(here)}><IconMaterialSymbolsDeleteForeverOutlineRounded aria-hidden="true" />Empty trash</button>
 					{/if}
+				{:else if section === 'live'}
+					<a class="add" href="/live"><IconMaterialSymbolsTuneRounded aria-hidden="true" />Set up recording</a>
 				{:else}{@render add(!library.folders.hint && !!library.recordings?.length)}{/if}
 			</div>
 			<div class="line tools">
@@ -468,10 +507,16 @@
 						<a href={sectionUrl(section)} aria-current={show === 'all' ? 'true' : undefined} data-sveltekit-replacestate data-sveltekit-keepfocus
 							>{/* @wc-context: library_filter */ /* @wc-include */ 'All'}</a
 						>
-						<a href={sectionUrl(section, 'todo')} aria-current={show === 'todo' ? 'true' : undefined} data-sveltekit-replacestate data-sveltekit-keepfocus
-							>To do{#if todo.length}<span>{count(todo.length)}</span>{/if}</a
-						>
-						<a href={sectionUrl(section, 'images')} aria-current={show === 'images' ? 'true' : undefined} data-sveltekit-replacestate data-sveltekit-keepfocus>Images</a>
+						{#if section === 'live'}
+							{#each LIVE_FILTERS as f (f.show)}
+								<a href={sectionUrl(section, f.show)} aria-current={show === f.show ? 'true' : undefined} data-sveltekit-replacestate data-sveltekit-keepfocus>{f.name}</a>
+							{/each}
+						{:else}
+							<a href={sectionUrl(section, 'todo')} aria-current={show === 'todo' ? 'true' : undefined} data-sveltekit-replacestate data-sveltekit-keepfocus
+								>To do{#if todo.length}<span>{count(todo.length)}</span>{/if}</a
+							>
+							<a href={sectionUrl(section, 'images')} aria-current={show === 'images' ? 'true' : undefined} data-sveltekit-replacestate data-sveltekit-keepfocus>Images</a>
+						{/if}
 						{#if working.length || show === 'active'}
 							<a href={sectionUrl(section, 'active')} aria-current={show === 'active' ? 'true' : undefined} data-sveltekit-replacestate data-sveltekit-keepfocus
 								>In progress{#if working.length}<span>{count(working.length)}</span>{/if}</a
@@ -617,7 +662,7 @@
 								<p class="title">
 									<span>{r.title}</span>{#each r.tags.slice(0, 3) as t (t)}<em>{t}</em>{/each}{#if r.tags.length > 3}<em>+{r.tags.length - 3}</em>{/if}
 								</p>
-								<p class="second" id="s{i}" class:failed={job?.status === 'error'} class:quiet={!r.summary}>
+								<p class="second" id="s{i}" class:failed={job?.status === 'error' || (r.live?.error && !r.summary && !works)} class:quiet={!r.summary && !r.live?.preview}>
 									{#if job && works}
 										{#if library.offline}
 											unknown
@@ -631,6 +676,12 @@
 										{reason(job)}
 									{:else if r.summary}
 										{r.summary.preview || /* @wc-include */ 'No text recognised.'}
+									{:else if r.live?.running}
+										<span class="runs" aria-hidden="true"></span>Recording…
+									{:else if r.live?.error}
+										{meldung(r.live.errorMsg, r.live.error)}
+									{:else if r.live}
+										{r.live.preview || /* @wc-include */ 'Nothing was recognised.'}
 									{:else if r.image}
 										Text not read yet
 									{:else}
@@ -695,6 +746,9 @@
 					<span>Every recording here is transcribed.</span>
 				{:else if show === 'images'}
 					<strong>No images here</strong>
+				{:else if section === 'live' && show === 'all'}
+					<strong>No live recordings yet</strong>
+					<span>“Record” in the sidebar writes down what is said while people speak. Dictations and what apps send are kept here too.</span>
 				{:else if show === 'active'}
 					<strong>Nothing in progress</strong>
 				{:else}
@@ -715,7 +769,7 @@
 	<div class="player" role="region" data-bottom-bar aria-label="Playback">
 		<div class="what">
 			<strong>{playing.title}</strong>
-			{#if playing.title !== playing.file}<span>{playing.file}</span>{/if}
+			{#if playing.title !== playing.file && playing.file}<span>{playing.file}</span>{/if}
 		</div>
 		{#key playing.name}<Abspielen datei={playing.name} titel={playing.title} sofort />{/key}
 		<button type="button" class="round" aria-label="Close playback" title="Close" onclick={() => (playing = null)}>
@@ -1126,6 +1180,27 @@
 	}
 	.second.failed {
 		color: hsl(var(--color-text-error));
+	}
+	/* a recording that runs: breathing like on its page */
+	.runs {
+		display: inline-block;
+		width: 0.625rem;
+		height: 0.625rem;
+		margin-right: 0.5rem;
+		border-radius: 50%;
+		background: hsl(var(--color-green-100));
+		box-shadow: 0 0 0 1px hsl(var(--color-neutral-100) / 0.25);
+		animation: breathe 1.2s ease-in-out infinite;
+	}
+	@keyframes breathe {
+		50% {
+			opacity: 0.3;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.runs {
+			animation: none;
+		}
 	}
 	.bar {
 		display: inline-block;

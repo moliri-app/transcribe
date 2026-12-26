@@ -21,7 +21,7 @@ export type App = {
   writeJSON(rel: string, value: unknown): void;
 };
 
-type Options = { appOptions: { missing?: string[]; api?: boolean; big?: number } };
+type Options = { appOptions: { missing?: string[]; api?: boolean; big?: number; live?: boolean; env?: Record<string, string> } };
 
 export const test = base.extend<Options & { app: App }>({
   appOptions: [{}, { option: true }],

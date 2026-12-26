@@ -22,9 +22,10 @@ import (
 // Besides transcriptions, programs use the app's other services: text recognition, the filter in
 // plain words, search by meaning. Each such request is a call: a note of its own kind that holds
 // what was asked, what came back, which engine or model answered and what helps to see what
-// happened (sizes, times, tokens). The Live page lists calls with the transcriptions; they are
-// kept and deleted like the notes of programs (apinotes.go). Their ids end with their kind, so
-// that a flood of calls does not push the recordings off the Live page: each keeps keepNotes.
+// happened (sizes, times, tokens). The settings list them (Apps, Requests); they are no recordings,
+// so the library does not. They are kept and deleted like the notes of programs (apinotes.go). Their
+// ids end with their kind, so that a flood of calls does not push the recordings out of what a page
+// follows: each keeps keepNotes.
 
 // Kinds of calls.
 const (
@@ -236,8 +237,8 @@ func (c *Call) End(response string, err error, facts ...Fact) {
 	h.forgetLater(n)
 }
 
-// add puts n on the Live page; with h.mu held. Beyond keepNotes, the oldest of its group (calls
-// or the others) goes.
+// add puts n among the notes the pages follow; with h.mu held. Beyond keepNotes, the oldest of its
+// group (calls or the others) that has ended goes.
 func (h *Hub) add(n *Note) {
 	h.notes = append(h.notes, n)
 	h.byID[n.ID] = n
@@ -252,7 +253,7 @@ func (h *Hub) add(n *Note) {
 		return
 	}
 	for i, x := range h.notes {
-		if isCall(x.Kind) == call {
+		if isCall(x.Kind) == call && x.Ended != nil {
 			h.notes = append(h.notes[:i:i], h.notes[i+1:]...)
 			delete(h.byID, x.ID)
 			return

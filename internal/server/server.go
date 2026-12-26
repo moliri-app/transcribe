@@ -135,6 +135,7 @@ func New(cfg Config) *Server {
 		s.Live = live.NewHub(cfg.DataDir, cfg.Live)
 		s.Live.Warmer = cfg.Warmer
 		s.Live.Hold = s.Queue.Hold
+		s.Live.Recorded = s.transcribeRecorded
 	}
 	m := http.NewServeMux()
 	m.HandleFunc("/api/ping", s.ping)

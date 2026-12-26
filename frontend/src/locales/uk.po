@@ -37,34 +37,27 @@ msgstr[3] "# байта"
 msgid "Transcribe does not answer"
 msgstr "Transcribe не відповідає"
 
-#: src/lib/live/suche.js
-msgid "All"
-msgstr "Усі"
+#~ msgid "All"
+#~ msgstr "Усі"
 
 #: src/lib/live/stand.svelte.js
-#: src/lib/live/suche.js
 msgid "Manual"
 msgstr "Вручну"
 
-#: src/lib/live/suche.js
-msgid "Via API"
-msgstr "Через API"
+#~ msgid "Via API"
+#~ msgstr "Через API"
 
-#: src/lib/live/suche.js
-msgid "AI & OCR"
-msgstr "ШІ та OCR"
+#~ msgid "AI & OCR"
+#~ msgstr "ШІ та OCR"
 
-#: src/lib/live/suche.js
-msgid "Newest first"
-msgstr "Спершу найновіші"
+#~ msgid "Newest first"
+#~ msgstr "Спершу найновіші"
 
-#: src/lib/live/suche.js
-msgid "Oldest first"
-msgstr "Спершу найстаріші"
+#~ msgid "Oldest first"
+#~ msgstr "Спершу найстаріші"
 
-#: src/lib/live/suche.js
-msgid "Longest first"
-msgstr "Спершу найдовші"
+#~ msgid "Longest first"
+#~ msgstr "Спершу найдовші"
 
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 #: src/lib/moliri/components/files/transcript/editor/model.js
@@ -140,7 +133,8 @@ msgid "replaced:"
 msgstr "замінено:"
 
 #: src/lib/library/Library.svelte
-#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Library.svelte
+#: src/routes/live/+page.svelte
 msgid "Live"
 msgstr "Live"
 
@@ -172,7 +166,9 @@ msgid "Version {0} is available: install it in Settings"
 msgstr "Доступна версія {0}: встановіть її в налаштуваннях"
 
 #. 0: (e).message
+#. 0: (e).message
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 msgid "That could not be saved: {0}"
 msgstr "Не вдалося зберегти: {0}"
 
@@ -198,6 +194,7 @@ msgstr "<0/>Показати знову"
 #: src/lib/library/Options.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/library/Recorder.svelte
 #: src/lib/library/TranscribeAgain.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
@@ -207,6 +204,7 @@ msgid "Cancel"
 msgstr "Скасувати"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -219,6 +217,7 @@ msgid "Name and tags"
 msgstr "Назва й мітки"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 msgid "Name <0/>"
 msgstr "Назва <0/>"
 
@@ -396,6 +395,8 @@ msgstr "Що міститься у файлі (тривалість, форма�
 #: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
+#: src/lib/live/Anfrage.svelte
+#: src/lib/live/Anfrage.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
@@ -475,12 +476,12 @@ msgstr "Пізніше"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Options.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/live/Aufnahme.svelte
 #: src/routes/recording/+page.svelte
 msgid "Transcribe"
 msgstr "Транскрибувати"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Liste.svelte
 msgid "Error"
 msgstr "Помилка"
 
@@ -502,8 +503,10 @@ msgstr "«{0}» під’єднано: {1}."
 msgid "“{0}” has been deleted."
 msgstr "«{0}» видалено."
 
-#. 0: s.title
+#. 0: shown.title
+#. 0: title
 #: src/lib/library/Actions.svelte
+#: src/lib/library/intake.svelte.js
 msgid "“{0}” is saved."
 msgstr "«{0}» збережено."
 
@@ -649,6 +652,7 @@ msgstr "невідомо"
 
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/live/MeineWoerter.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Remove"
@@ -712,10 +716,8 @@ msgstr "Transcribe by Moliri"
 msgid "Transcribe runs on its own on your computer, without an account, and your recordings stay here. It is also the companion app to the museum database Moliri: once connected, you dictate into Moliri’s text fields, and Transcribe reads the text from scans."
 msgstr "Transcribe працює самостійно на вашому комп’ютері, без облікового запису, і ваші записи залишаються тут. Це також супутній застосунок до музейної бази даних Moliri: після під’єднання ви диктуєте в текстові поля Moliri, а Transcribe читає текст зі сканів."
 
-#. 0: q
-#: src/lib/live/Liste.svelte
-msgid "Nothing found for “{0}”."
-msgstr "Нічого не знайдено за запитом «{0}»."
+#~ msgid "Nothing found for “{0}”."
+#~ msgstr "Нічого не знайдено за запитом «{0}»."
 
 #: src/lib/library/OpenedHead.svelte
 msgid "All with this tag"
@@ -798,8 +800,10 @@ msgstr "Мова"
 #. 0: langName(c)
 #. 0: name
 #. 0: w
+#. 0: s
 #: src/lib/Sprachenwahl.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/live/MeineWoerter.svelte
 #: src/lib/live/MeineWoerter.svelte
 msgid "Remove {0}"
 msgstr "Прибрати {0}"
@@ -962,14 +966,10 @@ msgstr "{0} з {1}"
 msgid "Copying did not work."
 msgstr "Не вдалося скопіювати."
 
-#: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>All recordings"
-msgstr "<0/>Усі записи"
+#~ msgid "<0/>All recordings"
+#~ msgstr "<0/>Усі записи"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "<0/>running"
 msgstr "<0/>триває"
 
@@ -1008,7 +1008,6 @@ msgid "Delete request {0}, {1}"
 msgstr "Видалити запит {0}, {1}"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
 msgid "<0/>Delete"
 msgstr "<0/>Видалити"
 
@@ -1029,6 +1028,7 @@ msgid "Copy"
 msgstr "Копіювати"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Request"
 msgstr "Запит"
 
@@ -1045,7 +1045,7 @@ msgid "Response"
 msgstr "Відповідь"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Liste.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Running…"
 msgstr "Триває…"
 
@@ -1079,6 +1079,7 @@ msgstr "Завершено"
 msgid "Service"
 msgstr "Сервіс"
 
+#: src/lib/library/store.svelte.js
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/stand.svelte.js
 msgid "App"
@@ -1093,7 +1094,6 @@ msgid "Duration"
 msgstr "Тривалість"
 
 #: src/lib/live/Aufnahmeleiste.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
 msgid "saving audio"
 msgstr "збереження аудіо"
 
@@ -1101,29 +1101,24 @@ msgstr "збереження аудіо"
 msgid "text only"
 msgstr "лише текст"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "off"
-msgstr "вимкнено"
+#~ msgid "off"
+#~ msgstr "вимкнено"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "on, ready at once"
-msgstr "увімкнено, одразу готово"
+#~ msgid "on, ready at once"
+#~ msgstr "увімкнено, одразу готово"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "loading recognition…"
-msgstr "завантаження розпізнавання…"
+#~ msgid "loading recognition…"
+#~ msgstr "завантаження розпізнавання…"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "on"
-msgstr "увімкнено"
+#~ msgid "on"
+#~ msgstr "увімкнено"
 
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "the microphone"
 msgstr "мікрофона"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Record"
-msgstr "Записати"
+#~ msgid "Record"
+#~ msgstr "Записати"
 
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "<0/>Stopping…"
@@ -1136,11 +1131,12 @@ msgstr "<0/>Зупинити"
 #: src/lib/library/Library.svelte
 #: src/lib/library/Preview.svelte
 #: src/lib/library/Sidebar.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/live/+page.svelte
 msgid "Starting…"
 msgstr "Запуск…"
 
-#: src/lib/live/Aufnahmeleiste.svelte
+#: src/lib/library/Recorder.svelte
+#: src/routes/live/+page.svelte
 msgid "Start recording"
 msgstr "Почати запис"
 
@@ -1174,19 +1170,15 @@ msgstr "Мікрофон"
 msgid "System"
 msgstr "Система"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/settings/+page.svelte
 msgid "Ready in the background"
 msgstr "Напоготові у фоні"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "On: Other apps like Moliri may have Transcribe record from the microphone, and the recognition stays loaded so everything starts at once. This takes about 1 GB of memory. Transcribe always processes audio and images that an app sends."
-msgstr "Увімкнено: інші застосунки, як-от Moliri, можуть через Transcribe записувати з мікрофона, а розпізнавання залишається завантаженим, тож усе запускається одразу. Це займає близько 1 GB пам’яті. Аудіо та зображення, які надсилає застосунок, Transcribe обробляє завжди."
+#~ msgid "On: Other apps like Moliri may have Transcribe record from the microphone, and the recognition stays loaded so everything starts at once. This takes about 1 GB of memory. Transcribe always processes audio and images that an app sends."
+#~ msgstr "Увімкнено: інші застосунки, як-от Moliri, можуть через Transcribe записувати з мікрофона, а розпізнавання залишається завантаженим, тож усе запускається одразу. Це займає близько 1 GB пам’яті. Аудіо та зображення, які надсилає застосунок, Transcribe обробляє завжди."
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
-msgstr "Вимкнено: інші застосунки не можуть через Transcribe записувати з мікрофона, і нічого не залишається завантаженим. Аудіо та зображення, які надсилає застосунок, Transcribe однаково обробляє. Записувати вручну теж можна, лише запуск трохи повільніший."
+#~ msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
+#~ msgstr "Вимкнено: інші застосунки не можуть через Transcribe записувати з мікрофона, і нічого не залишається завантаженим. Аудіо та зображення, які надсилає застосунок, Transcribe однаково обробляє. Записувати вручну теж можна, лише запуск трохи повільніший."
 
 #: src/lib/Einrichtung.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -1194,6 +1186,7 @@ msgid "Set up"
 msgstr "Налаштувати"
 
 #: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/live/+page.svelte
 msgid "Set up recording"
 msgstr "Налаштувати запис"
 
@@ -1201,47 +1194,39 @@ msgstr "Налаштувати запис"
 msgid "Changes apply from the next recording on."
 msgstr "Зміни діятимуть із наступного запису."
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Custom words, punctuation and dictation: all settings for Live <0/>"
-msgstr "Власні слова, розділові знаки й диктування: усі налаштування Live <0/>"
+#~ msgid "Custom words, punctuation and dictation: all settings for Live <0/>"
+#~ msgstr "Власні слова, розділові знаки й диктування: усі налаштування Live <0/>"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Copying didn't work."
 msgstr "Не вдалося скопіювати."
 
-#: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
-msgid "cancelled"
-msgstr "скасовано"
+#~ msgid "cancelled"
+#~ msgstr "скасовано"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "<0/>Dictated with a keyboard shortcut"
 msgstr "<0/>Надиктовано сполученням клавіш"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>By hand, on this page"
-msgstr "<0/>Вручну, на цій сторінці"
+#~ msgid "<0/>By hand, on this page"
+#~ msgstr "<0/>Вручну, на цій сторінці"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Source <0/>"
 msgstr "Джерело <0/>"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "# sentence"
-msgid_plural "# sentences"
-msgstr[0] "# речення"
-msgstr[1] "# речення"
-msgstr[2] "# речень"
-msgstr[3] "# речення"
+#~ msgid "# sentence"
+#~ msgid_plural "# sentences"
+#~ msgstr[0] "# речення"
+#~ msgstr[1] "# речення"
+#~ msgstr[2] "# речень"
+#~ msgstr[3] "# речення"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "no sentences"
-msgstr "жодного речення"
+#~ msgid "no sentences"
+#~ msgstr "жодного речення"
 
-#. 0: treffer ? plural(treffer, ['# sentence', '# sentences']) \\: /* @wc-include */ 'no sentences'; 1: suche
-#: src/lib/live/Aufnahme.svelte
-msgid "{0} with “{1}”"
-msgstr "{0} із «{1}»"
+#~ msgid "{0} with “{1}”"
+#~ msgstr "{0} із «{1}»"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Length <0/>"
@@ -1252,23 +1237,18 @@ msgstr "Тривалість <0/>"
 msgid "Language <0/>"
 msgstr "Мова <0/>"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>Transcribe in full"
-msgstr "<0/>Транскрибувати повністю"
+#~ msgid "<0/>Transcribe in full"
+#~ msgstr "<0/>Транскрибувати повністю"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "<0/>Copy text"
 msgstr "<0/>Копіювати текст"
 
-#. 0: uhrzeit(n.started)
-#: src/lib/live/Aufnahme.svelte
-msgid "Share recording {0}"
-msgstr "Поділитися записом {0}"
+#~ msgid "Share recording {0}"
+#~ msgstr "Поділитися записом {0}"
 
-#. 0: tag(n.started, live.jetzt); 1: uhrzeit(n.started)
-#: src/lib/live/Aufnahme.svelte
-msgid "Delete recording {0}, {1}"
-msgstr "Видалити запис {0}, {1}"
+#~ msgid "Delete recording {0}, {1}"
+#~ msgstr "Видалити запис {0}, {1}"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Recording text"
@@ -1279,7 +1259,6 @@ msgid "Play from here"
 msgstr "Відтворити звідси"
 
 #: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "Loading recognition…"
 msgstr "Завантаження розпізнавання…"
 
@@ -1287,19 +1266,16 @@ msgstr "Завантаження розпізнавання…"
 msgid "Listening… just start speaking."
 msgstr "Слухаю… просто почніть говорити."
 
+#: src/lib/library/Library.svelte
 #: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "Nothing was recognised."
 msgstr "Нічого не розпізнано."
 
-#: src/lib/live/Aufnahme.svelte
-msgid "Once fully transcribed, it gets speakers and can be corrected in the editor."
-msgstr "Після повної транскрипції в ньому з’являться мовці, і його можна буде виправити в редакторі."
+#~ msgid "Once fully transcribed, it gets speakers and can be corrected in the editor."
+#~ msgstr "Після повної транскрипції в ньому з’являться мовці, і його можна буде виправити в редакторі."
 
-#. 0: n.audio
-#: src/lib/live/Aufnahme.svelte
-msgid "Recording saved as “{0}”."
-msgstr "Запис збережено як «{0}»."
+#~ msgid "Recording saved as “{0}”."
+#~ msgstr "Запис збережено як «{0}»."
 
 #: src/lib/live/AufnahmeWahl.svelte
 msgid "What is said into the microphone."
@@ -1373,9 +1349,8 @@ msgstr "Мікрофон <0/> <1/>"
 msgid "Save recording"
 msgstr "Зберігати запис"
 
-#: src/lib/live/AufnahmeWahl.svelte
-msgid "It goes to your recordings and can be fully transcribed afterwards, with speakers."
-msgstr "Він потрапить до ваших записів, і згодом його можна буде повністю транскрибувати, з мовцями."
+#~ msgid "It goes to your recordings and can be fully transcribed afterwards, with speakers."
+#~ msgstr "Він потрапить до ваших записів, і згодом його можна буде повністю транскрибувати, з мовцями."
 
 #: src/lib/live/AufnahmeWahl.svelte
 msgid "Off: only the text is kept."
@@ -1393,48 +1368,37 @@ msgstr "Мої слова"
 msgid "Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different."
 msgstr "Імена та терміни, як-от «Moliri»: Live-текст пише їх саме так, навіть якщо вони звучать трохи інакше."
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recordings"
 msgstr "Записи"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "Search all recordings"
-msgstr "Пошук в усіх записах"
+#~ msgid "Search all recordings"
+#~ msgstr "Пошук в усіх записах"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "Clear search"
-msgstr "Очистити пошук"
+#~ msgid "Clear search"
+#~ msgstr "Очистити пошук"
 
-#: src/lib/live/Liste.svelte
-msgid "Origin"
-msgstr "Походження"
+#~ msgid "Origin"
+#~ msgstr "Походження"
 
-#: src/lib/live/Liste.svelte
-msgid "# match"
-msgid_plural "# matches"
-msgstr[0] "# збіг"
-msgstr[1] "# збіги"
-msgstr[2] "# збігів"
-msgstr[3] "# збігу"
+#~ msgid "# match"
+#~ msgid_plural "# matches"
+#~ msgstr[0] "# збіг"
+#~ msgstr[1] "# збіги"
+#~ msgstr[2] "# збігів"
+#~ msgstr[3] "# збігу"
 
-#: src/lib/live/Liste.svelte
-msgid "no matches"
-msgstr "немає збігів"
+#~ msgid "no matches"
+#~ msgstr "немає збігів"
 
-#: src/lib/live/Liste.svelte
-msgid "# request"
-msgid_plural "# requests"
-msgstr[0] "# запит"
-msgstr[1] "# запити"
-msgstr[2] "# запитів"
-msgstr[3] "# запиту"
+#~ msgid "# request"
+#~ msgid_plural "# requests"
+#~ msgstr[0] "# запит"
+#~ msgstr[1] "# запити"
+#~ msgstr[2] "# запитів"
+#~ msgstr[3] "# запиту"
 
 #: src/lib/Stimmen.svelte
-#: src/lib/live/Liste.svelte
 msgid "# recording"
 msgid_plural "# recordings"
 msgstr[0] "# запис"
@@ -1442,83 +1406,64 @@ msgstr[1] "# записи"
 msgstr[2] "# записів"
 msgstr[3] "# запису"
 
-#: src/lib/live/Liste.svelte
-msgid "When searching, the best matches come first"
-msgstr "Під час пошуку найкращі збіги йдуть першими"
+#~ msgid "When searching, the best matches come first"
+#~ msgstr "Під час пошуку найкращі збіги йдуть першими"
 
-#: src/lib/live/Liste.svelte
-msgid "Best matches"
-msgstr "Найкращі збіги"
+#~ msgid "Best matches"
+#~ msgstr "Найкращі збіги"
 
-#: src/lib/live/Liste.svelte
-msgid "Sorting"
-msgstr "Сортування"
+#~ msgid "Sorting"
+#~ msgstr "Сортування"
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings yet. Start one below, or have an app send speech through the API."
-msgstr "Ще немає записів. Почніть запис унизу або нехай застосунок надішле мовлення через API."
+#~ msgid "No recordings yet. Start one below, or have an app send speech through the API."
+#~ msgstr "Ще немає записів. Почніть запис унизу або нехай застосунок надішле мовлення через API."
 
-#. 0: q; 1: HERKUNFT[herkunft]
-#: src/lib/live/Liste.svelte
-msgid "Nothing found for “{0}” in “{1}”."
-msgstr "Нічого не знайдено за запитом «{0}» у розділі «{1}»."
+#~ msgid "Nothing found for “{0}” in “{1}”."
+#~ msgstr "Нічого не знайдено за запитом «{0}» у розділі «{1}»."
 
-#: src/lib/live/Liste.svelte
-msgid "No requests to AI or text recognition yet."
-msgstr "Ще немає запитів до ШІ чи розпізнавання тексту."
+#~ msgid "No requests to AI or text recognition yet."
+#~ msgstr "Ще немає запитів до ШІ чи розпізнавання тексту."
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings made by hand."
-msgstr "Немає записів, зроблених вручну."
+#~ msgid "No recordings made by hand."
+#~ msgstr "Немає записів, зроблених вручну."
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings via API."
-msgstr "Немає записів через API."
+#~ msgid "No recordings via API."
+#~ msgstr "Немає записів через API."
 
-#: src/lib/live/Liste.svelte
-msgid "Show all"
-msgstr "Показати все"
+#~ msgid "Show all"
+#~ msgstr "Показати все"
 
-#: src/lib/live/Liste.svelte
-msgid ", via API"
-msgstr ", через API"
+#~ msgid ", via API"
+#~ msgstr ", через API"
 
-#: src/lib/live/Liste.svelte
-msgid "not saved"
-msgstr "не збережено"
+#~ msgid "not saved"
+#~ msgstr "не збережено"
 
-#: src/lib/live/Liste.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Empty response"
 msgstr "Порожня відповідь"
 
-#: src/lib/live/Liste.svelte
-msgid "No text"
-msgstr "Немає тексту"
+#~ msgid "No text"
+#~ msgstr "Немає тексту"
 
-#: src/lib/live/Liste.svelte
-msgid "Listening …"
-msgstr "Слухаю …"
+#~ msgid "Listening …"
+#~ msgstr "Слухаю …"
 
-#: src/lib/live/Liste.svelte
-msgid "Recording saved"
-msgstr "Запис збережено"
+#~ msgid "Recording saved"
+#~ msgstr "Запис збережено"
 
-#: src/lib/live/Liste.svelte
-msgid "saved"
-msgstr "збережено"
+#~ msgid "saved"
+#~ msgstr "збережено"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "# site wanted to connect"
-msgid_plural "# sites wanted to connect"
-msgstr[0] "# сайт хотів під’єднатися"
-msgstr[1] "# сайти хотіли під’єднатися"
-msgstr[2] "# сайтів хотіло під’єднатися"
-msgstr[3] "# сайту хотіло під’єднатися"
+#~ msgid "# site wanted to connect"
+#~ msgid_plural "# sites wanted to connect"
+#~ msgstr[0] "# сайт хотів під’єднатися"
+#~ msgstr[1] "# сайти хотіли під’єднатися"
+#~ msgstr[2] "# сайтів хотіло під’єднатися"
+#~ msgstr[3] "# сайту хотіло під’єднатися"
 
-#: src/lib/live/Liste.svelte
-msgid "Connect apps"
-msgstr "Під’єднати застосунки"
+#~ msgid "Connect apps"
+#~ msgstr "Під’єднати застосунки"
 
 #: src/lib/live/stand.svelte.js
 msgid "Microphone and system audio"
@@ -1580,6 +1525,7 @@ msgstr "Фільтр власними словами"
 msgid "Search by meaning"
 msgstr "Пошук за значенням"
 
+#: src/lib/library/store.svelte.js
 #: src/lib/live/stand.svelte.js
 msgctxt "live_who"
 msgid "Dictation"
@@ -1593,9 +1539,8 @@ msgstr "надіслано аудіо"
 msgid "let the app listen in"
 msgstr "увімкнено запис із мікрофона"
 
-#: src/lib/live/stand.svelte.js
-msgid "recorded on this page"
-msgstr "записано на цій сторінці"
+#~ msgid "recorded on this page"
+#~ msgstr "записано на цій сторінці"
 
 #: src/lib/live/stand.svelte.js
 msgid "dictated with the keyboard shortcut"
@@ -1641,13 +1586,11 @@ msgstr "Завантажується розпізнавання мовлення
 msgid "Applies from the next recording on."
 msgstr "Діятиме з наступного запису."
 
-#: src/lib/live/stand.svelte.js
-msgid "Being transcribed, then it will be in the library."
-msgstr "Транскрибується, потім з’явиться в бібліотеці."
+#~ msgid "Being transcribed, then it will be in the library."
+#~ msgstr "Транскрибується, потім з’явиться в бібліотеці."
 
-#: src/lib/live/stand.svelte.js
-msgid "Already being transcribed."
-msgstr "Уже транскрибується."
+#~ msgid "Already being transcribed."
+#~ msgstr "Уже транскрибується."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
@@ -1862,34 +1805,27 @@ msgstr "Не вдалося"
 msgid "{0} Is Transcribe still running? Then reload the page."
 msgstr "{0} Transcribe ще працює? Тоді перезавантажте сторінку."
 
-#: src/routes/live/+page.svelte
-msgid "Live · Transcribe by Moliri"
-msgstr "Live · Transcribe by Moliri"
+#~ msgid "Live · Transcribe by Moliri"
+#~ msgstr "Live · Transcribe by Moliri"
 
 #: src/routes/live/+page.svelte
 msgid "<0/>No connection to the app. Is it still running?"
 msgstr "<0/>Немає з’єднання із застосунком. Він ще працює?"
 
-#: src/routes/live/+page.svelte
-msgid "stays on the left as a recording."
-msgstr "залишається ліворуч як запис."
+#~ msgid "stays on the left as a recording."
+#~ msgstr "залишається ліворуч як запис."
 
-#: src/routes/live/+page.svelte
-msgid "shows on the left while it runs."
-msgstr "показується ліворуч, поки триває."
+#~ msgid "shows on the left while it runs."
+#~ msgstr "показується ліворуч, поки триває."
 
-#: src/routes/live/+page.svelte
-msgid "Speech as text, instantly"
-msgstr "Мовлення одразу як текст"
+#~ msgid "Speech as text, instantly"
+#~ msgstr "Мовлення одразу як текст"
 
-#: src/routes/live/+page.svelte
-msgid "Start a recording below: through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting. The text appears here while people speak."
-msgstr "Почніть запис нижче: через мікрофон і, за бажанням, зі звуком, який відтворює комп’ютер, наприклад з голосами інших учасників онлайн-зустрічі. Текст з’являється тут, поки люди говорять."
+#~ msgid "Start a recording below: through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting. The text appears here while people speak."
+#~ msgstr "Почніть запис нижче: через мікрофон і, за бажанням, зі звуком, який відтворює комп’ютер, наприклад з голосами інших учасників онлайн-зустрічі. Текст з’являється тут, поки люди говорять."
 
-#. 0: live.apiSpeichern ? /* @wc-include */ 'stays on the left as a recording.' \\: /* @wc-include */ 'shows on the left while it runs.'
-#: src/routes/live/+page.svelte
-msgid "Or let apps like Moliri send speech through the <0>live API</0>. Each request {0}"
-msgstr "Або дозвольте застосункам на кшталт Moliri надсилати мовлення через <0>Live API</0>. Кожен запит {0}"
+#~ msgid "Or let apps like Moliri send speech through the <0>live API</0>. Each request {0}"
+#~ msgstr "Або дозвольте застосункам на кшталт Moliri надсилати мовлення через <0>Live API</0>. Кожен запит {0}"
 
 #: src/routes/lizenzen/+page.svelte
 msgid "User interface"
@@ -2101,12 +2037,15 @@ msgstr "Під’єднані теки"
 msgid "Live and dictation"
 msgstr "Live і диктування"
 
+#: src/lib/live/Aufnahme.svelte
+#: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recording"
 msgstr "Запис"
 
+#: src/routes/live/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "My voice"
@@ -2450,21 +2389,17 @@ msgstr "Аудіо надходить як бінарні повідомленн
 msgid "Apps reach Transcribe at this address. In Moliri, you enter it in your profile:"
 msgstr "За цією адресою застосунки звертаються до Transcribe. У Moliri ви вводите її у своєму профілі:"
 
-#: src/routes/settings/+page.svelte
-msgid "Every request appears on the <0>Live</0> page as a recording “Via API”; what apps have read, ask the language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering text to an app, it does not quit."
-msgstr "Кожен запит з’являється на сторінці <0>Live</0> як запис «Через API»; те, що застосунки дають прочитати, запитують у мовної моделі або перетворюють для пошуку за значенням, з’являється там у розділі «ШІ та OCR». Поки Transcribe передає текст застосунку, він не завершує роботу."
+#~ msgid "Every request appears on the <0>Live</0> page as a recording “Via API”; what apps have read, ask the language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering text to an app, it does not quit."
+#~ msgstr "Кожен запит з’являється на сторінці <0>Live</0> як запис «Через API»; те, що застосунки дають прочитати, запитують у мовної моделі або перетворюють для пошуку за значенням, з’являється там у розділі «ШІ та OCR». Поки Transcribe передає текст застосунку, він не завершує роботу."
 
-#: src/routes/settings/+page.svelte
-msgid "Save requests as recordings"
-msgstr "Зберігати запити як записи"
+#~ msgid "Save requests as recordings"
+#~ msgstr "Зберігати запити як записи"
 
-#: src/routes/settings/+page.svelte
-msgid "Every request stays on the Live page, with its text, even after a restart."
-msgstr "Кожен запит залишається на сторінці Live разом із текстом, навіть після перезапуску."
+#~ msgid "Every request stays on the Live page, with its text, even after a restart."
+#~ msgstr "Кожен запит залишається на сторінці Live разом із текстом, навіть після перезапуску."
 
-#: src/routes/settings/+page.svelte
-msgid "Off: a request only appears on the Live page while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
-msgstr "Вимкнено: запит з’являється на сторінці Live лише під час виконання і ще кілька хвилин після нього. На комп’ютері нічого з нього не залишається."
+#~ msgid "Off: a request only appears on the Live page while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
+#~ msgstr "Вимкнено: запит з’являється на сторінці Live лише під час виконання і ще кілька хвилин після нього. На комп’ютері нічого з нього не залишається."
 
 #. 0: live.apiLoeschen
 #: src/routes/settings/+page.svelte
@@ -2475,9 +2410,8 @@ msgstr "Через {0} год"
 msgid "Delete automatically <0/>"
 msgstr "Видаляти автоматично <0/>"
 
-#: src/routes/settings/+page.svelte
-msgid "Counted from the end of a request; this also applies to those already saved. Recordings you start on the Live page and dictations are kept."
-msgstr "Відлік від завершення запиту; це стосується й уже збережених. Записи, які ви запускаєте на сторінці Live, і диктування зберігаються."
+#~ msgid "Counted from the end of a request; this also applies to those already saved. Recordings you start on the Live page and dictations are kept."
+#~ msgstr "Відлік від завершення запиту; це стосується й уже збережених. Записи, які ви запускаєте на сторінці Live, і диктування зберігаються."
 
 #. 0: l.version
 #: src/routes/settings/+page.svelte
@@ -2622,17 +2556,15 @@ msgstr "{0} за {1} с{2}"
 #~ msgid "Read an image of your own, with the engine, language and kind of text you choose."
 #~ msgstr "Прочитайте власне зображення з рушієм, мовою та типом тексту на ваш вибір."
 
-#: src/routes/settings/+page.svelte
-msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
-msgstr "Так Transcribe записує на сторінці <0>Live</0>, під час диктування та для застосунків, які дають йому слухати. Джерело, мікрофон і мови доступні також там, у розділі «Налаштувати»."
+#~ msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
+#~ msgstr "Так Transcribe записує на сторінці <0>Live</0>, під час диктування та для застосунків, які дають йому слухати. Джерело, мікрофон і мови доступні також там, у розділі «Налаштувати»."
 
 #: src/routes/settings/+page.svelte
 msgid "What is spoken and how the live text writes it, also when dictating."
 msgstr "Що говориться і як Live-текст це записує, також під час диктування."
 
-#: src/routes/settings/+page.svelte
-msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
-msgstr "Натисніть <0/> у будь-якому застосунку й говоріть, потім натисніть ще раз. <1/> скасовує. Маленьке вікно над панеллю завдань показує, що Transcribe слухає і що він зрозумів, як субтитр. Клацання по ньому відкриває диктування на сторінці Live."
+#~ msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
+#~ msgstr "Натисніть <0/> у будь-якому застосунку й говоріть, потім натисніть ще раз. <1/> скасовує. Маленьке вікно над панеллю завдань показує, що Transcribe слухає і що він зрозумів, як субтитр. Клацання по ньому відкриває диктування на сторінці Live."
 
 #: src/routes/settings/+page.svelte
 msgid "With a keyboard shortcut you dictate into any app: text that appears where the cursor is."
@@ -2670,17 +2602,16 @@ msgstr "Вимкнено: буфер обміну залишається без 
 msgid "Keyboard shortcut <0/>"
 msgstr "Сполучення клавіш <0/>"
 
-#: src/routes/settings/+page.svelte
-msgid "Both off: the dictation only appears in the small window and stays on the Live page, as a note or for copying by hand."
-msgstr "Обидва вимкнено: диктування з’являється лише в маленькому вікні й залишається на сторінці Live як нотатка або для копіювання вручну."
+#~ msgid "Both off: the dictation only appears in the small window and stays on the Live page, as a note or for copying by hand."
+#~ msgstr "Обидва вимкнено: диктування з’являється лише в маленькому вікні й залишається на сторінці Live як нотатка або для копіювання вручну."
 
+#: src/routes/live/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Dictate into any app"
 msgstr "Диктування в будь-який застосунок"
 
-#: src/routes/settings/+page.svelte
-msgid "Dictation uses the microphone and language set on the <0>Live</0> page. Every dictation then appears there too."
-msgstr "Для диктування використовуються мікрофон і мова, налаштовані на сторінці <0>Live</0>. Кожне диктування потім з’являється й там."
+#~ msgid "Dictation uses the microphone and language set on the <0>Live</0> page. Every dictation then appears there too."
+#~ msgstr "Для диктування використовуються мікрофон і мова, налаштовані на сторінці <0>Live</0>. Кожне диктування потім з’являється й там."
 
 #: src/routes/settings/+page.svelte
 msgid "Checking the graphics card…"
@@ -2864,6 +2795,8 @@ msgid "Open {0}"
 msgstr "Відкрити {0}"
 
 #: src/lib/library/Actions.svelte
+#: src/lib/library/Preview.svelte
+#: src/lib/library/intake.svelte.js
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open"
@@ -2963,6 +2896,7 @@ msgstr "Що нового?"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/live/Aufnahme.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
@@ -5355,6 +5289,7 @@ msgid "This is the new transcript. Your corrections are kept."
 msgstr "Це нова транскрипція. Ваші виправлення збережено."
 
 #: src/routes/editor/+page.svelte
+#: src/routes/live/+page.svelte
 #: src/routes/recording/+page.svelte
 msgid "Recording not found"
 msgstr "Запис не знайдено"
@@ -5418,6 +5353,7 @@ msgstr "Прочитати текст"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Options.svelte
+#: src/lib/library/intake.svelte.js
 #: src/lib/library/intake.svelte.js
 msgid "Change options"
 msgstr "Змінити параметри"
@@ -5504,7 +5440,9 @@ msgid "Earlier"
 msgstr "Раніше"
 
 #. 0: heading
+#. 0: r?.title ?? /* @wc-include */ 'Live'
 #: src/lib/library/Library.svelte
+#: src/routes/live/+page.svelte
 msgid "{0} · Transcribe by Moliri"
 msgstr "{0} · Transcribe by Moliri"
 
@@ -5788,6 +5726,8 @@ msgid "Adding {0}…"
 msgstr "Додавання {0}…"
 
 #. 0: title
+#. 0: title
+#: src/lib/library/intake.svelte.js
 #: src/lib/library/intake.svelte.js
 msgid "“{0}” is being transcribed."
 msgstr "«{0}» транскрибується."
@@ -6267,3 +6207,189 @@ msgstr "Розпізнавання працює на процесорі. Щоб 
 msgid "Details: what is where"
 msgstr "Подробиці: що де лежить"
 
+#: src/lib/library/Actions.svelte
+msgid "Stop recording"
+msgstr "Зупинити запис"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Preview.svelte
+msgid "This recording is still running."
+msgstr "Цей запис ще триває."
+
+#: src/lib/library/Actions.svelte
+msgid "What was written down will be deleted from this computer."
+msgstr "Записаний текст буде видалено з цього комп’ютера."
+
+#: src/lib/library/Library.svelte
+msgid "By hand"
+msgstr "Вручну"
+
+#: src/lib/library/Library.svelte
+msgid "Dictations"
+msgstr "Диктування"
+
+#: src/lib/library/Library.svelte
+msgid "From apps"
+msgstr "Із програм"
+
+#: src/lib/library/Library.svelte
+#: src/lib/live/Aufnahme.svelte
+msgid "<0/>Set up recording"
+msgstr "<0/>Налаштувати запис"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Recording…"
+msgstr "<0/>Триває запис…"
+
+#: src/lib/library/Library.svelte
+msgid "No live recordings yet"
+msgstr "Ще немає записів наживо"
+
+#: src/lib/library/Library.svelte
+msgid "“Record” in the sidebar writes down what is said while people speak. Dictations and what apps send are kept here too."
+msgstr "«Записати» на бічній панелі записує текст, поки говорять. Тут також зберігаються диктування і те, що надсилають програми."
+
+#: src/lib/library/Recorder.svelte
+msgid "Does everyone agree to be recorded?"
+msgstr "Чи всі згодні на запис?"
+
+#: src/lib/library/Recorder.svelte
+msgid "This recording takes in what the computer plays, so also the others in a call. Tell them before you start: in many countries, recording someone without their consent is an offence."
+msgstr "Цей запис охоплює те, що відтворює комп’ютер, тобто й інших учасників дзвінка. Попередьте їх перед початком: у багатьох країнах записувати людину без її згоди є правопорушенням."
+
+#: src/lib/library/Recorder.svelte
+msgid "<0/>Don’t remind me again"
+msgstr "<0/>Більше не нагадувати"
+
+#: src/lib/library/Recorder.svelte
+msgid "The full transcription with speakers starts by itself."
+msgstr "Повна транскрипція з мовцями починається сама."
+
+#: src/lib/library/Recorder.svelte
+msgid "Name the recording"
+msgstr "Назвати запис"
+
+#: src/lib/library/recorder.svelte.js
+msgid "Nothing was recorded."
+msgstr "Нічого не записано."
+
+#: src/lib/live/Aufnahme.svelte
+msgid "running"
+msgstr "триває"
+
+#. 0: title
+#: src/lib/live/Aufnahme.svelte
+msgid "Share “{0}”"
+msgstr "Поділитися «{0}»"
+
+#: src/lib/live/Anfragen.svelte
+msgid "Show # request"
+msgid_plural "Show all # requests"
+msgstr[0] "Показати # запит"
+msgstr[1] "Показати всі # запити"
+msgstr[2] "Показати всі # запитів"
+msgstr[3] "Показати всі # запиту"
+
+#: src/lib/live/Anfragen.svelte
+msgid "No app has had an image read or asked the language model yet."
+msgstr "Ще жодна програма не просила прочитати зображення і не зверталася до мовної моделі."
+
+#: src/lib/live/Aufnahmeleiste.svelte
+msgid "All settings for Live and dictation <0/>"
+msgstr "Усі налаштування для «Live» й диктування <0/>"
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Remind me to ask for consent"
+msgstr "Нагадувати про згоду"
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Before a recording that takes in the system audio, so also the others in a call."
+msgstr "Перед записом, що охоплює системний звук, тобто й інших учасників дзвінка."
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Afterwards it is transcribed in full by itself, with speakers."
+msgstr "Потім його буде автоматично повністю транскрибовано, з мовцями."
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "becomes"
+msgstr "стає"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Live text writes"
+msgstr "Живий текст пише"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "My word"
+msgstr "Моє слово"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Add"
+msgstr "Додати"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Heard as"
+msgstr "Чується як"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "When live text keeps writing one of your words wrongly: what it writes, and the word it should be."
+msgstr "Коли живий текст раз у раз хибно пише одне з ваших слів: що він пише і яким має бути слово."
+
+#: src/lib/live/stand.svelte.js
+msgid "recorded by hand"
+msgstr "записано вручну"
+
+#: src/routes/live/+page.svelte
+msgid "This recording is not (or no longer) in the library. <0>Go to the live recordings</0>"
+msgstr "Цього запису немає (або вже немає) в бібліотеці. <0>До записів наживо</0>"
+
+#: src/routes/live/+page.svelte
+msgid "New recording"
+msgstr "Новий запис"
+
+#: src/routes/live/+page.svelte
+msgid "The text appears while people speak, through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting."
+msgstr "Текст з’являється, поки говорять: через мікрофон і, за бажанням, зі звуком, який відтворює комп’ютер, наприклад інших учасників онлайн-зустрічі."
+
+#: src/routes/settings/+page.svelte
+msgid "What apps say is in the library under <0>Live</0>; what they have read, ask the language model or convert for search by meaning is listed below under <1>Saved requests</1>. As long as Transcribe is delivering text to an app, it does not quit."
+msgstr "Мовлення з програм є в бібліотеці в розділі <0>Live</0>; те, що вони просять прочитати, запитують у мовної моделі чи перетворюють для пошуку за змістом, наведено нижче в розділі <1>Збережені запити</1>. Поки Transcribe передає текст програмі, він не завершує роботу."
+
+#: src/routes/settings/+page.svelte
+msgid "Save requests"
+msgstr "Зберігати запити"
+
+#: src/routes/settings/+page.svelte
+msgid "Every request is kept with its text, even after a restart: speech in the library under Live, all others here."
+msgstr "Кожен запит зберігається з текстом, навіть після перезапуску: мовлення в бібліотеці в розділі «Live», решта тут."
+
+#: src/routes/settings/+page.svelte
+msgid "Off: a request is only listed while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
+msgstr "Вимкнено: запит видно лише під час виконання та кілька хвилин після нього. На комп’ютері нічого не лишається."
+
+#: src/routes/settings/+page.svelte
+msgid "Counted from the end of a request; this also applies to those already saved. What you record or dictate yourself is kept, and so is what you have given a name or tags."
+msgstr "Відлік від завершення запиту; це стосується і вже збережених. Те, що ви записуєте чи диктуєте самі, залишається, як і те, чому ви дали назву або теги."
+
+#: src/routes/settings/+page.svelte
+msgid "This is how Transcribe records with “Record”, when dictating and for apps that let it listen in. The same choices are on the page <0>New recording</0>."
+msgstr "Так Transcribe записує через «Записати», під час диктування і для програм, які дають йому слухати. Ті самі параметри є на сторінці <0>Новий запис</0>."
+
+#: src/routes/settings/+page.svelte
+msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation."
+msgstr "Натисніть <0/> у будь-якій програмі й говоріть, потім натисніть ще раз. <1/> скасовує. Невелике вікно над панеллю завдань показує, як субтитри, що Transcribe слухає і що він зрозумів. Клацання по ньому відкриває диктування."
+
+#: src/routes/settings/+page.svelte
+msgid "Both off: the dictation only appears in the small window and stays in the library under Live, as a note or for copying by hand."
+msgstr "Обидва вимкнено: диктування з’являється лише в маленькому вікні й лишається в бібліотеці в розділі «Live» як нотатка або для копіювання вручну."
+
+#: src/routes/settings/+page.svelte
+msgid "Dictation uses the microphone and language set here. Every dictation is then in the library under <0>Live</0>."
+msgstr "Диктування використовує мікрофон і мову, задані тут. Кожне диктування потім є в бібліотеці в розділі <0>Live</0>."
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "e.g. Molly Riley"
+msgstr "напр. Моллі Рі"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "e.g. Moliri"
+msgstr "напр. Moliri"
