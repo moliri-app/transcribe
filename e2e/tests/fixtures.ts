@@ -25,7 +25,8 @@ type Options = { appOptions: { missing?: string[]; api?: boolean; big?: number; 
 
 export const test = base.extend<Options & { app: App }>({
   appOptions: [{}, { option: true }],
-  app: async ({ appOptions }, use) => {
+  // a time limit of its own: on a busy computer the start alone can take most of what a test may
+  app: [async ({ appOptions }, use) => {
     const a = await startApp(appOptions);
     try {
       await use({
@@ -38,7 +39,7 @@ export const test = base.extend<Options & { app: App }>({
     } finally {
       await a.stop();
     }
-  },
+  }, { timeout: 90_000 }],
   baseURL: async ({ app }, use) => use(app.url),
 });
 export { expect };

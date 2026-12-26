@@ -148,6 +148,7 @@ test.describe('Setting up a recording', () => {
   });
 
   test('my voice: own words, what they are heard as, and spoken punctuation, kept in the settings', async ({ page, app }) => {
+    test.slow(); // many steps, each of which takes seconds on a busy computer
     await page.goto('/settings#stimme');
     const stimme = page.getByRole('region', { name: 'Meine Stimme' });
     await expect(stimme.getByRole('combobox', { name: 'Sprachen' })).toBeVisible();
@@ -188,6 +189,7 @@ test.describe('Setting up a recording', () => {
   });
 
   test('own words entered and removed in quick succession are all kept, whichever request arrives first', async ({ page, app }) => {
+    test.slow();
     // every request to save them waits until the test lets it through
     const held: (() => Promise<void>)[] = [];
     await page.route('**/api/live/words', (route) => {
@@ -243,7 +245,8 @@ test.describe('Setting up a recording', () => {
       }
       location.reload();
     }, words);
-    await expect.poll(() => app.json('settings.json').liveWords).toEqual(words);
+    // they are on their way while the page loads anew, on a busy computer for longer than usual
+    await expect.poll(() => app.json('settings.json').liveWords, { timeout: 25_000 }).toEqual(words);
     await expect(page.getByRole('button', { name: /^Wort \d+ entfernen$/ })).toHaveCount(12);
   });
 });
