@@ -433,3 +433,74 @@ func TestAgain(t *testing.T) {
 	}
 	waitFor(t, q, c, Failed)
 }
+
+// A _queue.json that is there but cannot be read is never replaced by a queue without its jobs:
+// once it can be read, they are back, before those queued meanwhile.
+func TestUnreadableQueueIsKept(t *testing.T) {
+	d := newData(t, "a.mp3", "b.mp3", "c.mp3")
+	q := New(d, nil, 0)
+	if _, err := q.Add([]string{"a.mp3", "b.mp3"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	q.Pause()
+	file, aside := q.path(), q.path()+".aside"
+	swap := func(from, to string) {
+		t.Helper()
+		if err := os.Rename(from, to); err != nil {
+			t.Fatal(err)
+		}
+	}
+	unreadable := func() { // a folder in its place cannot be read on any system
+		t.Helper()
+		swap(file, aside)
+		if err := os.Mkdir(file, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	readable := func() {
+		t.Helper()
+		if err := os.Remove(file); err != nil {
+			t.Fatal(err)
+		}
+		swap(aside, file)
+	}
+	audio := func(q *Queue) (names string) {
+		for _, j := range q.List() {
+			names += j.Audio + " "
+		}
+		return names
+	}
+
+	unreadable()
+	q = New(d, nil, 0)
+	if _, err := q.Add([]string{"b.mp3", "c.mp3"}, nil); err != nil { // b waits in the file too
+		t.Fatal(err)
+	}
+	if got := audio(q); got != "b.mp3 c.mp3 " {
+		t.Errorf("while it cannot be read: %s", got)
+	}
+	readable()
+	q.mu.Lock()
+	q.save()
+	q.mu.Unlock()
+	for name, q := range map[string]*Queue{"now": q, "after another start": New(d, nil, 0)} {
+		if got := audio(q); got != "a.mp3 b.mp3 c.mp3 " {
+			t.Errorf("%s: %s", name, got)
+		}
+		if paused, _ := q.Paused(); !paused {
+			t.Errorf("%s: no longer paused", name)
+		}
+	}
+
+	// what the user chose meanwhile counts more than what the file says
+	unreadable()
+	q = New(d, nil, 0)
+	q.Resume()
+	readable()
+	q.mu.Lock()
+	q.reload()
+	q.mu.Unlock()
+	if paused, _ := q.Paused(); paused || audio(q) != "a.mp3 b.mp3 c.mp3 " {
+		t.Errorf("after Resume: paused %v, %s", paused, audio(q))
+	}
+}

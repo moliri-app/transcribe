@@ -6839,3 +6839,7 @@ msgstr "Sag „Komma“, „Punkt“, „Fragezeichen“ oder „neuer Absatz“
 #: src/routes/settings/+page.svelte
 msgid "What is spoken and how it is written: in live text, when dictating and in every full transcription. Finished transcripts stay as they are."
 msgstr "Was gesprochen wird und wie es geschrieben wird: im Live-Text, beim Diktieren und in jeder vollständigen Transkription. Fertige Transkripte bleiben, wie sie sind."
+
+#: src/lib/meldungen.js
+msgid "The file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Nothing was changed, try again in a moment."
+msgstr "Die Datei mit den Namen und Schlagworten (library.json) lässt sich gerade nicht lesen, wahrscheinlich benutzt sie ein anderes Programm. Es wurde nichts geändert, versuche es gleich noch einmal."

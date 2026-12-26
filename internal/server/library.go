@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -258,7 +259,9 @@ func (s *Server) removeRecordings(names []string) error {
 			failed = err
 		}
 	}
-	_ = shelf.Forget(s.cfg.DataDir, stems...)
+	if err := shelf.Forget(s.cfg.DataDir, stems...); err != nil {
+		log.Println("library: forgetting the names of deleted recordings:", err)
+	}
 	_ = voices.ForgetRecording(s.cfg.DataDir, stems...)
 	return failed
 }

@@ -5,6 +5,7 @@
 package live
 
 import (
+	"errors"
 	"log"
 	"slices"
 	"strings"
@@ -157,7 +158,11 @@ func (h *Hub) prune() {
 		return
 	}
 	cutoff := time.Now().Add(-time.Duration(hours) * time.Hour)
-	shelved := shelf.All(h.dataDir)
+	shelved, err := shelf.Read(h.dataDir)
+	if err != nil { // which ones have a name is not known: next time
+		log.Println("live: deleting old notes:", errors.Unwrap(err))
+		return
+	}
 	var gone []string
 	for _, name := range noteFiles(h.dataDir) {
 		id := strings.TrimSuffix(name, ".json")
