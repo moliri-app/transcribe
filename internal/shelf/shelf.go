@@ -56,7 +56,7 @@ func load(dataDir string) (map[string]Entry, error) {
 	if err == nil {
 		_ = json.Unmarshal(b, &f)
 	} else if !errors.Is(err, fs.ErrNotExist) {
-		return nil, msg.New("library.unreadable", "Es wurde nichts geändert: Die Datei mit den Namen und Schlagworten (library.json) lässt sich gerade nicht lesen, wahrscheinlich benutzt sie ein anderes Programm. Versuche es gleich noch einmal.", "error", err)
+		return nil, msg.New("library.unreadable", "Die Datei mit den Namen und Schlagworten (library.json) lässt sich gerade nicht lesen, wahrscheinlich benutzt sie ein anderes Programm. Es wurde nichts geändert, versuche es gleich noch einmal.", "error", err)
 	}
 	if f.Recordings == nil {
 		f.Recordings = map[string]Entry{}

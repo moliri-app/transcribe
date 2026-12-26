@@ -6660,5 +6660,5 @@ msgid "What is spoken and how it is written: in live text, when dictating and in
 msgstr "Ce qui est dit et comment c’est écrit : dans le texte live, en dictée et dans chaque transcription complète. Les transcriptions terminées restent telles quelles."
 
 #: src/lib/meldungen.js
-msgid "Nothing was changed: the file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Try again in a moment."
-msgstr "Rien n’a été modifié : le fichier des noms et des étiquettes (library.json) est illisible pour le moment, sans doute parce qu’un autre programme s’en sert. Réessayez dans un instant."
+msgid "The file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Nothing was changed, try again in a moment."
+msgstr "Le fichier des noms et des étiquettes (library.json) est illisible pour le moment, sans doute parce qu’un autre programme s’en sert. Rien n’a été modifié, réessayez dans un instant."

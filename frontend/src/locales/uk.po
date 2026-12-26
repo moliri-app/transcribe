@@ -6702,5 +6702,5 @@ msgid "What is spoken and how it is written: in live text, when dictating and in
 msgstr "Що говориться і як це записується: у Live-тексті, під час диктування та в кожній повній транскрипції. Готові транскрипції залишаються без змін."
 
 #: src/lib/meldungen.js
-msgid "Nothing was changed: the file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Try again in a moment."
-msgstr "Нічого не змінено: файл з назвами й мітками (library.json) зараз не вдається прочитати, імовірно, ним користується інша програма. Спробуйте ще раз за мить."
+msgid "The file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Nothing was changed, try again in a moment."
+msgstr "Файл з назвами й мітками (library.json) зараз не вдається прочитати, імовірно, ним користується інша програма. Нічого не змінено, спробуйте ще раз за мить."

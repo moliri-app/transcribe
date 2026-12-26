@@ -6620,5 +6620,5 @@ msgid "What is spoken and how it is written: in live text, when dictating and in
 msgstr "Τι λέγεται και πώς γράφεται: στο ζωντανό κείμενο, κατά την υπαγόρευση και σε κάθε πλήρη απομαγνητοφώνηση. Οι έτοιμες απομαγνητοφωνήσεις μένουν όπως είναι."
 
 #: src/lib/meldungen.js
-msgid "Nothing was changed: the file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Try again in a moment."
-msgstr "Δεν άλλαξε τίποτα: το αρχείο με τα ονόματα και τις λέξεις-κλειδιά (library.json) δεν μπορεί να διαβαστεί αυτή τη στιγμή, πιθανότατα επειδή το χρησιμοποιεί άλλο πρόγραμμα. Δοκιμάστε ξανά σε λίγο."
+msgid "The file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Nothing was changed, try again in a moment."
+msgstr "Το αρχείο με τα ονόματα και τις λέξεις-κλειδιά (library.json) δεν μπορεί να διαβαστεί αυτή τη στιγμή, πιθανότατα επειδή το χρησιμοποιεί άλλο πρόγραμμα. Δεν άλλαξε τίποτα, δοκιμάστε ξανά σε λίγο."
