@@ -64,10 +64,10 @@ func Probe(path string) (*Info, error) {
 }
 
 // Known is what Probe found of the recording at path, if it did already and the file has not
-// changed since (st is the file as just looked at). Otherwise info is nil and the file is probed in
+// changed since (stamp is memo.Stamp of the file as just looked at). Otherwise info is nil and the file is probed in
 // the background, for the next time: pending is false only if ffprobe could not read it.
-func Known(path string, st os.FileInfo) (info *Info, pending bool) {
-	key, stamp := probeKey(path), memo.Stamp(st)
+func Known(path, stamp string) (info *Info, pending bool) {
+	key := probeKey(path)
 	var i Info
 	if probeStore().Get(key, stamp, &i) {
 		return &i, false

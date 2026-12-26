@@ -146,9 +146,12 @@ func Read(dataDir, stem string) (bool, error) {
 var unreadable sync.Map
 
 func read(dataDir, stem, audio string) (bool, error) {
+	side := Path(audio)
+	if _, ok := stamp(side); !ok { // most have none: looked at without waiting for one another
+		return false, nil
+	}
 	mu.Lock()
 	defer mu.Unlock()
-	side := Path(audio)
 	now, ok := stamp(side)
 	if !ok {
 		return false, nil
@@ -200,20 +203,22 @@ func keepAnnotations(d string, next json.RawMessage) {
 
 // Sync brings the copy and the sidecar of the linked recording stem at audio together: a sidecar
 // someone else changed is read; with write (sidecars are written), a transcript without one gets one.
-func Sync(dataDir, stem, audio string, write bool) {
+// It reports whether it read one.
+func Sync(dataDir, stem, audio string, write bool) bool {
 	took, err := read(dataDir, stem, audio)
 	if err != nil {
 		log.Println("sidecar:", err)
-		return
+		return false
 	}
 	if took || !write {
-		return
+		return took
 	}
 	if _, err := os.Stat(Path(audio)); errors.Is(err, os.ErrNotExist) {
 		if _, err := os.Stat(filepath.Join(results.Dir(dataDir, stem), parts[0])); err == nil {
 			Schedule(dataDir, stem)
 		}
 	}
+	return false
 }
 
 var (

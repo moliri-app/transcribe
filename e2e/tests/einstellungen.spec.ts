@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { expect, test } from './fixtures';
+import { choose, expect, notice, test } from './fixtures';
 
 test.describe('Einstellungen', () => {
   test('Vorgaben werden sofort gespeichert und gelten in der Bibliothek', async ({ page, app }) => {
@@ -14,16 +14,19 @@ test.describe('Einstellungen', () => {
     await expect(sprecher).toHaveValue('');
     await sprecher.selectOption('1');
     await expect(page.getByRole('status')).toHaveText('Gespeichert.');
-    await page.getByRole('switch', { name: 'Sofort mit diesen Vorgaben starten' }).check();
-    await expect(page.getByRole('status')).toHaveText('Gespeichert.');
-    expect(app.json('settings.json')).toMatchObject({ preset: 'auto', speakers: 1, dropMode: 'auto' });
+    // files start at once unless one chose otherwise; "ask" from before there was a choice does not count
+    const sofort = page.getByRole('switch', { name: 'Sofort mit diesen Vorgaben starten' });
+    await expect(sofort).toBeChecked();
+    await sofort.uncheck();
+    await expect.poll(() => app.json('settings.json')).toMatchObject({ preset: 'auto', speakers: 1, dropMode: 'ask', dropChosen: true });
 
     await page.reload();
     await expect(sprecher).toHaveValue('1');
-    await expect(page.getByRole('switch', { name: 'Sofort mit diesen Vorgaben starten' })).toBeChecked();
+    await expect(sofort).not.toBeChecked();
 
     await page.goto('/');
-    await expect(page.getByRole('combobox', { name: 'Sprecher' })).toHaveValue('1');
+    await choose(page, 'Neue Aufnahme', 'Transkribieren');
+    await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Sprecher' })).toHaveValue('1');
   });
 
   test('eine früher gewählte Voreinstellung wird zur Sprecherzahl', async ({ page, app }) => {
@@ -77,11 +80,15 @@ test.describe('Einstellungen', () => {
     await expect.poll(() => app.json('settings.json').language).toBe('de,en');
 
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Deutsch entfernen' })).toBeVisible();
-    await page.getByRole('button', { name: 'Englisch entfernen' }).click();
-    await expect(page.getByRole('button', { name: 'Englisch entfernen' })).toHaveCount(0);
-    await page.getByRole('combobox', { name: 'Sprachen' }).press('Backspace');
-    await expect(page.getByRole('combobox', { name: 'Sprachen' })).toHaveAttribute('placeholder', 'Automatisch');
+    expect((await page.request.post('/api/queue/pause')).ok()).toBe(true);
+    await choose(page, 'Neue Aufnahme', 'Transkribieren');
+    await notice(page).getByRole('button', { name: 'Optionen ändern' }).click();
+    const dlg = page.getByRole('dialog', { name: 'Optionen ändern' });
+    await expect(dlg.getByRole('button', { name: 'Deutsch entfernen' })).toBeVisible();
+    await dlg.getByRole('button', { name: 'Englisch entfernen' }).click();
+    await expect(dlg.getByRole('button', { name: 'Englisch entfernen' })).toHaveCount(0);
+    await dlg.getByRole('combobox', { name: 'Sprachen' }).press('Backspace');
+    await expect(dlg.getByRole('combobox', { name: 'Sprachen' })).toHaveAttribute('placeholder', 'Automatisch');
   });
 
   test('Diktieren: Tastenkürzel und Ziel des Textes werden gespeichert', async ({ page, app }) => {

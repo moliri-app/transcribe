@@ -5,11 +5,12 @@
 // Starts the app the way a user gets it: the EXE with --data <copy of the test data> --no-browser,
 // on a free port, offline. Used by the Playwright fixtures and by start.mjs.
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeBigFolder } from './big.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(here, '..');
@@ -109,9 +110,10 @@ function freePort() {
  * missing: names from PLACEHOLDERS to leave out (their download then fails, the app is offline).
  * api: start the stand-in for speech recognition services too; its address is apiUrl.
  * env: more environment variables for the app.
+ * big: connect a made-up folder with that many files (big.mjs), <dataDir>/Downloads.
  * Returns { url, dataDir, home, apiUrl, stop }.
  */
-export async function startApp({ missing = [], exe = exePath(), api = false, env = {}, home = false } = {}) {
+export async function startApp({ missing = [], exe = exePath(), api = false, env = {}, home = false, big = 0 } = {}) {
   if (!existsSync(exe)) throw new Error(`EXE fehlt: ${exe} (erst buildExe() oder TRANSCRIBE_EXE setzen)`);
   if (!onPath('ffmpeg') || !onPath('ffprobe')) {
     throw new Error('ffmpeg und ffprobe müssen im PATH liegen (Wellenform, Clip-Export); sonst lädt die App sie bei jedem Start herunter.');
@@ -122,6 +124,13 @@ export async function startApp({ missing = [], exe = exePath(), api = false, env
   for (const [name, files] of Object.entries(PLACEHOLDERS)) {
     if (missing.includes(name)) continue;
     for (const f of files) { mkdirSync(dirname(join(dataDir, f)), { recursive: true }); writeFileSync(join(dataDir, f), ''); }
+  }
+
+  if (big) {
+    const folder = join(dataDir, 'Downloads');
+    await makeBigFolder(folder, big, join(TESTDATA, 'audio', 'Papierfabrik Interview.mp3'), 35);
+    const settings = join(dataDir, 'settings.json');
+    writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, 'utf8')), folders: [folder] }, null, 2));
   }
 
   const fake = api ? await startFakeAPI() : null;

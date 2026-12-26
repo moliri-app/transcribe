@@ -183,8 +183,25 @@ export async function vorgaben() {
  * @returns {Promise<number>}
  */
 export async function einreihen(audio, o, ocr) {
+	const r = await post('/api/queue/add', auftrag(audio, o, ocr));
+	return r.added;
+}
+
+/**
+ * Transcribes (or reads) files again: with o and ocr, also when they wait or run already; without
+ * either, with the options each had last. Returns how many wait now because of it.
+ * @param {string[]} audio @param {Optionen} [o] @param {Lesen} [ocr]
+ * @returns {Promise<number>}
+ */
+export async function erneut(audio, o, ocr) {
+	const r = await post('/api/queue/again', o ? auftrag(audio, o, ocr) : { audio });
+	return r.queued;
+}
+
+/** @param {string[]} audio @param {Optionen} o @param {Lesen} [ocr] */
+function auftrag(audio, o, ocr) {
 	const text = (/** @type {unknown} */ v) => (v === null || v === undefined ? '' : String(v));
-	const r = await post('/api/queue/add', {
+	return {
 		audio,
 		preset: 'auto',
 		speakers: text(o.speakers),
@@ -193,8 +210,7 @@ export async function einreihen(audio, o, ocr) {
 		engine: o.engine,
 		// Bilder unter den Dateien werden damit gelesen; Aufnahmen achten nicht darauf
 		...(ocr ? { ocr } : {})
-	});
-	return r.added;
+	};
 }
 
 /**
@@ -219,13 +235,12 @@ export function groesse(b) {
 }
 
 /**
- * Name, Schlagworte und Ausblenden einer Aufnahme (library.json); nur was angegeben ist, ändert
- * sich. Ein leerer Name gibt ihr den Namen ihrer Datei zurück. Gibt den gespeicherten Stand zurück.
+ * Name und Schlagworte einer Aufnahme (library.json); nur was angegeben ist, ändert sich. Ein leerer Name gibt ihr den Namen ihrer Datei zurück. Gibt den gespeicherten Stand zurück.
  * @param {string} stem
- * @param {{ title?: string, tags?: string[], hidden?: boolean }} was
- * @returns {Promise<{ title: string, tags: string[], hidden: boolean }>}
+ * @param {{ title?: string, tags?: string[] }} was
+ * @returns {Promise<{ title: string, tags: string[] }>}
  */
 export async function beschriften(stem, was) {
-	const { title, tags, hidden } = await post(`/api/recording?stem=${encodeURIComponent(stem)}`, was);
-	return { title, tags, hidden };
+	const { title, tags } = await post(`/api/recording?stem=${encodeURIComponent(stem)}`, was);
+	return { title, tags };
 }

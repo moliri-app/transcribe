@@ -12,7 +12,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-
+	"reflect"
+	"slices"
 	"sync"
 	"time"
 
@@ -281,26 +282,27 @@ func (q *Queue) Add(audio []string, raw map[string]any) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	files := media.FilesIn(q.DataDir)
+	for _, name := range audio {
+		if !files.Has(name) {
+			return 0, jobs.JobError("unknown file: " + name)
+		}
+	}
 	q.mu.Lock()
 	defer q.mu.Unlock()
+	active := map[string]bool{}
+	for _, j := range q.jobs {
+		if j.active() {
+			active[j.Audio] = true
+		}
+	}
 	added := 0
 	for _, name := range audio {
-		if media.Path(q.DataDir, name) == "" {
-			return added, jobs.JobError("unknown file: " + name)
-		}
-		dup := false
-		for _, j := range q.jobs {
-			if j.Audio == name && j.active() {
-				dup = true
-			}
-		}
-		if dup {
+		if active[name] {
 			continue
 		}
-		q.jobs = append(q.jobs, &Job{
-			ID: newID(), Audio: name, Stem: media.Stem(name), Options: o,
-			Status: Queued, Log: []string{}, Created: now(),
-		})
+		active[name] = true
+		q.jobs = append(q.jobs, newJob(name, o))
 		added++
 	}
 	q.save()
@@ -308,6 +310,102 @@ func (q *Queue) Add(audio []string, raw map[string]any) (int, error) {
 		q.poke()
 	}
 	return added, nil
+}
+
+func newJob(audio string, o jobs.Options) *Job {
+	return &Job{ID: newID(), Audio: audio, Stem: media.Stem(audio), Options: o,
+		Status: Queued, Log: []string{}, Created: now()}
+}
+
+// Again transcribes files (once more) with the options raw, or, without any, with those each had
+// last ("Try again", or a file back from the trash). A file still waiting gets the new options and
+// keeps its place; one that runs with others is cancelled and starts anew right after. Files
+// without a job need options, else they are left out, as are those gone from the library. It
+// returns how many wait now because of it.
+func (q *Queue) Again(audio []string, raw map[string]any) (int, error) {
+	var o jobs.Options
+	if raw != nil {
+		var err error
+		if o, err = jobs.CleanOptions(raw, q.DefaultThreads); err != nil {
+			return 0, err
+		}
+	}
+	files := media.FilesIn(q.DataDir)
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	last := map[string]*Job{}
+	for _, j := range q.jobs {
+		last[j.Audio] = j
+	}
+	n := 0
+	for _, name := range audio {
+		j := last[name]
+		if !files.Has(name) || j == nil && raw == nil {
+			continue
+		}
+		want := o
+		if raw == nil {
+			want = j.Options
+		}
+		switch {
+		case j == nil:
+			j = newJob(name, want)
+			q.jobs = append(q.jobs, j)
+		case j.Status == Queued:
+			j.Options = want
+		case j.started():
+			if j.Status != Canceling && reflect.DeepEqual(j.Options, want) {
+				continue // that is what it is doing
+			}
+			q.cancelLocked(j)
+			next := newJob(name, want)
+			q.jobs = slices.Insert(q.jobs, slices.Index(q.jobs, j)+1, next)
+			j = next
+		default:
+			j.reset()
+			j.Options = want
+		}
+		last[name] = j
+		n++
+	}
+	if n > 0 {
+		q.save()
+		q.poke()
+	}
+	return n, nil
+}
+
+// OnlyCanceling reports whether whatever runs for the files audio is being cancelled already.
+func (q *Queue) OnlyCanceling(audio []string) bool {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	for _, j := range q.jobs {
+		if j.started() && j.Status != Canceling && slices.Contains(audio, j.Audio) {
+			return false
+		}
+	}
+	return true
+}
+
+// CancelStems cancels what waits or runs for the recordings of stems and returns their file names.
+func (q *Queue) CancelStems(stems []string) []string {
+	want := map[string]bool{}
+	for _, s := range stems {
+		want[s] = true
+	}
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	names := []string{}
+	for _, j := range q.jobs {
+		if want[j.Stem] && j.active() && j.Status != Canceling {
+			q.cancelLocked(j)
+			names = append(names, j.Audio)
+		}
+	}
+	if len(names) > 0 {
+		q.save()
+	}
+	return names
 }
 
 func (q *Queue) cancelLocked(j *Job) {
@@ -353,11 +451,16 @@ func (q *Queue) Retry(id string) error {
 	if j.active() {
 		return jobs.JobError("job is still active")
 	}
-	j.Status, j.Progress, j.Step, j.Log = Queued, 0, nil, []string{}
-	j.Error, j.ErrorMsg, j.Note, j.NoteMsg, j.Started, j.Finished = nil, nil, nil, nil, nil, nil
+	j.reset()
 	q.save()
 	q.poke()
 	return nil
+}
+
+// reset puts a job that ended back in the queue.
+func (j *Job) reset() {
+	j.Status, j.Progress, j.Step, j.Log = Queued, 0, nil, []string{}
+	j.Error, j.ErrorMsg, j.Note, j.NoteMsg, j.Started, j.Finished = nil, nil, nil, nil, nil, nil
 }
 
 func (q *Queue) Remove(id string) error {
@@ -386,21 +489,38 @@ var ErrBusy = errors.New("the recording is being transcribed")
 // Forget drops every job of the recording audio, so it can be deleted: one still waiting is
 // cancelled with it. While one is running (or cancelling) it keeps them all and returns ErrBusy.
 func (q *Queue) Forget(audio string) error {
+	if len(q.ForgetAll([]string{audio})) > 0 {
+		return ErrBusy
+	}
+	return nil
+}
+
+// ForgetAll is Forget for many recordings; it returns those it kept because one of their jobs is
+// running.
+func (q *Queue) ForgetAll(audio []string) (busy []string) {
+	want := map[string]bool{}
+	for _, a := range audio {
+		want[a] = true
+	}
 	q.mu.Lock()
 	defer q.mu.Unlock()
+	for _, j := range q.jobs {
+		if want[j.Audio] && j.started() {
+			want[j.Audio] = false
+			busy = append(busy, j.Audio)
+		}
+	}
 	keep := q.jobs[:0:0]
 	for _, j := range q.jobs {
-		if j.Audio != audio {
+		if !want[j.Audio] {
 			keep = append(keep, j)
-		} else if j.started() {
-			return ErrBusy
 		}
 	}
 	if len(keep) != len(q.jobs) {
 		q.jobs = keep
 		q.save()
 	}
-	return nil
+	return busy
 }
 
 type logKey struct{}
@@ -504,8 +624,15 @@ func (q *Queue) runNext(parent context.Context) bool {
 	switch {
 	case j.Status == Canceling:
 		j.Status = Canceled
+		if slices.ContainsFunc(q.jobs, func(x *Job) bool { return x.Audio == j.Audio && x.Status == Queued }) {
+			q.jobs = slices.DeleteFunc(q.jobs, func(x *Job) bool { return x == j }) // Again: the next one takes its place
+		}
 	case err != nil:
 		j.Status, j.Error, j.ErrorMsg = Failed, ptr(err.Error()), msg.Of(err)
+		// a message says it in plain words; what the engine said stays in the log
+		if j.ErrorMsg != nil && j.ErrorMsg.Unwrap() != nil {
+			j.Log = append(j.Log, j.ErrorMsg.Unwrap().Error())
+		}
 	default:
 		j.Status, j.Progress, j.Step = Done, 1, nil
 	}

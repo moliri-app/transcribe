@@ -1038,8 +1038,8 @@
 							</label>
 						</div>
 						<p class="hinweis">
-							For whole recordings this is the default: in the library and when you drop files, you choose for each recording what
-							should recognize it.
+							For whole recordings this is the default. With “Change options” you choose something else for a recording, also while it
+							is being transcribed.
 						</p>
 					{/if}
 					{#if erkennungFehler}<p class="warnung">{erkennungFehler}</p>{/if}
@@ -1052,8 +1052,8 @@
 					<p class="gespeichert" class:fehler={gespeichert && gespeichertFehler} role="status">{gespeichert}</p>
 				</div>
 				<p class="hinweis">
-					Every recording you drag into the window or transcribe in the library starts with these. You can change them there for
-					individual recordings.
+					Every recording you drag into the window or transcribe in the library starts with these. With “Change options” you
+					choose something else for individual recordings, also while they are being transcribed.
 				</p>
 
 				<!-- gesperrt, bis die Vorgaben da sind: eine Änderung davor ginge verloren -->

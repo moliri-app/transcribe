@@ -10,6 +10,7 @@
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import Einrichtung from '$lib/Einrichtung.svelte';
 	import Zugriff from '$lib/Zugriff.svelte';
+	import Options from '$lib/library/Options.svelte';
 	import ConnectFolder from '$lib/library/ConnectFolder.svelte';
 	import Notice from '$lib/library/Notice.svelte';
 	import Sidebar from '$lib/library/Sidebar.svelte';
@@ -79,6 +80,7 @@
 		{@render children()}
 	</div>
 	<ConnectFolder />
+	<Options />
 	<Einrichtung />
 	<Zugriff />
 	<Notice />
@@ -86,13 +88,15 @@
 
 <style>
 	/* The frame hands its measures on: --frame-left is what stands to the left of the page (the
-	   sidebar), --frame-top what stands above it (the bar of a narrow window), --notice-bottom how high
-	   the notice floats. A page that fills the window is calc(100dvh - var(--frame-top)) high, and one
+	   sidebar), --frame-top what stands above it (the bar of a narrow window), --float-bottom how high
+	   what floats over the page stands and --notice-bottom how high the notice does: above the
+	   selection bar of the library, if that is there. A page that fills the window is calc(100dvh - var(--frame-top)) high, and one
 	   with a bar of its own at the bottom carries data-bottom-bar, so the notice floats above that. */
 	.app {
 		--frame-left: 15.5rem;
 		--frame-top: 0px;
-		--notice-bottom: 1.25rem;
+		--float-bottom: 1.25rem;
+		--notice-bottom: var(--float-bottom);
 		display: grid;
 		grid-template-columns: var(--frame-left) minmax(0, 1fr);
 	}
@@ -102,7 +106,10 @@
 		display: block;
 	}
 	.app:has(:global([data-bottom-bar])) {
-		--notice-bottom: 5.75rem;
+		--float-bottom: 5.75rem;
+	}
+	.app:has(:global([data-selection-bar])) {
+		--notice-bottom: calc(var(--float-bottom) + 4.25rem);
 	}
 	.content {
 		min-width: 0;

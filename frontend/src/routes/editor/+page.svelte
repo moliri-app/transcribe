@@ -78,9 +78,8 @@
 			return;
 		}
 		if (!r) {
-			// on a line of its own: wuchale misses a marked text after a comma
-			const failed = /* @wc-include */ 'The list of recordings could not be loaded.';
-			close(library.recordingsLoaded ? 'gone' : 'error', failed);
+			const why = /* @wc-include */ 'The list of recordings could not be loaded.';
+			close(library.recordingsLoaded ? 'gone' : 'error', why);
 			return;
 		}
 		const next = new Editor(transcribeStore(s));
@@ -89,8 +88,8 @@
 			if (mine !== asked) return;
 			next.load(data);
 		} catch {
-			const failed = /* @wc-include */ `“${r.title}” could not be loaded.`;
-			if (mine === asked) close('error', failed);
+			const why = /* @wc-include */ `“${r.title}” could not be loaded.`;
+			if (mine === asked) close('error', why);
 			return;
 		}
 		ed?.media?.pause();

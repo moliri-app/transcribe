@@ -465,7 +465,7 @@ func (s *Server) dropRecording(name string) {
 			return
 		}
 	}
-	if err := s.removeRecording(name); err != nil { // with what a cancelled transcription left
+	if err := s.removeRecordings([]string{name}); err != nil { // with what a cancelled transcription left
 		log.Println("live: removing the recording of a deleted note:", err)
 	}
 }

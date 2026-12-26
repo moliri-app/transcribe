@@ -68,6 +68,7 @@ type folderView struct {
 	Path   string `json:"path"`
 	Name   string `json:"name"`
 	Exists bool   `json:"exists"`
+	Full   bool   `json:"full"` // it holds more files than the library takes; limit says how many
 }
 
 // folders lists the connected folders (GET), or changes them (POST, action "add", "remove" or
@@ -95,11 +96,13 @@ func (s *Server) folders(w http.ResponseWriter, r *http.Request) {
 	}
 	p := prefs.Load(s.cfg.DataDir)
 	list := []folderView{}
+	full := media.LeftOut(s.cfg.DataDir)
 	for _, f := range p.Folders {
 		st, err := os.Stat(f)
-		list = append(list, folderView{f, filepath.Base(f), err == nil && st.IsDir()})
+		list = append(list, folderView{f, filepath.Base(f), err == nil && st.IsDir(), slices.Contains(full, f)})
 	}
-	out := map[string]any{"ok": true, "folders": list, "sidecar": !p.SidecarOff, "pick": pick.Supported()}
+	out := map[string]any{"ok": true, "folders": list, "sidecar": !p.SidecarOff, "pick": pick.Supported(),
+		"limit": media.MaxLinked}
 	if dir, n := s.folderHint(p); dir != "" {
 		out["hint"] = map[string]any{"path": dir, "name": filepath.Base(dir), "count": n}
 	}

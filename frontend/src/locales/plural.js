@@ -22,5 +22,5 @@ export const indices = /** @type {Map<import('./data.js').Locale, (n: number) =>
  */
 export default function plural(n, candidates, locale = 'en') {
     const rule = /** @type {(n: number) => number} */ (indices.get(locale))
-    return candidates[rule(n)]?.replace('#', n.toString())
+    return candidates[rule(n)]?.replace('#', n.toLocaleString(locale))
 }

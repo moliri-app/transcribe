@@ -4,11 +4,12 @@
 
 // What the sidebar and the library share: the recordings, the connected folders, the jobs, and
 // whether a recording runs. It is kept here so that both ask the server once, and so that it stays
-// while one moves from page to page. What the library showed last stands there at once; what the
-// server then says replaces it.
+// while one moves from page to page. What the library showed last stands there at once (the server
+// keeps it, GET /api/index?last); what it then finds replaces it.
 
 import { goto } from '$app/navigation';
-import { einzeln, getJSON, post, verbindung } from '$lib/api.js';
+import { BILD, einzeln, erneut, getJSON, post, verbindung } from '$lib/api.js';
+import { meldung } from '$lib/meldungen.js';
 import { getLocale } from '$lib/moliri/i18n/locale.js';
 import plural from '../../locales/plural.js';
 import { notice } from './notice.svelte.js';
@@ -20,43 +21,61 @@ import { notice } from './notice.svelte.js';
  * format and sound in words, when it was recorded (RFC 3339, as the file has it).
  * @typedef {{ duration: number, format: string, codec: string, recorded: string }} Media */
 /** title: its name in Transcribe (else the file's), file: the file's name without its ending, size: bytes,
- * added: last modified, created: created (seconds).
- * @typedef {{ name: string, stem: string, title: string, file: string, tags: string[], hidden: boolean, video: boolean, added: number, created?: number,
+ * added: last modified, created: created (seconds); hidden: it is in the trash, hiddenAt since when (missing: since
+ * before there was one); when: the day it stands under (whenOf).
+ * @typedef {{ name: string, stem: string, title: string, file: string, tags: string[], hidden: boolean, hiddenAt?: number, video: boolean, added: number, created?: number, when: number,
  *   size: number, media?: Media, summary?: Summary, source: 'upload' | 'live' | 'folder', folder?: string, dir?: string, path?: string, sidecar?: boolean,
  *   image?: boolean, view?: string }} Recording */
 /** @typedef {{ id: string, audio: string, stem: string, status: string, progress: number, step: string | null,
  *   log: string[] | null, started: number | null, finished: number | null, error: string | null, note: string | null,
  *   errorMsg?: import('../meldungen.js').Meldung, noteMsg?: import('../meldungen.js').Meldung,
  *   options: { preset: string, speakers: number | null, language?: string, engine?: string, ocr?: import('../api.js').Lesen } }} Job */
-/** @typedef {{ path: string, name: string, exists: boolean }} Folder */
+/** full: it holds more files than the library takes
+ * @typedef {{ path: string, name: string, exists: boolean, full?: boolean }} Folder */
 /** sidecar: transcripts are saved next to the recordings; pick: Windows can show its folder dialog; hint: a
  * folder next to the EXE that could be connected.
- * @typedef {{ folders: Folder[], sidecar: boolean, pick: boolean, hint?: { path: string, name: string, count: number } }} Folders */
+ * @typedef {{ folders: Folder[], sidecar: boolean, pick: boolean, limit?: number, hint?: { path: string, name: string, count: number } }} Folders */
+
+/** What an action needs to know of a recording.
+ * @typedef {Pick<Recording, 'stem' | 'title'> & { name?: string }} Named */
 
 /** The states of a job that is not finished. */
 export const ACTIVE = ['queued', 'running', 'paused', 'canceling'];
 
-/** The address of a section of the library: 'all', 'hidden', the path of a folder or 'tag:…'.
- * @param {string} section */
-export const sectionUrl = (section) => (section === 'all' ? '/' : `/?in=${encodeURIComponent(section)}`);
+/** The filters of the list, as they stand in the address (?show=). */
+export const FILTERS = /** @type {const} */ (['all', 'todo', 'images', 'active']);
+
+/** The address of a section of the library: 'all', 'trash', the path of a folder or 'tag:…', with a filter.
+ * @param {string} section @param {string} [show] */
+export function sectionUrl(section, show = 'all') {
+	const p = new URLSearchParams();
+	if (section !== 'all') p.set('in', section);
+	if (show !== 'all') p.set('show', show);
+	return p.size ? `/?${p}` : '/';
+}
 
 /** The page that opens a recording: an image with its text, a transcript in the editor, and a file
  * without a transcript the page that makes one.
- * @param {Pick<Recording, 'stem' | 'image' | 'summary'>} r */
+ * @param {{ stem: string, image?: boolean, summary?: unknown }} r */
 export const recordingUrl = (r) => `/${r.image ? 'image' : r.summary ? 'editor' : 'recording'}?stem=${encodeURIComponent(r.stem)}`;
 
 /** When a recording was made, in seconds: as the file itself says, else the earlier of created and
  * modified (a copied file is newly created, but not newly modified).
- * @param {Recording} r */
+ * @param {Pick<Recording, 'media' | 'created' | 'added'>} r */
 export function madeAt(r) {
 	const t = r.media?.recorded ? Date.parse(r.media.recorded) / 1000 : NaN;
 	return isNaN(t) ? Math.min(r.created || r.added, r.added) : t;
 }
 
-/** Whether a recording belongs to a section; a hidden one only to 'hidden'.
+/** The time a recording stands under in the list: one in a folder when it was made, one in Transcribe when it came
+ * there, so that what was just added is on top.
+ * @param {Omit<Recording, 'when'>} r */
+const whenOf = (r) => (r.source === 'folder' ? madeAt(r) : Math.min(r.created || r.added, r.added));
+
+/** Whether a recording belongs to a section; one in the trash only to 'trash'.
  * @param {Recording} r @param {string} section */
 export const inSection = (r, section) =>
-	section === 'hidden'
+	section === 'trash'
 		? r.hidden
 		: !r.hidden && (section === 'all' || (r.source === 'folder' && r.folder === section) || (section.startsWith('tag:') && r.tags.includes(section.slice(4))));
 
@@ -84,6 +103,38 @@ function keep(k, v) {
 	}
 }
 
+/** Why a job failed, in plain words: what the server could name; else a sentence that says as much as is known. What
+ * the program itself said is in the job's log.
+ * @param {Job} j */
+export function reason(j) {
+	if (j.errorMsg) return meldung(j.errorMsg, j.error ?? '');
+	return BILD.test(j.audio) ? /* @wc-include */ 'Something went wrong while reading the text.' : /* @wc-include */ 'Something went wrong while transcribing.';
+}
+
+/** The section in the address of the library: 'all', 'trash', the path of a folder or 'tag:…'.
+ * @param {URL} url */
+export function sectionOf(url) {
+	const s = url.searchParams.get('in') ?? 'all';
+	return s === 'hidden' ? 'trash' : s; // what the trash was called before, in old bookmarks
+}
+
+/** @param {string} k @param {string} otherwise */
+function choice(k, otherwise) {
+	try {
+		return localStorage.getItem('library:' + k) ?? otherwise;
+	} catch {
+		return otherwise;
+	}
+}
+/** @param {string} k @param {string} v */
+function choose(k, v) {
+	try {
+		localStorage.setItem('library:' + k, v);
+	} catch {
+		// without storage the choice lasts until the app closes
+	}
+}
+
 const BACK = 'library:back';
 function lastUrl() {
 	try {
@@ -95,7 +146,7 @@ function lastUrl() {
 
 class Library {
 	/** null: not known yet @type {Recording[] | null} */
-	recordings = $state.raw(kept('aufnahmen'));
+	recordings = $state.raw(null);
 	/** @type {Job[]} */
 	jobs = $state.raw(kept('auftraege') ?? []);
 	/** @type {Folders} */
@@ -116,6 +167,14 @@ class Library {
 	watched = false;
 	/** the address of the section one was in last, where "back" leads */
 	backUrl = $state(lastUrl());
+	/** what is searched for in the list; it stays when one opens a recording and comes back */
+	query = $state('');
+	/** how the list is sorted @type {'date' | 'name' | 'length'} */
+	sort = $state(/** @type {any} */ (choice('sort', 'date')));
+	/** the preview beside the list is wanted; whether there is room for it, the list knows */
+	preview = $state(choice('preview', 'off') === 'on');
+	/** the file that was just added: the list goes there */
+	added = $state('');
 	/** "Search" was chosen: the library puts the cursor into its search field and takes this back */
 	searchWanted = $state(false);
 	/** the "Connect folder" dialog is open (ConnectFolder.svelte) */
@@ -131,16 +190,14 @@ class Library {
 	active = $derived([...this.jobOf.values()].filter((j) => ACTIVE.includes(j.status)));
 	/** the job at work, else the next one */
 	current = $derived(this.active.find((j) => j.status !== 'queued') ?? this.active[0] ?? null);
-	/** the tags of the recordings that are not hidden, in alphabetical order */
+	/** the tags of the recordings that are not in the trash, in alphabetical order */
 	tags = $derived([...new Set((this.recordings ?? []).filter((r) => !r.hidden).flatMap((r) => r.tags))].sort((a, b) => a.localeCompare(b, getLocale())));
-	anyHidden = $derived((this.recordings ?? []).some((r) => r.hidden));
 
 	/** Whether the section still exists; true for as long as the server has not said.
 	 * @param {string} section */
 	exists(section) {
-		if (section === 'all') return true;
-		if (section === 'hidden' || section.startsWith('tag:'))
-			return !this.recordingsLoaded || (section === 'hidden' ? this.anyHidden : this.tags.includes(section.slice(4)));
+		if (section === 'all' || section === 'trash') return true;
+		if (section.startsWith('tag:')) return !this.recordingsLoaded || this.tags.includes(section.slice(4));
 		return !this.foldersLoaded || this.folders.folders.some((f) => f.path === section);
 	}
 
@@ -160,38 +217,99 @@ class Library {
 		this.searchWanted = true;
 	}
 
+	/** @param {'date' | 'name' | 'length'} by */
+	sortBy(by) {
+		this.sort = by;
+		choose('sort', by);
+	}
+	togglePreview() {
+		this.preview = !this.preview;
+		choose('preview', this.preview ? 'on' : 'off');
+	}
+
 	#probing = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined);
 	/** counts the requests for the list: an older one that arrives after a newer one no longer counts */
 	#asked = 0;
+	/** the list as the server gave it (its ETag); '' once something here differs from it */
+	#tag = '';
 
-	#latest = /** @type {Promise<void> | undefined} */ (undefined);
-
-	/** Asks for the list; done once the newest request is, also when others were made meanwhile. */
-	async loadRecordings() {
-		this.#latest = this.#loadRecordings();
-		let p;
-		do {
-			p = this.#latest;
-			await p;
-		} while (p !== this.#latest);
+	/** @param {Response} r */
+	async #read(r) {
+		/** @type {(Recording & Record<string, unknown>)[]} */
+		const list = await r.json();
+		return list.map(({ engines: _e, speakers: _s, events: _v, url: _u, ...a }) => /** @type {Recording} */ ({ ...a, when: whenOf(a) }));
 	}
-	async #loadRecordings() {
-		const mine = ++this.#asked;
+
+	/** Shows the list as it was last, until the server has looked at every file. */
+	async #loadLast() {
+		try {
+			const r = await fetch('/api/index?last');
+			if (r.status !== 200) return;
+			const list = await this.#read(r);
+			if (this.recordings !== null) return;
+			this.recordings = list;
+			this.#tag = r.headers.get('ETag') ?? '';
+		} catch {
+			// then the list comes with the answer to the other question
+		}
+	}
+
+	/** files that were just added, and until when they stand in the list without the server's word for it */
+	#arrived = /** @type {Map<string, number>} */ (new Map());
+
+	/** A file is in the library: it stands in the list at once, not only when the server has looked at
+	 * every file again, which takes seconds in a big library while something is transcribed.
+	 * @param {string} name @param {File} f */
+	arrived(name, f) {
+		if (!this.recordings || this.byName.has(name)) return;
+		const stem = name.replace(/\.[^.]*$/, '');
+		const now = Math.floor(Date.now() / 1000); // as the server says it, so that the order stays
+		this.#arrived.set(name, now + 60);
+		this.#tag = '';
+		const image = BILD.test(name);
+		this.recordings = [
+			{ name, stem, title: stem, file: stem, tags: [], hidden: false, image, video: f.type.startsWith('video/'), added: now, created: now, when: now, size: f.size, source: 'upload' },
+			...this.recordings
+		];
+	}
+	/** The server's list, with what was added since it looked.
+	 * @param {Recording[]} list */
+	#withArrived(list) {
+		if (!this.#arrived.size) return list;
+		const there = new Set(list.map((r) => r.name));
+		for (const [name, until] of this.#arrived) if (there.has(name) || until < Date.now() / 1000) this.#arrived.delete(name);
+		const missing = (this.recordings ?? []).filter((r) => this.#arrived.has(r.name));
+		return missing.length ? [...missing, ...list] : list;
+	}
+
+	/** the latest request for the list */
+	#latest = { nr: 0, done: Promise.resolve() };
+
+	/** Asks for the list. Resolves once there is one, also when a later request overtakes this one. */
+	loadRecordings() {
+		const nr = ++this.#asked;
+		const done = this.#load(nr);
+		this.#latest = { nr, done };
+		return done;
+	}
+	/** @param {number} mine @returns {Promise<void>} */
+	async #load(mine) {
 		let probing = 0;
 		try {
-			const r = await fetch('/api/index');
-			if (!r.ok) throw new Error(r.statusText);
+			const r = await fetch('/api/index', { headers: this.#tag ? { 'If-None-Match': this.#tag } : {} });
+			if (!r.ok && r.status !== 304) throw new Error(r.statusText);
 			probing = Number(r.headers.get('X-Probing')) || 0;
-			/** @type {(Recording & Record<string, unknown>)[]} */
-			const list = await r.json();
-			if (mine !== this.#asked) return;
-			this.recordings = list.map(({ engines: _e, speakers: _s, events: _v, url: _u, ...a }) => /** @type {Recording} */ (a));
+			const list = r.status === 304 ? null : await this.#read(r);
+			if (mine !== this.#asked) return this.#latest.nr === mine ? undefined : this.#latest.done;
+			if (list) {
+				this.recordings = this.#withArrived(list);
+				this.#tag = this.#arrived.size ? '' : (r.headers.get('ETag') ?? '');
+			}
 			this.recordingsLoaded = true;
 		} catch {
 			this.recordings ??= [];
 			return;
 		}
-		keep('aufnahmen', this.recordings);
 		// the server is still reading length and format of new files: ask again soon
 		clearTimeout(this.#probing);
 		if (probing) this.#probing = setTimeout(() => this.loadRecordings(), 1500);
@@ -240,19 +358,142 @@ class Library {
 		this.loadJobs();
 	}
 
-	/** Shows a change to a recording's name, tags or hidden state before the server lists it.
-	 * @param {string} stem @param {Partial<Recording>} change */
-	patch(stem, change) {
-		this.recordings = (this.recordings ?? []).map((r) => (r.stem === stem ? { ...r, ...change } : r));
+	/** Shows a change to recordings before the server lists it.
+	 * @param {string[]} stems @param {Partial<Recording> | ((r: Recording) => Partial<Recording>)} change */
+	patch(stems, change) {
+		const of = new Set(stems);
+		this.#tag = '';
+		this.#asked++; // an answer that is on its way does not know of it yet
+		this.recordings = (this.recordings ?? []).map((r) => (of.has(r.stem) ? { ...r, ...(typeof change === 'function' ? change(r) : change) } : r));
+	}
+
+	/** Changes many recordings in one request, shown at once.
+	 * @param {Named[]} rs @param {Record<string, unknown>} change what POST /api/recordings takes
+	 * @param {Partial<Recording> | ((r: Recording) => Partial<Recording>)} shown
+	 * @returns {Promise<{ cancelled: string[] } | null>} null: it did not work, and the notice says why */
+	async #change(rs, change, shown) {
+		const stems = rs.map((r) => r.stem);
+		this.patch(stems, shown);
+		try {
+			return await post('/api/recordings', { stems, ...change });
+		} catch (e) {
+			notice.fail(e);
+			return null;
+		} finally {
+			this.refresh();
+		}
+	}
+
+	/** Moves recordings to the trash; what is transcribed or waits among them is cancelled.
+	 * @param {Named[]} rs */
+	async trash(rs) {
+		const now = Math.floor(Date.now() / 1000);
+		const r = await this.#change(rs, { hidden: true }, { hidden: true, hiddenAt: now });
+		if (!r) return;
+		const title = rs[0].title;
+		notice.say(
+			rs.length === 1 ? /* @wc-include */ `“${title}” is in the trash.` : plural(rs.length, ['# file is in the trash.', '# files are in the trash.']),
+			{ actions: [{ label: /* @wc-include */ 'Undo', run: () => this.restore(rs, r.cancelled) }] }
+		);
+	}
+
+	/** Takes recordings out of the trash; again: those to transcribe again, because moving them there ended it.
+	 * @param {Named[]} rs @param {string[]} [again] */
+	async restore(rs, again = []) {
+		if (!(await this.#change(rs, { hidden: false }, { hidden: false, hiddenAt: undefined }))) return;
+		try {
+			if (again.length) await erneut(again);
+		} catch (e) {
+			notice.fail(e);
+			return;
+		}
+		if (again.length) this.loadJobs();
+		const title = rs[0].title;
+		notice.say(rs.length === 1 ? /* @wc-include */ `“${title}” is back in the library.` : plural(rs.length, ['# file is back in the library.', '# files are back in the library.']));
+	}
+
+	/** Deletes files of Transcribe's own data folder for good, with all there is of them.
+	 * @param {Named[]} rs */
+	async erase(rs) {
+		try {
+			/** @type {{ deleted: string[], busy: string[] }} */
+			const r = await post('/api/delete', { names: rs.map((x) => x.name) });
+			const title = rs[0].title;
+			const n = r.deleted.length;
+			if (r.busy.length) notice.say(plural(r.busy.length, ['# file is still being transcribed. Try again in a moment.', '# files are still being transcribed. Try again in a moment.']), { error: true });
+			else notice.say(rs.length === 1 ? /* @wc-include */ `“${title}” has been deleted.` : plural(n, ['# file has been deleted.', '# files have been deleted.']));
+			const gone = new Set(r.deleted);
+			this.#tag = '';
+			this.#asked++;
+			this.recordings = (this.recordings ?? []).filter((x) => !gone.has(x.name));
+		} catch (e) {
+			notice.fail(e);
+		}
+		this.refresh();
+	}
+
+	/** Gives recordings more tags. Undo takes them away from those that did not have them before.
+	 * @param {Recording[]} rs @param {string[]} tags */
+	async tag(rs, tags) {
+		const has = (/** @type {Recording} */ r, /** @type {string} */ t) => r.tags.some((o) => o.toLowerCase() === t.toLowerCase());
+		const ok = await this.#change(rs, { addTags: tags }, (r) => ({ tags: [...r.tags, ...tags.filter((t) => !has(r, t))] }));
+		if (!ok) return;
+		const names = tags.join(', ');
+		notice.say(/* @wc-include */ `${plural(rs.length, ['# file', '# files'])}: tagged ${names}.`, {
+			actions: [
+				{
+					label: /* @wc-include */ 'Undo',
+					run: async () => {
+						for (const t of tags) {
+							const without = rs.filter((r) => !has(r, t));
+							if (without.length) await this.#change(without, { removeTags: [t] }, (r) => ({ tags: r.tags.filter((o) => o.toLowerCase() !== t.toLowerCase()) }));
+						}
+					}
+				}
+			]
+		});
+	}
+
+	/** Whether a recording waits for someone to have it transcribed: images are only read on request.
+	 * @param {Recording} r */
+	todo(r) {
+		return !r.summary && !r.image && !ACTIVE.includes(this.jobOf.get(r.name)?.status ?? '');
+	}
+
+	/** @param {Job} j @param {'cancel' | 'retry' | 'remove'} what */
+	async act(j, what) {
+		try {
+			await post(`/api/queue/${j.id}/${what}`);
+		} catch (e) {
+			notice.fail(e);
+		}
+		this.loadJobs();
+	}
+
+	/** Cancels the transcription of files, or all of them.
+	 * @param {string[]} [names] */
+	async cancel(names) {
+		try {
+			await (names ? post('/api/queue/cancel', { audio: names }) : post('/api/queue/cancel-all'));
+		} catch (e) {
+			notice.fail(e);
+		}
+		this.loadJobs();
 	}
 
 	/** Asks regularly while the app is open; the frame starts it. Returns the clean-up. */
 	start() {
 		this.loadFolders();
 		this.loadJobs();
-		// away from the library, what was kept is enough for the tags in the sidebar: with a big
-		// folder the server takes seconds to list everything
-		if (!this.recordings) this.look();
+		// away from the library the last list is enough, for the tags in the sidebar
+		this.#loadLast().then(() => {
+			if (!this.recordings) this.look();
+		});
+		try {
+			localStorage.removeItem('bib:vorrat:aufnahmen'); // where the list was kept before the server did
+		} catch {
+			// no storage
+		}
 		let n = 0;
 		const jobs = setInterval(() => {
 			if (this.watched || n++ % 2 === 0) this.loadJobs();
@@ -294,7 +535,7 @@ class Library {
 		if (!folder) return;
 		await goto(sectionUrl(folder.path));
 		const n = (this.recordings ?? []).filter((r) => inSection(r, folder.path)).length;
-		const count = plural(n, ['one recording', '# recordings']);
+		const count = plural(n, ['one file', '# files']);
 		notice.say(/* @wc-include */ `“${folder.name}” is connected: ${count}.`);
 	}
 
@@ -307,7 +548,7 @@ class Library {
 			return;
 		}
 		await goto('/');
-		notice.say(/* @wc-include */ `“${f.name}” is disconnected. The recordings and transcripts in it stay where they are.`);
+		notice.say(/* @wc-include */ `“${f.name}” is disconnected. Its files and their transcripts stay where they are.`);
 	}
 }
 

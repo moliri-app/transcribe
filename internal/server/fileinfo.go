@@ -31,7 +31,7 @@ func (s *Server) fileInfo(w http.ResponseWriter, r *http.Request) {
 	out := map[string]any{
 		"file": filepath.Base(path), "path": abs, "size": st.Size(), "modified": st.ModTime().Unix(),
 	}
-	if b := birth(st); !b.IsZero() {
+	if b := media.Birth(st); !b.IsZero() {
 		out["created"] = b.Unix()
 	}
 	if media.IsImage(name) {
