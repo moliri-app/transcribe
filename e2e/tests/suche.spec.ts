@@ -56,6 +56,26 @@ test.describe('Suche über alles', () => {
     await expect(search(page)).toBeHidden();
   });
 
+  test('Strg+K gleich nach Esc öffnet sie jedes Mal wieder, mit den Wörtern von vorher', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('Control+k');
+    await field(page).fill('waschen');
+    // the browser reports a closed dialog a little later (its close event): the keys come before that
+    for (let i = 0; i < 8; i++) {
+      await Promise.all([page.keyboard.press('Escape'), page.keyboard.press('Control+k')]);
+      // the late event has arrived after two frames
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await expect(field(page)).toBeFocused({ timeout: 1000 });
+      await expect(field(page)).toHaveValue('waschen');
+    }
+    // closed with Ctrl+K and opened again at once
+    await Promise.all([page.keyboard.press('Control+k'), page.keyboard.press('Control+k')]);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await expect(field(page)).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(search(page)).toBeHidden();
+  });
+
   test('ein Treffer im Text öffnet den Editor an der Stelle, das Wort markiert; auch eine Korrektur, ohne Akzente und Großschreibung', async ({ page }) => {
     await open(page);
     await searchFor(page, 'waschen');
