@@ -8,12 +8,61 @@ package fileutil
 import (
 	"bytes"
 	"encoding/json"
+	"hash/maphash"
 	"os"
 	"path/filepath"
+	"sync"
+	"time"
+)
+
+// patience is how long Rename and Remove wait for a file that another program or another part of
+// the app has open.
+const patience = time.Second
+
+// patiently runs f again while it fails because the file is in use. Windows neither replaces nor
+// deletes a file somebody has open, be it only for the moment a virus scanner or the search index
+// looks at it. It reports a file that stays in use, or the rights to it that are missing (Windows
+// does not tell the two apart), after the time given.
+func patiently(within time.Duration, f func() error) error {
+	end := time.Now().Add(within)
+	wait := time.Millisecond
+	for {
+		err := f()
+		if err == nil || !inUse(err) || !time.Now().Add(wait).Before(end) {
+			return err
+		}
+		time.Sleep(wait)
+		wait = min(2*wait, 50*time.Millisecond)
+	}
+}
+
+// Rename is os.Rename, but waits a moment for a file in use.
+func Rename(from, to string) error {
+	return RenameWithin(patience, from, to)
+}
+
+// RenameWithin is Rename with another time to wait.
+func RenameWithin(within time.Duration, from, to string) error {
+	return patiently(within, func() error { return os.Rename(from, to) })
+}
+
+// Remove is os.Remove, but waits a moment for a file in use.
+func Remove(path string) error {
+	return patiently(patience, func() error { return os.Remove(path) })
+}
+
+// writing lets one WriteAtomic at a time write a path: two would share the file beside it. Paths
+// are spread over a fixed number of locks.
+var (
+	writing [64]sync.Mutex
+	seed    = maphash.MakeSeed()
 )
 
 // WriteAtomic writes data next to path and renames it into place, so readers never see a half-written file.
 func WriteAtomic(path string, data []byte) error {
+	mu := &writing[maphash.String(seed, filepath.Clean(path))%uint64(len(writing))]
+	mu.Lock()
+	defer mu.Unlock()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
@@ -21,7 +70,7 @@ func WriteAtomic(path string, data []byte) error {
 	if err := os.WriteFile(tmp, data, 0o644); err != nil {
 		return err
 	}
-	if err := os.Rename(tmp, path); err != nil {
+	if err := Rename(tmp, path); err != nil {
 		os.Remove(tmp)
 		return err
 	}

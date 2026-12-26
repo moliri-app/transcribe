@@ -22,6 +22,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/internal/msg"
 	"github.com/moliri-app/transcribe/models"
 )
@@ -204,7 +205,7 @@ func fetchEntry(ctx context.Context, ra *remoteFile, f *zip.File, dst string, pr
 		os.Remove(tmp)
 		return err
 	}
-	return os.Rename(tmp, dst)
+	return fileutil.Rename(tmp, dst)
 }
 
 type progressReader struct {

@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/moliri-app/transcribe/fileutil"
 )
 
 // Windows lets a running EXE be renamed but not deleted or overwritten. So the update moves the
@@ -37,11 +39,11 @@ func Swap(exe, next string) error {
 	if err := os.Remove(old); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	if err := os.Rename(exe, old); err != nil {
+	if err := fileutil.Rename(exe, old); err != nil {
 		return err
 	}
-	if err := os.Rename(next, exe); err != nil {
-		if back := os.Rename(old, exe); back != nil {
+	if err := fileutil.Rename(next, exe); err != nil {
+		if back := fileutil.Rename(old, exe); back != nil {
 			return errors.Join(err, back)
 		}
 		return err

@@ -20,6 +20,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/models"
 	"github.com/moliri-app/transcribe/proc"
 )
@@ -175,7 +176,7 @@ func fetchLlamaInto(ctx context.Context, dataDir, dir string, archives []llamaAr
 		return fmt.Errorf("llama-server not found in %s", archives[0].name)
 	}
 	os.RemoveAll(dir)
-	return os.Rename(tmp, dir)
+	return fileutil.Rename(tmp, dir)
 }
 
 func unpackLlama(ctx context.Context, archive, name, dir string) error {
@@ -267,7 +268,7 @@ func resumeDownload(ctx context.Context, url, sum, path string, before, total in
 		os.Remove(part) // a broken part would fail every next try
 		return fmt.Errorf("%s: checksum %s, want %s", url, got, sum)
 	}
-	return os.Rename(part, path)
+	return fileutil.Rename(part, path)
 }
 
 // trackedReader reports the progress of the model download as one over both files.
