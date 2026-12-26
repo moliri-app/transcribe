@@ -47,7 +47,7 @@ func TestTrashMany(t *testing.T) {
 		<-ctx.Done()
 		return ctx.Err()
 	}
-	s := New(Config{DataDir: d, Runner: run})
+	s := startServer(t, Config{DataDir: d, Runner: run})
 	ctx, stop := context.WithCancel(context.Background())
 	defer func() { stop(); s.Queue.Wait() }()
 	s.Start(ctx)
@@ -129,7 +129,7 @@ func TestLastIndex(t *testing.T) {
 		t.Errorf("changed: %d", w2.Code)
 	}
 	s.FlushIndex()
-	next := New(Config{DataDir: d})
+	next := startServer(t, Config{DataDir: d})
 	if w := do(next, "GET", "/api/index?last", "", nil); w.Body.String() != w2.Body.String() || w.Header().Get("ETag") != w2.Header().Get("ETag") {
 		t.Errorf("after a start: %d %.200s", w.Code, w.Body)
 	}
@@ -144,7 +144,7 @@ func BenchmarkIndex(b *testing.B) {
 	}
 	f, _ := json.Marshal(map[string]any{"folders": []string{linked}})
 	_ = os.WriteFile(filepath.Join(d, "settings.json"), f, 0o644)
-	s := New(Config{DataDir: d})
+	s := startServer(b, Config{DataDir: d})
 	for b.Loop() {
 		if w := do(s, "GET", "/api/index", "", nil); w.Code != 200 {
 			b.Fatal(w.Code)

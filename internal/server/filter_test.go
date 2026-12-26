@@ -51,7 +51,7 @@ func newFilterServer(t *testing.T, m *fakeModel) *Server {
 	t.Helper()
 	run := func(context.Context, string, string, jobs.Options, jobs.Progress) error { return nil }
 	noLive := func(context.Context, string) (live.Stream, error) { return nil, errors.New("no live in tests") }
-	return New(Config{DataDir: t.TempDir(), Runner: run, Live: noLive, Filter: m, FilterModel: "Qwen", FilterSizeMB: 4490})
+	return startServer(t, Config{DataDir: t.TempDir(), Runner: run, Live: noLive, Filter: m, FilterModel: "Qwen", FilterSizeMB: 4490})
 }
 
 const filterQuestion = `{"text": "Gemälde ohne Standort", "catalog": "Feldkatalog:\n- ` + "`Objektart`" + `\n- ` + "`Dauerstandort`" + `", "fields": ["Objektart", "Dauerstandort"]}`

@@ -13,10 +13,53 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/moliri-app/transcribe/internal/memo"
 	"github.com/moliri-app/transcribe/internal/queue"
+	"github.com/moliri-app/transcribe/internal/sidecar"
 	"github.com/moliri-app/transcribe/jobs"
 )
+
+// startServer is New for a test. At the test's end it waits for what the server still does in the
+// background and has it write what it would write a moment later, as the app does when it ends: all
+// of that goes into the data folder, which is deleted right after. A file written meanwhile makes
+// the deletion fail, one written later brings the folder back. The data folder must come from
+// t.TempDir before the call, so that its deletion comes after this.
+func startServer(t testing.TB, cfg Config) *Server {
+	t.Helper()
+	s := New(cfg)
+	t.Cleanup(func() {
+		// a question or summary is over for the pages before its worker is done with it
+		for deadline := time.Now().Add(10 * time.Second); s.cancelWork(); time.Sleep(time.Millisecond) {
+			if time.Now().After(deadline) {
+				t.Error("the server still answers a question or makes a summary")
+				break
+			}
+		}
+		sidecar.Flush()
+		memo.Flush()
+		s.FlushIndex()
+		s.Live.Flush()
+	})
+	return s
+}
+
+// cancelWork cancels the questions and summaries and reports whether a worker still runs.
+func (s *Server) cancelWork() bool {
+	f, m := &s.filters, &s.summaries
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, j := range f.jobs {
+		j.cancel()
+	}
+	for _, j := range m.jobs {
+		j.cancel()
+	}
+	return f.running || m.running
+}
 
 func newServer(t *testing.T) (*Server, string) {
 	t.Helper()
@@ -27,7 +70,7 @@ func newServer(t *testing.T) (*Server, string) {
 	_ = os.WriteFile(filepath.Join(d, "audio", "Über uns ä.mp3"), []byte("0123456789"), 0o644)
 	_ = os.WriteFile(filepath.Join(d, "results", "talk", "_final.json"), []byte(`{"segments":[]}`), 0o644)
 	run := func(context.Context, string, string, jobs.Options, jobs.Progress) error { return nil }
-	return New(Config{DataDir: d, Runner: run}), d
+	return startServer(t, Config{DataDir: d, Runner: run}), d
 }
 
 func do(s *Server, method, target string, body string, hdr map[string]string) *httptest.ResponseRecorder {

@@ -58,7 +58,7 @@ func TestDeleteQueuedRecording(t *testing.T) {
 		<-release
 		return nil
 	}
-	s := New(Config{DataDir: d, Runner: run})
+	s := startServer(t, Config{DataDir: d, Runner: run})
 	ctx, stop := context.WithCancel(context.Background())
 	defer stop()
 	if _, err := s.Queue.Add([]string{"a.mp3", "b.mp3"}, nil); err != nil {

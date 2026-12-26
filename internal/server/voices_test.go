@@ -75,7 +75,7 @@ func voiceServer(t *testing.T) (s *Server, data, folder, linked string) {
 		}
 		return voices.Compare(dataDir, stem, results.Run(dataDir, stem), map[int]pipeline.Profile{0: profile})
 	}
-	s = New(Config{DataDir: data, Runner: run, Voices: listener{}})
+	s = startServer(t, Config{DataDir: data, Runner: run, Voices: listener{}})
 	must(s.dispatch(withSidecar(run))(context.Background(), data, "talk.mp3", jobs.Options{}, nil))
 	if w := do(s, "POST", "/api/voices/remember", `{"stem":"talk","speaker":0,"name":"Anna Berger"}`, nil); w.Code != 200 {
 		t.Fatalf("remember: %d %s", w.Code, w.Body)
