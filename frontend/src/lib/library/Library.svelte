@@ -18,7 +18,7 @@
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 	import { HANDBUCH, MIT_MOLIRI, MOLIRI } from '$lib/moliri-links.js';
 	import MoliriLogo from '$lib/MoliriLogo.svelte';
-	import plural from '../../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 	import Actions from './Actions.svelte';
 	import { intake } from './intake.svelte.js';
 	import { notice } from './notice.svelte.js';

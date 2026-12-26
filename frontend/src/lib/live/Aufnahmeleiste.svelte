@@ -12,7 +12,7 @@
 	import AufnahmeWahl from './AufnahmeWahl.svelte';
 	import StimmeWahl from './StimmeWahl.svelte';
 	import { EINGANG, laenge, live, QUELLEN } from './stand.svelte.js';
-	import plural from '../../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 
 	let offen = $state(false);
 	/** @type {HTMLElement | undefined} */

@@ -7,7 +7,7 @@
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import { getJSON, post } from '$lib/api.js';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
-	import plural from '../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 
 	/** @type {import('$lib/editor/stimmen.svelte.js').Voice[] | null} */
 	let voices = $state.raw(null);

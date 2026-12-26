@@ -6,7 +6,7 @@
      with its response and times (Anfrage.svelte). Speech that programs send is a recording and stands in
      the library, under Live. -->
 <script>
-	import plural from '../../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import Anfrage from './Anfrage.svelte';
 	import { anfrage, DIENSTE, fehler, live, tag, uhrzeit, wer, worum, zwischenstand } from './stand.svelte.js';

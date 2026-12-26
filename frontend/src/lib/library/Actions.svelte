@@ -10,7 +10,7 @@
 	import Dateiinfo from '$lib/Dateiinfo.svelte';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
-	import plural from '../../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 	import { intake } from './intake.svelte.js';
 	import { notice } from './notice.svelte.js';
 	import RowMenu from './RowMenu.svelte';
