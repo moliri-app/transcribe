@@ -66,7 +66,7 @@ func apiConfig(p prefs.Prefs) sttapi.Config {
 	return sttapi.Config{Provider: p.API.Provider, URL: p.API.URL, Model: p.API.Model, Key: p.API.Key}.Filled()
 }
 
-func ocrAPIConfig(p prefs.Prefs) ocrapi.Config { return ocrapi.Of(p.OCRAPI).Filled() }
+func ocrAPIConfig(p prefs.Prefs) ocrapi.Config { return ocrapi.Of(p).Filled() }
 
 // keyHint is the end of a key, to tell keys apart without showing them; none for short ones.
 func keyHint(key string) string {
@@ -135,10 +135,10 @@ func (s *Server) ocrEngineKnown(id string) bool {
 	if id == "" {
 		return true
 	}
-	if s.cfg.OCR == nil {
+	if s.ownOCR() == nil {
 		return false
 	}
-	for _, e := range s.cfg.OCR.Engines() {
+	for _, e := range s.ownOCR().Engines() {
 		if e.ID == id {
 			return true
 		}
@@ -181,6 +181,9 @@ func (s *Server) prefsAPI(w http.ResponseWriter, r *http.Request) {
 
 		SummaryServer *bool         `json:"summaryServer"`
 		SummaryAPI    *serviceInput `json:"summaryApi"`
+		// OCRAgreed is the version of what the chosen AI service costs and keeps (ocrapi.Provider.Terms)
+		// that the user agrees to.
+		OCRAgreed *string `json:"ocrAgreed"`
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&in) != nil {
 		http.Error(w, "bad request", 400)
@@ -230,6 +233,11 @@ func (s *Server) prefsAPI(w http.ResponseWriter, r *http.Request) {
 		}
 		if a := in.OCRAPI; a != nil {
 			a.apply(&p.OCRAPI, ocrAPIConfig(*p).Provider)
+		}
+		if v := in.OCRAgreed; v != nil {
+			if d := ocrapi.Find(ocrAPIConfig(*p).Provider); d.Terms != "" && d.Terms == *v {
+				p.Agree(d.ID, *v)
+			}
 		}
 		if in.OCREngine != nil {
 			p.OCREngine = *in.OCREngine

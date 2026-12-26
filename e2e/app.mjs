@@ -18,6 +18,8 @@ export const TESTDATA = join(here, 'testdata');
 const win = process.platform === 'win32';
 // in the data directory: written by a test, it lists the microphones the app sees ("* " marks the default)
 export const MIKROFONE = 'mikrofone.txt';
+// the sound of the one live recording in the test data that has it saved
+export const LIVE_AUDIO = 'Live 2026-10-27 14-30.mp3';
 
 // The EXE under test: TRANSCRIBE_EXE if set (e.g. a release build), else built from this checkout.
 export function exePath() {
@@ -95,7 +97,7 @@ const PLACEHOLDERS = {
   ced: ['models/sherpa-onnx-ced-small-audio-tagging-2024-04-19/model.int8.onnx'],
 };
 
-function freePort() {
+export function freePort() {
   return new Promise((resolve, reject) => {
     const s = createServer();
     s.unref();
@@ -112,17 +114,18 @@ function freePort() {
  * 'all' leaves out everything, as on a new installation, whose first page asks what to download.
  * api: start the stand-in for speech recognition services too; its address is apiUrl.
  * env: more environment variables for the app.
+ * live: keep the live recordings of the test data (testdata/live) in the library.
  * big: connect a made-up folder with that many files (big.mjs), <dataDir>/Downloads.
  * Returns { url, dataDir, home, apiUrl, stop }.
  */
-export async function startApp({ missing = [], exe = exePath(), api = false, env = {}, home = false, big = 0 } = {}) {
+export async function startApp({ missing = [], exe = exePath(), api = false, env = {}, home = false, big = 0, live = false } = {}) {
   if (!existsSync(exe)) throw new Error(`EXE fehlt: ${exe} (erst buildExe() oder TRANSCRIBE_EXE setzen)`);
   if (!onPath('ffmpeg') || !onPath('ffprobe')) {
     throw new Error('ffmpeg und ffprobe müssen im PATH liegen (Wellenform, Clip-Export); sonst lädt die App sie bei jedem Start herunter.');
   }
   const root = mkdtempSync(join(tmpdir(), 'tx-e2e-'));
   const dataDir = home ? join(root, 'Transcribe by Moliri') : root;
-  cpSync(TESTDATA, dataDir, { recursive: true });
+  cpSync(TESTDATA, dataDir, { recursive: true, filter: from => live || (from !== join(TESTDATA, 'live') && !from.endsWith(LIVE_AUDIO)) });
   for (const [name, files] of Object.entries(PLACEHOLDERS)) {
     if (missing.includes(name) || missing.includes('all')) continue;
     for (const f of files) { mkdirSync(dirname(join(dataDir, f)), { recursive: true }); writeFileSync(join(dataDir, f), ''); }

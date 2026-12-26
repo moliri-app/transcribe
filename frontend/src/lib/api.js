@@ -74,9 +74,11 @@ export function serverFehler(j, r) {
  * POST mit JSON; wirft mit der Meldung des Servers, wenn er ablehnt.
  * @param {string} url
  * @param {unknown} [body]
+ * @param {RequestInit} [init] what else fetch is to know
  */
-export async function post(url, body) {
+export async function post(url, body, init) {
 	const r = await fetch(url, {
+		...init,
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: body === undefined ? undefined : JSON.stringify(body)
@@ -111,7 +113,7 @@ export const inBibliothek = (/** @type {string} */ name) => MEDIA.test(name) || 
 export const ANNEHMEN = 'audio/*,video/*,image/*,.tif,.tiff';
 
 /**
- * Wie ein Bild gelesen wird (jobs.OCROptions): engine eine id aus /api/ocr/engines, languages Modelle
+ * Wie ein Bild gelesen wird (jobs.OCROptions): engine eine id aus /api/image/engines, languages Modelle
  * mit + verbunden, layout auto, lines, block oder sparse; leer heißt die Vorgabe.
  * @typedef {{ engine?: string, languages?: string, layout?: string }} Lesen
  */

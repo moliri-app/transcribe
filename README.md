@@ -12,6 +12,8 @@ erschließen.
   Neu berechnen überschreibt sie nie.
 - **Hören und Mitlesen.** Der Editor spielt die Aufnahme ab und markiert die gesprochene Stelle; Sprecher
   benennen und zusammenlegen, Text ersetzen, Clips markieren und exportieren.
+- **Wiederfinden.** Eine Suche (Strg+K) über Namen, Schlagworte, Sprecher und alles Gesagte, auch in
+  Live-Aufnahmen und im Text von Bildern; ein Treffer öffnet die Aufnahme an der Stelle.
 - **Weiterverwenden.** Das Transkript geht mit Sprechern und Korrekturen als Word-Datei, Text, Markdown,
   Untertitel (SRT, VTT) oder HTML hinaus.
 
@@ -42,6 +44,14 @@ freien Platz auf dem Datenträger. Jedes lässt sich herunterladen und wieder en
 Paket kommt nicht von selbst zurück. Aufnahmen und Texte bleiben dabei erhalten. Unter „Details“
 stehen die Teile eines Pakets mit ihren Pfaden und die Wahl des Modells. Was selten gebraucht wird,
 lädt die App erst bei Bedarf, etwa das größere Modell für Fremdsprachen (560 MB).
+
+Bei „Text in Bildern“ steht unter „Details“ ein Extra: **OCRia nano** von LlamaIndex (28 MB), das
+Schreibmaschine und Frakturdruck sehr gut liest, Handschrift schlecht, Griechisch und Japanisch nicht.
+Es ist kein Open Source: Seine Lizenz erlaubt es kostenlos für Forschung, privat und in Organisationen
+mit höchstens 2 Millionen Dollar Einnahmen im Jahr und höchstens 2 Millionen Dollar Kapital, nicht in
+Produkten, die mit LlamaIndex konkurrieren. Vor dem Download zeigt die App diese Bedingungen und merkt
+sich die Zustimmung mit Datum und Fassung der Lizenz. „Automatisch“ nimmt es nie, und andere Programme
+bekommen es nicht. Entfernen lässt es sich, ohne dass sich sonst etwas ändert.
 
 Beim Start und danach einmal am Tag fragt die App bei GitHub nach, ob es ein neueres Release gibt.
 Wenn ja, zeigt sie es in der Seitenleiste, in den Einstellungen („Über Transcribe“) und im Menü des
@@ -122,7 +132,7 @@ was mit allen zugleich geht. Neben der Liste lässt sich eine **Vorschau** einsc
 **Pausieren** hält die Transkriptionen an, damit der Rechner frei für anderes ist: Die laufende bleibt
 an ihrer Stelle stehen, mit ihren Modellen im Arbeitsspeicher, die wartenden beginnen nicht.
 **Fortsetzen** macht dort weiter. Die Pause hält auch über einen Neustart, die unterbrochene
-Transkription beginnt dann von vorn. Während einer Live-Transkription (Live-Seite, Diktieren oder ein
+Transkription beginnt dann von vorn. Während einer Live-Transkription (Aufnehmen, Diktieren oder ein
 anderes Programm über die Live-API) pausieren die Transkriptionen von selbst und gehen danach weiter,
 damit die Live-Anfrage den Rechner zuerst hat.
 
@@ -200,12 +210,21 @@ der Taskleiste, ohne Fenster und ohne Zugriff aufs Mikrofon.
 
 ## Live-Transkription
 
-Die Seite **Live** macht aus Sprache sofort Text: selbst aufnehmen, übers Mikrofon, den Systemton
-(was der Rechner abspielt, etwa die anderen in einem Online-Meeting) oder beides gemischt (auf
-Wunsch mit gespeicherter Aufnahme, die sich danach vollständig mit Sprechern transkribieren lässt),
-oder andere Programme verbinden. Die öffnen `ws://localhost:31765/api/live` (Moliri trägt dafür nur
+**Aufnehmen** in der Seitenleiste macht auf jeder Seite aus Sprache sofort Text: übers Mikrofon, den
+Systemton (was der Rechner abspielt, etwa die anderen in einem Online-Meeting) oder beides gemischt.
+Was aufgenommen wird, steht unter **Live** bei „Aufnahme einrichten“. Ist der Systemton dabei,
+erinnert die App vorher daran, alle um ihr Einverständnis zu bitten; das lässt sich abschalten. Nach
+dem Beenden schlägt sie einen Namen aus Datum und ersten Worten vor, und wurde der Ton gespeichert,
+startet die vollständige Transkription mit Sprechern von selbst. Alle Live-Aufnahmen und Diktate
+stehen in der Bibliothek, mit Namen, Schlagworten und Papierkorb wie jede andere Aufnahme.
+
+Schreibt der Live-Text einen Namen oder Fachbegriff immer wieder falsch, hilft „Meine Stimme“ in den
+**Einstellungen**: Unter „Meine Wörter“ steht, wie er geschrieben wird, unter „Gehört als“, was
+stattdessen ankommt.
+
+Auch andere Programme können Transcribe zuhören lassen. Sie öffnen `ws://localhost:31765/api/live` (Moliri trägt dafür nur
 `http://localhost:31765` ein) und schicken entweder selbst Ton, oder lassen Transcribe mithören und
-bekommen den Text laufend zurück. Jede Anfrage bleibt als Notiz stehen. Adresse, Erlaubnisse und was von Anfragen bleibt,
+bekommen den Text laufend zurück. Gesprochenes aus Programmen steht unter Live. Adresse, Erlaubnisse und alle anderen Anfragen (gelesene Bilder, das Sprachmodell)
 stehen in den **Einstellungen** unter „Programme“. Das Protokoll steht in
 [docs/live-api.md](docs/live-api.md).
 
@@ -215,7 +234,7 @@ kein Fenster zu sehen, meldet es sich mit einer Benachrichtigung am Symbol im In
 darauf zeigt die Anfrage. Startet Transcribe nicht mit Windows, schlägt es dabei vor, das und das
 Weiterlaufen im Hintergrund einzuschalten, damit Programme es immer erreichen.
 
-Der Schalter **Im Hintergrund bereit** unten auf der Seite (derselbe wie in den Einstellungen) hält
+Der Schalter **Im Hintergrund bereit** in den Einstellungen unter „Programme“ hält
 die Erkennung geladen und lässt Programme zu, solange er an ist (so ist es anfangs): Eine Aufnahme
 beginnt dann sofort, ohne Ladezeit, und belegt dafür etwa 1 GB Arbeitsspeicher. Aus werden Programme
 abgewiesen, und nichts bleibt geladen; von Hand aufnehmen geht immer. Ein gewähltes Mikrofon nimmt
@@ -246,8 +265,9 @@ Einstellungen lässt sich stattdessen
 PP-OCRv5 (13 MB) oder PP-OCRv6 tiny oder medium wählen. Unter Windows liest auf
 Wunsch auch die Texterkennung von Windows selbst, mit den dort installierten Sprachen: sofort da und
 sehr schnell, aber ohne Fraktur und Handschrift. Mit einem eigenen Schlüssel liest außerdem ein
-KI-Dienst (OpenAI, Anthropic, Google Gemini, Mistral oder ein eigener Server wie Ollama), auch
-Handschrift; das Bild geht dann an den Dienst. Er liest nur, wenn ein Programm ihn nennt oder er in
+KI-Dienst (OpenAI, Anthropic, Google Gemini, Mistral, OCRia 1.7 von LlamaIndex oder ein eigener
+Server wie Ollama), auch Handschrift; das Bild geht dann an den Dienst. Bei OCRia 1.7 sagt die App vor
+dem Einrichten, was es kostet und dass Bilder dort 48 Stunden bleiben; voreingestellt ist die Region EU. Er liest nur, wenn ein Programm ihn nennt oder er in
 den Einstellungen als Vorgabe für Programme gewählt ist, nie von selbst; sein Schlüssel ist ein
 anderer als der für die Sprache und liegt ebenfalls nur in `settings.json`. Ausprobieren und
 einrichten lässt sich alles unter **Einstellungen › Text in Bildern**. Das Protokoll steht in
@@ -268,16 +288,17 @@ dieselbe Erlaubnis wie für die Texterkennung. Das Protokoll steht in
 
 Moliris Detailsuche macht aus einem Satz wie „Gemälde nach 1900 ohne Standort“ die Bedingungen
 eines Filters. Statt das KI-Konto der Instanz zu fragen, kann Moliri Transcribe fragen: Ein
-Sprachmodell auf dem Rechner (Qwen 2.5 7B auf dem Server-Programm von llama.cpp) liest den Satz und
+Sprachmodell auf dem Rechner (Gemma 4 E4B auf dem Server-Programm von llama.cpp, dasselbe, das
+Aufnahmen zusammenfasst) liest den Satz und
 den Feldkatalog des Projekts, beides verlässt den Rechner nicht. Modell und Programm (zusammen
-4,5 GB) kommen erst, wenn Moliri oder die Einstellungen danach fragen. Auf dem Prozessor eines
-Laptops dauert die erste Frage zu einem Projekt knapp zwei Minuten, jede weitere etwa eine halbe bis
+5,2 GB) kommen erst, wenn Moliri oder die Einstellungen danach fragen. Auf dem Prozessor eines
+Laptops dauert die erste Frage zu einem Projekt zwei bis fünf Minuten, jede weitere etwa eine halbe bis
 eine Minute, weil das Modell den gelesenen Feldkatalog behält, auch über einen Neustart. Mit einer
 NVIDIA-Grafikkarte läuft das Modell auf ihr (llama.cpp für CUDA, gut 0,6 GB dazu): auf einer RTX
-A3000 im Laptop 14 s für die erste Frage, 2 bis 3 s für jede weitere. Andere Grafikkarten, auch die
+A3000 im Laptop 10 bis 25 s für die erste Frage, 2 bis 3 s für jede weitere. Andere Grafikkarten, auch die
 in Intel- und AMD-Prozessoren eingebauten, nutzt das Modell über Vulkan, wenn eine Messung beim
 ersten Start zeigt, dass sie schneller sind als der Prozessor. Die Frage
-läuft im Hintergrund, Moliri zeigt, wie weit sie ist. Geladen belegt das Modell rund 5,5 GB
+läuft im Hintergrund, Moliri zeigt, wie weit sie ist. Geladen belegt das Modell rund 4 bis 7 GB
 Arbeitsspeicher und gibt sie nach einer Viertelstunde ohne Frage wieder frei. Webseiten brauchen
 dieselbe Erlaubnis wie für die Texterkennung. Das Protokoll steht in
 [docs/filter-api.md](docs/filter-api.md).

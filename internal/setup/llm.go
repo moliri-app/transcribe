@@ -9,6 +9,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -24,10 +25,11 @@ import (
 	"github.com/moliri-app/transcribe/proc"
 )
 
-// The language model for Moliri's filter in plain words (docs/filter-api.md) is not shipped
-// either: Qwen 2.5 7B Instruct (4-bit, Qwen's own GGUF, 4.7 GB) and llama.cpp's server program
-// (25 MB) come when Moliri first asks or on the settings page, each pinned by its checksum. The
-// server runs as a child process of the app (internal/llm).
+// The language model for summaries (docs/summaries.md) and for Moliri's filter in plain words
+// (docs/filter-api.md) is not shipped either: Gemma 4 E4B (4-bit, Google's own GGUF, 5.2 GB; why this
+// one is in docs/summary-models.md) and llama.cpp's server program (25 MB) come when Moliri first asks
+// or on the settings page, each pinned by its checksum. The server runs as a child process of the
+// app (internal/llm).
 
 // LLMDir holds the server program (llama/) and the model.
 func LLMDir(dataDir string) string { return filepath.Join(dataDir, "llm") }
@@ -35,11 +37,11 @@ func LLMDir(dataDir string) string { return filepath.Join(dataDir, "llm") }
 // LlamaDir holds llama.cpp's server and its libraries.
 func LlamaDir(dataDir string) string { return filepath.Join(LLMDir(dataDir), "llama") }
 
-// LLMModel is the model's first file; llama.cpp finds the second one beside it.
-func LLMModel(dataDir string) string { return filepath.Join(LLMDir(dataDir), llmFiles[0].name) }
+// LLMModel is the model's file.
+func LLMModel(dataDir string) string { return filepath.Join(LLMDir(dataDir), llmFile.name) }
 
 // LLMModelName names the model for callers that say which one answered.
-const LLMModelName = "Qwen 2.5 7B Instruct (Q4_K_M)"
+const LLMModelName = "Gemma 4 E4B (QAT, Q4_0)"
 
 // llama.cpp b12110 is its release v0.9.0 (2026-11-04).
 const llamaBase = "https://github.com/ggml-org/llama.cpp/releases/download/b12110/"
@@ -54,18 +56,19 @@ var llamaArchives = map[string]llamaArchive{
 	"darwin/arm64":  {"llama-b12110-bin-macos-arm64.tar.gz", "4f5b8de12e0b9516658ca6a5764c6ffb3d7c659c3dd538556b1413c7b4050662"},
 }
 
-const qwenBase = "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/"
+const llmBase = "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/4b4a2c1d584be7264f87aac328a1bc739ce81b6c/"
 
-var llmFiles = []struct {
+var llmFile = struct {
 	name, sum string
 	size      int64
-}{
-	{"qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf", "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db", 3993201344},
-	{"qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf", "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a", 689872288},
-}
+}{"gemma-4-E4B_q4_0-it.gguf", "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee", 5154941280}
+
+// llmFormer is the model of the versions before (Qwen 2.5 7B, 4.7 GB). It goes once the present
+// one is there.
+const llmFormer = "qwen2.5-7b-instruct-q4_k_m-*.gguf*"
 
 // LLMSizeMB is the whole download, for a page to say what a click costs.
-const LLMSizeMB = 4490
+const LLMSizeMB = 4940
 
 var llmMu sync.Mutex
 
@@ -84,17 +87,13 @@ func LLMSupported() bool {
 	return ok
 }
 
-// LLMInstalled reports whether the server program and both model files are in place.
+// LLMInstalled reports whether the server program and the model are in place.
 func LLMInstalled(dataDir string) bool {
 	if _, err := os.Stat(LlamaServer(dataDir)); err != nil {
 		return false
 	}
-	for _, f := range llmFiles {
-		if st, err := os.Stat(filepath.Join(LLMDir(dataDir), f.name)); err != nil || st.Size() != f.size {
-			return false
-		}
-	}
-	return true
+	st, err := os.Stat(LLMModel(dataDir))
+	return err == nil && st.Size() == llmFile.size
 }
 
 // FetchLLM downloads what is missing: the server program, then the model. A model download that
@@ -119,25 +118,32 @@ func FetchLLM(ctx context.Context, dataDir string) (err error) {
 			return err
 		}
 	}
-	// One progress over both model files: the page shows a single bar for 4.5 GB.
-	var total, before int64
-	for _, f := range llmFiles {
-		total += f.size
-	}
-	for _, f := range llmFiles {
-		path := filepath.Join(LLMDir(dataDir), f.name)
-		if st, err := os.Stat(path); err == nil && st.Size() == f.size {
-			before += f.size
-			continue
-		}
-		if err := resumeDownload(ctx, qwenBase+f.name, f.sum, path, before, total); err != nil {
+	if !LLMInstalled(dataDir) {
+		if err := resumeDownload(ctx, llmBase+llmFile.name, llmFile.sum, LLMModel(dataDir), llmFile.size); err != nil {
 			return err
 		}
-		before += f.size
 	}
+	dropFormerLLM(dataDir)
 	// Then the build for the graphics card, where there is one the model runs faster on.
 	chooseLLMBuild(ctx, dataDir)
 	return nil
+}
+
+// dropFormerLLM removes the model of the versions before and what was kept for it: the prompts it
+// has read, and the choice of the device where that came from measuring it.
+func dropFormerLLM(dataDir string) {
+	files, _ := filepath.Glob(filepath.Join(LLMDir(dataDir), llmFormer))
+	if len(files) == 0 {
+		return
+	}
+	prompts, _ := filepath.Glob(filepath.Join(LLMDir(dataDir), "cache", "prompt-*.bin"))
+	for _, f := range append(files, prompts...) {
+		os.Remove(f)
+	}
+	var c llmChoice
+	if data, err := os.ReadFile(llmChoiceFile(dataDir)); err == nil && json.Unmarshal(data, &c) == nil && len(c.Speeds) > 0 {
+		os.Remove(llmChoiceFile(dataDir))
+	}
 }
 
 // fetchLlama unpacks llama.cpp's server program and its libraries into LlamaDir.
@@ -215,8 +221,8 @@ func unzipLlama(archive, dir string) error {
 }
 
 // resumeDownload fetches url into path, going on from path+".part" where an earlier try stopped,
-// and checks the SHA-256 of the whole. before and total place the file in the progress of all.
-func resumeDownload(ctx context.Context, url, sum, path string, before, total int64) error {
+// and checks the SHA-256 of the whole. total is its size, for the progress.
+func resumeDownload(ctx context.Context, url, sum, path string, total int64) error {
 	part := path + ".part"
 	h := sha256.New()
 	var have int64
@@ -254,8 +260,8 @@ func resumeDownload(ctx context.Context, url, sum, path string, before, total in
 		return err
 	}
 	if resp.StatusCode != http.StatusRequestedRangeNotSatisfiable {
-		models.Track("llm", "downloading", before+have, total, nil)
-		_, err = io.Copy(io.MultiWriter(f, h), &trackedReader{r: resp.Body, done: before + have, total: total})
+		models.Track("llm", "downloading", have, total, nil)
+		_, err = io.Copy(io.MultiWriter(f, h), &trackedReader{r: resp.Body, done: have, total: total})
 	}
 	if cerr := f.Close(); err == nil {
 		err = cerr
@@ -270,7 +276,7 @@ func resumeDownload(ctx context.Context, url, sum, path string, before, total in
 	return os.Rename(part, path)
 }
 
-// trackedReader reports the progress of the model download as one over both files.
+// trackedReader reports the progress of the model download.
 type trackedReader struct {
 	r           io.Reader
 	done, total int64

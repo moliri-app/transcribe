@@ -23,7 +23,7 @@ const b = process.argv.indexOf('--big');
 const big = b > 0 ? Number(process.argv[b + 1]) || 5000 : 0;
 const exe = buildExe();
 if (api) buildFake();
-const app = await startApp({ exe, missing, api, home, env, big });
+const app = await startApp({ exe, missing, api, home, env, big, live: true });
 console.log(`\nTranscribe läuft: ${app.url}\nTestdaten (Kopie): ${app.dataDir}\n${api ? `API-Nachbau: ${app.apiUrl}/v1 (OpenAI-kompatibel), ${app.apiUrl} (ElevenLabs)\n` : ''}Strg+C beendet.\n`);
 let stopping = false;
 const quit = async () => { if (stopping) return; stopping = true; await app.stop(); process.exit(0); };

@@ -21,10 +21,10 @@ import (
 	"sync/atomic"
 	"time"
 
-
 	"github.com/moliri-app/transcribe/annotate"
 	"github.com/moliri-app/transcribe/export"
 	"github.com/moliri-app/transcribe/fileutil"
+	"github.com/moliri-app/transcribe/internal/live"
 	"github.com/moliri-app/transcribe/internal/media"
 	"github.com/moliri-app/transcribe/internal/memo"
 	"github.com/moliri-app/transcribe/internal/prefs"
@@ -121,25 +121,81 @@ func (f *source) look(st os.FileInfo) {
 	}
 }
 
+// sideBySide calls do for each of n, several at a time, and waits for all.
+func sideBySide(n int, do func(i int)) {
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range min(slots, n) {
+		wg.Go(func() {
+			for {
+				i := int(next.Add(1)) - 1
+				if i >= n {
+					return
+				}
+				do(i)
+			}
+		})
+	}
+	wg.Wait()
+}
+
+// notes are the live recordings: those that belong to one of files, which they saved, by its name,
+// and the others, which are entries of their own.
+func (s *Server) notes(files []source) (of map[string]live.Entry, alone []live.Entry) {
+	of = map[string]live.Entry{}
+	if s.Live == nil {
+		return of, nil
+	}
+	there := map[string]bool{}
+	for _, f := range files {
+		there[f.name] = f.linked == nil
+	}
+	for _, n := range s.Live.Entries() {
+		if n.Audio != "" && there[n.Audio] {
+			of[n.Audio] = n
+		} else {
+			alone = append(alone, n)
+		}
+	}
+	return of, alone
+}
+
+// withResults are the stems that have a folder results/<stem>/: most files of a big library have
+// none, and there is nothing to look for.
+func (s *Server) withResults() map[string]bool {
+	has := map[string]bool{}
+	dirs, _ := os.ReadDir(s.resultsDir())
+	for _, d := range dirs {
+		has[d.Name()] = d.IsDir()
+	}
+	return has
+}
+
 // buildIndex lists the recordings and images, each with what there is of its transcript or text. A
 // recording in a connected folder takes a sidecar someone else changed first.
 func (s *Server) buildIndex() []map[string]any {
 	files := s.sources()
 	shelved := shelf.All(s.cfg.DataDir)
 	write := !prefs.Load(s.cfg.DataDir).SidecarOff
-	hasResults := map[string]bool{} // most files of a big library have none: nothing to look for
-	dirs, _ := os.ReadDir(s.resultsDir())
-	for _, d := range dirs {
-		hasResults[d.Name()] = d.IsDir()
-	}
-	items := make([]map[string]any, len(files))
+	hasResults := s.withResults()
+	noteOf, alone := s.notes(files)
+	items := make([]map[string]any, len(files), len(files)+len(alone))
 	one := func(i int) {
 		f := files[i]
 		stem := media.Stem(f.name)
 		image := media.IsImage(f.name)
 		if f.linked == nil {
+			n, isLive := noteOf[f.name]
+			if isLive && n.Running { // its file still grows: nothing to look at yet
+				items[i] = noteItem(n, media.Stem(f.name), shelved[stem])
+				items[i]["name"], items[i]["file"] = f.name, media.Title(stem)
+				return
+			}
 			items[i] = s.indexItem(f, shelved[stem], hasResults[stem])
-			items[i]["source"] = map[bool]string{true: "live", false: "upload"}[liveName.MatchString(f.name)]
+			items[i]["source"] = map[bool]string{true: "live", false: "upload"}[isLive || liveName.MatchString(f.name)]
+			if isLive {
+				items[i]["live"] = n
+			}
 			return
 		}
 		side := false
@@ -154,21 +210,26 @@ func (s *Server) buildIndex() []map[string]any {
 		items[i]["source"], items[i]["folder"], items[i]["dir"], items[i]["path"] = "folder", f.linked.Folder, f.linked.Dir, f.path
 		items[i]["sidecar"] = side
 	}
-	var next atomic.Int64
-	var wg sync.WaitGroup
-	for range min(slots, len(files)) {
-		wg.Go(func() {
-			for {
-				i := int(next.Add(1)) - 1
-				if i >= len(files) {
-					return
-				}
-				one(i)
-			}
-		})
+	sideBySide(len(files), one)
+	for _, n := range alone {
+		stem := live.Stem(n.ID)
+		items = append(items, noteItem(n, stem, shelved[stem]))
 	}
-	wg.Wait()
 	return items
+}
+
+// noteItem is what the pages know of a live recording without a file of its own (yet): its text is
+// all there is. "live" is what the library shows of it, the title is empty until someone gave it one.
+func noteItem(n live.Entry, stem string, e shelf.Entry) map[string]any {
+	at := n.Started.Unix()
+	item := map[string]any{
+		"name": stem, "stem": stem, "title": e.Title, "file": "", "tags": append([]string{}, e.Tags...), "hidden": e.Hidden,
+		"video": false, "added": at, "created": at, "size": 0, "source": "live", "live": n,
+	}
+	if e.HiddenAt != 0 {
+		item["hiddenAt"] = e.HiddenAt
+	}
+	return item
 }
 
 // indexItem is what the pages know of the file f, whose entry on the shelf (a name of its own,
@@ -450,6 +511,7 @@ func (s *Server) queueList(w http.ResponseWriter, r *http.Request) {
 		if rec := s.Live.Recording(); rec != nil {
 			out["recording"] = rec
 		}
+		out["liveChanges"] = s.Live.Changes() // grown: the library has other live recordings now
 	}
 	writeJSON(w, 200, out)
 }
@@ -485,6 +547,10 @@ func (s *Server) queueAction(w http.ResponseWriter, r *http.Request) {
 		if m, err = jobs.DecodeOptions(body); err != nil {
 			break
 		}
+		if asksForOCRia(m) && !ownPage(r) {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return
+		}
 		list, ok := m["audio"].([]any)
 		if !ok || len(list) == 0 {
 			err = jobs.JobError("audio: list of file names expected")
@@ -505,6 +571,10 @@ func (s *Server) queueAction(w http.ResponseWriter, r *http.Request) {
 		var m map[string]any
 		if m, err = jobs.DecodeOptions(body); err != nil {
 			break
+		}
+		if asksForOCRia(m) && !ownPage(r) {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return
 		}
 		list, _ := m["audio"].([]any)
 		delete(m, "audio")

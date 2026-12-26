@@ -1,40 +1,55 @@
 <!-- This Source Code Form is subject to the terms of the Mozilla Public
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-<!-- Eine Live-Aufnahme groß: oben woher sie kommt und was sie ist, mit Kopieren, Teilen,
-     Nachtranskribieren und Löschen; darunter der Text als Manuskript, Satz für Satz mit der Zeit
-     und, bei gemischter Aufnahme, der Quelle in der Randspalte. Läuft sie, scrollt der Text mit.
-     Ist ihre Datei gespeichert, lässt sie sich im Kopf abspielen: der Satz, der gerade läuft, ist
-     markiert, und ein Klick auf die Zeit eines Satzes spielt ab dort. -->
+<!-- One live recording on its page (routes/live): in the head the way back to the list, its name and
+     "…" as for every opened recording, where it came from, and "Transcribe" as long as there is only the
+     live text of a saved recording; below it the text sentence by sentence with the time and, when microphone
+     and system audio are mixed, the source beside it. While it runs, the text scrolls along. A saved
+     recording can be played: the sentence at that point is marked, and a click on the time of a sentence
+     plays from there. The search opens it at a sentence (&t=…&q=…), with the words marked; so are those the
+     list was narrowed down to. -->
 <script>
 	import { tick } from 'svelte';
+	import { page } from '$app/state';
 	import { dauer } from '$lib/api.js';
+	import Button from '$lib/moliri/components/ui/Button.svelte';
+	import Failure from '$lib/library/Failure.svelte';
+	import { intake } from '$lib/library/intake.svelte.js';
+	import JobState from '$lib/library/JobState.svelte';
+	import OpenedBack from '$lib/library/OpenedBack.svelte';
+	import OpenedHead from '$lib/library/OpenedHead.svelte';
+	import { ACTIVE, hasFile, library, liveTitle, placeOf } from '$lib/library/store.svelte.js';
 	import Teilen from '$lib/Teilen.svelte';
 	import PackageOffer from '$lib/library/PackageOffer.svelte';
 	import Abspielen from './Abspielen.svelte';
 	import Platzhalter from './Platzhalter.svelte';
-	import { art, fehler, laenge, LINIE, live, QUELLEN, sprachname, tag, text, uhrzeit, vonHand, WARTET, wer } from './stand.svelte.js';
-	import { stellenIn, stuecke } from './suche.js';
-	import plural from '../../locales/plural.js';
+	import { art, fehler, laenge, LINIE, live, QUELLEN, sprachname, text, vonHand, WARTET, wer } from './stand.svelte.js';
 
-	/** @typedef {import('./stand.svelte.js').Notiz} Notiz */
-
-	/** @type {{ n: Notiz, q: string, onzurueck?: () => void }} */
-	let { n, q, onzurueck } = $props();
+	/** r: its entry in the library, null as long as that does not list it
+	 * @type {{ n: import('./stand.svelte.js').Notiz, r: import('$lib/library/store.svelte.js').Recording | null }} */
+	let { n, r } = $props();
 
 	const hand = $derived(vonHand(n));
 	const laeuft = $derived(!n.ended);
-	const suche = $derived(q.trim());
+	/** the place the search found */
+	const place = $derived(placeOf(page.url));
+	/** the words that were searched for */
+	const words = $derived((place ? place.query : library.query).trim().toLowerCase());
 	/** Sprache, die schon gehört, aber noch nicht erkannt ist */
 	const gehoert = $derived(laeuft ? live.gehoert[n.id] : undefined);
+	const title = $derived(
+		r?.title ?? liveTitle({ .../** @type {any} */ (n), running: laeuft, duration: 0, preview: n.lines.map((l) => l.text).join(' ') })
+	);
+
+	const job = $derived(r && hasFile(r) ? library.jobOf.get(r.name) : undefined);
+	const working = $derived(!!job && ACTIVE.includes(job.status));
 
 	let meldung = $state('');
 	let kopiert = $state(false);
-	let eingereiht = $state('');
 	// eine andere Aufnahme: die Meldungen gehören zur vorigen
 	$effect.pre(() => {
 		n.id;
-		meldung = eingereiht = '';
+		meldung = '';
 		kopiert = false;
 	});
 
@@ -46,6 +61,24 @@
 		} catch {
 			meldung = /* @wc-include */ "Copying didn't work.";
 		}
+	}
+
+	/** a sentence in pieces, those that were searched for marked
+	 * @param {string} t @returns {{ t: string, on: boolean }[]} */
+	function pieces(t) {
+		if (!place && words.length < 2) return [{ t, on: false }];
+		/** @type {{ t: string, on: boolean }[]} */
+		const out = [];
+		const low = t.toLowerCase();
+		let at = 0;
+		// in a few languages lower case is longer: then nothing is marked rather than something wrong
+		for (let i = words && low.length === t.length ? low.indexOf(words) : -1; i >= 0; i = low.indexOf(words, at)) {
+			if (i > at) out.push({ t: t.slice(at, i), on: false });
+			at = i + words.length;
+			out.push({ t: t.slice(i, at), on: true });
+		}
+		if (at < t.length) out.push({ t: t.slice(at), on: false });
+		return out;
 	}
 
 	/** @type {HTMLElement | undefined} */
@@ -61,7 +94,7 @@
 			n.lines.length;
 			n.partial;
 			gehoert;
-			if (unten && !suche) tick().then(() => (el.scrollTop = el.scrollHeight));
+			if (unten) tick().then(() => (el.scrollTop = el.scrollHeight));
 		});
 		// eine andere Aufnahme beginnt oben, eine laufende unten
 		$effect(() => {
@@ -74,22 +107,21 @@
 		return () => el.removeEventListener('scroll', merken);
 	}
 
-	// beim Suchen steht der erste Treffer im Blick
+	// what was searched for stands in sight
 	$effect(() => {
 		n.id;
-		if (!suche) return;
-		tick().then(() => blatt?.querySelector('mark')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+		library.again;
+		if (!n.ended || (!place && words.length < 2)) return;
+		const t = place?.time ?? null;
+		const sentence = t === null ? -1 : n.lines.findLastIndex((l) => l.start <= t + 0.05);
+		tick().then(() => {
+			const at = blatt?.querySelectorAll('.satz')[sentence];
+			(at?.querySelector('mark') ?? at ?? blatt?.querySelector('mark'))?.scrollIntoView({ block: 'center', behavior: 'instant' });
+		});
 	});
 
-	/** die Zeilen mit Quelle beim Wechsel und Trefferstellen */
-	const zeilen = $derived(
-		n.lines.map((l, i) => ({
-			...l,
-			wechsel: !!l.source && l.source !== n.lines[i - 1]?.source,
-			stellen: suche ? stellenIn(suche, l.text) : null
-		}))
-	);
-	const treffer = $derived(zeilen.filter((z) => z.stellen).length);
+	/** die Zeilen mit Quelle beim Wechsel */
+	const zeilen = $derived(n.lines.map((l, i) => ({ ...l, wechsel: !!l.source && l.source !== n.lines[i - 1]?.source })));
 
 	/** die gespeicherte Datei lässt sich abspielen, sobald die Aufnahme zu Ende ist */
 	const abspielbar = $derived(!!n.ended && !!n.audio);
@@ -107,69 +139,58 @@
 	});
 </script>
 
-<article class="aufnahme" aria-labelledby="titel-{n.id}">
+<article class="aufnahme" aria-label={title}>
 	<header class="kopf">
-		{#if onzurueck}
-			<button class="zurueck" type="button" onclick={onzurueck}>
-				<IconMaterialSymbolsArrowBackRounded aria-hidden="true" />All recordings
-			</button>
-		{/if}
-		<div class="titel">
-			<h1 id="titel-{n.id}">{tag(n.started, live.jetzt)}, {uhrzeit(n.started)}</h1>
-			{#if laeuft}
-				<span class="status live"><span class="punkt" aria-hidden="true"></span>running</span>
-			{:else if n.error}
-				<span class="status fehler">cancelled</span>
+		<div class="opened">
+			<OpenedBack />
+			{#if r && !laeuft}
+				<OpenedHead recording={r} />
+			{:else}
+				<h1>{title}</h1>
+				{#if laeuft}<span class="status live"><span class="punkt" aria-hidden="true"></span>{n.kind === 'dauer' ? /* @wc-include */ 'Recording' : /* @wc-include */ 'running'}</span>{/if}
 			{/if}
 		</div>
 		<p class="meta">
-			<span class="herkunft" class:hand>
-				{#if n.kind === 'diktat'}
-					<IconMaterialSymbolsKeyboardOutlineRounded aria-hidden="true" />Dictated with a keyboard shortcut
-				{:else if hand}
-					<IconMaterialSymbolsBackHandOutlineRounded aria-hidden="true" />By hand, on this page
-				{:else}
-					<IconMaterialSymbolsCableRounded aria-hidden="true" /><span
-						>Via API: <b>{wer(n)}</b> {art(n)}</span
-					>
-				{/if}
-			</span>
-			<span>Length <b>{n.loading || n.waiting ? '–' : dauer(laenge(n, live.jetzt))}</b></span>
+			{#if n.kind === 'diktat'}
+				<span class="herkunft"><IconMaterialSymbolsKeyboardOutlineRounded aria-hidden="true" />Dictated with a keyboard shortcut</span>
+			{:else if !hand}
+				<span class="herkunft"><IconMaterialSymbolsCableRounded aria-hidden="true" /><span>Via API: <b>{wer(n)}</b> {art(n)}</span></span>
+			{/if}
+			{#if laeuft && n.kind !== 'dauer'}<span>Length <b>{n.loading || n.waiting ? '–' : dauer(laenge(n, live.jetzt))}</b></span>{/if}
 			{#if n.source}<span>Source <b>{QUELLEN[n.source]}</b></span>{/if}
 			<span>Language <b>{sprachname(n.language)}</b></span>
 			{#if n.transient}<span class="fluechtig">Won't be saved</span>{/if}
-			{#if suche && n.lines.length}
-				<span class="treffer"
-					>{treffer ? plural(treffer, ['# sentence', '# sentences']) : /* @wc-include */ 'no sentences'} with “{suche}”</span
-				>
-			{/if}
 		</p>
 		<div class="tun">
-			{#if n.ended && n.audio}
-				<button class="pille dunkel" type="button" onclick={async () => (eingereiht = await live.nachtranskribieren(n))}>
-					<IconMaterialSymbolsPlaylistAddRounded aria-hidden="true" />Transcribe in full
-				</button>
-			{/if}
-			{#if n.lines.length}
+			{#if n.lines.length && !laeuft}
 				<button class="pille" type="button" onclick={kopieren}>
 					{#if kopiert}<IconMaterialSymbolsCheckRounded aria-hidden="true" />Copied{:else}<IconMaterialSymbolsContentCopyOutlineRounded
 							aria-hidden="true"
 						/>Copy text{/if}
 				</button>
-				<span class="teilen"
-					><Teilen text={text(n)} beschreibung={/* @wc-include */ `Share recording ${uhrzeit(n.started)}`} onmeldung={(m) => (meldung = m)} /></span
-				>
+				<span class="teilen"><Teilen text={text(n)} beschreibung={/* @wc-include */ `Share “${title}”`} onmeldung={(m) => (meldung = m)} /></span>
 			{/if}
-			{#if n.ended}
-				<button class="pille leise" type="button" title="Delete recording {tag(n.started, live.jetzt)}, {uhrzeit(n.started)}" onclick={() => live.loeschen(n)}>
-					<IconMaterialSymbolsDeleteOutlineRounded aria-hidden="true" />Delete
-				</button>
+			{#if r && !laeuft && hasFile(r) && !working && job?.status !== 'error'}
+				<Button type="primary" size="large" onclick={() => intake.start([r])}>
+					{#snippet iconLeft()}<IconMaterialSymbolsGraphicEqRounded />{/snippet}
+					Transcribe
+				</Button>
+			{:else if r && !laeuft && !hasFile(r) && n.error && n.kind === 'dauer'}
+				<a class="pille" href="/live"><IconMaterialSymbolsTuneRounded aria-hidden="true" />Set up recording</a>
 			{/if}
 		</div>
 		{#if abspielbar && n.audio}
 			<div class="abspielen"><Abspielen bind:this={spieler} datei={n.audio} bind:zeit bind:gespielt /></div>
 		{/if}
-		{#if meldung || eingereiht}<p class="meldung" role="status">{eingereiht || meldung}</p>{/if}
+		{#if meldung}<p class="meldung" role="status">{meldung}</p>{/if}
+		{#if job && working}
+			<div class="job"><JobState {job} slim /></div>
+		{:else if job?.status === 'error' && r}
+			<div class="job failed" role="alert">
+				<div><Failure {job} /></div>
+				<Button type="secondary" size="large" onclick={() => intake.again([r.name])}>Try again</Button>
+			</div>
+		{/if}
 	</header>
 
 	<!-- mit Tab erreichbar, damit es sich mit den Pfeiltasten scrollen lässt -->
@@ -181,7 +202,7 @@
 				<PackageOffer msg={n.errorMsg} />
 			{/if}
 			{#each zeilen as z, i (i)}
-				<div class="satz" class:wechsel={z.wechsel} class:treffer={z.stellen} class:spielt={i === spielt}>
+				<div class="satz" class:wechsel={z.wechsel} class:spielt={i === spielt}>
 					<div class="rand">
 						{#if z.wechsel && z.source}<span class="quelle {z.source}">{LINIE[z.source]}</span>{/if}
 						{#if abspielbar}
@@ -193,7 +214,7 @@
 						{/if}
 					</div>
 					<p>
-						{#if z.stellen}{#each stuecke(z.text, z.stellen) as s, k (k)}{#if s.an}<mark>{s.t}</mark>{:else}{s.t}{/if}{/each}{:else}{z.text}{/if}
+						{#each pieces(z.text) as s, k (k)}{#if s.on}<mark>{s.t}</mark>{:else}{s.t}{/if}{/each}
 					</p>
 				</div>
 			{/each}
@@ -216,22 +237,13 @@
 			{:else if !n.lines.length && !n.error}
 				<p class="warten">Nothing was recognised.</p>
 			{/if}
-			{#if n.audio}
-				<p class="datei">
-					<IconMaterialSymbolsSaveOutlineRounded aria-hidden="true" />
-					<span>
-						<span>Recording saved as “{n.audio}”.</span>
-						{#if n.ended && !eingereiht}<span>Once fully transcribed, it gets speakers and can be corrected in the editor.</span>{/if}
-					</span>
-				</p>
-			{/if}
 		</div>
 	</div>
 </article>
 
 <style>
 	/* Kopf und Blatt richten sich nach der Breite der Aufnahme, nicht des Fensters: daneben steht
-	   die Liste */
+	   die Seitenleiste */
 	.aufnahme {
 		container-type: inline-size;
 		display: grid;
@@ -246,28 +258,47 @@
 		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: center;
 		gap: 0.25rem 1.5rem;
-		padding: 0.875rem 1.5rem 0.875rem 1.75rem;
+		padding: 0.75rem 1.5rem 0.875rem 0.75rem;
 		background: hsl(var(--color-bg-primary));
 		border-bottom: 1px solid hsl(var(--color-border-primary));
 	}
-	.titel {
+	.opened {
+		grid-column: 1;
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 0.25rem 0.75rem;
+		gap: 0.25rem 0.5rem;
 		min-width: 0;
 	}
 	h1 {
+		min-width: 0;
 		font-size: 1.375rem;
 		letter-spacing: -0.01em;
+		overflow-wrap: anywhere;
+	}
+	.job {
+		grid-column: 1 / -1;
+		margin-top: 0.5rem;
+	}
+	/* the bar of the job is the page's, not one more band in the head */
+	.job :global(.slim) {
+		padding-inline: 0;
+		border-bottom: 0;
+	}
+	.job.failed {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.5rem;
 	}
 	.meta {
 		grid-column: 1;
+		margin-left: 3.25rem;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.125rem 1.25rem;
-		font-size: 0.9375rem;
+		font-size: 1rem;
 		color: hsl(var(--color-text-secondary));
 	}
 	.meta b {
@@ -287,7 +318,6 @@
 		height: 1.125rem;
 		color: hsl(var(--color-text-secondary));
 	}
-	.treffer,
 	.fluechtig {
 		color: hsl(var(--color-text-primary));
 	}
@@ -302,7 +332,7 @@
 	}
 	.meldung {
 		grid-column: 1 / -1;
-		font-size: 0.9375rem;
+		font-size: 1rem;
 		color: hsl(var(--color-text-secondary));
 	}
 
@@ -323,21 +353,9 @@
 			background-color 0.15s,
 			color 0.15s;
 	}
-	.pille:hover,
-	.pille.dunkel {
+	.pille:hover {
 		background: hsl(var(--color-neutral-100));
 		color: hsl(var(--color-neutral-0));
-	}
-	.pille.dunkel:hover {
-		background: color-mix(in oklab, hsl(var(--color-neutral-100)) 80%, hsl(var(--color-neutral-0)));
-	}
-	.pille.leise {
-		border-color: transparent;
-		background: transparent;
-	}
-	.pille.leise:hover {
-		background: hsl(var(--color-bg-secondary));
-		color: hsl(var(--color-text-primary));
 	}
 	.pille :global(svg) {
 		width: 1.25rem;
@@ -347,39 +365,18 @@
 		display: contents;
 	}
 
-	.zurueck {
-		grid-column: 1 / -1;
-		justify-self: start;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.375rem;
-		min-height: var(--hit);
-		margin: -0.5rem 0 0 -0.5rem;
-		padding: 0 0.75rem 0 0.5rem;
-		border-radius: 2rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.zurueck:hover {
-		background: hsl(var(--color-bg-secondary));
-	}
-
 	.status {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.1rem 0.7rem;
 		border-radius: 2rem;
-		font-size: 0.875rem;
+		font-size: 1rem;
 		font-weight: 700;
 	}
 	.status.live {
 		background: hsl(var(--color-green-100));
 		color: hsl(var(--color-neutral-100));
-	}
-	.status.fehler {
-		background: hsl(var(--color-red-10));
-		color: hsl(var(--color-text-error));
 	}
 	.punkt {
 		width: 0.5rem;
@@ -443,9 +440,9 @@
 		text-align: right;
 	}
 	.zeit {
-		font-size: 0.875rem;
+		font-size: 1rem;
 		font-variant-numeric: tabular-nums;
-		color: hsl(var(--color-text-tertiary));
+		color: hsl(var(--color-text-secondary));
 	}
 	/* abspielbar: die Zeit ist ein Knopf, der Pfeil davor erscheint beim Zeigen */
 	button.zeit {
@@ -488,7 +485,7 @@
 	}
 	/* Quellen einer gemischten Aufnahme in den ersten Sprecherfarben des Editors */
 	.quelle {
-		font-size: 0.875rem;
+		font-size: 1rem;
 		font-weight: 700;
 		line-height: 1.3;
 		letter-spacing: 0.08em;
@@ -545,22 +542,6 @@
 		width: 1.375rem;
 		height: 1.375rem;
 	}
-	.datei {
-		display: flex;
-		gap: 0.5rem;
-		margin-top: 1.5rem;
-		padding-top: 1rem;
-		border-top: 1px solid hsl(var(--color-border-primary));
-		font-size: 0.9375rem;
-		color: hsl(var(--color-text-secondary));
-	}
-	.datei :global(svg) {
-		flex: none;
-		width: 1.25rem;
-		height: 1.25rem;
-		margin-top: 0.125rem;
-	}
-
 	@keyframes atmen {
 		50% {
 			opacity: 0.25;

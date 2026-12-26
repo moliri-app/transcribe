@@ -27,6 +27,7 @@
 	 *   placeholder?: string,
 	 *   hint?: string,
 	 *   uncertainLabel?: string,
+	 *   query?: string,
 	 *   drawing?: boolean,
 	 *   drawStyle?: 'mark' | 'frame' | 'dashed',
 	 *   ondraw?: (box: Box, at: { x: number, y: number }) => void,
@@ -51,6 +52,8 @@
 		placeholder,
 		hint,
 		uncertainLabel = /* @wc-include */ 'To the next uncertain line',
+		// what is searched for: the caller can open the editor at a hit (with editor.chooseInText)
+		query = $bindable(''),
 		drawing = false,
 		drawStyle,
 		ondraw,
@@ -65,8 +68,6 @@
 		before,
 		head
 	} = $props();
-
-	let query = $state('');
 
 	let blocks = $derived(editor.blocks);
 	let hits = $derived(searchBlocks(blocks, query));

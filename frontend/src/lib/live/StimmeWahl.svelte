@@ -1,17 +1,14 @@
 <!-- This Source Code Form is subject to the terms of the Mozilla Public
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-<!-- „Meine Stimme“ für Live und Diktieren: die Sprachen, eigene Wörter und angesagte Satzzeichen.
-     Mit `kurz` nur die Sprachen, für „Einrichten“ auf der Seite Live; alles steht in den
-     Einstellungen unter „Live und Diktieren“. -->
+<!-- „Meine Stimme“ für Live und Diktieren: die Sprachen, eigene Wörter, als was sie gehört werden, und
+     angesagte Satzzeichen; auf der Seite „Neue Aufnahme“ (Live) und in den Einstellungen unter „Live
+     und Diktieren“. -->
 <script>
 	import Sprachenwahl from '$lib/Sprachenwahl.svelte';
 	import Toggle from '$lib/moliri/components/ui/Toggle.svelte';
 	import MeineWoerter from './MeineWoerter.svelte';
 	import { live } from './stand.svelte.js';
-
-	/** @type {{ kurz?: boolean }} */
-	let { kurz = false } = $props();
 </script>
 
 <div class="sprache">
@@ -26,16 +23,14 @@
 					: /* @wc-include */ 'Live text detects the language by itself; the choice applies to full transcription.'}
 	</span>
 </div>
-{#if !kurz}
-	<MeineWoerter />
-	<Toggle
-		bind:checked={() => live.ansagen, (v) => live.ansagenSetzen(v)}
-		title="Dictate punctuation"
-		description={live.ansagen
-			? /* @wc-include */ 'Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears. Otherwise the app sets them itself.'
-			: /* @wc-include */ 'Off: the app sets all punctuation itself, “comma” stays a word.'}
-	/>
-{/if}
+<MeineWoerter />
+<Toggle
+	bind:checked={() => live.ansagen, (v) => live.ansagenSetzen(v)}
+	title="Dictate punctuation"
+	description={live.ansagen
+		? /* @wc-include */ 'Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears. Otherwise the app sets them itself.'
+		: /* @wc-include */ 'Off: the app sets all punctuation itself, “comma” stays a word.'}
+/>
 
 <style>
 	.sprache {

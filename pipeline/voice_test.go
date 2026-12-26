@@ -44,8 +44,32 @@ func TestFixWords(t *testing.T) {
 		{"Das ist Yuri.", "Das ist Yuri."},
 		{"Molly. Ri", "Molly. Ri"},
 	} {
-		if got := text(fixWords(said(c.in), words)); got != c.want {
+		if got := text(fixWords(said(c.in), words, nil)); got != c.want {
 			t.Errorf("%q: got %q, want %q", c.in, got, c.want)
+		}
+	}
+}
+
+func TestHeardAs(t *testing.T) {
+	v := Voice{Words: []string{"Moliri", "Obeya", "Kiesel"}, Heard: map[string][]string{
+		"Moliri": {"Molly Riley", "Malerei"}, "Obeya": {"O Bayer"}, "gone": {"Karte"}, "Kiesel": {"  "},
+	}}
+	for _, c := range []struct{ in, want string }{
+		{"Das steht in Molly Riley, glaube ich.", "Das steht in Moliri, glaube ich."},
+		{"Öffne molly-riley.", "Öffne Moliri."}, // divided and written otherwise
+		{"Öffne Mol ly Riley jetzt.", "Öffne Moliri jetzt."},
+		{"Die Malerei des Barock", "Die Moliri des Barock"}, // what the user asked for, letter for letter
+		{"Die Malereien des Barock", "Die Malereien des Barock"},
+		{"Frag O Bayer!", "Frag Obeya!"},
+		{"Das sagt Molly. Riley schweigt.", "Das sagt Molly. Riley schweigt."}, // a sentence ends inside
+		{"Eine Karte", "Eine Karte"},
+		{"Molly", "Molly"},
+	} {
+		if got := text(fixWords(said(c.in), v.Words, heardList(v))); got != c.want {
+			t.Errorf("%q: got %q, want %q", c.in, got, c.want)
+		}
+		if got := v.Write("Vorher.\n" + c.in); got != "Vorher.\n"+c.want {
+			t.Errorf("text %q: got %q", c.in, got)
 		}
 	}
 }

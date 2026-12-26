@@ -38,6 +38,7 @@ type Config struct {
 	Live          live.Opener     // may be nil: no live transcription
 	Warmer        live.Warmer     // may be nil: live recognition is loaded only when a recording starts
 	OCR           *ocr.Registry   // may be nil: no text recognition
+	OwnOCR        *ocr.Registry   // the engines of the app's own pages; nil: those of OCR
 	Updater       *update.Updater // may be nil: a build that never looks for updates
 	Embed         *embed.Model    // may be nil: no embeddings for Moliri's field search
 	// EmbedFetch downloads the embedding model's files (may be nil: they are not downloadable).
@@ -80,6 +81,7 @@ type Server struct {
 	reading   atomic.Int64 // images being read (POST /api/ocr and jobs)
 	embedding atomic.Int64 // requests to the embedding model
 	last      lastIndex
+	texts     texts // what the search reads
 }
 
 // WindowGone reports whether the UI stopped sending heartbeats: no ping for
@@ -137,6 +139,7 @@ func New(cfg Config) *Server {
 		s.Live = live.NewHub(cfg.DataDir, cfg.Live)
 		s.Live.Warmer = cfg.Warmer
 		s.Live.Hold = s.Queue.Hold
+		s.Live.Recorded = s.transcribeRecorded
 	}
 	m := http.NewServeMux()
 	m.HandleFunc("/api/ping", s.ping)
@@ -151,6 +154,7 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/results/", s.results)
 	m.HandleFunc("/api/packages", s.packagesAPI)
 	m.HandleFunc("/api/packages/", s.packageAction)
+	m.HandleFunc("/api/packages/terms", s.packageTerms)
 	m.HandleFunc("/api/settings", s.settings)
 	m.HandleFunc("/api/settings/open", s.settingsOpen)
 	m.HandleFunc("/api/settings/location", s.locationMove)
@@ -160,6 +164,7 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/api/gpu/enable", s.gpuChoice(true))
 	m.HandleFunc("/api/gpu/dismiss", s.gpuChoice(false))
 	m.HandleFunc("/api/index", s.index)
+	m.HandleFunc("/api/search", s.search)
 	m.HandleFunc("/api/peaks", s.peaks)
 	m.HandleFunc("/api/thumbs", s.thumbs)
 	m.HandleFunc("/api/export", s.export)
@@ -181,6 +186,8 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/api/image", s.imageAPI)
 	m.HandleFunc("/api/image/corrections", s.imageCorrections)
 	m.HandleFunc("/api/image/view", s.imageView)
+	m.HandleFunc("/api/image/engines", s.imageEngines)
+	m.HandleFunc("/api/image/read", s.imageRead)
 	m.HandleFunc("/api/ocr", s.ocrRead)
 	m.HandleFunc("/api/ocr/engines", s.ocrEngines)
 	m.HandleFunc("/api/ocr/schema", s.ocrSchema)

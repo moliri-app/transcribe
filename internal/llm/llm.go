@@ -7,8 +7,8 @@
 // ended after a quarter of an hour without one. Moliri's filter in plain words asks it
 // (docs/filter-api.md).
 //
-// A model on a laptop's processor reads a long prompt slowly (Qwen 2.5 7B: some minutes for a
-// field catalog of 3000 tokens), so the server keeps what it read: in memory for the prompts of
+// A model on a laptop's processor reads a long prompt slowly (Gemma 4 E4B: a minute or more
+// for a field catalog of 3000 tokens), so the server keeps what it read: in memory for the prompts of
 // the last questions, and on disk under a key the caller gives (the catalog's), so that the next
 // question with the same beginning reads only what differs, also after a restart of the app.
 package llm
@@ -283,8 +283,8 @@ func (s *Server) launch(ctx context.Context, b Build) (string, error) {
 		"-c", strconv.Itoa(n), "-np", "1", "--no-webui", "--no-warmup",
 		// Progress comes per batch: 512 tokens are some ten seconds of reading on a laptop.
 		"-b", "512",
-		// llama.cpp keeps the prompts of the last questions in memory: about 0.06 MB a token
-		// for Qwen 2.5 7B, so 2 GB hold some ten field catalogs.
+		// llama.cpp keeps the prompts of the last questions in memory: about 0.02 MB a token
+		// for Gemma 4 E4B, so 2 GB hold the field catalogs of many projects.
 		"--cache-ram", "2048"}
 	args = append(args, b.Args...)
 	if s.Threads > 0 {

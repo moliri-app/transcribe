@@ -2,12 +2,12 @@
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <!-- The sidebar, on every page: Record, Search, the sections of the library (all recordings, the
-     connected folders, the tags) and Live; at its foot what is downloaded, the summary being made,
+     live ones, the connected folders, the tags); at its foot what is downloaded, the summary being made,
      what is at work with "Pause", an update that waits, the trash and the settings. In a narrow window it opens over the page from a bar at
      the top (frame.svelte.js). It stays while one moves from page to page. -->
 <script>
 	import { tick } from 'svelte';
-	import { afterNavigate, goto } from '$app/navigation';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { BILD, dauer, groesse } from '$lib/api.js';
 	import { live } from '$lib/live/stand.svelte.js';
@@ -18,11 +18,15 @@
 	import plural from '../../locales/plural.js';
 	import { frame } from './frame.svelte.js';
 	import { packages } from './packages.svelte.js';
+	import { recorder } from './recorder.svelte.js';
 	import { library, sectionOf, sectionUrl } from './store.svelte.js';
 
+	/** the keys that open the search */
+	const SEARCH_KEYS = /Mac/.test(navigator.platform) ? /* @wc-ignore */ '⌘K' : /* @wc-include */ 'Ctrl+K';
+
 	const path = $derived(page.url.pathname.replace(/\/+$/, '') || '/');
-	/** the section of the library one is in; '' on other pages */
-	const section = $derived(['/', '/queue'].includes(path) ? sectionOf(page.url) : '');
+	/** the section of the library one is in; '' on other pages. The page of a live recording belongs to those. */
+	const section = $derived(['/', '/queue'].includes(path) ? sectionOf(page.url) : path === '/live' ? 'live' : '');
 
 	// ---- what is at work ----
 	const job = $derived(library.offline ? null : library.current);
@@ -68,6 +72,8 @@
 	// the Live page and the settings hear at once what runs; elsewhere the regular question for the jobs says it
 	const recording = $derived(live.offen ? live.laufend && { id: live.laufend.id, started: live.laufend.started } : library.recording);
 	const starting = $derived(!!live.offen && !!(live.laufend?.loading || live.laufend?.waiting));
+	/** it ends: the last words are still being recognised, then its name is asked for */
+	const stopping = $derived(live.beendet || !!recorder.ending);
 	let now = $state(Date.now());
 	$effect(() => {
 		if (!recording) return;
@@ -78,19 +84,13 @@
 	const trashName = $derived(/* @wc-include */ 'Trash');
 	const clock = $derived(recording ? dauer(Math.max(0, (now - new Date(recording.started).getTime()) / 1000)) : '');
 
-	async function record() {
+	function record() {
 		frame.open = false;
-		// what starting does and what goes wrong with it, the Live page shows
-		if (path !== '/live') await goto('/live');
-		await live.starten();
-		library.loadJobs();
+		recorder.start();
 	}
-	async function stop() {
-		const id = recording?.id;
+	function stop() {
 		frame.open = false;
-		await live.beenden();
-		library.recording = null;
-		if (id && path !== '/live') await goto(`/live?aufnahme=${encodeURIComponent(id)}`);
+		recorder.stop();
 	}
 
 	// ---- narrow: over the page ----
@@ -146,10 +146,10 @@
 {/snippet}
 
 {#snippet recordButton()}
-	{#if recording}
-		<button class="record on" type="button" disabled={live.beendet} aria-busy={live.beendet} onclick={stop}>
+	{#if recording || stopping}
+		<button class="record on" type="button" disabled={stopping} aria-busy={stopping} onclick={stop}>
 			<IconMaterialSymbolsStopRounded aria-hidden="true" />
-			{#if live.beendet}Stopping…{:else}Stop <span class="clock">{starting ? /* @wc-include */ 'starting…' : clock}</span>{/if}
+			{#if stopping}Stopping…{:else}Stop <span class="clock">{starting ? /* @wc-include */ 'starting…' : clock}</span>{/if}
 		</button>
 	{:else}
 		<button class="record" type="button" disabled={live.startet} aria-busy={live.startet} onclick={record}>
@@ -177,7 +177,7 @@
 			<!-- @wc-ignore -->
 			<span class="word">Transcribe</span>
 		</a>
-		{#if recording}<div class="right">{@render recordButton()}</div>{/if}
+		{#if recording || stopping}<div class="right">{@render recordButton()}</div>{/if}
 	</div>
 {/if}
 
@@ -208,8 +208,9 @@
 	</div>
 
 	{@render recordButton()}
-	<button class="entry" type="button" onclick={() => ((frame.open = false), library.search())}>
+	<button class="entry" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onclick={() => ((frame.open = false), (library.searching = true))}>
 		<IconMaterialSymbolsSearchRounded aria-hidden="true" /><span class="name"><!-- @wc-context: sidebar_search -->Search</span>
+		<kbd aria-hidden="true">{SEARCH_KEYS}</kbd>
 	</button>
 
 	<div class="sections" bind:this={sections}>
@@ -219,11 +220,7 @@
 				/* @wc-context: sidebar_all */ /* @wc-include */ 'All',
 				IconMaterialSymbolsLibraryMusicOutlineRounded
 			)}
-			<li>
-				<a class="entry" href="/live" aria-current={path === '/live' ? 'page' : undefined}>
-					<IconMaterialSymbolsGraphicEqRounded aria-hidden="true" /><span class="name">Live</span>
-				</a>
-			</li>
+			{@render entry('live', /* @wc-include */ 'Live', IconMaterialSymbolsMicOutlineRounded)}
 		</ul>
 
 		<div class="head">
@@ -449,6 +446,12 @@
 	}
 
 	/* ---- entries ---- */
+	kbd {
+		margin-left: auto;
+		font: inherit;
+		color: hsl(var(--color-text-secondary));
+		white-space: nowrap;
+	}
 	.entry {
 		display: flex;
 		align-items: center;

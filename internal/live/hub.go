@@ -41,10 +41,17 @@ type Hub struct {
 	// Asked is called, on a goroutine of its own, when a page that is not allowed asks for the
 	// app, at most once a minute for the same page; nil for nothing.
 	Asked func(origin, client string)
+	// Recorded is told of a recording started by hand once it has ended, however it did, and saved its
+	// sound (Note.Audio); nil for nothing. StopDauer returns after it. Set it before serving.
+	Recorded func(*Note)
+
+	loaded chan struct{} // closed once entries holds what the files say
 
 	mu       sync.Mutex
-	notes    []*Note // oldest first
+	notes    []*Note // the newest, oldest first
 	byID     map[string]*Note
+	entries  map[string]*Entry // of all notes but calls (entries.go)
+	changes  int               // see Changes
 	subs     map[chan []byte]struct{}
 	watching bool // watchDevices runs
 	blocked  []Refusal
@@ -67,6 +74,10 @@ type Hub struct {
 	starting bool // StartDauer is starting the recording
 
 	sendMicMu sync.Mutex // one mic state told at a time, so an older one never comes after a newer
+
+	voiceMu  sync.Mutex     // one change of the voice settings at a time (voice.go)
+	voiceRev int64          // counts them, on from the time of the start: more than before it
+	voiceNr  map[string]int // the last change of each page (Order)
 }
 
 // Refusal is a page that asked for live transcription without being allowed to.
@@ -77,13 +88,16 @@ type Refusal struct {
 }
 
 func NewHub(dataDir string, open Opener) *Hub {
-	h := &Hub{dataDir: dataDir, open: open, byID: map[string]*Note{}, subs: map[chan []byte]struct{}{}}
+	h := &Hub{dataDir: dataDir, open: open, byID: map[string]*Note{}, subs: map[chan []byte]struct{}{},
+		loaded: make(chan struct{}), entries: map[string]*Entry{},
+		voiceRev: time.Now().UnixMilli(), voiceNr: map[string]int{}}
 	h.notes = loadNotes(dataDir)
 	_ = os.RemoveAll(filepath.Join(notesDir(dataDir), "tmp")) // left by versions with a second pass
 	for _, n := range h.notes {
 		h.byID[n.ID] = n
 	}
 	sweepImages(dataDir)
+	go h.loadEntries()
 	go h.pruneLoop()
 	return h
 }
@@ -133,6 +147,7 @@ type tap struct {
 	wav   *wavWriter    // the recording is saved
 	heard chan struct{} // the recording: closed once it gives sound for this tap
 	ended chan struct{} // closed once the note is finished
+	kept  chan struct{} // the recording started by hand: closed once Recorded was told of it
 	err   error
 }
 
@@ -326,6 +341,7 @@ func (h *Hub) newNote(kind, client string) *Note {
 		h.used(client)
 	}
 	h.add(n)
+	h.keep(n)
 	if h.active == 0 && h.Hold != nil {
 		h.release = h.Hold()
 	}
@@ -453,31 +469,44 @@ func (h *Hub) Notes() []*Note {
 	return out
 }
 
-// Note returns a copy of one note, nil if there is none with that id.
+// Note returns a copy of one note, nil if there is none with that id. Older ones than Notes holds are
+// read from their files.
 func (h *Hub) Note(id string) *Note {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if n := h.byID[id]; n != nil {
 		return n.clone()
 	}
-	return nil
+	if !validID(id) {
+		return nil
+	}
+	return readNote(h.dataDir, id+".json")
 }
 
 // Delete removes a note that has ended; the recording it saved in audio/ is the caller's to remove.
 func (h *Hub) Delete(id string) error {
+	<-h.loaded // while the files are read, it could come back
+	if err := h.delete(id); err != nil {
+		return err
+	}
+	h.forget(id)
+	return nil
+}
+
+func (h *Hub) delete(id string) error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	n := h.byID[id]
-	if n == nil {
+	if n == nil && h.entries[id] == nil {
 		return msg.New("live.noSuchNote", "Diese Notiz gibt es nicht.")
 	}
-	if n.Ended == nil {
+	if n != nil && n.Ended == nil {
 		return msg.New("live.noteRunning", "Die Notiz läuft noch.")
 	}
 	if err := removeNote(h.dataDir, id); err != nil {
 		return err
 	}
-	h.drop(n)
+	h.drop(id)
 	return nil
 }
 
@@ -582,6 +611,7 @@ func (h *Hub) StartDauer(ctx context.Context, save bool) error {
 	h.micMu.Lock()
 	h.starting = false
 	if err == nil {
+		t.kept = make(chan struct{})
 		select {
 		case <-t.ended: // the recording failed right away
 		default:
@@ -600,6 +630,10 @@ func (h *Hub) StartDauer(ctx context.Context, save bool) error {
 			h.dauer = nil
 		}
 		h.micMu.Unlock()
+		if n := h.Note(t.note.ID); h.Recorded != nil && n != nil && n.Audio != "" {
+			h.Recorded(n)
+		}
+		close(t.kept)
 		h.sendMic()
 	}()
 	return nil
@@ -615,7 +649,7 @@ func (h *Hub) StopDauer() {
 		return
 	}
 	h.untap(t, nil)
-	<-t.ended
+	<-t.kept
 }
 
 // recordingName is a free name in audio/ for a recording starting now.
@@ -944,9 +978,18 @@ func (h *Hub) sendAccess() { h.broadcast(h.access()) }
 // Subscribe returns what the Live page shows now and a channel with every change after it
 // (JSON messages). The channel is closed when the page falls behind; it then subscribes anew.
 func (h *Hub) Subscribe() (snapshot []byte, updates <-chan []byte, cancel func()) {
+	// Listening comes before reading the state: a change in between would else be in neither, and a
+	// page opened while a recording starts would never hear that it runs.
+	ch := make(chan []byte, 256)
+	h.mu.Lock()
+	h.subs[ch] = struct{}{}
+	h.mu.Unlock()
 	mic := h.micState()
 	acc := h.access()
+	h.voiceMu.Lock()
 	p := prefs.Load(h.dataDir)
+	voice := h.voiceLocked(p)
+	h.voiceMu.Unlock()
 	source, language := NormSource(p.LiveSource), cmp.Or(p.LiveLanguage, "auto")
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -956,10 +999,8 @@ func (h *Hub) Subscribe() (snapshot []byte, updates <-chan []byte, cancel func()
 	}
 	snapshot, _ = json.Marshal(map[string]any{"type": "snapshot", "notes": notes, "mic": mic, "source": source, "language": language, "system": SystemAudio(),
 		"blocked": acc["blocked"], "allowed": acc["allowed"], "enabled": !p.LiveOff, "warm": h.warm,
-		"apiSave": !p.LiveAPINoSave, "apiKeepHours": p.LiveAPIKeepHours,
-		"voice": voiceMsg(p)})
-	ch := make(chan []byte, 256)
-	h.subs[ch] = struct{}{}
+		"apiSave": !p.LiveAPINoSave, "apiKeepHours": p.LiveAPIKeepHours, "consent": !p.LiveNoConsent,
+		"voice": voice})
 	if !h.watching {
 		h.watching = true
 		go h.watchDevices()

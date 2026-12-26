@@ -42,34 +42,27 @@ msgstr[2] "# octets"
 msgid "Transcribe does not answer"
 msgstr "Transcribe ne répond pas"
 
-#: src/lib/live/suche.js
-msgid "All"
-msgstr "Tous"
+#~ msgid "All"
+#~ msgstr "Tous"
 
 #: src/lib/live/stand.svelte.js
-#: src/lib/live/suche.js
 msgid "Manual"
 msgstr "À la main"
 
-#: src/lib/live/suche.js
-msgid "Via API"
-msgstr "Par API"
+#~ msgid "Via API"
+#~ msgstr "Par API"
 
-#: src/lib/live/suche.js
-msgid "AI & OCR"
-msgstr "IA et OCR"
+#~ msgid "AI & OCR"
+#~ msgstr "IA et OCR"
 
-#: src/lib/live/suche.js
-msgid "Newest first"
-msgstr "Les plus récents d’abord"
+#~ msgid "Newest first"
+#~ msgstr "Les plus récents d’abord"
 
-#: src/lib/live/suche.js
-msgid "Oldest first"
-msgstr "Les plus anciens d’abord"
+#~ msgid "Oldest first"
+#~ msgstr "Les plus anciens d’abord"
 
-#: src/lib/live/suche.js
-msgid "Longest first"
-msgstr "Les plus longs d’abord"
+#~ msgid "Longest first"
+#~ msgstr "Les plus longs d’abord"
 
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 #: src/lib/moliri/components/files/transcript/editor/model.js
@@ -145,7 +138,8 @@ msgid "replaced:"
 msgstr "remplacé :"
 
 #: src/lib/library/Library.svelte
-#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Library.svelte
+#: src/routes/live/+page.svelte
 msgid "Live"
 msgstr "Live"
 
@@ -177,7 +171,9 @@ msgid "Version {0} is available: install it in Settings"
 msgstr "La version {0} est disponible : installez-la dans les Paramètres"
 
 #. 0: (e).message
+#. 0: (e).message
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 msgid "That could not be saved: {0}"
 msgstr "Impossible d’enregistrer : {0}"
 
@@ -196,13 +192,16 @@ msgid "<0/>Show again"
 msgstr "<0/>Réafficher"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/ParseTerms.svelte
 #: src/lib/Stimmen.svelte
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Actions.svelte
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Options.svelte
+#: src/lib/library/PackageTerms.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/library/Recorder.svelte
 #: src/lib/library/TranscribeAgain.svelte
 #: src/lib/summary/Summary.svelte
 #: src/routes/bausteine/+page.svelte
@@ -213,6 +212,7 @@ msgid "Cancel"
 msgstr "Annuler"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 #: src/lib/summary/ServerSettings.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -226,6 +226,7 @@ msgid "Name and tags"
 msgstr "Nom et étiquettes"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 msgid "Name <0/>"
 msgstr "Nom <0/>"
 
@@ -400,6 +401,10 @@ msgstr "Le contenu du fichier (durée, format) ne peut pas être lu pour le mome
 #: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/live/Anfrage.svelte
+#: src/lib/live/Anfrage.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
@@ -479,12 +484,12 @@ msgstr "Plus tard"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Options.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/live/Aufnahme.svelte
 #: src/routes/recording/+page.svelte
 msgid "Transcribe"
 msgstr "Transcrire"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Liste.svelte
 msgid "Error"
 msgstr "Erreur"
 
@@ -506,8 +511,10 @@ msgstr "« {0} » est connecté : {1}."
 msgid "“{0}” has been deleted."
 msgstr "« {0} » a été supprimé."
 
-#. 0: s.title
+#. 0: shown.title
+#. 0: title
 #: src/lib/library/Actions.svelte
+#: src/lib/library/intake.svelte.js
 msgid "“{0}” is saved."
 msgstr "« {0} » est enregistré."
 
@@ -653,6 +660,7 @@ msgstr "inconnu"
 
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/live/MeineWoerter.svelte
 #: src/lib/summary/ServerSettings.svelte
 #: src/lib/summary/Summary.svelte
 #: src/routes/settings/+page.svelte
@@ -677,12 +685,12 @@ msgid "Log"
 msgstr "Journal"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Not transcribed yet"
 msgstr "Pas encore transcrits"
 
-#: src/lib/library/Library.svelte
-msgid "Name, speaker or text"
-msgstr "Nom, locuteur ou texte"
+#~ msgid "Name, speaker or text"
+#~ msgstr "Nom, locuteur ou texte"
 
 #: src/lib/library/Library.svelte
 msgid "Sort by"
@@ -718,10 +726,8 @@ msgstr "Transcribe by Moliri"
 msgid "Transcribe runs on its own on your computer, without an account, and your recordings stay here. It is also the companion app to the museum database Moliri: once connected, you dictate into Moliri’s text fields, and Transcribe reads the text from scans."
 msgstr "Transcribe fonctionne seul sur votre ordinateur, sans compte, et vos enregistrements restent ici. C’est aussi l’application compagnon de la base de données muséale Moliri : une fois connecté, vous dictez dans les champs de texte de Moliri, et Transcribe lit le texte des numérisations."
 
-#. 0: q
-#: src/lib/live/Liste.svelte
-msgid "Nothing found for “{0}”."
-msgstr "Aucun résultat pour « {0} »."
+#~ msgid "Nothing found for “{0}”."
+#~ msgstr "Aucun résultat pour « {0} »."
 
 #: src/lib/library/OpenedHead.svelte
 msgid "All with this tag"
@@ -804,8 +810,10 @@ msgstr "Langue"
 #. 0: langName(c)
 #. 0: name
 #. 0: w
+#. 0: s
 #: src/lib/Sprachenwahl.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/live/MeineWoerter.svelte
 #: src/lib/live/MeineWoerter.svelte
 msgid "Remove {0}"
 msgstr "Retirer {0}"
@@ -967,14 +975,10 @@ msgstr "{0} sur {1}"
 msgid "Copying did not work."
 msgstr "La copie n’a pas fonctionné."
 
-#: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>All recordings"
-msgstr "<0/>Tous les enregistrements"
+#~ msgid "<0/>All recordings"
+#~ msgstr "<0/>Tous les enregistrements"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "<0/>running"
 msgstr "<0/>en cours"
 
@@ -1013,7 +1017,6 @@ msgid "Delete request {0}, {1}"
 msgstr "Supprimer la requête {0}, {1}"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
 msgid "<0/>Delete"
 msgstr "<0/>Supprimer"
 
@@ -1036,6 +1039,7 @@ msgid "Copy"
 msgstr "Copier"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Request"
 msgstr "Requête"
 
@@ -1052,7 +1056,7 @@ msgid "Response"
 msgstr "Réponse"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Liste.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Running…"
 msgstr "En cours…"
 
@@ -1086,6 +1090,7 @@ msgstr "Terminé"
 msgid "Service"
 msgstr "Service"
 
+#: src/lib/library/store.svelte.js
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/stand.svelte.js
 msgid "App"
@@ -1100,7 +1105,6 @@ msgid "Duration"
 msgstr "Durée"
 
 #: src/lib/live/Aufnahmeleiste.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
 msgid "saving audio"
 msgstr "sauvegarde de l’audio"
 
@@ -1108,29 +1112,24 @@ msgstr "sauvegarde de l’audio"
 msgid "text only"
 msgstr "texte uniquement"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "off"
-msgstr "désactivé"
+#~ msgid "off"
+#~ msgstr "désactivé"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "on, ready at once"
-msgstr "activé, prêt immédiatement"
+#~ msgid "on, ready at once"
+#~ msgstr "activé, prêt immédiatement"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "loading recognition…"
-msgstr "chargement de la reconnaissance…"
+#~ msgid "loading recognition…"
+#~ msgstr "chargement de la reconnaissance…"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "on"
-msgstr "activé"
+#~ msgid "on"
+#~ msgstr "activé"
 
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "the microphone"
 msgstr "le microphone"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Record"
-msgstr "Enregistrer"
+#~ msgid "Record"
+#~ msgstr "Enregistrer"
 
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "<0/>Stopping…"
@@ -1143,11 +1142,12 @@ msgstr "<0/>Arrêter"
 #: src/lib/library/Library.svelte
 #: src/lib/library/Preview.svelte
 #: src/lib/library/Sidebar.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/live/+page.svelte
 msgid "Starting…"
 msgstr "Démarrage…"
 
-#: src/lib/live/Aufnahmeleiste.svelte
+#: src/lib/library/Recorder.svelte
+#: src/routes/live/+page.svelte
 msgid "Start recording"
 msgstr "Démarrer l’enregistrement"
 
@@ -1180,19 +1180,15 @@ msgstr "Microphone"
 msgid "System"
 msgstr "Système"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/settings/+page.svelte
 msgid "Ready in the background"
 msgstr "Prêt en arrière-plan"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "On: Other apps like Moliri may have Transcribe record from the microphone, and the recognition stays loaded so everything starts at once. This takes about 1 GB of memory. Transcribe always processes audio and images that an app sends."
-msgstr "Activé : d’autres applications comme Moliri peuvent faire enregistrer le microphone par Transcribe, et la reconnaissance reste chargée pour que tout démarre immédiatement. Cela occupe environ 1 Go de mémoire. Transcribe traite toujours l’audio et les images qu’une application envoie."
+#~ msgid "On: Other apps like Moliri may have Transcribe record from the microphone, and the recognition stays loaded so everything starts at once. This takes about 1 GB of memory. Transcribe always processes audio and images that an app sends."
+#~ msgstr "Activé : d’autres applications comme Moliri peuvent faire enregistrer le microphone par Transcribe, et la reconnaissance reste chargée pour que tout démarre immédiatement. Cela occupe environ 1 Go de mémoire. Transcribe traite toujours l’audio et les images qu’une application envoie."
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
-msgstr "Désactivé : les autres applications ne peuvent pas faire enregistrer le microphone par Transcribe, et rien ne reste chargé. Transcribe traite tout de même l’audio et les images qu’une application envoie. L’enregistrement manuel fonctionne aussi, il démarre juste un peu plus lentement."
+#~ msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
+#~ msgstr "Désactivé : les autres applications ne peuvent pas faire enregistrer le microphone par Transcribe, et rien ne reste chargé. Transcribe traite tout de même l’audio et les images qu’une application envoie. L’enregistrement manuel fonctionne aussi, il démarre juste un peu plus lentement."
 
 #: src/lib/Einrichtung.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -1200,6 +1196,7 @@ msgid "Set up"
 msgstr "Configurer"
 
 #: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/live/+page.svelte
 msgid "Set up recording"
 msgstr "Configurer l’enregistrement"
 
@@ -1207,46 +1204,38 @@ msgstr "Configurer l’enregistrement"
 msgid "Changes apply from the next recording on."
 msgstr "Les modifications s’appliquent à partir du prochain enregistrement."
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Custom words, punctuation and dictation: all settings for Live <0/>"
-msgstr "Mots personnalisés, ponctuation et dictée : tous les paramètres de Live <0/>"
+#~ msgid "Custom words, punctuation and dictation: all settings for Live <0/>"
+#~ msgstr "Mots personnalisés, ponctuation et dictée : tous les paramètres de Live <0/>"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Copying didn't work."
 msgstr "La copie n’a pas fonctionné."
 
-#: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
-msgid "cancelled"
-msgstr "annulé"
+#~ msgid "cancelled"
+#~ msgstr "annulé"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "<0/>Dictated with a keyboard shortcut"
 msgstr "<0/>Dicté avec un raccourci clavier"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>By hand, on this page"
-msgstr "<0/>À la main, sur cette page"
+#~ msgid "<0/>By hand, on this page"
+#~ msgstr "<0/>À la main, sur cette page"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Source <0/>"
 msgstr "Source <0/>"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "# sentence"
-msgid_plural "# sentences"
-msgstr[0] "# phrase"
-msgstr[1] "# phrases"
-msgstr[2] "# phrases"
+#~ msgid "# sentence"
+#~ msgid_plural "# sentences"
+#~ msgstr[0] "# phrase"
+#~ msgstr[1] "# phrases"
+#~ msgstr[2] "# phrases"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "no sentences"
-msgstr "aucune phrase"
+#~ msgid "no sentences"
+#~ msgstr "aucune phrase"
 
-#. 0: treffer ? plural(treffer, ['# sentence', '# sentences']) \\: /* @wc-include */ 'no sentences'; 1: suche
-#: src/lib/live/Aufnahme.svelte
-msgid "{0} with “{1}”"
-msgstr "{0} avec « {1} »"
+#~ msgid "{0} with “{1}”"
+#~ msgstr "{0} avec « {1} »"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Length <0/>"
@@ -1257,23 +1246,18 @@ msgstr "Durée <0/>"
 msgid "Language <0/>"
 msgstr "Langue <0/>"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>Transcribe in full"
-msgstr "<0/>Transcrire en entier"
+#~ msgid "<0/>Transcribe in full"
+#~ msgstr "<0/>Transcrire en entier"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "<0/>Copy text"
 msgstr "<0/>Copier le texte"
 
-#. 0: uhrzeit(n.started)
-#: src/lib/live/Aufnahme.svelte
-msgid "Share recording {0}"
-msgstr "Partager l’enregistrement {0}"
+#~ msgid "Share recording {0}"
+#~ msgstr "Partager l’enregistrement {0}"
 
-#. 0: tag(n.started, live.jetzt); 1: uhrzeit(n.started)
-#: src/lib/live/Aufnahme.svelte
-msgid "Delete recording {0}, {1}"
-msgstr "Supprimer l’enregistrement {0}, {1}"
+#~ msgid "Delete recording {0}, {1}"
+#~ msgstr "Supprimer l’enregistrement {0}, {1}"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Recording text"
@@ -1284,7 +1268,6 @@ msgid "Play from here"
 msgstr "Lire à partir d’ici"
 
 #: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "Loading recognition…"
 msgstr "Chargement de la reconnaissance…"
 
@@ -1292,19 +1275,16 @@ msgstr "Chargement de la reconnaissance…"
 msgid "Listening… just start speaking."
 msgstr "À l’écoute… parlez simplement."
 
+#: src/lib/library/Library.svelte
 #: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "Nothing was recognised."
 msgstr "Rien n’a été reconnu."
 
-#: src/lib/live/Aufnahme.svelte
-msgid "Once fully transcribed, it gets speakers and can be corrected in the editor."
-msgstr "Une fois transcrit en entier, il reçoit des locuteurs et peut être corrigé dans l’éditeur."
+#~ msgid "Once fully transcribed, it gets speakers and can be corrected in the editor."
+#~ msgstr "Une fois transcrit en entier, il reçoit des locuteurs et peut être corrigé dans l’éditeur."
 
-#. 0: n.audio
-#: src/lib/live/Aufnahme.svelte
-msgid "Recording saved as “{0}”."
-msgstr "Enregistrement sauvegardé sous « {0} »."
+#~ msgid "Recording saved as “{0}”."
+#~ msgstr "Enregistrement sauvegardé sous « {0} »."
 
 #: src/lib/live/AufnahmeWahl.svelte
 msgid "What is said into the microphone."
@@ -1378,9 +1358,8 @@ msgstr "Microphone <0/> <1/>"
 msgid "Save recording"
 msgstr "Conserver l’enregistrement"
 
-#: src/lib/live/AufnahmeWahl.svelte
-msgid "It goes to your recordings and can be fully transcribed afterwards, with speakers."
-msgstr "Il rejoint vos enregistrements et peut ensuite être transcrit en entier, avec les locuteurs."
+#~ msgid "It goes to your recordings and can be fully transcribed afterwards, with speakers."
+#~ msgstr "Il rejoint vos enregistrements et peut ensuite être transcrit en entier, avec les locuteurs."
 
 #: src/lib/live/AufnahmeWahl.svelte
 msgid "Off: only the text is kept."
@@ -1398,128 +1377,98 @@ msgstr "Mes mots"
 msgid "Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different."
 msgstr "Noms et termes techniques, comme « Moliri » : le texte live les écrit ainsi, même s’ils sonnent un peu différemment."
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recordings"
 msgstr "Enregistrements"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "Search all recordings"
-msgstr "Rechercher dans tous les enregistrements"
+#~ msgid "Search all recordings"
+#~ msgstr "Rechercher dans tous les enregistrements"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "Clear search"
-msgstr "Effacer la recherche"
+#~ msgid "Clear search"
+#~ msgstr "Effacer la recherche"
 
-#: src/lib/live/Liste.svelte
-msgid "Origin"
-msgstr "Origine"
+#~ msgid "Origin"
+#~ msgstr "Origine"
 
-#: src/lib/live/Liste.svelte
-msgid "# match"
-msgid_plural "# matches"
-msgstr[0] "# résultat"
-msgstr[1] "# résultats"
-msgstr[2] "# résultats"
+#~ msgid "# match"
+#~ msgid_plural "# matches"
+#~ msgstr[0] "# résultat"
+#~ msgstr[1] "# résultats"
+#~ msgstr[2] "# résultats"
 
-#: src/lib/live/Liste.svelte
-msgid "no matches"
-msgstr "aucun résultat"
+#~ msgid "no matches"
+#~ msgstr "aucun résultat"
 
-#: src/lib/live/Liste.svelte
-msgid "# request"
-msgid_plural "# requests"
-msgstr[0] "# requête"
-msgstr[1] "# requêtes"
-msgstr[2] "# requêtes"
+#~ msgid "# request"
+#~ msgid_plural "# requests"
+#~ msgstr[0] "# requête"
+#~ msgstr[1] "# requêtes"
+#~ msgstr[2] "# requêtes"
 
 #: src/lib/Stimmen.svelte
-#: src/lib/live/Liste.svelte
 msgid "# recording"
 msgid_plural "# recordings"
 msgstr[0] "# enregistrement"
 msgstr[1] "# enregistrements"
 msgstr[2] "# enregistrements"
 
-#: src/lib/live/Liste.svelte
-msgid "When searching, the best matches come first"
-msgstr "Lors d’une recherche, les meilleurs résultats apparaissent en premier"
+#~ msgid "When searching, the best matches come first"
+#~ msgstr "Lors d’une recherche, les meilleurs résultats apparaissent en premier"
 
-#: src/lib/live/Liste.svelte
-msgid "Best matches"
-msgstr "Meilleurs résultats"
+#~ msgid "Best matches"
+#~ msgstr "Meilleurs résultats"
 
-#: src/lib/live/Liste.svelte
-msgid "Sorting"
-msgstr "Tri"
+#~ msgid "Sorting"
+#~ msgstr "Tri"
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings yet. Start one below, or have an app send speech through the API."
-msgstr "Aucun enregistrement pour l’instant. Lancez-en un ci-dessous, ou laissez une application envoyer de la parole via l’API."
+#~ msgid "No recordings yet. Start one below, or have an app send speech through the API."
+#~ msgstr "Aucun enregistrement pour l’instant. Lancez-en un ci-dessous, ou laissez une application envoyer de la parole via l’API."
 
-#. 0: q; 1: HERKUNFT[herkunft]
-#: src/lib/live/Liste.svelte
-msgid "Nothing found for “{0}” in “{1}”."
-msgstr "Aucun résultat pour « {0} » dans « {1} »."
+#~ msgid "Nothing found for “{0}” in “{1}”."
+#~ msgstr "Aucun résultat pour « {0} » dans « {1} »."
 
-#: src/lib/live/Liste.svelte
-msgid "No requests to AI or text recognition yet."
-msgstr "Aucune requête à l’IA ou à la reconnaissance de texte pour l’instant."
+#~ msgid "No requests to AI or text recognition yet."
+#~ msgstr "Aucune requête à l’IA ou à la reconnaissance de texte pour l’instant."
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings made by hand."
-msgstr "Aucun enregistrement fait à la main."
+#~ msgid "No recordings made by hand."
+#~ msgstr "Aucun enregistrement fait à la main."
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings via API."
-msgstr "Aucun enregistrement par API."
+#~ msgid "No recordings via API."
+#~ msgstr "Aucun enregistrement par API."
 
-#: src/lib/live/Liste.svelte
-msgid "Show all"
-msgstr "Tout afficher"
+#~ msgid "Show all"
+#~ msgstr "Tout afficher"
 
-#: src/lib/live/Liste.svelte
-msgid ", via API"
-msgstr ", par API"
+#~ msgid ", via API"
+#~ msgstr ", par API"
 
-#: src/lib/live/Liste.svelte
-msgid "not saved"
-msgstr "non sauvegardé"
+#~ msgid "not saved"
+#~ msgstr "non sauvegardé"
 
-#: src/lib/live/Liste.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Empty response"
 msgstr "Réponse vide"
 
-#: src/lib/live/Liste.svelte
-msgid "No text"
-msgstr "Aucun texte"
+#~ msgid "No text"
+#~ msgstr "Aucun texte"
 
-#: src/lib/live/Liste.svelte
-msgid "Listening …"
-msgstr "À l’écoute …"
+#~ msgid "Listening …"
+#~ msgstr "À l’écoute …"
 
-#: src/lib/live/Liste.svelte
-msgid "Recording saved"
-msgstr "Enregistrement sauvegardé"
+#~ msgid "Recording saved"
+#~ msgstr "Enregistrement sauvegardé"
 
-#: src/lib/live/Liste.svelte
-msgid "saved"
-msgstr "sauvegardé"
+#~ msgid "saved"
+#~ msgstr "sauvegardé"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "# site wanted to connect"
-msgid_plural "# sites wanted to connect"
-msgstr[0] "# site a voulu se connecter"
-msgstr[1] "# sites ont voulu se connecter"
-msgstr[2] "# sites ont voulu se connecter"
+#~ msgid "# site wanted to connect"
+#~ msgid_plural "# sites wanted to connect"
+#~ msgstr[0] "# site a voulu se connecter"
+#~ msgstr[1] "# sites ont voulu se connecter"
+#~ msgstr[2] "# sites ont voulu se connecter"
 
-#: src/lib/live/Liste.svelte
-msgid "Connect apps"
-msgstr "Connecter des applications"
+#~ msgid "Connect apps"
+#~ msgstr "Connecter des applications"
 
 #: src/lib/live/stand.svelte.js
 msgid "Microphone and system audio"
@@ -1581,6 +1530,7 @@ msgstr "Filtrage avec vos propres mots"
 msgid "Search by meaning"
 msgstr "Recherche par le sens"
 
+#: src/lib/library/store.svelte.js
 #: src/lib/live/stand.svelte.js
 msgctxt "live_who"
 msgid "Dictation"
@@ -1594,9 +1544,8 @@ msgstr "a envoyé de l’audio"
 msgid "let the app listen in"
 msgstr "a laissé l’application écouter"
 
-#: src/lib/live/stand.svelte.js
-msgid "recorded on this page"
-msgstr "enregistré sur cette page"
+#~ msgid "recorded on this page"
+#~ msgstr "enregistré sur cette page"
 
 #: src/lib/live/stand.svelte.js
 msgid "dictated with the keyboard shortcut"
@@ -1642,13 +1591,11 @@ msgstr "Chargement de la reconnaissance vocale, la première fois prend un momen
 msgid "Applies from the next recording on."
 msgstr "S’applique à partir du prochain enregistrement."
 
-#: src/lib/live/stand.svelte.js
-msgid "Being transcribed, then it will be in the library."
-msgstr "En cours de transcription, il sera ensuite dans la bibliothèque."
+#~ msgid "Being transcribed, then it will be in the library."
+#~ msgstr "En cours de transcription, il sera ensuite dans la bibliothèque."
 
-#: src/lib/live/stand.svelte.js
-msgid "Already being transcribed."
-msgstr "Déjà en cours de transcription."
+#~ msgid "Already being transcribed."
+#~ msgstr "Déjà en cours de transcription."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
@@ -1863,34 +1810,27 @@ msgstr "Cela n’a pas fonctionné"
 msgid "{0} Is Transcribe still running? Then reload the page."
 msgstr "{0} Transcribe est-il toujours ouvert ? Si oui, rechargez la page."
 
-#: src/routes/live/+page.svelte
-msgid "Live · Transcribe by Moliri"
-msgstr "Live · Transcribe by Moliri"
+#~ msgid "Live · Transcribe by Moliri"
+#~ msgstr "Live · Transcribe by Moliri"
 
 #: src/routes/live/+page.svelte
 msgid "<0/>No connection to the app. Is it still running?"
 msgstr "<0/>Pas de connexion à l’application. Est-elle toujours ouverte ?"
 
-#: src/routes/live/+page.svelte
-msgid "stays on the left as a recording."
-msgstr "reste à gauche comme enregistrement."
+#~ msgid "stays on the left as a recording."
+#~ msgstr "reste à gauche comme enregistrement."
 
-#: src/routes/live/+page.svelte
-msgid "shows on the left while it runs."
-msgstr "s’affiche à gauche tant qu’elle est en cours."
+#~ msgid "shows on the left while it runs."
+#~ msgstr "s’affiche à gauche tant qu’elle est en cours."
 
-#: src/routes/live/+page.svelte
-msgid "Speech as text, instantly"
-msgstr "La parole en texte, instantanément"
+#~ msgid "Speech as text, instantly"
+#~ msgstr "La parole en texte, instantanément"
 
-#: src/routes/live/+page.svelte
-msgid "Start a recording below: through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting. The text appears here while people speak."
-msgstr "Lancez un enregistrement ci-dessous : par le microphone et, si vous le souhaitez, avec le son que joue votre ordinateur, comme les autres participants d’une réunion en ligne. Le texte apparaît ici pendant qu’on parle."
+#~ msgid "Start a recording below: through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting. The text appears here while people speak."
+#~ msgstr "Lancez un enregistrement ci-dessous : par le microphone et, si vous le souhaitez, avec le son que joue votre ordinateur, comme les autres participants d’une réunion en ligne. Le texte apparaît ici pendant qu’on parle."
 
-#. 0: live.apiSpeichern ? /* @wc-include */ 'stays on the left as a recording.' \\: /* @wc-include */ 'shows on the left while it runs.'
-#: src/routes/live/+page.svelte
-msgid "Or let apps like Moliri send speech through the <0>live API</0>. Each request {0}"
-msgstr "Ou laissez des applications comme Moliri envoyer de la parole via l’<0>API Live</0>. Chaque requête {0}"
+#~ msgid "Or let apps like Moliri send speech through the <0>live API</0>. Each request {0}"
+#~ msgstr "Ou laissez des applications comme Moliri envoyer de la parole via l’<0>API Live</0>. Chaque requête {0}"
 
 #: src/routes/lizenzen/+page.svelte
 msgid "User interface"
@@ -2107,12 +2047,15 @@ msgstr "Dossiers connectés"
 msgid "Live and dictation"
 msgstr "Live et dictée"
 
+#: src/lib/live/Aufnahme.svelte
+#: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recording"
 msgstr "Enregistrement"
 
+#: src/routes/live/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "My voice"
@@ -2464,21 +2407,17 @@ msgstr "L’audio est envoyé en messages binaires. Des messages JSON reviennent
 msgid "Apps reach Transcribe at this address. In Moliri, you enter it in your profile:"
 msgstr "Les applications joignent Transcribe à cette adresse. Dans Moliri, vous la saisissez dans votre profil :"
 
-#: src/routes/settings/+page.svelte
-msgid "Every request appears on the <0>Live</0> page as a recording “Via API”; what apps have read, ask the language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering text to an app, it does not quit."
-msgstr "Chaque requête apparaît sur la page <0>Live</0> comme enregistrement « Par API » ; ce que les applications font lire, demandent au modèle de langage ou convertissent pour la recherche par le sens y apparaît sous « IA et OCR ». Tant que Transcribe fournit du texte à une application, il ne se ferme pas."
+#~ msgid "Every request appears on the <0>Live</0> page as a recording “Via API”; what apps have read, ask the language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering text to an app, it does not quit."
+#~ msgstr "Chaque requête apparaît sur la page <0>Live</0> comme enregistrement « Par API » ; ce que les applications font lire, demandent au modèle de langage ou convertissent pour la recherche par le sens y apparaît sous « IA et OCR ». Tant que Transcribe fournit du texte à une application, il ne se ferme pas."
 
-#: src/routes/settings/+page.svelte
-msgid "Save requests as recordings"
-msgstr "Conserver les requêtes comme enregistrements"
+#~ msgid "Save requests as recordings"
+#~ msgstr "Conserver les requêtes comme enregistrements"
 
-#: src/routes/settings/+page.svelte
-msgid "Every request stays on the Live page, with its text, even after a restart."
-msgstr "Chaque requête reste sur la page Live, avec son texte, même après un redémarrage."
+#~ msgid "Every request stays on the Live page, with its text, even after a restart."
+#~ msgstr "Chaque requête reste sur la page Live, avec son texte, même après un redémarrage."
 
-#: src/routes/settings/+page.svelte
-msgid "Off: a request only appears on the Live page while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
-msgstr "Désactivé : une requête n’apparaît sur la page Live que pendant son exécution et quelques minutes après. Rien n’en reste sur l’ordinateur."
+#~ msgid "Off: a request only appears on the Live page while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
+#~ msgstr "Désactivé : une requête n’apparaît sur la page Live que pendant son exécution et quelques minutes après. Rien n’en reste sur l’ordinateur."
 
 #. 0: live.apiLoeschen
 #: src/routes/settings/+page.svelte
@@ -2489,9 +2428,8 @@ msgstr "Après {0} heures"
 msgid "Delete automatically <0/>"
 msgstr "Supprimer automatiquement <0/>"
 
-#: src/routes/settings/+page.svelte
-msgid "Counted from the end of a request; this also applies to those already saved. Recordings you start on the Live page and dictations are kept."
-msgstr "Compté à partir de la fin d’une requête ; cela s’applique aussi à celles déjà enregistrées. Les enregistrements que vous lancez sur la page Live et les dictées sont conservés."
+#~ msgid "Counted from the end of a request; this also applies to those already saved. Recordings you start on the Live page and dictations are kept."
+#~ msgstr "Compté à partir de la fin d’une requête ; cela s’applique aussi à celles déjà enregistrées. Les enregistrements que vous lancez sur la page Live et les dictées sont conservés."
 
 #. 0: l.version
 #: src/routes/settings/+page.svelte
@@ -2557,9 +2495,8 @@ msgstr "{0} ne sait pas encore lire ; d’ici là, Transcribe choisit automati
 msgid "Speaks the OpenAI-compatible interface, like OpenAI, Mistral or a server of your own (such as Ollama). The model must be able to read images, such as qwen2.5vl."
 msgstr "Utilise l’interface compatible OpenAI, comme OpenAI, Mistral ou votre propre serveur (par exemple Ollama). Le modèle doit savoir lire des images, comme qwen2.5vl."
 
-#: src/routes/settings/+page.svelte
-msgid "You create the key in your account at <0/>. Billing is per token, for each image and for the text the model writes."
-msgstr "Vous créez la clé dans votre compte chez <0/>. La facturation se fait par token, pour chaque image et pour le texte que le modèle écrit."
+#~ msgid "You create the key in your account at <0/>. Billing is per token, for each image and for the text the model writes."
+#~ msgstr "Vous créez la clé dans votre compte chez <0/>. La facturation se fait par token, pour chaque image et pour le texte que le modèle écrit."
 
 #: src/routes/settings/+page.svelte
 msgid "<0/> The key stays in the settings on this computer; Moliri does not get it."
@@ -2635,17 +2572,15 @@ msgstr "{0} en {1} s{2}"
 #~ msgid "Read an image of your own, with the engine, language and kind of text you choose."
 #~ msgstr "Lisez une image à vous, avec le moteur, la langue et le type de texte de votre choix."
 
-#: src/routes/settings/+page.svelte
-msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
-msgstr "C’est ainsi que Transcribe enregistre sur la page <0>Live</0>, en dictée et pour les applications qui le laissent écouter. Vous pouvez aussi y régler la source, le microphone et les langues sous « Configurer »."
+#~ msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
+#~ msgstr "C’est ainsi que Transcribe enregistre sur la page <0>Live</0>, en dictée et pour les applications qui le laissent écouter. Vous pouvez aussi y régler la source, le microphone et les langues sous « Configurer »."
 
 #: src/routes/settings/+page.svelte
 msgid "What is spoken and how the live text writes it, also when dictating."
 msgstr "Ce qui est dit et comment le texte live l’écrit, aussi en dictée."
 
-#: src/routes/settings/+page.svelte
-msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
-msgstr "Appuyez sur <0/> dans n’importe quelle application et parlez, puis appuyez de nouveau. <1/> annule. Une petite fenêtre au-dessus de la barre des tâches montre que Transcribe écoute et ce qu’il a compris, comme un sous-titre. Un clic dessus ouvre la dictée sur la page Live."
+#~ msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
+#~ msgstr "Appuyez sur <0/> dans n’importe quelle application et parlez, puis appuyez de nouveau. <1/> annule. Une petite fenêtre au-dessus de la barre des tâches montre que Transcribe écoute et ce qu’il a compris, comme un sous-titre. Un clic dessus ouvre la dictée sur la page Live."
 
 #: src/routes/settings/+page.svelte
 msgid "With a keyboard shortcut you dictate into any app: text that appears where the cursor is."
@@ -2683,17 +2618,16 @@ msgstr "Désactivé : le presse-papiers reste tel quel."
 msgid "Keyboard shortcut <0/>"
 msgstr "Raccourci clavier <0/>"
 
-#: src/routes/settings/+page.svelte
-msgid "Both off: the dictation only appears in the small window and stays on the Live page, as a note or for copying by hand."
-msgstr "Les deux désactivés : la dictée n’apparaît que dans la petite fenêtre et reste sur la page Live, comme note ou pour la copier à la main."
+#~ msgid "Both off: the dictation only appears in the small window and stays on the Live page, as a note or for copying by hand."
+#~ msgstr "Les deux désactivés : la dictée n’apparaît que dans la petite fenêtre et reste sur la page Live, comme note ou pour la copier à la main."
 
+#: src/routes/live/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Dictate into any app"
 msgstr "Dicter dans n’importe quelle application"
 
-#: src/routes/settings/+page.svelte
-msgid "Dictation uses the microphone and language set on the <0>Live</0> page. Every dictation then appears there too."
-msgstr "La dictée utilise le microphone et la langue réglés sur la page <0>Live</0>. Chaque dictée y apparaît ensuite aussi."
+#~ msgid "Dictation uses the microphone and language set on the <0>Live</0> page. Every dictation then appears there too."
+#~ msgstr "La dictée utilise le microphone et la langue réglés sur la page <0>Live</0>. Chaque dictée y apparaît ensuite aussi."
 
 #: src/routes/settings/+page.svelte
 msgid "Checking the graphics card…"
@@ -2877,6 +2811,8 @@ msgid "Open {0}"
 msgstr "Ouvrir {0}"
 
 #: src/lib/library/Actions.svelte
+#: src/lib/library/Preview.svelte
+#: src/lib/library/intake.svelte.js
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open"
@@ -2976,6 +2912,7 @@ msgstr "Quoi de neuf ?"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/live/Aufnahme.svelte
 #: src/lib/summary/Summary.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -4001,7 +3938,9 @@ msgid "whole recording"
 msgstr "tout l’enregistrement"
 
 #. 0: library.query
+#. 0: words
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgctxt "library_search"
 msgid "Nothing found for “{0}”."
 msgstr "Aucun résultat pour « {0} »."
@@ -4488,9 +4427,8 @@ msgstr "Reconnaissance de texte : Fraktur (frak2021)"
 msgid "Search by meaning (EmbeddingGemma)"
 msgstr "Recherche par le sens (EmbeddingGemma)"
 
-#: src/lib/meldungen.js
-msgid "Filter in your own words (Qwen 2.5 7B)"
-msgstr "Filtrage avec vos propres mots (Qwen 2.5 7B)"
+#~ msgid "Filter in your own words (Qwen 2.5 7B)"
+#~ msgstr "Filtrage avec vos propres mots (Qwen 2.5 7B)"
 
 #. 0: api[1]
 #: src/lib/meldungen.js
@@ -5363,6 +5301,7 @@ msgid "This is the new transcript. Your corrections are kept."
 msgstr "Voici la nouvelle transcription. Vos corrections ont été conservées."
 
 #: src/routes/editor/+page.svelte
+#: src/routes/live/+page.svelte
 #: src/routes/recording/+page.svelte
 msgid "Recording not found"
 msgstr "Enregistrement introuvable"
@@ -5425,6 +5364,7 @@ msgstr "Lire le texte"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Options.svelte
+#: src/lib/library/intake.svelte.js
 #: src/lib/library/intake.svelte.js
 msgid "Change options"
 msgstr "Modifier les options"
@@ -5508,7 +5448,9 @@ msgid "Earlier"
 msgstr "Plus tôt"
 
 #. 0: heading
+#. 0: r?.title ?? /* @wc-include */ 'Live'
 #: src/lib/library/Library.svelte
+#: src/routes/live/+page.svelte
 msgid "{0} · Transcribe by Moliri"
 msgstr "{0} · Transcribe by Moliri"
 
@@ -5525,9 +5467,8 @@ msgstr "Dossier"
 msgid "Menu of the folder {0}"
 msgstr "Menu du dossier {0}"
 
-#: src/lib/library/Library.svelte
-msgid "Search the library"
-msgstr "Rechercher dans la bibliothèque"
+#~ msgid "Search the library"
+#~ msgstr "Rechercher dans la bibliothèque"
 
 #: src/lib/library/Library.svelte
 msgid "<0/>Empty trash"
@@ -5590,6 +5531,7 @@ msgid "Waiting"
 msgstr "En attente"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Text not read yet"
 msgstr "Texte pas encore lu"
 
@@ -5786,6 +5728,8 @@ msgid "Adding {0}…"
 msgstr "Ajout de {0}…"
 
 #. 0: title
+#. 0: title
+#: src/lib/library/intake.svelte.js
 #: src/lib/library/intake.svelte.js
 msgid "“{0}” is being transcribed."
 msgstr "« {0} » est en cours de transcription."
@@ -6256,6 +6200,476 @@ msgstr "La reconnaissance se fait sur le processeur. Pour utiliser cette carte, 
 msgid "Details: what is where"
 msgstr "Détails : où se trouve quoi"
 
+#: src/lib/library/Actions.svelte
+msgid "Stop recording"
+msgstr "Arrêter l’enregistrement"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Preview.svelte
+msgid "This recording is still running."
+msgstr "Cet enregistrement est encore en cours."
+
+#: src/lib/library/Actions.svelte
+msgid "What was written down will be deleted from this computer."
+msgstr "Le texte noté sera supprimé de cet ordinateur."
+
+#: src/lib/library/Library.svelte
+msgid "By hand"
+msgstr "À la main"
+
+#: src/lib/library/Library.svelte
+msgid "Dictations"
+msgstr "Dictées"
+
+#: src/lib/library/Library.svelte
+msgid "From apps"
+msgstr "Des applications"
+
+#: src/lib/library/Library.svelte
+#: src/lib/live/Aufnahme.svelte
+msgid "<0/>Set up recording"
+msgstr "<0/>Régler l’enregistrement"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Recording…"
+msgstr "<0/>Enregistrement en cours…"
+
+#: src/lib/library/Library.svelte
+msgid "No live recordings yet"
+msgstr "Pas encore d’enregistrement en direct"
+
+#: src/lib/library/Library.svelte
+msgid "“Record” in the sidebar writes down what is said while people speak. Dictations and what apps send are kept here too."
+msgstr "« Enregistrer » dans la barre latérale note ce qui se dit pendant que l’on parle. Les dictées et ce que les applications envoient se trouvent aussi ici."
+
+#: src/lib/library/Recorder.svelte
+msgid "Does everyone agree to be recorded?"
+msgstr "Tout le monde accepte-t-il d’être enregistré ?"
+
+#: src/lib/library/Recorder.svelte
+msgid "This recording takes in what the computer plays, so also the others in a call. Tell them before you start: in many countries, recording someone without their consent is an offence."
+msgstr "Cet enregistrement capte aussi ce que l’ordinateur diffuse, donc les autres personnes d’un appel. Prévenez-les avant de commencer : dans de nombreux pays, enregistrer quelqu’un sans son accord est un délit."
+
+#: src/lib/library/Recorder.svelte
+msgid "<0/>Don’t remind me again"
+msgstr "<0/>Ne plus me le rappeler"
+
+#: src/lib/library/Recorder.svelte
+msgid "The full transcription with speakers starts by itself."
+msgstr "La transcription complète avec les locuteurs démarre toute seule."
+
+#: src/lib/library/Recorder.svelte
+msgid "Name the recording"
+msgstr "Nommer l’enregistrement"
+
+#: src/lib/library/recorder.svelte.js
+msgid "Nothing was recorded."
+msgstr "Rien n’a été enregistré."
+
+#: src/lib/live/Aufnahme.svelte
+msgid "running"
+msgstr "en cours"
+
+#. 0: title
+#: src/lib/live/Aufnahme.svelte
+msgid "Share “{0}”"
+msgstr "Partager « {0} »"
+
+#: src/lib/live/Anfragen.svelte
+msgid "Show # request"
+msgid_plural "Show all # requests"
+msgstr[0] "Afficher # requête"
+msgstr[1] "Afficher les # requêtes"
+
+#: src/lib/live/Anfragen.svelte
+msgid "No app has had an image read or asked the language model yet."
+msgstr "Aucune application n’a encore fait lire une image ni interrogé le modèle de langue."
+
+#: src/lib/live/Aufnahmeleiste.svelte
+msgid "All settings for Live and dictation <0/>"
+msgstr "Tous les réglages pour Live et la dictée <0/>"
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Remind me to ask for consent"
+msgstr "Me rappeler de demander l’accord"
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Before a recording that takes in the system audio, so also the others in a call."
+msgstr "Avant un enregistrement qui capte le son du système, donc aussi les autres personnes d’un appel."
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Afterwards it is transcribed in full by itself, with speakers."
+msgstr "Il est ensuite transcrit intégralement tout seul, avec les locuteurs."
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "becomes"
+msgstr "devient"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Live text writes"
+msgstr "Le texte en direct écrit"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "My word"
+msgstr "Mon mot"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Add"
+msgstr "Ajouter"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Heard as"
+msgstr "Entendu comme"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "When live text keeps writing one of your words wrongly: what it writes, and the word it should be."
+msgstr "Quand le texte en direct écrit toujours mal un de vos mots : ce qu’il écrit, et le mot attendu."
+
+#: src/lib/live/stand.svelte.js
+msgid "recorded by hand"
+msgstr "enregistré à la main"
+
+#: src/routes/live/+page.svelte
+msgid "This recording is not (or no longer) in the library. <0>Go to the live recordings</0>"
+msgstr "Cet enregistrement n’est pas (ou plus) dans la bibliothèque. <0>Aller aux enregistrements en direct</0>"
+
+#: src/routes/live/+page.svelte
+msgid "New recording"
+msgstr "Nouvel enregistrement"
+
+#: src/routes/live/+page.svelte
+msgid "The text appears while people speak, through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting."
+msgstr "Le texte apparaît pendant que l’on parle, par le micro et, si vous le souhaitez, avec le son diffusé par l’ordinateur, comme les autres participants d’une réunion en ligne."
+
+#: src/routes/settings/+page.svelte
+msgid "What apps say is in the library under <0>Live</0>; what they have read, ask the language model or convert for search by meaning is listed below under <1>Saved requests</1>. As long as Transcribe is delivering text to an app, it does not quit."
+msgstr "Ce qui est dit dans les applications se trouve dans la bibliothèque sous <0>Live</0> ; ce qu’elles font lire, demandent au modèle de langue ou convertissent pour la recherche par le sens figure plus bas sous <1>Requêtes enregistrées</1>. Tant que Transcribe fournit du texte à une application, il ne se ferme pas."
+
+#: src/routes/settings/+page.svelte
+msgid "Save requests"
+msgstr "Enregistrer les requêtes"
+
+#: src/routes/settings/+page.svelte
+msgid "Every request is kept with its text, even after a restart: speech in the library under Live, all others here."
+msgstr "Chaque requête est conservée avec son texte, même après un redémarrage : la parole dans la bibliothèque sous Live, le reste ici."
+
+#: src/routes/settings/+page.svelte
+msgid "Off: a request is only listed while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
+msgstr "Désactivé : une requête n’est affichée que pendant son exécution et quelques minutes après. Rien n’en reste sur l’ordinateur."
+
+#: src/routes/settings/+page.svelte
+msgid "Counted from the end of a request; this also applies to those already saved. What you record or dictate yourself is kept, and so is what you have given a name or tags."
+msgstr "Compté à partir de la fin d’une requête ; cela vaut aussi pour celles déjà enregistrées. Ce que vous enregistrez ou dictez vous-même est conservé, tout comme ce que vous avez nommé ou étiqueté."
+
+#: src/routes/settings/+page.svelte
+msgid "This is how Transcribe records with “Record”, when dictating and for apps that let it listen in. The same choices are on the page <0>New recording</0>."
+msgstr "Voici comment Transcribe enregistre avec « Enregistrer », lors d’une dictée et pour les applications qui le font écouter. Les mêmes choix se trouvent sur la page <0>Nouvel enregistrement</0>."
+
+#: src/routes/settings/+page.svelte
+msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation."
+msgstr "Appuyez sur <0/> dans n’importe quelle application et parlez, puis appuyez de nouveau. <1/> annule. Une petite fenêtre au-dessus de la barre des tâches montre, comme un sous-titre, que Transcribe écoute et ce qu’il a compris. Un clic dessus ouvre la dictée."
+
+#: src/routes/settings/+page.svelte
+msgid "Both off: the dictation only appears in the small window and stays in the library under Live, as a note or for copying by hand."
+msgstr "Les deux désactivés : la dictée n’apparaît que dans la petite fenêtre et reste dans la bibliothèque sous Live, comme note ou à copier à la main."
+
+#: src/routes/settings/+page.svelte
+msgid "Dictation uses the microphone and language set here. Every dictation is then in the library under <0>Live</0>."
+msgstr "La dictée utilise le micro et la langue réglés ici. Chaque dictée se trouve ensuite dans la bibliothèque sous <0>Live</0>."
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "e.g. Molly Riley"
+msgstr "p. ex. Molly Riley"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "e.g. Moliri"
+msgstr "p. ex. Moliri"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Library.svelte
+msgid "Filter this list"
+msgstr "Filtrer cette liste"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Tag"
+msgstr "Étiquette"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "File"
+msgstr "Fichier"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Folder"
+msgstr "Dossier"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "App"
+msgstr "Application"
+
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
+msgid "Search everything"
+msgstr "Rechercher partout"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search names, speakers and everything that was said"
+msgstr "Rechercher des noms, des locuteurs et tout ce qui a été dit"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Newest"
+msgstr "Les plus récents"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Hits"
+msgstr "Résultats"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Found in one place in this text"
+msgid_plural "Found in # places in this text"
+msgstr[0] "Trouvé à un endroit de ce texte"
+msgstr[1] "Trouvé à # endroits de ce texte"
+msgstr[2] "Trouvé à # endroits de ce texte"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search does not work right now. Is Transcribe still running?"
+msgstr "La recherche ne fonctionne pas pour le moment. Transcribe est-il toujours ouvert ?"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Reading the texts for the first time. This takes a moment…"
+msgstr "Première lecture des textes. Cela prend un instant…"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "One more recording has these words. Type more to narrow it down."
+msgid_plural "# more recordings have these words. Type more to narrow it down."
+msgstr[0] "Un autre enregistrement contient ces mots. Précisez votre recherche."
+msgstr[1] "# autres enregistrements contiennent ces mots. Précisez votre recherche."
+msgstr[2] "# autres enregistrements contiennent ces mots. Précisez votre recherche."
+
+#: src/lib/library/Sidebar.svelte
+msgid "Ctrl+K"
+msgstr "Ctrl+K"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Searching…"
+msgstr "Recherche en cours…"
+
+#: src/lib/meldungen.js
+msgid "OCRia nano has not been downloaded (Settings, Models, Text in images)."
+msgstr "OCRia nano n’est pas téléchargé (Paramètres, Modèles, Texte dans les images)."
+
+#: src/lib/meldungen.js
+msgid "Agree to the license of this package first."
+msgstr "Acceptez d’abord la licence de ce paquet."
+
+#: src/lib/meldungen.js
+msgid "First confirm in the settings (Text in images) what this service costs and how long it keeps images"
+msgstr "Confirmez d’abord dans les paramètres (Texte dans les images) ce que coûte ce service et combien de temps il garde les images"
+
+#: src/lib/meldungen.js
+msgid "Text recognition (OCRia nano)"
+msgstr "Reconnaissance de texte (OCRia nano)"
+
+#: src/lib/Leseoptionen.svelte
+msgid "OCRia nano tells the script and the layout of the page by itself."
+msgstr "OCRia nano reconnaît de lui-même l’écriture et la mise en page."
+
+#: src/lib/ParseTerms.svelte
+msgid "Before you use OCRia 1.7"
+msgstr "Avant d’utiliser OCRia 1.7"
+
+#: src/lib/ParseTerms.svelte
+msgid "It costs money"
+msgstr "C’est payant"
+
+#: src/lib/ParseTerms.svelte
+msgid "LlamaIndex charges your account there for every image: about $3.75 for 1,000 images with the small model (2B), about $12.50 with the large one (4B). The free credits of each month cover about 3,300 images with the small model or 1,000 with the large one. (As of December 2026.)"
+msgstr "LlamaIndex facture chaque image à votre compte : environ 3,75 $ pour 1 000 images avec le petit modèle (2B), environ 12,50 $ avec le grand (4B). Le crédit gratuit de chaque mois couvre environ 3 300 images avec le petit modèle ou 1 000 avec le grand. (Situation en décembre 2026.)"
+
+#: src/lib/ParseTerms.svelte
+msgid "The images leave your computer"
+msgstr "Les images quittent votre ordinateur"
+
+#: src/lib/ParseTerms.svelte
+msgid "Every image you have it read goes to LlamaIndex. In the EU region, which is preselected, it is stored and processed in the EU; LlamaIndex itself is a company in the USA."
+msgstr "Chaque image que vous lui faites lire est envoyée à LlamaIndex. Dans la région UE, présélectionnée, elle est stockée et traitée dans l’UE ; LlamaIndex est une entreprise des États-Unis."
+
+#: src/lib/ParseTerms.svelte
+msgid "They stay there for 48 hours"
+msgstr "Elles y restent 48 heures"
+
+#: src/lib/ParseTerms.svelte
+msgid "LlamaIndex keeps the image and its text for 48 hours and then deletes them."
+msgstr "LlamaIndex garde l’image et son texte pendant 48 heures, puis les supprime."
+
+#: src/lib/ParseTerms.svelte
+msgid "OCRia 1.7 is LlamaIndex’s large reading model. It runs only as a paid service on the internet, LlamaParse."
+msgstr "OCRia 1.7 est le grand modèle de lecture de LlamaIndex. Il ne fonctionne que comme service payant sur Internet, LlamaParse."
+
+#: src/lib/ParseTerms.svelte
+msgid "It reads only once your key is entered and you choose “AI service” for reading. How well it reads old print and handwriting is not tested in Transcribe yet: try it with a few images first."
+msgstr "Il ne lit qu’une fois votre clé saisie et « Service d’IA » choisi pour la lecture. Sa qualité sur les imprimés anciens et l’écriture manuscrite n’a pas encore été testée dans Transcribe : essayez-le d’abord avec quelques images."
+
+#: src/lib/ParseTerms.svelte
+msgid "Agree and set up"
+msgstr "Accepter et configurer"
+
+#. 0: paketName(id)
+#: src/lib/library/PackageOffer.svelte
+msgid "Download {0} in the settings"
+msgstr "Télécharger {0} dans les paramètres"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "May you use OCRia nano?"
+msgstr "Pouvez-vous utiliser OCRia nano ?"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "for research, teaching and study that is not commercial, and to try out how well it reads,"
+msgstr "pour la recherche, l’enseignement et les études sans but commercial, et pour essayer sa qualité de lecture,"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "for yourself, privately,"
+msgstr "pour vous-même, à titre privé,"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "in an organization with at most $2 million in revenue last year and at most $2 million raised in funding, loans included."
+msgstr "dans une organisation ayant eu au plus 2 millions de dollars de recettes l’année dernière et levé au plus 2 millions de dollars de fonds, emprunts compris."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "in or for a product or service that competes with LlamaIndex, such as one that reads documents for others,"
+msgstr "dans ou pour un produit ou un service concurrent de LlamaIndex, par exemple un service qui lit des documents pour d’autres,"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "for what the license rules out for everyone, such as anything against the law."
+msgstr "pour ce que la licence interdit à tous, comme tout ce qui est contraire à la loi."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "I have checked this: the license allows my use."
+msgstr "J’ai vérifié : la licence autorise mon usage."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "OCRia nano is made by LlamaIndex. It is not open source: its license says who may use it, free of charge."
+msgstr "OCRia nano vient de LlamaIndex. Il n’est pas open source : sa licence dit qui peut l’utiliser gratuitement."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "You may use it"
+msgstr "Vous pouvez l’utiliser"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "You may not use it"
+msgstr "Vous ne pouvez pas l’utiliser"
+
+#: src/lib/library/PackageTerms.svelte
+msgid "This is a summary; the license itself is what counts: <0>read the whole license</0> (<1>at its publisher</1>)."
+msgstr "Ceci est un résumé ; seule la licence fait foi : <0>lire la licence complète</0> (<1>chez son éditeur</1>)."
+
+#. 0: groesse(p.download)
+#: src/lib/library/PackageTerms.svelte
+msgid "The download ({0}) comes straight from LlamaIndex’s page at Hugging Face. Transcribe notes that you agreed, with the date and the version of the license, on this computer only."
+msgstr "Le téléchargement ({0}) vient directement de la page de LlamaIndex sur Hugging Face. Transcribe note votre accord, avec la date et la version de la licence, uniquement sur cet ordinateur."
+
+#: src/lib/library/PackageTerms.svelte
+msgid "Agree and download"
+msgstr "Accepter et télécharger"
+
+#: src/lib/library/Packages.svelte
+msgid "An extra from LlamaIndex. Reads typewriting and Fraktur print very well, handwriting poorly, and not Greek or Japanese. Transcribe never picks it by itself: you choose it for an image or in the settings under “Text in images”. Other apps cannot use it."
+msgstr "Un supplément de LlamaIndex. Lit très bien les textes dactylographiés et les imprimés en Fraktur, mal l’écriture manuscrite, et pas le grec ni le japonais. Transcribe ne le choisit jamais de lui-même : vous le choisissez pour une image ou dans les paramètres sous « Texte dans les images ». Les autres applications ne peuvent pas l’utiliser."
+
+#: src/lib/library/Packages.svelte
+msgid "Transcribe then reads images with its other text recognition again. Nothing else changes."
+msgstr "Transcribe lira alors de nouveau les images avec son autre reconnaissance de texte. Rien d’autre ne change."
+
+#. 0: day(p.terms.agreed)
+#: src/lib/library/Packages.svelte
+msgid ", agreed to on {0}"
+msgstr ", acceptée le {0}"
+
+#. 0.0: day(p.terms.version)
+#: src/lib/library/Packages.svelte
+msgid "Not open source: free for research, private use and smaller organizations. <0>License of {0}</0><1/>"
+msgstr "Pas open source : gratuit pour la recherche, l’usage privé et les petites organisations. <0>Licence du {0}</0><1/>"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "OCRia nano"
+msgstr "OCRia nano"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "Text recognition by LlamaIndex, Inc. Free for research, personal use and organizations with at most $2 million in yearly revenue and at most $2 million in funding; not for products that compete with LlamaIndex. <0>Read the whole license</0>"
+msgstr "Reconnaissance de texte de LlamaIndex, Inc. Gratuit pour la recherche, l’usage personnel et les organisations ayant au plus 2 millions de dollars de recettes annuelles et au plus 2 millions de dollars de fonds levés ; pas pour les produits concurrents de LlamaIndex. <0>Lire la licence complète</0>"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "Not open source"
+msgstr "Pas open source"
+
+#: src/routes/lizenzen/+page.svelte
+msgid "One extra is downloaded only if you ask for it and agree to its license. It is not part of the app."
+msgstr "Un supplément n’est téléchargé que si vous le demandez et acceptez sa licence. Il ne fait pas partie de l’application."
+
+#: src/routes/settings/+page.svelte
+msgid "LlamaIndex’s small model, an extra to download. Reads typewriting and Fraktur print very well, handwriting poorly, and not Greek or Japanese; it knows where each word is. “Automatic” never picks it, and other apps cannot use it."
+msgstr "Le petit modèle de LlamaIndex, un supplément à télécharger. Lit très bien les textes dactylographiés et les imprimés en Fraktur, mal l’écriture manuscrite, et pas le grec ni le japonais ; il sait où se trouve chaque mot. « Automatique » ne le choisit jamais, et les autres applications ne peuvent pas l’utiliser."
+
+#: src/routes/settings/+page.svelte
+msgid "LlamaIndex’s large model OCRia 1.7 reads the image and knows where each word is. For this, the image goes to LlamaIndex, where it stays for 48 hours; your account there pays for it."
+msgstr "Le grand modèle OCRia 1.7 de LlamaIndex lit l’image et sait où se trouve chaque mot. Pour cela, l’image est envoyée à LlamaIndex, où elle reste 48 heures ; c’est votre compte là-bas qui paie."
+
+#: src/routes/settings/+page.svelte
+msgid "OCRia 1.7 2B (about $3.75 for 1,000 images)"
+msgstr "OCRia 1.7 2B (environ 3,75 $ pour 1 000 images)"
+
+#: src/routes/settings/+page.svelte
+msgid "OCRia 1.7 4B, larger (about $12.50 for 1,000 images)"
+msgstr "OCRia 1.7 4B, plus grand (environ 12,50 $ pour 1 000 images)"
+
+#: src/routes/settings/+page.svelte
+msgid "Look at it under Models"
+msgstr "Voir sous « Modèles »"
+
+#: src/routes/settings/+page.svelte
+msgid "European Union"
+msgstr "Union européenne"
+
+#: src/routes/settings/+page.svelte
+msgid "North America"
+msgstr "Amérique du Nord"
+
+#: src/routes/settings/+page.svelte
+msgid "Region <0/>"
+msgstr "Région <0/>"
+
+#. 0: new Date(od.terms?.[dienst.id]?.at ?? 0).toLocaleDateString(getLocale(), { dateStyle\\: 'long' })
+#: src/routes/settings/+page.svelte
+msgid "Agreed to on {0}."
+msgstr "Accepté le {0}."
+
+#: src/routes/settings/+page.svelte
+msgid "Each image goes to LlamaIndex and stays there for 48 hours; your account there pays for it. <0/> <1>What it costs and keeps</1>"
+msgstr "Chaque image est envoyée à LlamaIndex et y reste 48 heures ; c’est votre compte là-bas qui paie. <0/> <1>Ce que cela coûte et ce qui est gardé</1>"
+
+#: src/routes/settings/+page.svelte
+msgid "Each region has accounts and keys of its own: after changing the region, enter a key from there."
+msgstr "Chaque région a ses propres comptes et clés : après un changement de région, saisissez une clé de celle-ci."
+
+#: src/routes/settings/+page.svelte
+msgid "Billing is per image."
+msgstr "La facturation se fait par image."
+
+#: src/routes/settings/+page.svelte
+msgid "Billing is per token, for each image and for the text the model writes."
+msgstr "La facturation se fait par token, pour chaque image et pour le texte que le modèle écrit."
+
+#: src/routes/settings/+page.svelte
+msgid "You create the key in your account at <0/>. <1/>"
+msgstr "Vous créez la clé dans votre compte chez <0/>. <1/>"
+
+#: src/routes/settings/+page.svelte
+msgid "Extra for text in images"
+msgstr "Supplément pour le texte dans les images"
+
 #: src/lib/meldungen.js
 msgid "A summary is being made. The package can be removed once it is done."
 msgstr "Un résumé est en cours. Le paquet pourra être retiré quand il sera terminé."
@@ -6320,14 +6734,9 @@ msgstr "Votre propre serveur ne connaît pas l’adresse ou le modèle « {0} »
 msgid "Your own server reports an error ({0})."
 msgstr "Votre propre serveur signale une erreur ({0})."
 
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
-msgid "Summaries"
-msgstr "Résumés"
-
-#: src/routes/settings/+page.svelte
-msgid "“Summarise” above a transcript has a language model write a summary: what it was about, the most important points, decisions and next steps."
-msgstr "« Résumer », au-dessus d’une transcription, fait écrire un résumé par un modèle de langage : de quoi il s’agissait, les points essentiels, les décisions et les prochaines étapes."
+#: src/lib/meldungen.js
+msgid "Language model (Gemma 4 E4B)"
+msgstr "Modèle de langage (Gemma 4 E4B)"
 
 #: src/lib/library/Packages.svelte
 msgid "Writes summaries of recordings, and answers searches in plain words in Moliri, such as “photos from before 1950”."
@@ -6401,6 +6810,7 @@ msgid "Decisions and next steps"
 msgstr "Décisions et prochaines étapes"
 
 #: src/lib/summary/Summary.svelte
+#: src/lib/summary/Summary.svelte
 msgid "Open the settings"
 msgstr "Ouvrir les paramètres"
 
@@ -6445,3 +6855,12 @@ msgstr "Prend plusieurs minutes sur le processeur."
 #: src/lib/summary/Summary.svelte
 msgid "Summarise"
 msgstr "Résumer"
+
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+msgid "Summaries"
+msgstr "Résumés"
+
+#: src/routes/settings/+page.svelte
+msgid "“Summarise” above a transcript has a language model write a summary: what it was about, the most important points, decisions and next steps."
+msgstr "« Résumer », au-dessus d’une transcription, fait écrire un résumé par un modèle de langage : de quoi il s’agissait, les points essentiels, les décisions et les prochaines étapes."

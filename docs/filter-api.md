@@ -6,13 +6,15 @@ conditions of a filter. Moliri checks them against its catalog and shows them as
 applies only on a click. Transcribe answers the same question with a language model on this
 computer, so that neither the sentence nor the field names leave it.
 
-The model is Qwen 2.5 7B Instruct (Qwen's own 4-bit GGUF, Q4_K_M), on llama.cpp's server program
+The model is Gemma 4 E4B (Google's own 4-bit GGUF, QAT Q4_0), the one that also writes the
+summaries of recordings ([summaries.md](summaries.md)); why it took the place of Qwen 2.5 7B is in
+[summary-models.md](summary-models.md). It runs on llama.cpp's server program
 (`llama-server`, release b12110), which the app starts as a child process on `127.0.0.1` and a port
 of its own. The prompt and the check of the answer are those of Moliri's server
 (`static/api/_func/natural_filter.php`), so the answer is the one the instance's AI account would
 give with the same model.
 
-The app listens on `http://localhost:31765` (or the port given with `--port`; the Live page shows the
+The app listens on `http://localhost:31765` (or the port given with `--port`; Settings › Apps shows the
 address in use).
 
 | Request | Answer |
@@ -21,7 +23,7 @@ address in use).
 | `POST /api/filter` | asks a question; answers at once with its `id` |
 | `GET /api/filter?id=…` | how far the question got, and the answer once it is there |
 | `POST /api/filter/cancel` | drops a question |
-| `POST /api/filter/download` | starts the download of model and server program (4.5 GB) |
+| `POST /api/filter/download` | starts the download of model and server program (5.2 GB) |
 
 ## Who may call
 
@@ -43,14 +45,14 @@ GET /api/filter
 ```json
 {
   "ok": true,
-  "model": "Qwen 2.5 7B Instruct (Q4_K_M)",
+  "model": "Gemma 4 E4B (QAT, Q4_0)",
   "installed": true,
   "loaded": false,
-  "size": 4490,
+  "size": 4940,
   "queued": 0,
   "comparisons": ["contains", "not_contains", "equals", "…"],
   "device": { "build": "cuda13", "name": "NVIDIA RTX A3000 Laptop GPU" },
-  "download": { "state": "downloading", "done": 1048576000, "total": 4683073632, "error": "" }
+  "download": { "state": "downloading", "done": 1048576000, "total": 5154941280, "error": "" }
 }
 ```
 
@@ -65,10 +67,11 @@ in memory (some seconds), so that the question need not wait: ask so when a ques
 Moliri does when the input gets focus. Without `warm` nothing loads: the model takes some
 gigabytes of memory.
 
-The model comes on request only, never at start: from the settings page („Filter in eigenen Worten
-(Qwen 2.5 7B)“) or with `POST /api/filter/download`, which answers at once with the same JSON;
+The model comes on request only, never at start: from the settings page (package
+„Sprachmodell“) or with `POST /api/filter/download`, which answers at once with the same JSON;
 `GET /api/filter` then shows how far the download got. Its files are pinned by revision and
-checksum and land in `<data>/llm`. On a computer with a graphics card the model runs faster on,
+checksum and land in `<data>/llm`; the model of the versions before is removed once the new one is
+there. On a computer with a graphics card the model runs faster on,
 llama.cpp's build for it follows the model (below).
 
 ## A question
@@ -128,7 +131,7 @@ When done, the answer has the shape of Moliri's own (`R/natural_filter.php?id=�
     { "join": "AND", "field": "Datierung von", "comparison": "greater", "value": "1900" },
     { "join": "AND", "field": "Dauerstandort", "comparison": "empty", "value": "" }
   ],
-  "not_understood": [], "dropped": [], "seconds": 63.5, "model": "Qwen 2.5 7B Instruct (Q4_K_M)" }
+  "not_understood": [], "dropped": [], "seconds": 63.5, "model": "Gemma 4 E4B (QAT, Q4_0)" }
 ```
 
 Only field names of `fields` and comparisons of `comparisons` stay, at most eight conditions;
@@ -167,9 +170,10 @@ measuring, about a minute). It lands in `<data>/llm/device.json`; deleting that 
 app pick again. A download that fails leaves the model on the processor and is tried again on the
 next start. All archives are pinned by checksum. The CPU build stays in place: when the graphics
 card fails (the server ends while loading or during a question), the model loads on the processor
-and answers the question there, until the app restarts.
+and answers the question there, until the app restarts. (The numbers in this section and the next
+were measured with Qwen 2.5 7B unless they say otherwise.)
 
-On the graphics card, llama.cpp puts as many of the model's 29 layers there as fit and leaves a
+On the graphics card, llama.cpp puts as many of the model's layers there as fit and leaves a
 quarter of a GB free (`--fit`); with CUDA, what the model read is kept with 8 bits (`-ctk q8_0
 -ctv q8_0`) and batches have 256 tokens, so that the whole model fits on a laptop's 6 GB card. Every
 layer counts: with 21 of 29 layers on the card (llama.cpp's default margin of 1 GB) the model wrote
@@ -177,6 +181,12 @@ layer counts: with 21 of 29 layers on the card (llama.cpp's default margin of 1 
 `<data>/llm/cache`.
 
 ## Time and memory
+
+**Gemma 4 E4B**, measured on 2026-12-26 on the laptop described below, with a prompt of 3540 tokens:
+on the RTX A3000 the first question takes 10 to 24 s (loading included), the next 2 to 3 s; the model
+takes 3.1 GB of the card. On the processor, which other programs kept half busy: 277 s, 32 s, and
+41 s after a restart. What it read of a catalog takes 73 MB on disk (0.02 MB a token). The rest of
+this section is Qwen 2.5 7B, the model before.
 
 Measured on 2026-11-07 on a laptop with an Intel Core i9-11950H (11th generation, 8 cores, Intel UHD
 graphics) and an NVIDIA RTX A3000 Laptop GPU (6 GB), with a field catalog shaped like the Cleveland

@@ -7,12 +7,15 @@ package prefs
 
 import (
 	"encoding/json"
+	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"sync"
+	"time"
 	"unicode/utf8"
 )
 
@@ -55,8 +58,14 @@ type Prefs struct {
 	LiveOrigins  []string `json:"liveOrigins,omitempty"`  // web pages allowed to use live transcription besides localhost
 	// „Meine Stimme“: the user's own words, which live transcription writes as they are written,
 	// and whether punctuation they say aloud („Komma“, „neuer Absatz“) stays a word (on by default).
-	LiveWords      []string `json:"liveWords,omitempty"`
-	LiveNoCommands bool     `json:"liveNoCommands,omitempty"`
+	// LiveHeard says, for some of LiveWords, what recognition writes in place of the word („Molly Riley“
+	// for „Moliri“).
+	LiveWords      []string            `json:"liveWords,omitempty"`
+	LiveHeard      map[string][]string `json:"liveHeard,omitempty"`
+	LiveNoCommands bool                `json:"liveNoCommands,omitempty"`
+	// LiveNoConsent: no reminder to ask the others for their consent before a recording started by hand
+	// takes in the system audio, as that is how calls are recorded.
+	LiveNoConsent bool `json:"liveNoConsent,omitempty"`
 
 	// What programs transcribe over the live API is kept as notes on the Live page, unless
 	// LiveAPINoSave; with LiveAPIKeepHours, those notes are deleted that long after they ended
@@ -82,6 +91,9 @@ type Prefs struct {
 	// user's own server SummaryAPI (address, model, key; its Provider stays empty).
 	SummaryServer bool    `json:"summaryServer,omitempty"`
 	SummaryAPI    Service `json:"summaryApi,omitzero"`
+	// Terms are the terms of use the user agreed to, by what they are for: the package of OCRia nano
+	// ("ocria", its licence) and services of internal/ocrapi ("llamaparse").
+	Terms map[string]Agreed `json:"terms,omitempty"`
 
 	// UILocale is the interface language the pages last reported (one of UILocales), for what the
 	// EXE shows itself: the tray menu, notifications, the dictation window. "" until a page reported.
@@ -109,6 +121,22 @@ type Service struct {
 	URL      string `json:"url,omitempty"`
 	Model    string `json:"model,omitempty"`
 	Key      string `json:"key,omitempty"`
+}
+
+// Agreed is which version of some terms the user agreed to, and when.
+type Agreed struct {
+	Version string    `json:"version"`
+	At      time.Time `json:"at"`
+}
+
+// Agree notes that the user agreed to version of the terms for what.
+func (p *Prefs) Agree(what, version string) {
+	t := maps.Clone(p.Terms)
+	if t == nil {
+		t = map[string]Agreed{}
+	}
+	t[what] = Agreed{Version: version, At: time.Now().UTC().Truncate(time.Second)}
+	p.Terms = t
 }
 
 // UILocales are the interface languages (Moliri's, frontend/src/lib/moliri/i18n/locale.js).
@@ -227,6 +255,7 @@ func (p *Prefs) normalize() {
 	p.UILocale = UILocale(p.UILocale)
 	p.LiveAPIKeepHours = max(0, p.LiveAPIKeepHours)
 	p.LiveWords = normWords(p.LiveWords)
+	p.LiveHeard = normHeard(p.LiveHeard, p.LiveWords)
 	p.Folders = normFolders(p.Folders)
 	if p.DictateKey != "off" && DictateLabel(p.DictateKey) == p.DictateKey {
 		p.DictateKey = DictateKeys[0].Key
@@ -292,6 +321,26 @@ func normWords(in []string) []string {
 	return out
 }
 
+// MaxLiveHeard is how many spellings one own word may be heard as.
+const MaxLiveHeard = 10
+
+// normHeard keeps the spellings of own words that are left, tidied like the words themselves and
+// without the word itself; nil when none are.
+func normHeard(in map[string][]string, words []string) map[string][]string {
+	var out map[string][]string
+	for _, w := range words {
+		list := slices.DeleteFunc(normWords(in[w]), func(h string) bool { return h == w })
+		if len(list) == 0 {
+			continue
+		}
+		if out == nil {
+			out = map[string][]string{}
+		}
+		out[w] = list[:min(len(list), MaxLiveHeard)]
+	}
+	return out
+}
+
 func path(dataDir string) string { return filepath.Join(dataDir, "settings.json") }
 
 // Load returns the stored preferences; missing or broken files give the defaults.
@@ -325,5 +374,17 @@ func Update(dataDir string, f func(*Prefs)) (Prefs, error) {
 	if err := os.WriteFile(tmp, b, 0o644); err != nil {
 		return p, err
 	}
-	return p, os.Rename(tmp, path(dataDir))
+	return p, replace(tmp, path(dataDir))
+}
+
+// replace renames from to to. Windows refuses that while another program has the old file open, as
+// virus scanners, backups and cloud storage do for a moment: then it is tried again, for up to two
+// seconds, so the change is not lost.
+func replace(from, to string) error {
+	for end := time.Now().Add(2 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		err := os.Rename(from, to)
+		if err == nil || runtime.GOOS != "windows" || errors.Is(err, os.ErrNotExist) || time.Now().After(end) {
+			return err
+		}
+	}
 }

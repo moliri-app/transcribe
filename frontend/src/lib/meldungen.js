@@ -138,6 +138,11 @@ function text(m) {
 		case 'summary.serverError':
 			return mit(/* @wc-include */ `Your own server reports an error (${a.status}).`);
 
+		case 'package.missing.ocria':
+			return /* @wc-include */ 'OCRia nano has not been downloaded (Settings, Models, Text in images).';
+		case 'package.terms':
+			return /* @wc-include */ 'Agree to the license of this package first.';
+
 		// connected folders, the library
 		case 'folders.relative':
 			return /* @wc-include */ 'Please enter the full path of the folder, such as C:\\Nextcloud\\Interviews.';
@@ -215,6 +220,8 @@ function text(m) {
 			return /* @wc-include */ 'The text of this image has not been recognised yet.';
 		case 'image.unreadable':
 			return /* @wc-include */ 'The image cannot be read.';
+		case 'ocrApi.notAgreed':
+			return /* @wc-include */ 'First confirm in the settings (Text in images) what this service costs and how long it keeps images';
 		case 'ocrApi.noURL':
 			return /* @wc-include */ 'The address of the AI service is missing (Settings, Text in images)';
 		case 'ocrApi.noModel':
@@ -411,10 +418,12 @@ export function komponente(name, sonst = name) {
 			return /* @wc-include */ 'Text recognition Fraktur (frak2021)';
 		case 'ppocr':
 			return /* @wc-include */ 'Text recognition (PP-OCR)';
+		case 'ocria':
+			return /* @wc-include */ 'Text recognition (OCRia nano)';
 		case 'embed':
 			return /* @wc-include */ 'Search by meaning (EmbeddingGemma)';
 		case 'llm':
-			return /* @wc-include */ 'Filter in your own words (Qwen 2.5 7B)';
+			return /* @wc-include */ 'Language model (Gemma 4 E4B)';
 	}
 	return sonst;
 }
@@ -437,6 +446,8 @@ export function paketName(id) {
 			return /* @wc-include */ 'Graphics card';
 		case 'embed':
 			return /* @wc-include */ 'Search by meaning';
+		case 'ocria':
+			return 'OCRia nano';
 	}
 	return komponente(id);
 }
@@ -492,12 +503,15 @@ export function dienstName(d, wofuer) {
  * The name of a text recognition engine (GET /api/ocr/engines, and the model of a text recognition
  * request on the Live page), with the server's German names in the interface language: the
  * Windows engine (internal/osocr) and the AI service (internal/ocrapi: "KI-Dienst (OpenAI)").
+ * OCRia nano names itself in a result "ocria-nano-1.5.2".
  * @param {string} name
  * @returns {string}
  */
 export function leserName(name) {
 	const win = /^Windows-Texterkennung(.*)$/.exec(name);
 	if (win) return /* @wc-include */ `Windows text recognition${win[1]}`;
+	const nano = /^ocria-nano-(.+)$/.exec(name);
+	if (nano) return `OCRia nano ${nano[1]}`;
 	const ki = /^KI-Dienst \((.*)\)(.*)$/.exec(name);
 	if (!ki) return name;
 	const dienst = /^Eigener Server/.test(ki[1]) ? dienstName({ id: 'custom', label: ki[1] }, 'ocr') : ki[1];

@@ -123,6 +123,7 @@ func main() {
 	setupLog(*data)
 	useLocaleOf(*data)
 	log.Println("Transcribe", version)
+	useDownloadServer()
 
 	// an update puts the new EXE in place and ends the app; the new one starts once this one is done
 	exe, _ := os.Executable()
@@ -148,9 +149,10 @@ func main() {
 	go media.LinkedIn(*data) // the first walk of the connected folders, before the library asks for it
 	pl := runner.New(*data)
 	upd := newUpdater(exe)
+	programs, own := ocrEngines(*data, pl)
 	var srv *server.Server
 	srv = server.New(server.Config{DataDir: *data, Runner: pl.Run, Retranscriber: pl, Threads: *threads, Live: pl.OpenLive, Warmer: pl, Voices: pl,
-		OCR: ocrEngines(*data, pl), Updater: upd, Embed: embedModel(*data, pl, *threads),
+		OCR: programs, OwnOCR: own, Updater: upd, Embed: embedModel(*data, pl, *threads),
 		EmbedFetch: func(context.Context) error { return srv.Packages.Fetch(setup.Embed) },
 		Filter:     filterModel(*data), FilterModel: setup.LLMModelName, FilterSizeMB: setup.LLMSizeMB,
 		FilterFetch: func(context.Context) error { return srv.Packages.Fetch(setup.Summaries) }})

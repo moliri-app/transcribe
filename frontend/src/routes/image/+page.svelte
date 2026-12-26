@@ -7,13 +7,14 @@
      Korrekturen, sofort nach jeder Zeile (POST /api/image/corrections); rückgängig und wiederholen
      speichern auch. Erkannt wird wie eine Transkription über die Warteschlange (der Auftrag eines
      Bildes liest seinen Text): ohne Text gleich hier, mit Text über „Neu erkennen“, und die
-     Korrekturen bleiben, wo die Zeile wiedergefunden wird. -->
+     Korrekturen bleiben, wo die Zeile wiedergefunden wird. The search opens it at a line (&line=…&q=…):
+     the line is chosen in the text and on the image, the words are marked. -->
 <script>
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import OpenedBack from '$lib/library/OpenedBack.svelte';
 	import OpenedHead from '$lib/library/OpenedHead.svelte';
-	import { library } from '$lib/library/store.svelte.js';
+	import { library, placeOf } from '$lib/library/store.svelte.js';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import OcrEditor from '$lib/moliri/components/ocrEditor/OcrEditor.svelte';
 	import { OcrEditorState } from '$lib/moliri/components/ocrEditor/ocrEditorState.svelte.js';
@@ -54,6 +55,8 @@
 	/** @type {any} */
 	let stand = null;
 	let speichern = Promise.resolve();
+	/** what is searched for in the text */
+	let query = $state('');
 
 	/** what the library knows of it: name, tags, date */
 	const recording = $derived(library.byStem.get(stem) ?? null);
@@ -116,9 +119,32 @@
 
 	onMount(() => {
 		library.look();
-		laden().then(nachsehen);
 		const t = setInterval(nachsehen, 1500);
 		return () => clearInterval(t);
+	});
+
+	// another image, or another place in this one (from the search)
+	const target = $derived(['stem', 'line', 'q'].map((k) => page.url.searchParams.get(k) ?? '').join('\n'));
+	$effect(() => {
+		target;
+		library.again;
+		untrack(async () => {
+			const s = stem;
+			if (bild?.stem !== s) {
+				phase = 'laden';
+				bild = auftrag = null;
+				zurueck = vor = [];
+				neuOffen = false;
+				meldung = query = '';
+				await laden();
+				nachsehen();
+			}
+			const place = placeOf(page.url);
+			if (!place || s !== stem) return;
+			query = place.query;
+			await tick(); // the lines are there
+			editor.chooseInText(place.line || null);
+		});
 	});
 
 	async function erkennen() {
@@ -175,13 +201,14 @@
 	/** Speichern geht eins nach dem anderen, jedes mit dem Stand, den das vorige ließ. @param {any} korrekturen */
 	function sichern(korrekturen) {
 		stand = korrekturen;
+		const s = stem; // it belongs to this image, also when another one is open by the time it is saved
 		speichern = speichern.then(async () => {
-			const s = stem;
 			try {
 				const r = await post(`/api/image/corrections?stem=${encodeURIComponent(s)}`, korrekturen);
 				if (s === stem && bild && stand === korrekturen) bild = { ...bild, result: r.result, corrections: r.corrections };
 			} catch (e) {
 				meldung = /* @wc-include */ `The correction could not be saved: ${/** @type {Error} */ (e).message}`;
+				if (s !== stem) return;
 				zurueck = [];
 				vor = [];
 				await laden();
@@ -253,6 +280,7 @@
 		<div class="editor">
 			<OcrEditor
 				{editor}
+				bind:query
 				source={{ url: bild.view }}
 				editable={gelesen && !liest}
 				hint="Click into a line and type. Enter: next line, Esc: take back what was typed."

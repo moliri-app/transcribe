@@ -18,6 +18,7 @@
 	import Toggle from '$lib/moliri/components/ui/Toggle.svelte';
 	import AuftragsOptionen from '$lib/AuftragsOptionen.svelte';
 	import ServerSettings from '$lib/summary/ServerSettings.svelte';
+	import ParseTerms from '$lib/ParseTerms.svelte';
 	import Packages from '$lib/library/Packages.svelte';
 	import { packages, underWay } from '$lib/library/packages.svelte.js';
 	import { ENGINES, einzeln, getJSON, groesse as inEinheiten, lesesprache, post, serverFehler, sprecherAus, verbindung } from '$lib/api.js';
@@ -25,6 +26,7 @@
 	import { ladeUpdate, update, updateAktion, versionText, vorherigeVersion } from '$lib/update.svelte.js';
 	import AufnahmeWahl from '$lib/live/AufnahmeWahl.svelte';
 	import StimmeWahl from '$lib/live/StimmeWahl.svelte';
+	import Anfragen from '$lib/live/Anfragen.svelte';
 	import { live, LOESCHEN, uhrzeit } from '$lib/live/stand.svelte.js';
 	import MoliriLogo from '$lib/MoliriLogo.svelte';
 	import Stimmen from '$lib/Stimmen.svelte';
@@ -443,8 +445,11 @@
 		tesseract: /* @wc-include */ 'Reads print and typewriting, with its own models for Fraktur.',
 		onnx: /* @wc-include */ 'Reads printed Latin script very accurately, including index cards and lists, and knows where each word is; fast on the graphics card. Also reads Cyrillic, Greek and Japanese, Japanese far better than Tesseract; for Fraktur, Cyrillic and Greek with old accents, Tesseract is better.',
 		os: /* @wc-include */ 'The text recognition built into Windows: available at once and very fast, with the position of each word, but without Fraktur or handwriting. Its languages come from Windows; you add more under Settings › Time & language › Language.',
+		ocria: /* @wc-include */ 'LlamaIndex’s small model, an extra to download. Reads typewriting and Fraktur print very well, handwriting poorly, and not Greek or Japanese; it knows where each word is. “Automatic” never picks it, and other apps cannot use it.',
+		llamaparse: /* @wc-include */ 'LlamaIndex’s large model OCRia 1.7 reads the image and knows where each word is. For this, the image goes to LlamaIndex, where it stays for 48 hours; your account there pays for it.',
 		api: /* @wc-include */ 'An AI model reads the image, in any language and script, including handwriting and Kurrent. It finds the lines, but not the position of each word. For this, the image goes to the service, billed through your key.'
 	});
+	const leserText = (/** @type {string} */ id) => OCR_LESER[id === 'api' && ocrDienst?.ocrApi.provider === 'llamaparse' ? 'llamaparse' : id] ?? '';
 	const AUTOMATISCH = {
 		get text() {
 			return /* @wc-include */ 'Transcribe picks for each image what reads it best: PP-OCR for print, typewriting, handwriting and photos, Tesseract for Fraktur, Cyrillic and Greek. The AI service never reads unless you choose it.';
@@ -477,7 +482,7 @@
 
 	async function ladeOcr() {
 		try {
-			const r = await fetch('/api/ocr/engines');
+			const r = await fetch('/api/image/engines');
 			// Listen ohne Einträge fehlen in der Antwort (alles installiert: kein download)
 			ocr = r.ok
 				? {
@@ -513,7 +518,7 @@
 			if (leser) form.append('engine', leser.id);
 			form.append('languages', ocrSprachen);
 			form.append('layout', ocrLayout);
-			const r = await fetch('/api/ocr', { method: 'POST', body: form });
+			const r = await fetch('/api/image/read', { method: 'POST', body: form });
 			const j = await r.json().catch(() => ({}));
 			if (!r.ok || j.ok === false) throw serverFehler(j, r);
 			/** @typedef {{ text: string, para?: number, bbox?: number[], words?: { bbox?: number[] }[] }} Zeile */
@@ -547,20 +552,24 @@
 	}
 
 	// ---- Texterkennung für Programme: Vorgabe und KI-Dienst (eigener Schlüssel, getrennt vom Dienst für die Sprache) ----
-	/** @typedef {{ id: string, label: string, kind: string, url: string, model: string, keys?: string, noKey?: boolean }} KiDienst */
+	/** @typedef {{ id: string, label: string, kind: string, url: string, model: string, keys?: string, noKey?: boolean,
+	 *   models?: string[], places?: { id: string, url: string, keys: string }[], terms?: string }} KiDienst */
 	/** @typedef {{ id: string, name: string, size: number }} OcrModell */
-	/** @typedef {{ ocrEngine: string, ocrApi: Api, ocrApiProviders: KiDienst[], ocrModel: string, ocrModels: OcrModell[] }} OcrDienst */
+	/** @typedef {{ ocrEngine: string, ocrApi: Api, ocrApiProviders: KiDienst[], ocrModel: string, ocrModels: OcrModell[], terms?: Record<string, { version: string, at: string }> }} OcrDienst */
 	/** @type {OcrDienst | null} */
 	let ocrDienst = $state(null);
 	let ocrSchluessel = $state('');
 	let ocrSchluesselStand = $state('');
 	let speichertOcrSchluessel = $state(false);
 	let ocrDienstFehler = $state('');
+	/** whether the set-up is open, once it was opened or closed: a change in it must not close it
+	 * @type {boolean | null} */
+	let ocrDienstOffen = $state(null);
 
 	/** @param {OcrDienst} p */
 	function ocrDienstAus(p) {
-		const { ocrEngine, ocrApi, ocrApiProviders, ocrModel, ocrModels } = p;
-		ocrDienst = { ocrEngine: ocrEngine ?? '', ocrApi, ocrApiProviders, ocrModel: ocrModel ?? '', ocrModels: ocrModels ?? [] };
+		const { ocrEngine, ocrApi, ocrApiProviders, ocrModel, ocrModels, terms } = p;
+		ocrDienst = { ocrEngine: ocrEngine ?? '', ocrApi, ocrApiProviders, ocrModel: ocrModel ?? '', ocrModels: ocrModels ?? [], terms: terms ?? {} };
 	}
 
 	/** @param {Record<string, unknown>} patch */
@@ -580,6 +589,26 @@
 	async function ocrApiSetzen(ocrApi) {
 		ocrSchluesselStand = '';
 		await ocrDienstSetzen({ ocrApi });
+	}
+
+	/** the service whose costs and storage one is asked to agree to before it is chosen or used
+	 * @type {KiDienst | null} */
+	let ocrFragt = $state(null);
+	const zugestimmt = (/** @type {OcrDienst} */ od, /** @type {KiDienst} */ d) => !d.terms || od.terms?.[d.id]?.version === d.terms;
+
+	/** @param {OcrDienst} od @param {Event & { currentTarget: HTMLSelectElement }} ev */
+	function ocrDienstWaehlen(od, ev) {
+		const d = od.ocrApiProviders.find((x) => x.id === ev.currentTarget.value);
+		if (!d || zugestimmt(od, d)) return ocrApiSetzen({ provider: ev.currentTarget.value });
+		ev.currentTarget.value = od.ocrApi.provider; // until one agreed
+		ocrFragt = d;
+	}
+
+	/** what the models of a service are for @param {string} m */
+	function modellName(m) {
+		if (m === 'ocria-1.7-2b') return /* @wc-include */ 'OCRia 1.7 2B (about $3.75 for 1,000 images)';
+		if (m === 'ocria-1.7-4b') return /* @wc-include */ 'OCRia 1.7 4B, larger (about $12.50 for 1,000 images)';
+		return m;
 	}
 
 	/** @param {string} wert leer: den Schlüssel entfernen */
@@ -769,6 +798,8 @@
 		const abschnitt = k.id === ziel ? '' : ziel;
 		kategorie = k.id;
 		aktuell = angeklickt = abschnitt || k.abschnitte[0][0];
+		// a package or a model stands in the list only once the server has named them
+		if (ziel !== anker && !packages.known) await packages.load();
 		await tick();
 		const teil = ziel === anker ? null : document.getElementById(anker);
 		// steht es unter „Details“, geht das auf
@@ -1246,9 +1277,9 @@
 					</div>
 					{#if kopierFehler}<p class="warnung" role="status">{kopierFehler}</p>{/if}
 					<p class="meta">
-						Every request appears on the <a href="/live">Live</a> page as a recording “Via API”; what apps have read, ask the
-						language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering
-						text to an app, it does not quit.
+						What apps say is in the library under <a href="/?in=live">Live</a>; what they have read, ask the language model or
+						convert for search by meaning is listed below under <a href="#anfragen">Saved requests</a>. As long as Transcribe
+						is delivering text to an app, it does not quit.
 					</p>
 					<details class="protokoll">
 						<summary>For developers: how to talk to Transcribe</summary>
@@ -1289,10 +1320,10 @@ ws.onmessage = (e) => {
 					<div class="schalter">
 						<Toggle
 							bind:checked={() => live.apiSpeichern, (v) => live.apiSpeichernSetzen(v)}
-							title="Save requests as recordings"
+							title="Save requests"
 							description={live.apiSpeichern
-								? /* @wc-include */ 'Every request stays on the Live page, with its text, even after a restart.'
-								: /* @wc-include */ 'Off: a request only appears on the Live page while it runs and for a few minutes afterwards. Nothing of it stays on the computer.'}
+								? /* @wc-include */ 'Every request is kept with its text, even after a restart: speech in the library under Live, all others here.'
+								: /* @wc-include */ 'Off: a request is only listed while it runs and for a few minutes afterwards. Nothing of it stays on the computer.'}
 						/>
 						{#if live.apiSpeichern}
 							<label class="feldname">
@@ -1305,12 +1336,13 @@ ws.onmessage = (e) => {
 								</select>
 							</label>
 							<p class="meta">
-								Counted from the end of a request; this also applies to those already saved. Recordings you start on the Live page
-								and dictations are kept.
+								Counted from the end of a request; this also applies to those already saved. What you record or dictate yourself is
+								kept, and so is what you have given a name or tags.
 							</p>
 						{/if}
 					</div>
 					{#if live.meldung}<p class="warnung" role="status">{live.meldung}</p>{/if}
+					<Anfragen />
 				</section>
 
 				<section id="suche" class="blatt" aria-labelledby="h-suche">
@@ -1342,7 +1374,7 @@ ws.onmessage = (e) => {
 									</select>
 								</label>
 							</div>
-							<p class="hinweis">{od.ocrEngine ? (OCR_LESER[od.ocrEngine] ?? '') : AUTOMATISCH.text}</p>
+							<p class="hinweis">{od.ocrEngine ? leserText(od.ocrEngine) : AUTOMATISCH.text}</p>
 							{#if vorgabe && !vorgabe.usable}
 								<p class="warnung">{vorgabe.name} can’t read yet; until then, Transcribe chooses automatically.</p>
 							{/if}
@@ -1373,13 +1405,15 @@ ws.onmessage = (e) => {
 										{/if}
 									</p>
 									<p class="hinweis">
-										{OCR_LESER[l.id] ?? ''}
-										{#if l.languages.length && l.id !== 'api'}Installed: {ocrReihe(l.languages).map(ocrName).join(', ')}.{/if}
+										{leserText(l.id)}
+										{#if l.languages.length && l.id !== 'api' && l.id !== 'ocria'}Installed: {ocrReihe(l.languages).map(ocrName).join(', ')}.{/if}
 										{#if l.download.length}
 											Downloaded on first read: {ocrReihe(l.download).map(ocrName).join(', ')}.{/if}
 										{#if !l.usable && l.id === 'tesseract'}
 											On Linux and macOS, the installed program <code>tesseract</code> does the reading; install it with its languages,
 											then reload this page.
+										{:else if !l.usable && l.id === 'ocria'}
+											<a href="#paket-ocria">Look at it under Models</a>
 										{:else if !l.usable && l.error}
 											{meldung(l.errorMsg, l.error)}.
 										{/if}
@@ -1416,18 +1450,20 @@ ws.onmessage = (e) => {
 												</select>
 											</label>
 										{/if}
-										<label class="feldname">
-											Language and script
-											<select class="feld" bind:value={ocrSprachen}>
-												{#each sprachen as s (s)}<option value={s}>{ocrName(s)}</option>{/each}
-												{#if sprachen.includes('deu') && sprachen.includes('frak2021')}
-													<option value="deu+frak2021">German and Fraktur</option>
-												{/if}
+										{#if leser.id !== 'ocria'}
+											<label class="feldname">
+												Language and script
+												<select class="feld" bind:value={ocrSprachen}>
+													{#each sprachen as s (s)}<option value={s}>{ocrName(s)}</option>{/each}
+													{#if sprachen.includes('deu') && sprachen.includes('frak2021')}
+														<option value="deu+frak2021">German and Fraktur</option>
+													{/if}
 												{#if sprachen.includes('deu') && sprachen.includes('eng')}
 													<option value="deu+eng">German and English</option>
 												{/if}
 											</select>
 										</label>
+										{/if}
 										{#if leser.layouts.length > 1}
 											<label class="feldname">
 												What the image shows
@@ -1484,31 +1520,57 @@ ws.onmessage = (e) => {
 					{@const od = ocrDienst}
 					{@const a = od.ocrApi}
 					{@const dienst = od.ocrApiProviders.find((d) => d.id === a.provider) ?? od.ocrApiProviders[0]}
+					{@const ort = dienst.places?.find((o) => o.url === a.url)}
 					<section id="ocr-ki" class="blatt" aria-labelledby="h-ocr-ki">
 						<h2 id="h-ocr-ki">AI service</h2>
 						<p class="hinweis">
 							With your own key, an AI model on the internet or on your own network does the reading. This is a different service
 							from the one for speech under <a href="#erkennung">Transcribing › Recognition</a>, with its own model and key.
 						</p>
-						<details open={a.keySet || od.ocrEngine === 'api'}>
+						<details open={ocrDienstOffen ?? (a.keySet || od.ocrEngine === 'api')} ontoggle={(ev) => (ocrDienstOffen = ev.currentTarget.open)}>
 							<summary>Set up the service</summary>
 							<div class="api">
 								<div class="apifelder">
 									<label class="feldname">
 										Service
-										<select class="feld" value={a.provider} onchange={(ev) => ocrApiSetzen({ provider: ev.currentTarget.value })}>
+										<select class="feld" value={a.provider} onchange={(ev) => ocrDienstWaehlen(od, ev)}>
 											{#each od.ocrApiProviders as d (d.id)}<option value={d.id}>{dienstName(d, 'ocr')}</option>{/each}
 										</select>
 									</label>
-									<label class="feldname adresse">
-										Address
-										<input class="feld" spellcheck="false" value={a.url} onchange={(ev) => ocrApiSetzen({ url: ev.currentTarget.value })} />
-									</label>
+									{#if dienst.places}
+										<label class="feldname">
+											Region
+											<select class="feld" value={ort?.url} onchange={(ev) => ocrApiSetzen({ url: ev.currentTarget.value, key: '' })}>
+												{#each dienst.places as o (o.id)}<option value={o.url}>{o.id === 'eu' ? /* @wc-include */ 'European Union' : /* @wc-include */ 'North America'}</option>{/each}
+											</select>
+										</label>
+									{:else}
+										<label class="feldname adresse">
+											Address
+											<input class="feld" spellcheck="false" value={a.url} onchange={(ev) => ocrApiSetzen({ url: ev.currentTarget.value })} />
+										</label>
+									{/if}
 									<label class="feldname">
 										Model
-										<input class="feld" spellcheck="false" value={a.model} onchange={(ev) => ocrApiSetzen({ model: ev.currentTarget.value })} />
+										{#if dienst.models}
+											<select class="feld" value={a.model} onchange={(ev) => ocrApiSetzen({ model: ev.currentTarget.value })}>
+												{#each dienst.models as m (m)}<option value={m}>{modellName(m)}</option>{/each}
+											</select>
+										{:else}
+											<input class="feld" spellcheck="false" value={a.model} onchange={(ev) => ocrApiSetzen({ model: ev.currentTarget.value })} />
+										{/if}
 									</label>
 								</div>
+								{#if dienst.terms}
+									<p class="hinweis">
+										Each image goes to LlamaIndex and stays there for 48 hours; your account there pays for it.
+										{#if zugestimmt(od, dienst)}
+											Agreed to on {new Date(od.terms?.[dienst.id]?.at ?? 0).toLocaleDateString(getLocale(), { dateStyle: 'long' })}.
+										{/if}
+										<button type="button" class="mehr" onclick={() => (ocrFragt = dienst)}>What it costs and keeps</button>
+									</p>
+									<p class="hinweis">Each region has accounts and keys of its own: after changing the region, enter a key from there.</p>
+								{/if}
 								{#if dienst.kind === 'openai'}
 									<p class="hinweis">
 										Speaks the OpenAI-compatible interface, like OpenAI, Mistral or a server of your own (such as Ollama). The model
@@ -1554,7 +1616,8 @@ ws.onmessage = (e) => {
 								<p class="hinweis">
 									{#if dienst.keys}
 										You create the key in your account at
-										<a href={dienst.keys} target="_blank" rel="noreferrer">{dienst.label}</a>. Billing is per token, for each image and for the text the model writes.
+										<a href={ort?.keys ?? dienst.keys} target="_blank" rel="noreferrer">{dienst.label}</a>.
+										{#if dienst.places}Billing is per image.{:else}Billing is per token, for each image and for the text the model writes.{/if}
 									{/if}
 									The key stays in the settings on this computer; Moliri does not get it.
 								</p>
@@ -1569,8 +1632,8 @@ ws.onmessage = (e) => {
 				<section id="aufnahme" class="blatt" aria-labelledby="h-aufnahme">
 					<h2 id="h-aufnahme">Recording</h2>
 					<p class="hinweis">
-						This is how Transcribe records on the <a href="/live">Live</a> page, when dictating and for apps that let it listen
-						in. You can also reach source, microphone and languages there under “Set up”.
+						This is how Transcribe records with “Record”, when dictating and for apps that let it listen in. The same choices are
+						on the page <a href="/live">New recording</a>.
 					</p>
 					<div class="schalter"><AufnahmeWahl /></div>
 					{#if live.meldung}<p class="hinweis" role="status">{live.meldung}</p>{/if}
@@ -1591,7 +1654,7 @@ ws.onmessage = (e) => {
 						{#if kuerzel}
 							Press <kbd>{kuerzel}</kbd> in any app and speak, then press it again.
 							<kbd>Esc</kbd> cancels. A small window above the taskbar shows that Transcribe is listening and what it has
-							understood, like a subtitle. Clicking it opens the dictation on the Live page.
+							understood, like a subtitle. Clicking it opens the dictation.
 						{:else}
 							With a keyboard shortcut you dictate into any app: text that appears where the cursor is.
 						{/if}
@@ -1625,13 +1688,13 @@ ws.onmessage = (e) => {
 					</div>
 					{#if dk.key !== 'off' && !dk.insert && !dk.clipboard}
 						<p class="hinweis">
-							Both off: the dictation only appears in the small window and stays on the Live page, as a note or for copying by
-							hand.
+							Both off: the dictation only appears in the small window and stays in the library under Live, as a note or for copying
+							by hand.
 						</p>
 					{/if}
 					<p class="hinweis">
-						Dictation uses the microphone and language set on the <a href="/live">Live</a> page. Every dictation then appears
-						there too.
+						Dictation uses the microphone and language set here. Every dictation is then in the library under
+						<a href="/?in=live&show=dictated">Live</a>.
 					</p>
 					{#if dk.error}<p class="warnung">{meldung(dk.errorMsg, dk.error)}</p>{/if}
 					{#if diktatFehler}<p class="warnung">{diktatFehler}</p>{/if}
@@ -1666,6 +1729,9 @@ ws.onmessage = (e) => {
 								PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5
 								reads Fraktur a little better. A model is downloaded the first time it reads.
 							</p>
+						{/if}
+						{#if id === 'images'}
+							<Packages ids={['ocria']} label="Extra for text in images" />
 						{/if}
 					{/snippet}
 				</Packages>
@@ -2013,7 +2079,27 @@ ws.onmessage = (e) => {
 	</div>
 </main>
 
+{#if ocrFragt}
+	{@const d = ocrFragt}
+	<ParseTerms
+		onclose={() => (ocrFragt = null)}
+		onagree={() => {
+			const change = { ocrApi: { provider: d.id }, ocrAgreed: d.terms }; // d is gone with ocrFragt
+			ocrFragt = null;
+			ocrDienstSetzen(change);
+		}}
+	/>
+{/if}
+
 <style>
+	.mehr {
+		min-height: var(--hit);
+		font-weight: 600;
+		color: hsl(var(--color-text-primary));
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
 	main {
 		max-width: 76rem;
 		margin: 0 auto;

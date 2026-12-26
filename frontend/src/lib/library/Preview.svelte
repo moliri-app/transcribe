@@ -12,7 +12,8 @@
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 	import Failure from './Failure.svelte';
 	import { intake } from './intake.svelte.js';
-	import { ACTIVE, library, recordingUrl } from './store.svelte.js';
+	import { text as liveText } from '$lib/live/stand.svelte.js';
+	import { ACTIVE, hasFile, library, recordingUrl } from './store.svelte.js';
 
 	/** onmenu: the "…"; ontranscribe: the button of a recording without a text
 	 * @type {{ r: import('./store.svelte.js').Recording, onmenu: (e: MouseEvent) => void, ontranscribe: () => void }} */
@@ -45,6 +46,8 @@
 	const image = $derived(!!r.image);
 	/** when its text was last written: read again after that */
 	const done = $derived(r.summary?.done);
+	/** what was written down live, as long as there is no transcript */
+	const note = $derived(done || r.live?.running ? '' : (r.live?.id ?? ''));
 
 	$effect(() => {
 		done;
@@ -52,8 +55,14 @@
 		sentences = null;
 		lines = [];
 		failed = false;
-		if (!done) return;
+		if (!done && !note) return;
 		let current = true;
+		if (note) {
+			getJSON(`/api/live/recording?id=${encodeURIComponent(note)}`)
+				.then((n) => current && (lines = [liveText(n)]))
+				.catch(() => current && (failed = true));
+			return () => (current = false);
+		}
 		const at = encodeURIComponent(stem);
 		getJSON(image ? `/api/image?stem=${at}` : `/results/${at}/_final.json`)
 			.then((d) => {
@@ -80,7 +89,7 @@
 	const about = $derived(
 		[
 			new Date(r.when * 1000).toLocaleString(getLocale(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-			r.image ? '' : dauer(r.summary?.duration || r.media?.duration || 0),
+			r.image ? '' : dauer(r.summary?.duration || r.media?.duration || r.live?.duration || 0),
 			library.folders.folders.find((f) => f.path === r.folder)?.name ?? '',
 			...r.tags
 		].filter(Boolean)
@@ -100,11 +109,13 @@
 			</button>
 		</div>
 		<p class="about">{about.join(' · ')}</p>
-		{#if !r.image}
+		{#if !r.image && hasFile(r)}
 			{#key r.name}<Abspielen bind:this={player} bind:zeit={time} bind:gespielt={played} datei={r.name} titel={r.title} />{/key}
 		{/if}
 		{#if r.summary}
 			<Button type="secondary" size="large" href={recordingUrl(r)}>{r.image ? /* @wc-include */ 'Open text' : /* @wc-include */ 'Open editor'}</Button>
+		{:else if !hasFile(r)}
+			<Button type="secondary" size="large" href={recordingUrl(r)}>Open</Button>
 		{:else if !active && job?.status !== 'error'}
 			<Button type="secondary" size="large" onclick={ontranscribe}>{r.image ? /* @wc-include */ 'Read text' : /* @wc-include */ 'Transcribe'}</Button>
 		{/if}
@@ -149,6 +160,10 @@
 					</p>
 				</div>
 			{/each}
+		{:else if lines[0]}
+			<p class="text lines">{lines[0]}</p>
+		{:else if r.live?.running}
+			<p class="quiet">This recording is still running.</p>
 		{:else if !active}
 			<p class="quiet">There is no text yet.</p>
 		{/if}

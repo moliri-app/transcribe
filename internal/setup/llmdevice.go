@@ -48,7 +48,7 @@ var llamaGPUArchives = map[string][]llamaArchive{
 
 // gpuArgs put as many layers on the graphics card as fit, a quarter of a GB to spare, the rest
 // stays on the processor (llama.cpp's --fit). Every layer counts: on a laptop's RTX A3000 with
-// 6 GB (5 GB free) the model wrote 7 tokens a second with 21 of its 29 layers on the card (the
+// 6 GB (5 GB free) the model before (Qwen 2.5 7B) wrote 7 tokens a second with 21 of its 29 layers on the card (the
 // default margin of 1 GB), 47 with all. For CUDA the cache of what the model read takes half the
 // memory (8 bits) and the batches half the room, which puts all of them there.
 var (

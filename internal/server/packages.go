@@ -12,6 +12,7 @@ import (
 	"sync"
 
 	"github.com/moliri-app/transcribe/internal/msg"
+	"github.com/moliri-app/transcribe/internal/ocria"
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/internal/setup"
 	"github.com/moliri-app/transcribe/models"
@@ -79,6 +80,15 @@ func (s *Server) packageFor(e ocr.Engine) error {
 	return nil
 }
 
+// ownOCR are the engines the app's own pages read with: those of the programs, and OCRia nano,
+// whose licence does not let the app offer it to them.
+func (s *Server) ownOCR() *ocr.Registry {
+	if s.cfg.OwnOCR != nil {
+		return s.cfg.OwnOCR
+	}
+	return s.cfg.OCR
+}
+
 func (s *Server) packagesAPI(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -112,6 +122,16 @@ func (s *Server) packagesView() map[string]any {
 	}
 }
 
+// packageTerms gives the licence of a package as text: GET /api/packages/terms?id=ocria.
+func (s *Server) packageTerms(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet || r.URL.Query().Get("id") != setup.OCRia {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	_, _ = w.Write([]byte(ocria.License))
+}
+
 func (s *Server) packageAction(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.NotFound(w, r)
@@ -125,6 +145,7 @@ func (s *Server) packageAction(w http.ResponseWriter, r *http.Request) {
 		ID       string   `json:"id"`
 		Packages []string `json:"packages"` // first: those to download now
 		GPU      bool     `json:"gpu"`      // first: use the graphics card
+		Agreed   string   `json:"agreed"`   // download: the version of the licence the user agrees to
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&in) != nil {
 		http.Error(w, "bad request", 400)
@@ -137,7 +158,12 @@ func (s *Server) packageAction(w http.ResponseWriter, r *http.Request) {
 			s.packagesIdle() // nothing to wait for
 		}
 	case "download":
-		err = s.Packages.Start(in.ID)
+		if in.Agreed != "" {
+			err = s.Packages.Agree(in.ID, in.Agreed)
+		}
+		if err == nil {
+			err = s.Packages.Start(in.ID)
+		}
 	case "cancel":
 		s.Packages.Cancel(in.ID)
 	case "remove":
@@ -164,7 +190,7 @@ func (s *Server) packageBusy(id string) *msg.M {
 		return msg.New("package.busyLoading", "Das Paket wird gerade heruntergeladen. Brich den Download zuerst ab.")
 	}
 	speech := id == setup.Speech || id == setup.GPUParts
-	images := id == setup.Images || id == setup.GPUParts
+	images := id == setup.Images || id == setup.GPUParts || id == setup.OCRia
 	switch {
 	case (speech || images) && s.Queue.Busy():
 		return msg.New("package.busyJob", "Gerade läuft oder wartet ein Auftrag. Das Paket lässt sich entfernen, wenn alle Aufträge fertig sind.")
@@ -186,6 +212,13 @@ func (s *Server) packageStop(id string) {
 	}
 	if s.cfg.Embed != nil && id == setup.Embed {
 		s.cfg.Embed.Close()
+	}
+	if id == setup.OCRia && s.ownOCR() != nil {
+		if e, err := s.ownOCR().Get(ocria.ID); err == nil {
+			if c, ok := e.(interface{ Close() }); ok {
+				c.Close()
+			}
+		}
 	}
 }
 

@@ -11,13 +11,14 @@ import (
 	"time"
 
 	"github.com/moliri-app/transcribe/internal/prefs"
+	"github.com/moliri-app/transcribe/internal/shelf"
 )
 
 // What programs transcribe over the live API is saved as a note like everything else, unless the
 // settings say otherwise (prefs.LiveAPINoSave): then its note is only held in memory, while it
-// runs and for transientKeep after it ended, so that the Live page shows it and the program can
+// runs and for transientKeep after it ended, so that the library lists it and the program can
 // still read the text. Saved notes of programs can be
-// deleted some time after they ended (prefs.LiveAPIKeepHours). Notes started on the Live page and
+// deleted some time after they ended (prefs.LiveAPIKeepHours). Recordings started by hand and
 // dictations are not touched.
 
 // transientKeep is how long a note that is not saved stays after it ended.
@@ -29,8 +30,10 @@ const pruneEvery = 10 * time.Minute
 // idTime is how a note's id begins: the time it started.
 const idTime = "20060102-150405"
 
-// save writes note n unless it is not to be saved; with h.mu held.
+// save keeps what changed in note n: in its entry, and in its file unless it is not to be saved; with
+// h.mu held.
 func (h *Hub) save(n *Note) {
+	h.keep(n)
 	if n.Transient {
 		return
 	}
@@ -46,20 +49,24 @@ func (h *Hub) forgetLater(n *Note) {
 	}
 	time.AfterFunc(transientKeep, func() {
 		h.mu.Lock()
-		defer h.mu.Unlock()
-		h.drop(n)
+		h.drop(n.ID)
+		h.mu.Unlock()
 		removeImage(h.dataDir, n.ID)
+		h.forget(n.ID)
 	})
 }
 
-// drop takes note n off the Live page, its file aside; with h.mu held.
-func (h *Hub) drop(n *Note) {
-	if h.byID[n.ID] != n {
-		return
+// drop takes the note with this id off the pages, its file aside; with h.mu held.
+func (h *Hub) drop(id string) {
+	if h.entries[id] != nil {
+		delete(h.entries, id)
+		h.changes++
 	}
-	delete(h.byID, n.ID)
-	h.notes = slices.DeleteFunc(h.notes, func(x *Note) bool { return x == n })
-	h.broadcastLocked(map[string]any{"type": "removed", "id": n.ID})
+	if n := h.byID[id]; n != nil {
+		delete(h.byID, id)
+		h.notes = slices.DeleteFunc(h.notes, func(x *Note) bool { return x == n })
+		h.broadcastLocked(map[string]any{"type": "removed", "id": id})
+	}
 }
 
 // SetAPINotes sets whether the notes of programs are saved and how many hours after they ended
@@ -90,8 +97,9 @@ func (h *Hub) pruneLoop() {
 }
 
 // prune deletes the saved notes of programs that ended longer ago than the settings keep them,
-// also those too old for the Live page to show.
+// also those too old for the pages to follow. One that someone gave a name or tags stays.
 func (h *Hub) prune() {
+	<-h.loaded
 	h.pruneMu.Lock()
 	defer h.pruneMu.Unlock()
 	hours := prefs.Load(h.dataDir).LiveAPIKeepHours
@@ -99,6 +107,8 @@ func (h *Hub) prune() {
 		return
 	}
 	cutoff := time.Now().Add(-time.Duration(hours) * time.Hour)
+	shelved := shelf.All(h.dataDir)
+	var gone []string
 	for _, name := range noteFiles(h.dataDir) {
 		id := strings.TrimSuffix(name, ".json")
 		if len(id) >= len(idTime) {
@@ -107,7 +117,7 @@ func (h *Hub) prune() {
 			}
 		}
 		n := readNote(h.dataDir, name)
-		if n == nil || n.ID != id || !byProgram(n.Kind) || !n.Ended.Before(cutoff) {
+		if n == nil || n.ID != id || !byProgram(n.Kind) || !n.Ended.Before(cutoff) || labelled(shelved, n) {
 			continue
 		}
 		h.mu.Lock()
@@ -115,10 +125,14 @@ func (h *Hub) prune() {
 		if m == nil || (m.Ended != nil && m.Ended.Before(cutoff)) {
 			if err := removeNote(h.dataDir, id); err != nil {
 				log.Println("live: deleting an old note:", err)
-			} else if m != nil {
-				h.drop(m)
+			} else {
+				h.drop(id)
+				gone = append(gone, id)
 			}
 		}
 		h.mu.Unlock()
+	}
+	if len(gone) > 0 {
+		h.forget(gone...) // those in the trash
 	}
 }

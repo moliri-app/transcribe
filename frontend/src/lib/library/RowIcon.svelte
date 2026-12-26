@@ -12,6 +12,10 @@
 		<img src={r.view} alt="" loading="lazy" decoding="async" />
 	{:else if r.image}
 		<IconMaterialSymbolsImageOutlineRounded aria-hidden="true" />
+	{:else if r.live?.kind === 'diktat'}
+		<IconMaterialSymbolsKeyboardOutlineRounded aria-hidden="true" />
+	{:else if r.live && r.live.kind !== 'dauer'}
+		<IconMaterialSymbolsCableRounded aria-hidden="true" />
 	{:else if r.source === 'live'}
 		<IconMaterialSymbolsMicOutlineRounded aria-hidden="true" />
 	{:else if r.video}

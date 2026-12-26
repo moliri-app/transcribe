@@ -17,13 +17,15 @@ import (
 	"sync"
 
 	"github.com/moliri-app/transcribe/internal/msg"
+	"github.com/moliri-app/transcribe/internal/ocria"
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/models"
 )
 
 // What the app downloads comes in packages, each for one thing people want to do
 // (docs/plan/ui-overhaul-plan.md §3.6). The first three are the model packages of the settings; the
-// other two belong to a setting of their own (the graphics card) and to Moliri's field search.
+// next two belong to a setting of their own (the graphics card) and to Moliri's field search, the
+// last (OCRia) is an extra beside Images.
 const (
 	Speech    = "speech"
 	Images    = "images"
@@ -37,7 +39,7 @@ const (
 const Turbo = "whisper-turbo"
 
 // PackageIDs are the packages in the order they are shown.
-var PackageIDs = []string{Speech, Images, Summaries, GPUParts, Embed}
+var PackageIDs = []string{Speech, Images, Summaries, GPUParts, Embed, OCRia}
 
 // part is one component of a package, with what it weighs.
 type part struct {
@@ -141,6 +143,14 @@ func (p *Packages) parts(id string) []part {
 	case Embed:
 		return []part{lib, p.part("embed", func() bool { return EmbedInstalled(dir) },
 			func(ctx context.Context) error { return FetchEmbedModel(ctx, dir) })}
+	case OCRia:
+		out := []part{lib}
+		for _, f := range ocria.Files() {
+			out = append(out, part{name: OCRia, download: f.Size, disk: f.Size,
+				have:  func() bool { return ocriaThere(dir, f) },
+				fetch: func(ctx context.Context) error { return FetchOCRia(ctx, dir, f) }})
+		}
+		return out
 	case Turbo:
 		s := models.Set{Dir: filepath.Join(dir, "models")}
 		return []part{p.part(Turbo, func() bool { check, _, _ := s.Locate(Turbo); return exists(check) },
@@ -204,6 +214,9 @@ type Package struct {
 
 	Error    string `json:"error,omitempty"`
 	ErrorMsg *msg.M `json:"errorMsg,omitempty"`
+
+	// Terms is the licence to agree to first, for a package that has one.
+	Terms *Terms `json:"terms,omitempty"`
 }
 
 // Packages downloads and removes the packages of a data folder, one download at a time.
@@ -224,6 +237,7 @@ type Packages struct {
 type run struct {
 	id       string
 	parts    []part
+	extras   bool  // also what the package only needs later (part.extra)
 	at       int   // the part going on
 	was, saw int64 // bytes of its earlier files, and of the one going on
 	cancel   context.CancelFunc
@@ -279,7 +293,7 @@ func (p *Packages) List() []Package {
 			continue
 		}
 		v := Package{ID: id, State: "absent", Removed: slices.Contains(pr.PackagesOff, id), Size: packageSize(p.DataDir, id),
-			Unneeded: id == Speech && !pr.UsesModels()}
+			Unneeded: id == Speech && !pr.UsesModels(), Terms: termsOf(id, pr)}
 		v.Whole, _ = weigh(parts)
 		ready, own := true, false
 		for _, x := range parts { // each looked for once: the pages ask often
@@ -359,10 +373,14 @@ func (p *Packages) start(ids []string, extras bool) error {
 	var there []string // nothing of them lacks
 	var disk int64
 	lib := false
+	pr := prefs.Load(p.DataDir)
 	for _, id := range ids {
 		parts := p.of(id)
 		if len(parts) == 0 {
 			return msg.New("package.unknown", "Dieses Paket gibt es hier nicht.")
+		}
+		if t := termsOf(id, pr); t != nil && t.Agreed == nil {
+			return errTerms
 		}
 		lack := missing(parts, extras)
 		if len(lack) == 0 {
@@ -378,7 +396,7 @@ func (p *Packages) start(ids []string, extras bool) error {
 			}
 			disk += x.disk
 		}
-		runs = append(runs, &run{id: id, parts: lack, ended: make(chan struct{})})
+		runs = append(runs, &run{id: id, parts: lack, extras: extras, ended: make(chan struct{})})
 	}
 	if free := p.Free(); disk > 0 && free >= 0 && free < disk+spare {
 		return msg.New("package.noSpace", "Auf dem Datenträger ist zu wenig Platz: gebraucht werden {need} MB, frei sind {free} MB.",
@@ -465,18 +483,51 @@ func (p *Packages) work() {
 		}
 		if err == nil {
 			p.settled(r.id)
+			p.resume() // before this one leaves the queue, so that it does not look idle in between
 		}
 		p.mu.Lock()
 		if err != nil && !canceled {
-			if p.failed == nil {
-				p.failed = map[string]*run{}
-			}
 			r.err = err
-			p.failed[r.id] = r
+			p.fail(r)
 		}
 		p.runs = p.runs[1:]
 		p.mu.Unlock()
 		close(r.ended)
+	}
+}
+
+// fail keeps a download that failed, for the pages to show; p.mu is held.
+func (p *Packages) fail(r *run) {
+	if p.failed == nil {
+		p.failed = map[string]*run{}
+	}
+	p.failed[r.id] = r
+}
+
+// resume tries the other packages whose download failed once more: one has just come, so what
+// stopped them, the internet as a rule, is probably back. It is called only after a success, so
+// packages that keep failing do not take turns for ever.
+func (p *Packages) resume() {
+	p.mu.Lock()
+	var again []*run
+	for _, id := range append(slices.Clone(PackageIDs), Turbo) {
+		if r := p.failed[id]; r != nil {
+			again = append(again, r)
+		}
+	}
+	p.mu.Unlock()
+	for _, r := range again {
+		p.tryStart(r.id, r.extras)
+	}
+}
+
+// tryStart starts a download nobody waits for an answer to: when it cannot start, the package shows why.
+func (p *Packages) tryStart(id string, extras bool) {
+	if err := p.start([]string{id}, extras); err != nil {
+		log.Println("setup:", err)
+		p.mu.Lock()
+		p.fail(&run{id: id, extras: extras, err: err})
+		p.mu.Unlock()
 	}
 }
 
@@ -584,15 +635,7 @@ func (p *Packages) Begin() (first bool) {
 		if len(p.of(id)) == 0 {
 			continue // the graphics card is gone
 		}
-		if err := p.start([]string{id}, slices.Contains(pr.PackagesWanted, id)); err != nil {
-			log.Println("setup:", err)
-			p.mu.Lock()
-			if p.failed == nil {
-				p.failed = map[string]*run{}
-			}
-			p.failed[id] = &run{id: id, err: err}
-			p.mu.Unlock()
-		}
+		p.tryStart(id, slices.Contains(pr.PackagesWanted, id))
 	}
 	return false
 }
@@ -677,12 +720,14 @@ func folders(dataDir, id string) []string {
 		return []string{CudaLibDir(dataDir), NvidiaLibDir(dataDir)}
 	case Embed:
 		return []string{EmbedDir(dataDir)}
+	case OCRia:
+		return []string{ocria.Dir(dataDir)}
 	}
 	return nil
 }
 
 // usesRuntime: the packages that run on the speech recognition runtime (lib/).
-func usesRuntime(id string) bool { return id == Speech || id == Images || id == Embed }
+func usesRuntime(id string) bool { return id == Speech || id == Images || id == Embed || id == OCRia }
 
 func packageSize(dataDir, id string) int64 {
 	var n int64
@@ -714,6 +759,9 @@ func (p *Packages) Remove(id string) error {
 		}
 		if id == GPUParts {
 			pr.Accel = "cpu"
+		}
+		if id == OCRia && pr.OCREngine == ocria.ID {
+			pr.OCREngine = ""
 		}
 	}); err != nil {
 		return err

@@ -20,11 +20,16 @@ import { notice } from './notice.svelte.js';
 /** What ffprobe says about the file (the server asks it in the background and remembers): length in seconds,
  * format and sound in words, when it was recorded (RFC 3339, as the file has it).
  * @typedef {{ duration: number, format: string, codec: string, recorded: string }} Media */
-/** title: its name in Transcribe (else the file's), file: the file's name without its ending, size: bytes,
+/** A live recording as the list shows it (internal/live: Entry): what it is, who had it made, and its first words.
+ * running: it goes on right now; transient: it is not saved and goes a few minutes after it ended.
+ * @typedef {{ id: string, kind: 'dauer' | 'diktat' | 'audio' | 'mic', client?: string, started: string, duration: number, running?: boolean,
+ *   preview?: string, error?: string, errorMsg?: import('../meldungen.js').Meldung, transient?: boolean }} LiveEntry */
+/** title: its name in Transcribe (else the file's, or for a live recording what it is: liveTitle), named: someone gave it that name,
+ * file: the file's name without its ending ('' for a live recording that has none: its name is its stem then), size: bytes,
  * added: last modified, created: created (seconds); hidden: it is in the trash, hiddenAt since when (missing: since
  * before there was one); when: the day it stands under (whenOf).
- * @typedef {{ name: string, stem: string, title: string, file: string, tags: string[], hidden: boolean, hiddenAt?: number, video: boolean, added: number, created?: number, when: number,
- *   size: number, media?: Media, summary?: Summary, source: 'upload' | 'live' | 'folder', folder?: string, dir?: string, path?: string, sidecar?: boolean,
+ * @typedef {{ name: string, stem: string, title: string, named: boolean, file: string, tags: string[], hidden: boolean, hiddenAt?: number, video: boolean, added: number, created?: number, when: number,
+ *   size: number, media?: Media, summary?: Summary, source: 'upload' | 'live' | 'folder', folder?: string, dir?: string, path?: string, sidecar?: boolean, live?: LiveEntry,
  *   image?: boolean, view?: string }} Recording */
 /** @typedef {{ id: string, audio: string, stem: string, status: string, progress: number, step: string | null,
  *   log: string[] | null, started: number | null, finished: number | null, error: string | null, note: string | null,
@@ -43,9 +48,9 @@ import { notice } from './notice.svelte.js';
 export const ACTIVE = ['queued', 'running', 'paused', 'canceling'];
 
 /** The filters of the list, as they stand in the address (?show=). */
-export const FILTERS = /** @type {const} */ (['all', 'todo', 'images', 'active']);
+export const FILTERS = /** @type {const} */ (['all', 'todo', 'images', 'active', 'hand', 'dictated', 'apps']);
 
-/** The address of a section of the library: 'all', 'trash', the path of a folder or 'tag:…', with a filter.
+/** The address of a section of the library: 'all', 'live', 'trash', the path of a folder or 'tag:…', with a filter.
  * @param {string} section @param {string} [show] */
 export function sectionUrl(section, show = 'all') {
 	const p = new URLSearchParams();
@@ -54,30 +59,95 @@ export function sectionUrl(section, show = 'all') {
 	return p.size ? `/?${p}` : '/';
 }
 
-/** The page that opens a recording: an image with its text, a transcript in the editor, and a file
- * without a transcript the page that makes one.
- * @param {{ stem: string, image?: boolean, summary?: unknown }} r */
-export const recordingUrl = (r) => `/${r.image ? 'image' : r.summary ? 'editor' : 'recording'}?stem=${encodeURIComponent(r.stem)}`;
+/** The page that opens a recording: an image with its text, a transcript in the editor, what was written
+ * down live, and a file without a transcript the page that makes one.
+ * @param {{ stem: string, image?: boolean, summary?: unknown, live?: { id: string } }} r */
+export const recordingUrl = (r) =>
+	r.live && !r.summary ? liveUrl(r.live.id) : `/${r.image ? 'image' : r.summary ? 'editor' : 'recording'}?stem=${encodeURIComponent(r.stem)}`;
+
+/** The same page, opened at a place the search found (internal/server: passage): the word is marked and in sight.
+ * @param {Parameters<typeof recordingUrl>[0]} r @param {{ hit?: string, time?: number, line?: string }} place */
+export function placeUrl(r, { hit, time, line }) {
+	let url = recordingUrl(r);
+	if (hit) url += `&q=${encodeURIComponent(hit)}`;
+	if (time !== undefined) url += `&t=${time}`;
+	if (line) url += `&line=${encodeURIComponent(line)}`;
+	return url;
+}
+
+/** The place in the address of an opened recording; null if it names none.
+ * @param {URL} url @returns {{ query: string, time: number | null, line: string } | null} */
+export function placeOf(url) {
+	const p = url.searchParams;
+	if (!['q', 't', 'line'].some((k) => p.has(k))) return null;
+	const time = parseFloat(p.get('t') ?? '');
+	return { query: p.get('q') ?? '', time: isNaN(time) ? null : time, line: p.get('line') ?? '' };
+}
+
+/** The address of an opened recording without the place in it. @param {string} url */
+export const withoutPlace = (url) => url.replace(/&(q|t|line)=[^&]*/g, '');
+
+/** The page of a live recording. @param {string} id */
+export const liveUrl = (id) => `/live?aufnahme=${encodeURIComponent(id)}`;
+
+/** Whether there is a file to listen to and to transcribe; a live recording may be text only, and one that runs is not
+ * finished.
+ * @param {{ name: string, live?: { running?: boolean } }} r */
+export const hasFile = (r) => !r.name.startsWith('live:') && !r.live?.running;
+
+/** What a live recording is called that nobody has named: one made by hand by its date and first words, one by
+ * the keyboard shortcut or a program by that.
+ * @param {LiveEntry} e @returns {string} */
+export function liveTitle(e) {
+	if (e.kind === 'diktat') return /* @wc-context: live_who */ /* @wc-include */ 'Dictation';
+	if (e.kind !== 'dauer') return e.client?.replace(/^https?:\/\//, '') || /* @wc-include */ 'App';
+	const at = new Date(e.started);
+	const day = at.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
+	const words = e.running ? '' : firstWords(e.preview ?? '');
+	return `${day}, ${words || at.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+/** The beginning of a text as part of a name: up to the end of its first sentence, about 40 letters at most.
+ * @param {string} s */
+function firstWords(s) {
+	const MOST = 40;
+	const sentence = s.match(/^.{12,}?[.!?…](?=\s|$)/)?.[0] ?? s;
+	let out = '';
+	for (const w of sentence.split(/\s+/)) {
+		if (out && out.length + w.length >= MOST) break;
+		out += (out ? ' ' : '') + w;
+	}
+	return out.slice(0, MOST + 20).replace(/[\s.,;:!?…–-]+$/, '');
+}
+
+/** The name the list shows, from the one the server knows: a live recording has none, or that of its file, as long as nobody
+ * gave it one.
+ * @param {{ file: string, live?: LiveEntry }} r @param {string} title @returns {{ title: string, named: boolean }} */
+export function titled(r, title) {
+	const named = !!title && title !== r.file;
+	return { title: named || !r.live ? title : liveTitle(r.live), named };
+}
 
 /** When a recording was made, in seconds: as the file itself says, else the earlier of created and
  * modified (a copied file is newly created, but not newly modified).
- * @param {Pick<Recording, 'media' | 'created' | 'added'>} r */
+ * @param {Pick<Recording, 'media' | 'created' | 'added' | 'live'>} r */
 export function madeAt(r) {
+	if (r.live) return Date.parse(r.live.started) / 1000;
 	const t = r.media?.recorded ? Date.parse(r.media.recorded) / 1000 : NaN;
 	return isNaN(t) ? Math.min(r.created || r.added, r.added) : t;
 }
 
 /** The time a recording stands under in the list: one in a folder when it was made, one in Transcribe when it came
- * there, so that what was just added is on top.
+ * there, so that what was just added is on top; a live recording when it began.
  * @param {Omit<Recording, 'when'>} r */
-const whenOf = (r) => (r.source === 'folder' ? madeAt(r) : Math.min(r.created || r.added, r.added));
+const whenOf = (r) => (r.source === 'folder' || r.live ? madeAt(r) : Math.min(r.created || r.added, r.added));
 
 /** Whether a recording belongs to a section; one in the trash only to 'trash'.
  * @param {Recording} r @param {string} section */
 export const inSection = (r, section) =>
 	section === 'trash'
 		? r.hidden
-		: !r.hidden && (section === 'all' || (r.source === 'folder' && r.folder === section) || (section.startsWith('tag:') && r.tags.includes(section.slice(4))));
+		: !r.hidden && (section === 'all' || (section === 'live' && r.source === 'live') || (r.source === 'folder' && r.folder === section) || (section.startsWith('tag:') && r.tags.includes(section.slice(4))));
 
 /** What the library showed last under k.
  * @param {string} k */
@@ -111,7 +181,7 @@ export function reason(j) {
 	return BILD.test(j.audio) ? /* @wc-include */ 'Something went wrong while reading the text.' : /* @wc-include */ 'Something went wrong while transcribing.';
 }
 
-/** The section in the address of the library: 'all', 'trash', the path of a folder or 'tag:…'.
+/** The section in the address of the library: 'all', 'live', 'trash', the path of a folder or 'tag:…'.
  * @param {URL} url */
 export function sectionOf(url) {
 	const s = url.searchParams.get('in') ?? 'all';
@@ -171,7 +241,7 @@ class Library {
 	watched = false;
 	/** the address of the section one was in last, where "back" leads */
 	backUrl = $state(lastUrl());
-	/** what is searched for in the list; it stays when one opens a recording and comes back */
+	/** what the list is narrowed down to; it stays when one opens a recording and comes back */
 	query = $state('');
 	/** how the list is sorted @type {'date' | 'name' | 'length'} */
 	sort = $state(/** @type {any} */ (choice('sort', 'date')));
@@ -179,8 +249,10 @@ class Library {
 	preview = $state(choice('preview', 'off') === 'on');
 	/** the file that was just added: the list goes there */
 	added = $state('');
-	/** "Search" was chosen: the library puts the cursor into its search field and takes this back */
-	searchWanted = $state(false);
+	/** the search over everything is open (SearchDialog.svelte) */
+	searching = $state(false);
+	/** counts how often the page one is on was opened again at the same place: it goes there once more */
+	again = $state(0);
 	/** the "Connect folder" dialog is open (ConnectFolder.svelte) */
 	connecting = $state(false);
 
@@ -200,7 +272,7 @@ class Library {
 	/** Whether the section still exists; true for as long as the server has not said.
 	 * @param {string} section */
 	exists(section) {
-		if (section === 'all' || section === 'trash') return true;
+		if (['all', 'live', 'trash'].includes(section)) return true;
 		if (section.startsWith('tag:')) return !this.recordingsLoaded || this.tags.includes(section.slice(4));
 		return !this.foldersLoaded || this.folders.folders.some((f) => f.path === section);
 	}
@@ -213,12 +285,6 @@ class Library {
 		} catch {
 			// without storage, "back" leads to all recordings after a reload
 		}
-	}
-
-	/** Leads to the search field of the library, over all recordings. */
-	async search() {
-		await goto('/');
-		this.searchWanted = true;
 	}
 
 	/** @param {'date' | 'name' | 'length'} by */
@@ -241,7 +307,7 @@ class Library {
 	async #read(r) {
 		/** @type {(Recording & Record<string, unknown>)[]} */
 		const list = await r.json();
-		return list.map(({ engines: _e, speakers: _s, events: _v, url: _u, ...a }) => /** @type {Recording} */ ({ ...a, when: whenOf(a) }));
+		return list.map(({ engines: _e, speakers: _s, events: _v, url: _u, ...a }) => /** @type {Recording} */ ({ ...a, ...titled(a, a.title), when: whenOf(a) }));
 	}
 
 	/** Shows the list as it was last, until the server has looked at every file. */
@@ -272,7 +338,7 @@ class Library {
 		this.#tag = '';
 		const image = BILD.test(name);
 		this.recordings = [
-			{ name, stem, title: stem, file: stem, tags: [], hidden: false, image, video: f.type.startsWith('video/'), added: now, created: now, when: now, size: f.size, source: 'upload' },
+			{ name, stem, title: stem, named: false, file: stem, tags: [], hidden: false, image, video: f.type.startsWith('video/'), added: now, created: now, when: now, size: f.size, source: 'upload' },
 			...this.recordings
 		];
 	}
@@ -335,6 +401,8 @@ class Library {
 		keep('ordner', f);
 	}
 
+	/** how often the live recordings had changed when the server was asked last (internal/live: Changes) @type {number | undefined} */
+	#live;
 	#server = verbindung();
 	/** a slow server is not asked a second time while the first question is open */
 	loadJobs = einzeln(async () => {
@@ -350,6 +418,9 @@ class Library {
 			this.recording = q.recording ?? null;
 			this.#server.ok();
 			this.offline = false;
+			// a live recording has begun, ended or gone, here or by the keyboard shortcut or a program
+			if (this.#live !== undefined && this.#live !== q.liveChanges) this.loadRecordings();
+			this.#live = q.liveChanges;
 		} catch (e) {
 			this.offline = this.#server.fehler(e);
 			return;
@@ -460,10 +531,11 @@ class Library {
 		});
 	}
 
-	/** Whether a recording waits for someone to have it transcribed: images are only read on request.
+	/** Whether a recording waits for someone to have it transcribed: images are only read on request, and of a live
+	 * recording without a file there is nothing to transcribe.
 	 * @param {Recording} r */
 	todo(r) {
-		return !r.summary && !r.image && !ACTIVE.includes(this.jobOf.get(r.name)?.status ?? '');
+		return !r.summary && !r.image && hasFile(r) && !ACTIVE.includes(this.jobOf.get(r.name)?.status ?? '');
 	}
 
 	/** @param {Job} j @param {'cancel' | 'retry' | 'remove'} what */

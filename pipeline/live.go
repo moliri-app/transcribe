@@ -508,7 +508,7 @@ func (s *liveStream) event(a, b int, ws []model.Word) (stream.Event, bool) {
 // own writes the user's words in ws as they are written and turns their spoken punctuation into
 // marks (voice.go); for a final (not open), what it gave out is the context of the next.
 func (s *liveStream) own(ws []model.Word, open bool) []model.Word {
-	ws = fixWords(ws, s.voice.words)
+	ws = fixWords(ws, s.voice.words, s.voice.heard)
 	if !s.voice.commands {
 		return ws
 	}

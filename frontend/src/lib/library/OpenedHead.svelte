@@ -24,13 +24,13 @@
 	let menuOpen = $state(false);
 
 	const made = $derived(r ? new Date(madeAt(r) * 1000) : null);
-	const length = $derived(r?.media?.duration || (!r?.image && r?.summary?.duration) || 0);
+	const length = $derived(r?.media?.duration || (!r?.image && r?.summary?.duration) || r?.live?.duration || 0);
 </script>
 
 <div class="head">
 	{#if r}
 		{@const x = r}
-		<h1 title={x.title === x.file ? undefined : x.file}>{x.title}</h1>
+		<h1 title={x.title === x.file || !x.file ? undefined : x.file}>{x.title}</h1>
 		<p class="facts">
 			{#if made}
 				<time datetime={made.toISOString()} title={made.toLocaleString(getLocale(), { dateStyle: 'full', timeStyle: 'short' })}

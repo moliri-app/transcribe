@@ -2,8 +2,8 @@
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <!-- The editor: the transcript editor mirrored from Moliri as a whole page, with the store for the API of
-     the EXE ($lib/editor/speicher.js). It opens the recording named in the address (?stem=…), without
-     one the recording opened last. A recording without a transcript leads to its own page (/recording).
+     the EXE ($lib/editor/speicher.js). It opens the recording named in the address (?stem=…), at the
+     place that stands there (&t=…&q=…, from the search), without one the recording opened last. A recording without a transcript leads to its own page (/recording).
      Beside the play button stands the head of an opened recording (OpenedHead.svelte); until one is
      open, the place of the editor says why. On the speakers the page offers to remember a voice, and
      suggests the name of a remembered one (Stimmen, StimmeMerken.svelte, StimmeVorschlag.svelte).
@@ -23,7 +23,7 @@
 	import OpenedBack from '$lib/library/OpenedBack.svelte';
 	import OpenedHead from '$lib/library/OpenedHead.svelte';
 	import { notice } from '$lib/library/notice.svelte.js';
-	import { ACTIVE, library, recordingUrl } from '$lib/library/store.svelte.js';
+	import { ACTIVE, library, placeOf, placeUrl, recordingUrl } from '$lib/library/store.svelte.js';
 	import { meldung } from '$lib/meldungen.js';
 
 	/** @typedef {import('$lib/library/store.svelte.js').Recording} Recording */
@@ -34,7 +34,8 @@
 	/** @type {Stimmen | null} */ let stimmen = $state.raw(null);
 	/** counts the savings: a summary may be out of date after one */
 	let saved = $state(0);
-	/** where the player stands after the transcript was loaded anew @type {{ time: number, query: string } | null} */
+	/** where the player stands and what is marked: what the search found, or where it stood before the transcript
+	 * was loaded anew @type {{ time: number | null, query: string } | null} */
 	let start = $state.raw(null);
 	/** none: no transcript in the library yet; gone: the recording in the address is not there
 	 * @type {'loading' | 'none' | 'gone' | 'error' | 'ready'} */
@@ -44,6 +45,8 @@
 	let asked = 0;
 
 	const wanted = $derived(page.url.searchParams.get('stem'));
+	/** the address without what does not matter here: a change opens the recording at the place in it */
+	const target = $derived(['stem', 't', 'q'].map((k) => page.url.searchParams.get(k) ?? '').join('\n'));
 	const recording = $derived(library.byStem.get(stem ?? wanted ?? '') ?? null);
 	const job = $derived(recording ? library.jobOf.get(recording.name) : undefined);
 	const running = $derived(!!job && ACTIVE.includes(job.status));
@@ -52,8 +55,9 @@
 	);
 
 	$effect(() => {
-		const s = wanted;
-		untrack(() => (s ? show(s) : last()));
+		target;
+		library.again;
+		untrack(() => (wanted ? show(wanted, placeOf(page.url)) : last()));
 	});
 
 	/** Without a recording in the address: the one opened last, else the newest with a transcript. */
@@ -69,8 +73,9 @@
 
 	/** Loads transcript and corrections, then shows them. What was open before is saved by then
 	 * (beforeNavigate, or whoever loads it anew).
-	 * @param {string} s @param {number} [time] where the player stands then */
-	async function show(s, time) {
+	 * @param {string} s @param {{ time: number | null, query: string } | null} place where the player stands then, and
+	 * what is marked */
+	async function show(s, place) {
 		const mine = ++asked;
 		const known = library.byStem.get(s);
 		// what the library showed last may be older than the transcript, or than the file
@@ -78,7 +83,7 @@
 		if (mine !== asked) return;
 		const r = library.byStem.get(s);
 		if (r && (r.image || !r.summary)) {
-			goto(recordingUrl(r), { replaceState: true });
+			goto(place ? placeUrl(r, { hit: place.query, time: place.time ?? undefined }) : recordingUrl(r), { replaceState: true });
 			return;
 		}
 		if (!r) {
@@ -99,7 +104,7 @@
 		ed?.media?.pause();
 		stem = s;
 		merken.set('stem', s);
-		start = time ? { time, query: '' } : null;
+		start = place;
 		ed = next;
 		stimmen = new Stimmen(next, s);
 		phase = 'ready';
@@ -137,7 +142,7 @@
 			notice.say(/* @wc-include */ 'The corrections could not be saved. The earlier transcript stays open.', { error: true });
 			return;
 		}
-		await show(stem, ed.time);
+		await show(stem, ed.time ? { time: ed.time, query: '' } : null);
 		notice.say(/* @wc-include */ 'This is the new transcript. Your corrections are kept.');
 	}
 

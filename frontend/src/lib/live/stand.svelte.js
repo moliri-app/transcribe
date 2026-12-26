@@ -2,9 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// Stand der Live-Seite: die Aufnahmen (Notizen des Servers), das Mikrofon, die Freigaben und die
+// Stand der Live-Aufnahmen: die neuesten (Notizen des Servers), das Mikrofon, die Freigaben und die
 // Einstellungen fürs Aufnehmen. Den Stand schickt der Server über /api/live/events (internal/live).
-import { einreihen, getJSON, post, vorgaben } from '$lib/api.js';
+import { getJSON, post } from '$lib/api.js';
 import { langName } from '$lib/moliri/components/files/transcript/editor/sprachen.js';
 import { getLocale } from '$lib/moliri/i18n/locale.js';
 import { notice } from '$lib/library/notice.svelte.js';
@@ -144,7 +144,7 @@ export function art(n) {
 	return {
 		audio: /* @wc-include */ 'sent audio',
 		mic: /* @wc-include */ 'let the app listen in',
-		dauer: /* @wc-include */ 'recorded on this page',
+		dauer: /* @wc-include */ 'recorded by hand',
 		diktat: /* @wc-include */ 'dictated with the keyboard shortcut',
 		ocr: /* @wc-include */ 'had text in an image read',
 		filter: /* @wc-include */ 'asked the language model',
@@ -339,6 +339,12 @@ export function text(n) {
 		.join('');
 }
 
+/** this page, for the server to tell its changes from those of another one */
+const PAGE = Math.random().toString(36).slice(2);
+
+/** “My voice” as the server keeps it; rev grows with every change
+ * @typedef {{ rev: number, words: string[], heard?: Record<string, string[]>, commands: boolean }} Voice */
+
 class Live {
 	/** @type {Notiz[] | null} */
 	notizen = $state(null);
@@ -386,6 +392,10 @@ class Live {
 	/** „Meine Stimme“: eigene Wörter, die der Live-Text so schreibt, wie sie hier stehen
 	 * @type {string[]} */
 	woerter = $state([]);
+	/** what live text writes in place of some of these words @type {Record<string, string[]>} */
+	heard = $state({});
+	/** before system audio is recorded, a reminder to ask the others for their consent */
+	consent = $state(true);
 	/** angesagte Satzzeichen („Komma“, „neuer Absatz“) werden zu Zeichen */
 	ansagen = $state(true);
 	startet = $state(false);
@@ -396,6 +406,8 @@ class Live {
 
 	/** die eigene Aufnahme, die gerade läuft */
 	laufend = $derived(this.notizen?.find((n) => n.id === this.mic.dauer) ?? null);
+	/** the own recording that runs or is about to: while recognition loads, there is only its note */
+	current = $derived(this.laufend ?? this.notizen?.findLast((n) => n.kind === 'dauer' && !n.ended) ?? null);
 
 	/** @param {any} m */
 	nachricht(m) {
@@ -412,6 +424,7 @@ class Live {
 				this.warm = m.warm;
 				this.apiSpeichern = m.apiSave;
 				this.apiLoeschen = m.apiKeepHours;
+				this.consent = m.consent;
 				this.stimme(m.voice);
 				// auch nach einer Unterbrechung: was sich derweil an den Geräten geändert hat
 				this.mikrofoneLaden();
@@ -468,6 +481,9 @@ class Live {
 				this.apiSpeichern = m.save;
 				this.apiLoeschen = m.keepHours;
 				break;
+			case 'consent':
+				this.consent = m.on;
+				break;
 			case 'voice':
 				this.stimme(m);
 				break;
@@ -477,9 +493,21 @@ class Live {
 		}
 	}
 
-	/** @param {{ words: string[], commands: boolean }} v */
-	stimme(v) {
+	/** The newest state of “My voice” the server told of. @type {Voice | null} */
+	#voice = null;
+	/** how many changes of it this page has sent, and how many of them are not answered yet */
+	#sent = 0;
+	#unanswered = 0;
+
+	/** While changes of this page are on their way, what the server tells may be older than what stands
+	 * here: it counts once all are answered, and only if nothing newer was told before.
+	 * @param {Voice} [told] */
+	stimme(told) {
+		if (told && told.rev >= (this.#voice?.rev ?? 0)) this.#voice = told;
+		const v = this.#voice;
+		if (!v || this.#unanswered) return;
 		this.woerter = v.words;
+		this.heard = v.heard ?? {};
 		this.ansagen = v.commands;
 	}
 
@@ -570,17 +598,20 @@ class Live {
 		}
 	}
 
+	/** Starts a recording by hand. Returns why that failed, '' if it runs. */
 	async starten() {
 		this.startet = true;
 		this.meldung = this.notizen?.length || this.warm === 'ready' ? '' : /* @wc-include */ 'Loading speech recognition, the first time takes a moment…';
 		try {
 			await post('/api/live/start', { save: this.speichern });
-			this.meldung = '';
+			return '';
 		} catch (e) {
-			// fehlt das Paket Sprache, bietet der Hinweis seinen Download an
-			this.meldung = missingIn(e) ? '' : /** @type {Error} */ (e).message;
-			if (missingIn(e)) notice.fail(e);
+			// without the package Speech, the notice offers its download
+			if (!missingIn(e)) return /** @type {Error} */ (e).message;
+			notice.fail(e);
+			return '';
 		} finally {
+			this.meldung = '';
 			this.startet = false;
 		}
 	}
@@ -598,11 +629,12 @@ class Live {
 	}
 
 	/** Eine Einstellung ans Programm; sie gilt ab der nächsten Aufnahme.
-	 * @param {string} url @param {object} body */
-	async #einstellen(url, body) {
+	 * @param {string} url @param {object} body @param {RequestInit} [init] */
+	async #einstellen(url, body, init) {
 		try {
-			await post(url, body);
+			const answer = await post(url, body, init);
 			this.meldung = this.mic.running ? /* @wc-include */ 'Applies from the next recording on.' : '';
+			return answer;
 		} catch (e) {
 			this.meldung = /** @type {Error} */ (e).message;
 		}
@@ -611,26 +643,70 @@ class Live {
 	spracheWaehlen = () => this.#einstellen('/api/live/language', { language: this.sprache });
 	quelleWaehlen = () => this.#einstellen('/api/live/source', { source: this.quelle });
 
+	/** A change of “My voice”. Several may be on their way at once and overtake each other: the page and
+	 * the number tell the server which is the latest (internal/live/voice.go). keepalive brings them there
+	 * even if the page is left right away; browsers allow it for 64 KB on their way at a time.
+	 * @param {string} url @param {object} body */
+	async #changeVoice(url, body) {
+		const change = { ...body, page: PAGE, nr: ++this.#sent };
+		this.#unanswered++;
+		const answer = await this.#einstellen(url, change, { keepalive: JSON.stringify(change).length * this.#unanswered < 20_000 });
+		this.#unanswered--;
+		this.stimme(answer?.voice);
+	}
+	#saveWords = () => this.#changeVoice('/api/live/words', { words: this.woerter, heard: this.heard });
+
 	/** Ein eigenes Wort dazu; gibt zurück, ob es neu war.
 	 * @param {string} wort */
 	wortDazu(wort) {
 		const w = wort.trim().replace(/\s+/g, ' ');
 		if (!w || this.woerter.some((x) => x.toLowerCase() === w.toLowerCase())) return false;
 		this.woerter = [...this.woerter, w];
-		this.#einstellen('/api/live/words', { words: this.woerter });
+		this.#saveWords();
 		return true;
 	}
 
 	/** @param {string} wort */
 	wortWeg(wort) {
 		this.woerter = this.woerter.filter((x) => x !== wort);
-		this.#einstellen('/api/live/words', { words: this.woerter });
+		// without the word, what it was heard as goes too
+		this.heard = Object.fromEntries(Object.entries(this.heard).filter(([w]) => w !== wort));
+		this.#saveWords();
+	}
+
+	/** Has live text write word where it wrote spelling; a word that is new becomes one of the own words.
+	 * @param {string} spelling @param {string} word */
+	hear(spelling, word) {
+		const s = spelling.trim().replace(/\s+/g, ' ');
+		const typed = word.trim().replace(/\s+/g, ' ');
+		if (!s || !typed) return;
+		const w = this.woerter.find((x) => x.toLowerCase() === typed.toLowerCase()) ?? typed;
+		if (!this.woerter.includes(w)) this.woerter = [...this.woerter, w];
+		// it can stand for one word only
+		const others = Object.entries(this.heard).map(([k, l]) => [k, l.filter((x) => x.toLowerCase() !== s.toLowerCase())]);
+		const heard = Object.fromEntries(others);
+		this.#hear({ ...heard, [w]: [...(heard[w] ?? []), s] });
+	}
+	/** @param {string} spelling @param {string} word */
+	unhear(spelling, word) {
+		this.#hear({ ...$state.snapshot(this.heard), [word]: this.heard[word].filter((x) => x !== spelling) });
+	}
+	/** @param {Record<string, string[]>} heard */
+	#hear(heard) {
+		this.heard = heard;
+		this.#saveWords();
+	}
+
+	/** @param {boolean} on */
+	setConsent(on) {
+		this.consent = on;
+		this.#einstellen('/api/live/consent', { on });
 	}
 
 	/** @param {boolean} an */
 	ansagenSetzen(an) {
 		this.ansagen = an;
-		this.#einstellen('/api/live/commands', { on: an });
+		this.#changeVoice('/api/live/commands', { on: an });
 	}
 
 	/** @param {Notiz} n */
@@ -639,22 +715,6 @@ class Live {
 			await post('/api/live/delete', { id: n.id });
 		} catch (e) {
 			this.meldung = /** @type {Error} */ (e).message;
-		}
-	}
-
-	/** Die gespeicherte Aufnahme vollständig transkribieren lassen, in der Sprache, die für sie gewählt war;
-	 * gibt zurück, was dabei herauskam.
-	 * @param {Notiz} n */
-	async nachtranskribieren(n) {
-		if (!n.audio) return '';
-		try {
-			const { dropMode: _, ...o } = await vorgaben();
-			const k = await einreihen([n.audio], { ...o, language: n.language ?? o.language });
-			return k
-				? /* @wc-include */ 'Being transcribed, then it will be in the library.'
-				: /* @wc-include */ 'Already being transcribed.';
-		} catch (e) {
-			return /** @type {Error} */ (e).message;
 		}
 	}
 

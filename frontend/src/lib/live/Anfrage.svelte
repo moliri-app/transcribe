@@ -1,7 +1,7 @@
 <!-- This Source Code Form is subject to the terms of the Mozilla Public
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-<!-- Eine Anfrage eines Programms an einen Dienst groß (Texterkennung, Filter in eigenen Worten, Suche
+<!-- Eine Anfrage eines Programms an einen Dienst im eigenen Fenster (Anfragen.svelte; Texterkennung, Filter in eigenen Worten, Suche
      nach Bedeutung): oben wer fragte, welche KI antwortete und wie lange es dauerte, mit Kopieren und
      Löschen; darunter die Anfrage, die Antwort und was beim Nachsehen hilft (Zeiten, Größen, Tokens). -->
 <script>
@@ -11,8 +11,8 @@
 
 	/** @typedef {import('./stand.svelte.js').Notiz} Notiz */
 
-	/** @type {{ n: Notiz, onzurueck?: () => void }} */
-	let { n, onzurueck } = $props();
+	/** @type {{ n: Notiz, onclose: () => void }} */
+	let { n, onclose } = $props();
 
 	const laeuft = $derived(!n.ended);
 	const dienst = $derived(anfrage(n) ? DIENSTE[/** @type {import('./stand.svelte.js').Dienst} */ (n.kind)] : '');
@@ -54,13 +54,8 @@
 
 <article class="anfrage" aria-labelledby="titel-{n.id}">
 	<header class="kopf">
-		{#if onzurueck}
-			<button class="zurueck" type="button" onclick={onzurueck}>
-				<IconMaterialSymbolsArrowBackRounded aria-hidden="true" />All recordings
-			</button>
-		{/if}
 		<div class="titel">
-			<h1 id="titel-{n.id}">{dienst}, {tag(n.started, live.jetzt)}, {uhrzeit(n.started)}</h1>
+			<h2 id="titel-{n.id}">{dienst}, {tag(n.started, live.jetzt)}, {uhrzeit(n.started)}</h2>
 			{#if laeuft}
 				<span class="status live"><span class="punkt" aria-hidden="true"></span>running</span>
 			{:else if n.error}
@@ -88,10 +83,12 @@
 				</button>
 			{/if}
 			{#if n.ended}
-				<button class="pille leise" type="button" title="Delete request {tag(n.started, live.jetzt)}, {uhrzeit(n.started)}" onclick={() => live.loeschen(n)}>
+				<button class="pille leise" type="button" title="Delete request {tag(n.started, live.jetzt)}, {uhrzeit(n.started)}" onclick={() => (live.loeschen(n), onclose())}>
 					<IconMaterialSymbolsDeleteOutlineRounded aria-hidden="true" />Delete
 				</button>
 			{/if}
+			<!-- svelte-ignore a11y_autofocus -->
+			<button class="zu" type="button" autofocus title="Close" aria-label="Close" onclick={onclose}><IconMaterialSymbolsCloseRounded aria-hidden="true" /></button>
 		</div>
 		{#if meldung}<p class="meldung" role="status">{meldung}</p>{/if}
 	</header>
@@ -107,7 +104,7 @@
 
 			<section aria-labelledby="h-anfrage-{n.id}">
 				<div class="abschnitt">
-					<h2 id="h-anfrage-{n.id}">Request</h2>
+					<h3 id="h-anfrage-{n.id}">Request</h3>
 					{#if n.request}
 						<button class="klein" type="button" onclick={() => kopieren('anfrage')}>
 							{kopiert === 'anfrage' ? /* @wc-include */ 'Copied' : /* @wc-include */ 'Copy'}
@@ -124,7 +121,7 @@
 			</section>
 
 			<section aria-labelledby="h-antwort-{n.id}">
-				<div class="abschnitt"><h2 id="h-antwort-{n.id}">Response</h2></div>
+				<div class="abschnitt"><h3 id="h-antwort-{n.id}">Response</h3></div>
 				{#if laeuft}
 					<p class="warten"><span class="punkt" aria-hidden="true"></span>{zwischenstand(n) || /* @wc-include */ 'Running…'}</p>
 				{:else if antwort}
@@ -135,7 +132,7 @@
 			</section>
 
 			<section aria-labelledby="h-details-{n.id}">
-				<div class="abschnitt"><h2 id="h-details-{n.id}">Details</h2></div>
+				<div class="abschnitt"><h3 id="h-details-{n.id}">Details</h3></div>
 				<dl>
 					<dt>Service</dt>
 					<dd>{dienst}</dd>
@@ -165,7 +162,6 @@
 		min-width: 0;
 	}
 
-	/* Kopf wie bei einer Aufnahme */
 	.kopf {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
@@ -182,7 +178,7 @@
 		gap: 0.25rem 0.75rem;
 		min-width: 0;
 	}
-	h1 {
+	h2 {
 		font-size: 1.375rem;
 		letter-spacing: -0.01em;
 	}
@@ -192,7 +188,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.125rem 1.25rem;
-		font-size: 0.9375rem;
+		font-size: 1rem;
 		color: hsl(var(--color-text-secondary));
 	}
 	.meta b {
@@ -226,7 +222,7 @@
 	}
 	.meldung {
 		grid-column: 1 / -1;
-		font-size: 0.9375rem;
+		font-size: 1rem;
 		color: hsl(var(--color-text-secondary));
 	}
 
@@ -263,21 +259,20 @@
 		height: 1.25rem;
 	}
 
-	.zurueck {
-		grid-column: 1 / -1;
-		justify-self: start;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.375rem;
-		min-height: var(--hit);
-		margin: -0.5rem 0 0 -0.5rem;
-		padding: 0 0.75rem 0 0.5rem;
-		border-radius: 2rem;
-		font-weight: 600;
+	.zu {
+		display: grid;
+		place-items: center;
+		width: var(--hit);
+		height: var(--hit);
+		border-radius: 50%;
 		cursor: pointer;
 	}
-	.zurueck:hover {
+	.zu:hover {
 		background: hsl(var(--color-bg-secondary));
+	}
+	.zu :global(svg) {
+		width: 1.5rem;
+		height: 1.5rem;
 	}
 
 	.status {
@@ -286,7 +281,7 @@
 		gap: 0.4rem;
 		padding: 0.1rem 0.7rem;
 		border-radius: 2rem;
-		font-size: 0.875rem;
+		font-size: 1rem;
 		font-weight: 700;
 	}
 	.status.live {
@@ -305,26 +300,17 @@
 		animation: atmen 1.2s ease-in-out infinite;
 	}
 
-	/* Tisch und Blatt wie bei einer Aufnahme */
 	.tisch {
 		overflow-y: auto;
-		padding: 1.25rem 1.5rem 2rem;
+		padding: 1.25rem 1.5rem 1.75rem;
 		scrollbar-color: hsl(var(--color-neutral-50) / 0.6) transparent;
 	}
 	.tisch:focus-visible {
 		outline-offset: -3px;
 	}
 	.blatt {
-		max-width: 1040px;
-		margin: 0 auto;
-		padding: 1.5rem 2.75rem 2.5rem;
 		display: grid;
-		gap: 1.75rem;
-		background: hsl(var(--color-bg-primary));
-		border-radius: 0.75rem;
-		box-shadow:
-			0 1px 2px hsl(var(--color-neutral-100) / 0.05),
-			0 12px 32px -20px hsl(var(--color-neutral-100) / 0.2);
+		gap: 1.5rem;
 	}
 	section {
 		display: grid;
@@ -333,18 +319,17 @@
 	}
 	.abschnitt {
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		gap: 1rem;
 	}
-	h2 {
-		font-size: 0.8125rem;
+	h3 {
+		font-size: 1rem;
 		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
 		color: hsl(var(--color-text-secondary));
 	}
 	.klein {
-		font-size: 0.875rem;
+		min-height: var(--hit);
+		font-size: 1rem;
 		font-weight: 600;
 		color: hsl(var(--color-text-secondary));
 		text-decoration: underline;
@@ -380,7 +365,7 @@
 		border-radius: 0.5rem;
 		background: hsl(var(--color-bg-secondary));
 		font-family: var(--font-mono);
-		font-size: 0.875rem;
+		font-size: 1rem;
 		line-height: 1.5;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -399,7 +384,7 @@
 		display: grid;
 		grid-template-columns: max-content minmax(0, 1fr);
 		gap: 0.375rem 1.5rem;
-		font-size: 0.9375rem;
+		font-size: 1rem;
 	}
 	dt {
 		color: hsl(var(--color-text-secondary));

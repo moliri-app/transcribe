@@ -5,6 +5,7 @@
 package server
 
 import (
+	"cmp"
 	"context"
 	"encoding/binary"
 	"encoding/json"
@@ -357,6 +358,14 @@ func (s *Server) liveAPI(w http.ResponseWriter, r *http.Request) {
 			}
 			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 			_, _ = w.Write([]byte(n.Text()))
+		case "recording":
+			// the same with its lines and all else, for its page
+			n := s.Live.Note(r.URL.Query().Get("id"))
+			if n == nil {
+				http.NotFound(w, r)
+				return
+			}
+			writeJSON(w, 200, n)
 		case "image":
 			// the image a program had read (text recognition), for the Live page
 			path := s.Live.ImagePath(r.URL.Query().Get("id"))
@@ -376,21 +385,24 @@ func (s *Server) liveAPI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in struct {
-		Device   *string  `json:"device"`
-		Source   string   `json:"source"`
-		Language string   `json:"language"`
-		Save     bool     `json:"save"`
-		ID       string   `json:"id"`
-		Origin   string   `json:"origin"`
-		On       bool     `json:"on"`
-		Words    []string `json:"words"`
-		Hours    *int     `json:"keepHours"`
+		Device   *string             `json:"device"`
+		Source   string              `json:"source"`
+		Language string              `json:"language"`
+		Save     bool                `json:"save"`
+		ID       string              `json:"id"`
+		Origin   string              `json:"origin"`
+		On       bool                `json:"on"`
+		Words    []string            `json:"words"`
+		Heard    map[string][]string `json:"heard"`
+		Hours    *int                `json:"keepHours"`
+		live.Order
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&in) != nil {
 		http.Error(w, "bad request", 400)
 		return
 	}
 	var err error
+	reply := map[string]any{"ok": true}
 	switch action {
 	case "device":
 		if in.Device == nil {
@@ -421,9 +433,11 @@ func (s *Server) liveAPI(w http.ResponseWriter, r *http.Request) {
 		}
 		err = s.Live.SetAPINotes(nil, in.Hours)
 	case "words":
-		err = s.Live.SetWords(in.Words)
+		reply["voice"], err = s.Live.SetWords(in.Words, in.Heard, in.Order)
+	case "consent":
+		err = s.Live.SetConsent(in.On)
 	case "commands":
-		err = s.Live.SetCommands(in.On)
+		reply["voice"], err = s.Live.SetCommands(in.On, in.Order)
 	case "start":
 		err = s.Live.StartDauer(context.Background(), in.Save)
 	case "stop":
@@ -445,7 +459,28 @@ func (s *Server) liveAPI(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, err)
 		return
 	}
-	writeJSON(w, 200, map[string]any{"ok": true})
+	writeJSON(w, 200, reply)
+}
+
+// transcribeRecorded has a recording made by hand transcribed in full, with speakers, as soon as it
+// has ended and saved its sound: in the language chosen for it, otherwise with the defaults.
+func (s *Server) transcribeRecorded(n *live.Note) {
+	p := prefs.Load(s.cfg.DataDir)
+	o := map[string]any{"preset": "auto", "language": p.Language, "threads": strconv.Itoa(p.Threads), "engine": p.FileEngine}
+	// a preset kept from earlier versions only settles the number of speakers (as in api.js: sprecherAus)
+	if n := cmp.Or(p.Speakers, map[string]int{"interview": 2, "vortrag": 1}[p.Preset]); n > 0 {
+		o["speakers"] = strconv.Itoa(n)
+	}
+	if n.Language != "" && n.Language != "auto" {
+		o["language"] = n.Language
+	}
+	err := s.chooseEngine(o)
+	if err == nil {
+		_, err = s.Queue.Add([]string{n.Audio}, o)
+	}
+	if err != nil { // it stays in the library, not transcribed
+		log.Println("live: transcribing the recording in full:", err)
+	}
 }
 
 // dropRecording removes the recording a deleted Live note saved in audio/, so the library does not

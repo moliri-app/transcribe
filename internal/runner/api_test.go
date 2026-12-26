@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/moliri-app/transcribe/audio"
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/internal/sttapi/sttapitest"
 	"github.com/moliri-app/transcribe/jobs"
@@ -116,5 +117,31 @@ func TestRunOpenAI(t *testing.T) {
 	m := machine(t, dir)
 	if m.EngineUsed != "api-custom~whisper-1" || m.SpeakersVariant != nil || len(m.Segments) < 8 || m.Segments[1].Text != "Herr Berger." {
 		t.Fatalf("machine: %s %v %+v", m.EngineUsed, m.SpeakersVariant, m.Segments)
+	}
+}
+
+// What the user set as their own words holds for a service's live text too.
+func TestServiceWritesOwnWords(t *testing.T) {
+	dir, _ := apiData(t, prefs.Service{Provider: "custom", URL: "FAKE/v1"})
+	if _, err := prefs.Update(dir, func(p *prefs.Prefs) {
+		p.LiveWords, p.LiveHeard = []string{"Frau Borger"}, map[string][]string{"Frau Borger": {"Herr Berger"}}
+	}); err != nil {
+		t.Fatal(err)
+	}
+	pcm, err := audio.Decode(t.Context(), filepath.Join(dir, "audio", "a.mp3"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	st, err := New(dir).OpenLive(t.Context(), "de")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	got := ""
+	for _, ev := range append(st.Accept(pcm), st.Flush()...) {
+		got += ev.Text + " "
+	}
+	if !strings.Contains(got, "Frau Borger") || strings.Contains(got, "Herr Berger") {
+		t.Errorf("live text: %q", got)
 	}
 }

@@ -34,6 +34,7 @@ declare global {
   const IconMaterialSymbolsEditOutlineRounded: typeof import('~icons/material-symbols/edit-outline-rounded').default
   const IconMaterialSymbolsErrorOutlineRounded: typeof import('~icons/material-symbols/error-outline-rounded').default
   const IconMaterialSymbolsFilterCenterFocusRounded: typeof import('~icons/material-symbols/filter-center-focus-rounded').default
+  const IconMaterialSymbolsFilterListRounded: typeof import('~icons/material-symbols/filter-list-rounded').default
   const IconMaterialSymbolsFitScreenOutlineRounded: typeof import('~icons/material-symbols/fit-screen-outline-rounded').default
   const IconMaterialSymbolsFolderOffOutlineRounded: typeof import('~icons/material-symbols/folder-off-outline-rounded').default
   const IconMaterialSymbolsFolderOpenOutlineRounded: typeof import('~icons/material-symbols/folder-open-outline-rounded').default
