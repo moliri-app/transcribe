@@ -37,6 +37,10 @@ func (s *Server) Begin() {
 		s.first.mu.Lock()
 		s.first.release = s.Queue.Hold()
 		s.first.mu.Unlock()
+	} else if s.Live != nil {
+		// while the live mode is on, recognition is loaded once it can be; not before the graphics
+		// card's parts are there, as the runtime stays the one loaded first until the next start
+		s.Live.Warm()
 	}
 	go s.knownGPU(false) // so the pages need not wait for it
 	if !first && !s.Packages.Loading("") {

@@ -154,8 +154,7 @@ func main() {
 		EmbedFetch: func(context.Context) error { return srv.Packages.Fetch(setup.Embed) },
 		Filter:     filterModel(*data), FilterModel: setup.LLMModelName, FilterSizeMB: setup.LLMSizeMB,
 		FilterFetch: func(context.Context) error { return srv.Packages.Fetch(setup.Summaries) }})
-	srv.Live.Warm() // while the live mode is on, recognition is loaded once it can be
-	srv.Begin()     // the downloads left over, or the first start's question; loads recognition when they are done
+	srv.Begin() // the downloads left over, or the first start's question; loads recognition when they are done
 	dict := &dictation{hub: srv.Live, data: *data}
 	if runtime.GOOS == "windows" {
 		srv.Dictation = dict
