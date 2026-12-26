@@ -20,6 +20,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/models"
 )
 
@@ -171,7 +172,7 @@ func FetchTesseractModel(ctx context.Context, dataDir, model string) error {
 	defer os.Remove(tmp)
 	err := download(ctx, name, m.url, m.sum, tmp)
 	if err == nil {
-		err = os.Rename(tmp, path)
+		err = fileutil.Rename(tmp, path)
 	}
 	if err != nil {
 		models.Track(name, "error", 0, 0, err)
@@ -224,7 +225,7 @@ func writeAtomically(path string, r io.Reader) error {
 		err = cerr
 	}
 	if err == nil {
-		err = os.Rename(tmp, path)
+		err = fileutil.Rename(tmp, path)
 	}
 	if err != nil {
 		os.Remove(tmp)

@@ -70,14 +70,14 @@
 	.track {
 		width: 100%;
 		height: 0.375rem;
-		border-radius: 1rem;
+		border-radius: 3px;
 		background: hsl(var(--color-neutral-100) / 0.12);
 		overflow: hidden;
 	}
 	.track i {
 		display: block;
 		height: 100%;
-		border-radius: 1rem;
+		border-radius: 3px;
 		background: hsl(var(--color-green-100));
 		transition: width 0.4s linear;
 	}

@@ -10,7 +10,7 @@
 	import { post } from '$lib/api.js';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import Modal from '$lib/moliri/components/ui/Modal.svelte';
-	import plural from '../../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 	import { intake } from './intake.svelte.js';
 	import { library } from './store.svelte.js';
 
@@ -79,7 +79,7 @@
 		max-height: 7rem;
 		overflow: auto;
 		list-style: none;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-secondary));
 		color: hsl(var(--color-text-secondary));
 		overflow-wrap: anywhere;

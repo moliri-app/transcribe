@@ -98,10 +98,10 @@
 		margin: auto;
 		padding: 1.5rem 1.75rem 1.75rem;
 		border: 0;
-		border-radius: 0.75rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
-		box-shadow: 0 24px 64px -24px hsl(var(--color-neutral-100) / 0.5);
+		box-shadow: var(--float-shadow);
 	}
 	dialog[open] {
 		display: grid;
@@ -118,7 +118,7 @@
 		gap: 0.75rem;
 	}
 	h2 {
-		font-size: 1.25rem;
+		font-size: var(--t-section);
 	}
 	.x {
 		display: grid;
@@ -126,7 +126,7 @@
 		width: var(--hit);
 		height: var(--hit);
 		margin: -0.5rem -0.75rem -0.5rem 0;
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		color: hsl(var(--color-text-secondary));
 		cursor: pointer;
 	}

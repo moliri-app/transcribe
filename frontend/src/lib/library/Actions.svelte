@@ -10,7 +10,7 @@
 	import Dateiinfo from '$lib/Dateiinfo.svelte';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
-	import plural from '../../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 	import { intake } from './intake.svelte.js';
 	import { notice } from './notice.svelte.js';
 	import RowMenu from './RowMenu.svelte';
@@ -249,10 +249,10 @@
 		margin: auto;
 		padding: 1.5rem 1.75rem;
 		border: 0;
-		border-radius: 0.75rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
-		box-shadow: 0 24px 64px -24px hsl(var(--color-neutral-100) / 0.5);
+		box-shadow: var(--float-shadow);
 	}
 	dialog[open],
 	form {
@@ -264,8 +264,7 @@
 		backdrop-filter: blur(4px);
 	}
 	h2 {
-		font-size: 1.375rem;
-		letter-spacing: -0.01em;
+		font-size: var(--t-section);
 		overflow-wrap: anywhere;
 	}
 	.feldname {
@@ -286,7 +285,7 @@
 		min-height: var(--hit);
 		padding: 0 1rem;
 		border: 1px solid hsl(var(--color-border-secondary));
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		font-size: 1rem;
 		cursor: pointer;
 	}
@@ -309,9 +308,9 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		min-height: 3rem;
+		min-height: var(--hit);
 		padding: 0 1.4rem 0 1.1rem;
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-red-200));
 		color: hsl(var(--color-neutral-0));
 		font-weight: 600;

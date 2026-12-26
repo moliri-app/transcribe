@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/moliri-app/transcribe/embed"
+	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/models"
 )
 
@@ -57,7 +58,7 @@ func FetchEmbedModel(ctx context.Context, dataDir string) error {
 		tmp := path + ".tmp"
 		err := download(ctx, "embed", embedBase+f, embedFiles[f], tmp)
 		if err == nil {
-			err = os.Rename(tmp, path)
+			err = fileutil.Rename(tmp, path)
 		}
 		os.Remove(tmp)
 		if err != nil {

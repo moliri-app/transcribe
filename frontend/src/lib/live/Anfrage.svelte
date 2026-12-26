@@ -179,8 +179,7 @@
 		min-width: 0;
 	}
 	h2 {
-		font-size: 1.375rem;
-		letter-spacing: -0.01em;
+		font-size: var(--t-section);
 	}
 	.meta {
 		grid-column: 1;
@@ -232,10 +231,10 @@
 		gap: 0.375rem;
 		min-height: var(--hit);
 		padding: 0 1.125rem 0 0.875rem;
-		border: 2px solid hsl(var(--color-neutral-100));
-		border-radius: 2rem;
+		border: 1px solid hsl(var(--edge));
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-primary));
-		font-weight: 700;
+		font-weight: 600;
 		white-space: nowrap;
 		cursor: pointer;
 		transition:
@@ -243,14 +242,15 @@
 			color 0.15s;
 	}
 	.pille:hover {
-		background: hsl(var(--color-neutral-100));
-		color: hsl(var(--color-neutral-0));
+		border-color: hsl(var(--color-neutral-100));
+		background: hsl(var(--color-bg-secondary));
 	}
 	.pille.leise {
 		border-color: transparent;
 		background: transparent;
 	}
 	.pille.leise:hover {
+		border-color: transparent;
 		background: hsl(var(--color-bg-secondary));
 		color: hsl(var(--color-text-primary));
 	}
@@ -264,7 +264,7 @@
 		place-items: center;
 		width: var(--hit);
 		height: var(--hit);
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		cursor: pointer;
 	}
 	.zu:hover {
@@ -280,13 +280,13 @@
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.1rem 0.7rem;
-		border-radius: 2rem;
+		border-radius: var(--r-tag);
 		font-size: 1rem;
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.status.live {
 		background: hsl(var(--color-green-100));
-		color: hsl(var(--color-neutral-100));
+		color: hsl(var(--color-on-green));
 	}
 	.status.fehler {
 		background: hsl(var(--color-red-10));
@@ -324,7 +324,7 @@
 	}
 	h3 {
 		font-size: 1rem;
-		font-weight: 700;
+		font-weight: 600;
 		color: hsl(var(--color-text-secondary));
 	}
 	.klein {
@@ -344,7 +344,7 @@
 		display: block;
 		max-width: 100%;
 		border: 1px solid hsl(var(--color-border-primary));
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		overflow: hidden;
 		cursor: zoom-in;
 	}
@@ -362,7 +362,7 @@
 		overflow: auto;
 		margin: 0;
 		padding: 0.875rem 1rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-secondary));
 		font-family: var(--font-mono);
 		font-size: 1rem;
@@ -399,7 +399,7 @@
 		align-items: flex-start;
 		gap: 0.5rem;
 		padding: 0.75rem 1rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-red-10));
 		color: hsl(var(--color-text-error));
 		font-weight: 600;

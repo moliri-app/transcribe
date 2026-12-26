@@ -16,7 +16,7 @@
 		place-items: center;
 		width: var(--hit);
 		height: var(--hit);
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		color: hsl(var(--color-text-secondary));
 	}
 	a:hover {

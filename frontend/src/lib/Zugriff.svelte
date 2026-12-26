@@ -11,7 +11,7 @@
 	import { onMount } from 'svelte';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import { post } from '$lib/api.js';
-	import plural from '../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 
 	/** @typedef {{ origin: string, client?: string, at: string }} Frage */
 	/** unnamed: the program gave no name (program is then the server's German word for one)
@@ -148,7 +148,7 @@
 		overflow-y: auto;
 		display: grid;
 		padding: 1.125rem 1.25rem 1.25rem;
-		border-radius: 1rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
 		box-shadow:

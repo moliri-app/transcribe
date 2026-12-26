@@ -59,7 +59,7 @@ type overlay struct {
 const (
 	dotWait   = 0x8a8a8a
 	dotListen = 0xe5484d
-	dotDone   = 0x62eb00
+	dotDone   = 0x79c3a5
 )
 
 // attach hands over the tray icon (nil if there is none) and registers the shortcut.

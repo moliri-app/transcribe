@@ -156,8 +156,8 @@
 		justify-items: center;
 		gap: 0.5rem;
 		padding: 3rem 4rem;
-		border: 3px dashed hsl(var(--color-green-100));
-		border-radius: 1.25rem;
+		border: 2px dashed hsl(var(--signal-on-ink));
+		border-radius: var(--r-sheet);
 		text-align: center;
 	}
 	.rahmen strong {
@@ -166,6 +166,6 @@
 	.rahmen :global(.symbol) {
 		width: 3rem;
 		height: 3rem;
-		color: hsl(var(--color-green-100));
+		color: hsl(var(--signal-on-ink));
 	}
 </style>

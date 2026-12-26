@@ -18,7 +18,7 @@
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 	import { HANDBUCH, MIT_MOLIRI, MOLIRI } from '$lib/moliri-links.js';
 	import MoliriLogo from '$lib/MoliriLogo.svelte';
-	import plural from '../../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 	import Actions from './Actions.svelte';
 	import { intake } from './intake.svelte.js';
 	import { notice } from './notice.svelte.js';
@@ -866,7 +866,7 @@
 		flex: none;
 		width: var(--hit);
 		height: var(--hit);
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		cursor: pointer;
 	}
 	.round:hover,
@@ -899,23 +899,25 @@
 	.search .feld {
 		width: 100%;
 		padding-left: 2.625rem;
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 	}
-	/* Add files: outlined like Moliri's secondary button, filled when nothing else is next */
+	/* Add files: outlined like the secondary button, filled when nothing else is next */
 	.add {
 		position: relative;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
-		min-height: 3rem;
+		min-height: var(--hit);
 		padding: 0 1.4rem 0 1.1rem;
-		border-radius: 2rem;
-		box-shadow: inset 0 0 0 2px hsl(var(--color-neutral-100));
+		border-radius: var(--r-control);
+		box-shadow: inset 0 0 0 1px hsl(var(--edge));
 		font-weight: 600;
 		white-space: nowrap;
 		cursor: pointer;
 	}
-	.add:hover,
+	.add:hover {
+		background: hsl(var(--color-bg-secondary));
+	}
 	.add.filled {
 		background: hsl(var(--color-neutral-100));
 		color: hsl(var(--color-neutral-0));
@@ -942,9 +944,9 @@
 		align-items: center;
 		gap: 0.5rem;
 		min-height: var(--hit);
-		padding: 0 1rem;
-		border-radius: 2rem;
-		font-weight: 600;
+		padding: 0 0.875rem;
+		border-radius: var(--r-control);
+		font-weight: 500;
 		color: hsl(var(--color-text-secondary));
 		text-decoration: none;
 		white-space: nowrap;
@@ -956,7 +958,7 @@
 		background: hsl(var(--color-bg-secondary) / 0.6);
 	}
 	.filters a[aria-current] {
-		background: hsl(var(--color-bg-secondary));
+		background: hsl(var(--chosen));
 		color: hsl(var(--color-text-primary));
 	}
 	.filters span {
@@ -981,7 +983,7 @@
 		gap: 0.75rem;
 		margin: 0 1.25rem 0.5rem;
 		padding: 0.5rem 0.75rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-bg-secondary));
 	}
 	.strip.error {
@@ -1003,9 +1005,9 @@
 		gap: 1rem 1.25rem;
 		margin: 0 1.25rem 0.75rem;
 		padding: 1.25rem 1.5rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-green-10));
-		box-shadow: inset 0 0 0 1px hsl(var(--color-green-100) / 0.5);
+		box-shadow: inset 0 0 0 1px hsl(var(--color-green-100) / 0.25);
 	}
 	.hint > :global(svg) {
 		flex: none;
@@ -1040,8 +1042,8 @@
 		display: flex;
 		align-items: flex-end;
 		padding: 0 2rem 0.5rem;
-		font-size: 1rem;
-		font-weight: 600;
+		font-size: 0.9375rem;
+		font-weight: 500;
 		line-height: 1.4;
 		color: hsl(var(--color-text-secondary));
 	}
@@ -1059,7 +1061,7 @@
 		align-items: center;
 		gap: 0.875rem;
 		padding: 0 0.25rem 0 0.75rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-control);
 	}
 	.row:hover,
 	.row.menued,
@@ -1070,7 +1072,7 @@
 		background: hsl(var(--color-bg-secondary));
 	}
 	.row.on {
-		background: hsl(var(--color-green-10));
+		background: hsl(var(--chosen));
 	}
 	.open {
 		position: absolute;
@@ -1088,7 +1090,7 @@
 		flex: none;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: 0.625rem;
+		border-radius: var(--r-control);
 		cursor: pointer;
 	}
 	.check > * {
@@ -1100,8 +1102,8 @@
 		place-items: center;
 		width: 1.625rem;
 		height: 1.625rem;
-		border-radius: 0.5rem;
-		border: 2px solid hsl(var(--color-text-secondary));
+		border-radius: var(--r-tag);
+		border: 1px solid hsl(var(--edge));
 		background: hsl(var(--color-bg-primary));
 		opacity: 0;
 	}
@@ -1119,6 +1121,9 @@
 	.selecting .pic {
 		opacity: 0.25;
 	}
+	.row.on .pic {
+		opacity: 0;
+	}
 	.row.on .tick {
 		background: hsl(var(--color-neutral-100));
 		border-color: hsl(var(--color-neutral-100));
@@ -1134,7 +1139,6 @@
 		align-items: center;
 		gap: 0.5rem;
 		font-weight: 600;
-		font-size: 1.0625rem;
 		line-height: 1.5;
 	}
 	.title span,
@@ -1150,7 +1154,7 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		padding: 0 0.625rem;
-		border-radius: 2rem;
+		border-radius: var(--r-tag);
 		background: hsl(var(--color-bg-secondary));
 		font-size: 1rem;
 		font-style: normal;
@@ -1233,7 +1237,7 @@
 		min-height: 1.5em;
 	}
 	.len.now {
-		font-weight: 700;
+		font-weight: 600;
 		color: hsl(var(--color-text-success));
 	}
 	.more {
@@ -1263,10 +1267,9 @@
 		align-items: center;
 		gap: 0.125rem;
 		padding: 0.375rem 0.375rem 0.375rem 1.375rem;
-		border-radius: 1.75rem;
-		background: hsl(var(--color-neutral-100));
-		color: hsl(var(--color-neutral-0));
-		box-shadow: 0 16px 32px -12px hsl(var(--color-neutral-100) / 0.6);
+		border-radius: var(--r-float);
+		background: hsl(var(--color-bg-primary));
+		box-shadow: var(--float-shadow);
 		white-space: nowrap;
 		pointer-events: auto;
 	}
@@ -1280,15 +1283,12 @@
 		gap: 0.5rem;
 		min-height: var(--hit);
 		padding: 0 0.875rem;
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		font-weight: 600;
 		cursor: pointer;
 	}
 	.selection button:hover {
-		background: hsl(var(--color-neutral-0) / 0.16);
-	}
-	.selection button:focus-visible {
-		outline-color: hsl(var(--color-green-100));
+		background: hsl(var(--color-bg-secondary));
 	}
 	.selection :global(svg) {
 		width: 1.375rem;
@@ -1303,7 +1303,7 @@
 		width: 1px;
 		height: 1.5rem;
 		margin: 0 0.375rem;
-		background: hsl(var(--color-neutral-0) / 0.3);
+		background: hsl(var(--line));
 	}
 	/* no room for one line: what is selected and the way out on top, the actions as a list below */
 	@media (max-width: 640px) {
@@ -1311,7 +1311,7 @@
 			position: relative;
 			width: 100%;
 			padding: 0.375rem;
-			border-radius: 1.25rem;
+			border-radius: var(--r-float);
 		}
 		.selection strong {
 			min-height: var(--hit);
@@ -1398,7 +1398,7 @@
 		max-width: 46rem;
 		margin: 1rem auto 0;
 		padding: 1.5rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-bg-secondary));
 	}
 	.moliri :global(.moliri-sign) {

@@ -17,6 +17,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/proc"
 )
 
@@ -166,7 +167,7 @@ func (s Set) fetch(ctx context.Context, name string, it item) error {
 		if err != nil {
 			return err
 		}
-		return os.Rename(tmp, it.check)
+		return fileutil.Rename(tmp, it.check)
 	}
 	// Unpacked beside its place and then moved there, so that a download that broke off leaves no
 	// half a model that looks whole. tar is available on Windows 10+, Linux and macOS; it handles bzip2.
@@ -195,7 +196,7 @@ func (s Set) fetch(ctx context.Context, name string, it item) error {
 	if err := os.RemoveAll(root); err != nil {
 		return err
 	}
-	return os.Rename(from, root)
+	return fileutil.Rename(from, root)
 }
 
 // Installed lists the models present and missing, each sorted by name.

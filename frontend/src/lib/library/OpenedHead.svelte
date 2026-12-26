@@ -78,7 +78,7 @@
 		height: var(--hit);
 		padding: 0;
 		border: 0;
-		border-radius: 50%;
+		border-radius: var(--r-control);
 		background: transparent;
 		color: hsl(var(--color-text-secondary));
 		cursor: pointer;
@@ -95,8 +95,8 @@
 	}
 	h1 {
 		min-width: 0;
-		font-size: 1.375rem;
-		font-weight: 700;
+		font-size: var(--t-section);
+		font-weight: 600;
 		letter-spacing: -0.01em;
 		overflow-wrap: anywhere;
 	}
@@ -124,7 +124,7 @@
 		align-items: center;
 		min-height: 1.75rem;
 		padding: 0 0.75rem;
-		border-radius: 2rem;
+		border-radius: var(--r-tag);
 		background: hsl(var(--color-bg-secondary));
 		color: hsl(var(--color-text-secondary));
 		font-size: 1rem;

@@ -13,7 +13,7 @@
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 	import Failure from '$lib/library/Failure.svelte';
 	import { library, recordingUrl } from '$lib/library/store.svelte.js';
-	import plural from '../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 
 	/** @typedef {{ format: string, duration: number, bitrate: number, recorded: string, title: string, artist: string,
 	 *   codec: string, sampleRate: number, channels: number, video?: { codec: string, width: number, height: number, fps: number } }} Medium */
@@ -218,7 +218,7 @@
 		max-width: 100%;
 		max-height: 14rem;
 		margin: 0 auto 0.5rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		object-fit: contain;
 	}
 	.details {
@@ -226,10 +226,10 @@
 		margin: auto;
 		padding: 1.5rem 1.75rem;
 		border: 0;
-		border-radius: 0.75rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
-		box-shadow: 0 24px 64px -24px hsl(var(--color-neutral-100) / 0.5);
+		box-shadow: var(--float-shadow);
 	}
 	.details[open] {
 		display: grid;
@@ -240,8 +240,7 @@
 		backdrop-filter: blur(4px);
 	}
 	h2 {
-		font-size: 1.375rem;
-		letter-spacing: -0.01em;
+		font-size: var(--t-section);
 		overflow-wrap: anywhere;
 	}
 	/* Angaben als Zweispalter: Name in ink-2, Wert in Tinte */
@@ -291,7 +290,7 @@
 		min-height: var(--hit);
 		padding: 0 0.75rem;
 		margin-left: -0.75rem;
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		font-weight: 600;
 		color: hsl(var(--color-text-primary));
 		text-decoration: none;
