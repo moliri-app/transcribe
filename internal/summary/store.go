@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 
@@ -44,8 +45,14 @@ func removedPath(dataDir, stem string) string {
 	return filepath.Join(media.ResultsDir(dataDir), stem, "_summary.removed.json")
 }
 
+// files keeps reading and writing apart: Windows refuses to replace a file while it is being read, and the
+// page asks every second while a summary is made, which would then be lost.
+var files sync.RWMutex
+
 // Load reads the summary of a stem; nil if there is none.
 func Load(dataDir, stem string) (*Saved, error) {
+	files.RLock()
+	defer files.RUnlock()
 	var s Saved
 	if err := fileutil.ReadJSON(path(dataDir, stem), &s); errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -57,16 +64,22 @@ func Load(dataDir, stem string) (*Saved, error) {
 
 // Save keeps the summary of a stem in place of the one before.
 func Save(dataDir, stem string, s *Saved) error {
+	files.Lock()
+	defer files.Unlock()
 	return fileutil.WriteJSON(path(dataDir, stem), s)
 }
 
 // Remove takes the summary of a stem away; Restore can bring the last one removed back.
 func Remove(dataDir, stem string) error {
+	files.Lock()
+	defer files.Unlock()
 	return move(path(dataDir, stem), removedPath(dataDir, stem))
 }
 
 // Restore undoes Remove, unless a new summary has been made since.
 func Restore(dataDir, stem string) error {
+	files.Lock()
+	defer files.Unlock()
 	if _, err := os.Stat(path(dataDir, stem)); err == nil {
 		return nil
 	}

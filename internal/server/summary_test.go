@@ -6,6 +6,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -154,6 +155,43 @@ func TestSummaryCancelledAndFailed(t *testing.T) {
 	v := summaryOf(t, s, func(v summaryView) bool { return v.Job != nil && v.Job.Status == "failed" })
 	if v.Job.ErrorMsg == nil || v.Job.ErrorMsg.Key != "summary.noAnswer" {
 		t.Errorf("failed with %+v", v.Job.ErrorMsg)
+	}
+}
+
+// A page stops asking once no job is there, so the answer that says so must hold the new summary, not the
+// one before it.
+func TestSummaryIsTheNewOneOnceTheJobIsGone(t *testing.T) {
+	m := &fakeModel{ready: true}
+	s := summaryServer(t, m)
+	// a long one: reading it for the answer takes longer than keeping the summary
+	words := make([]string, 5000)
+	for i := range words {
+		words[i] = fmt.Sprintf(`{"w":"Wort","start":%d.1,"end":%d.4,"p":0.9,"speaker":%d}`, i, i, i/40%2)
+	}
+	long := `{"audio":"talk.mp3","duration":7500,"events":[],"segments":[{"start":0,"end":7500,"text":"","words":[` + strings.Join(words, ",") + `]}]}`
+	for _, f := range []string{"_machine.json", "_final.json"} {
+		if err := os.WriteFile(filepath.Join(results.Dir(s.cfg.DataDir, "talk"), f), []byte(long), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i := range 6 {
+		want := fmt.Sprintf("Fassung %d.", i)
+		m.answer = fmt.Sprintf(`{"overview": %q, "points": ["Ein Punkt."], "agreed": []}`, want)
+		do(s, "POST", "/api/summary/make?stem=talk", "", nil)
+		for {
+			var v summaryView
+			w := do(s, "GET", "/api/summary?stem=talk", "", nil)
+			if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil || w.Code != 200 {
+				t.Fatalf("%d %s", w.Code, w.Body)
+			}
+			if v.Job != nil && v.Job.Status != "failed" {
+				continue
+			}
+			if v.Job != nil || v.Summary == nil || v.Summary.Overview != want {
+				t.Fatalf("round %d: %s", i, w.Body)
+			}
+			break
+		}
 	}
 }
 

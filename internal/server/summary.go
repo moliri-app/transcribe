@@ -86,6 +86,9 @@ func (s *Server) summaryAPI(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) summaryState(w http.ResponseWriter, stem string) {
+	// first the job, then the summary: one that is done in between is otherwise answered as "nothing under
+	// way" together with the summary before it, and the page does not ask again
+	j := s.summaries.of(stem)
 	have, err := summary.Load(s.cfg.DataDir, stem)
 	if err != nil {
 		fail(w, 500, err)
@@ -93,9 +96,14 @@ func (s *Server) summaryState(w http.ResponseWriter, stem string) {
 	}
 	out := map[string]any{"ok": true, "summary": nil, "job": nil}
 	if have != nil {
-		turns, err := s.transcript(stem)
+		// not while a new one is made: the page asks every second then, and reading a long recording takes a while
+		stale := false
+		if j == nil || j.Status == "failed" {
+			turns, err := s.transcript(stem)
+			stale = err == nil && summary.Fingerprint(turns) != have.Of
+		}
 		out["summary"] = map[string]any{"overview": have.Overview, "points": have.Points, "agreed": have.Agreed,
-			"model": have.Model, "made": have.Made, "language": have.Language, "stale": err == nil && summary.Fingerprint(turns) != have.Of}
+			"model": have.Model, "made": have.Made, "language": have.Language, "stale": stale}
 	}
 	p := prefs.Load(s.cfg.DataDir)
 	name, why := s.summaryBy(p)
@@ -108,7 +116,7 @@ func (s *Server) summaryState(w http.ResponseWriter, stem string) {
 		by["slow"] = true
 	}
 	out["by"] = by
-	if j := s.summaries.of(stem); j != nil {
+	if j != nil {
 		out["job"] = j
 	}
 	writeJSON(w, 200, out)
