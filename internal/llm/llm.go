@@ -349,20 +349,37 @@ func (s *Server) launch(ctx context.Context, b Build) (string, error) {
 // ended reports whether the server process ended, and then passes its build over from now on.
 func (s *Server) ended() bool {
 	s.mu.Lock()
-	exited, name := s.exited, s.build
+	exited, name, base := s.exited, s.build, s.base
 	s.mu.Unlock()
 	if exited == nil {
 		return false
 	}
-	select {
-	case <-exited:
-	case <-time.After(time.Second):
-		return false
+	// One that falls over on a graphics card takes seconds to be gone, but no longer answers.
+	for i := 0; ; i++ {
+		select {
+		case <-exited:
+		case <-time.After(500 * time.Millisecond):
+			if i < 20 && (base == "" || !healthy(context.Background(), base)) {
+				continue
+			}
+			return false
+		}
+		break
 	}
 	s.mu.Lock()
 	s.broken[name] = true
 	s.mu.Unlock()
 	return true
+}
+
+// lastWords is the end of what the server wrote, for the log.
+func (s *Server) lastWords() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.log == nil {
+		return ""
+	}
+	return s.log.last(6)
 }
 
 // failure says why the server ended, in its own last words.
@@ -448,7 +465,7 @@ func (s *Server) Chat(ctx context.Context, req Request, progress func(Progress))
 	if err != nil && ctx.Err() == nil && !errors.Is(err, ErrTooLong) && s.ended() {
 		// The server fell over during the question (a graphics card out of memory or lost):
 		// the next build answers it.
-		log.Printf("llm: the server ended during a question, asking again: %v", err)
+		log.Printf("llm: the server ended during a question, asking again: %v (%s)", err, s.lastWords())
 		progress(Progress{Stage: "loading"})
 		if base, err = s.start(ctx); err != nil {
 			return Answer{}, err

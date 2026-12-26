@@ -72,7 +72,8 @@ const rules = `You summarise transcripts of recordings. The transcript was made 
 Rules:
 - Only say what the transcript says. Add no knowledge of your own, no opinion, no guesses.
 - Be specific: who, what, when, how much. Name who holds a view when people disagree.
-- Take names and numbers from the transcript exactly. Call people by name if it is given, never "Speaker 1".
+- Take names and numbers from the transcript exactly.
+- A label such as "Speaker 1" is not a name. Use the person's name only if it is clear from what is said who they are, for example because somebody addresses them; otherwise write "one participant" or their role. When you cannot tell who does a task, say what is to be done without a name. Never guess.
 - Write plain, complete sentences for a reader who has not heard the recording. Do not write "the transcript" or "the recording says".
 - Write everything in %s.`
 
