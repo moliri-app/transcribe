@@ -112,18 +112,18 @@
 	{#if lesen.engine === 'ocria'}
 		<p class="hinweis">OCRia nano tells the script and the layout of the page by itself.</p>
 	{:else}
-	<label class="feldname">
-		Language
-		<select class="feld" bind:value={lesen.languages} data-testid="ocr-languages">
-			{#each sprachen as code (code)}<option value={code}>{sprachname(code)}</option>{/each}
-		</select>
-	</label>
-	<label class="feldname">
-		<!-- @wc-context: file_ocr_layout -->Layout
-		<select class="feld" bind:value={lesen.layout} data-testid="ocr-layout">
-			{#each OCR_LAYOUTS as l (l)}<option value={l}>{aufbau(l)}</option>{/each}
-		</select>
-	</label>
+		<label class="feldname">
+			Language
+			<select class="feld" bind:value={lesen.languages} data-testid="ocr-languages">
+				{#each sprachen as code (code)}<option value={code}>{sprachname(code)}</option>{/each}
+			</select>
+		</label>
+		<label class="feldname">
+			<!-- @wc-context: file_ocr_layout -->Layout
+			<select class="feld" bind:value={lesen.layout} data-testid="ocr-layout">
+				{#each OCR_LAYOUTS as l (l)}<option value={l}>{aufbau(l)}</option>{/each}
+			</select>
+		</label>
 	{/if}
 </div>
 
