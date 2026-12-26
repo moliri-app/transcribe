@@ -46,7 +46,7 @@ func newOCRiaServer(t *testing.T) (*Server, *nanoFake) {
 	nano, other := &nanoFake{there: true}, &ocrFake{}
 	run := func(context.Context, string, string, jobs.Options, jobs.Progress) error { return nil }
 	noLive := func(context.Context, string) (live.Stream, error) { return nil, errors.New("no live in tests") }
-	return New(Config{DataDir: t.TempDir(), Runner: run, Live: noLive,
+	return startServer(t, Config{DataDir: t.TempDir(), Runner: run, Live: noLive,
 		OCR: ocr.NewRegistry("desktop", other), OwnOCR: ocr.NewRegistry("desktop", other, nano)}), nano
 }
 

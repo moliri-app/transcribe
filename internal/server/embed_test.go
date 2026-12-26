@@ -21,7 +21,7 @@ func newEmbedServer(t *testing.T, fetch func(context.Context) error) *Server {
 	t.Helper()
 	run := func(context.Context, string, string, jobs.Options, jobs.Progress) error { return nil }
 	noLive := func(context.Context, string) (live.Stream, error) { return nil, errors.New("no live in tests") }
-	return New(Config{DataDir: t.TempDir(), Runner: run, Live: noLive, Embed: &embed.Model{Dir: t.TempDir()}, EmbedFetch: fetch})
+	return startServer(t, Config{DataDir: t.TempDir(), Runner: run, Live: noLive, Embed: &embed.Model{Dir: t.TempDir()}, EmbedFetch: fetch})
 }
 
 func TestEmbedInfo(t *testing.T) {

@@ -44,7 +44,7 @@ func liveServer(t *testing.T) (s *Server, d string, id func(int) string) {
 	}
 	run := func(context.Context, string, string, jobs.Options, jobs.Progress) error { return nil }
 	noLive := func(context.Context, string) (live.Stream, error) { return nil, os.ErrInvalid }
-	return New(Config{DataDir: d, Runner: run, Live: noLive}), d, id
+	return startServer(t, Config{DataDir: d, Runner: run, Live: noLive}), d, id
 }
 
 func itemsByStem(s *Server) map[string]map[string]any {

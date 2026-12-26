@@ -53,7 +53,7 @@ func newOCRServer(t *testing.T) (*Server, *ocrFake) {
 	f := &ocrFake{}
 	run := func(context.Context, string, string, jobs.Options, jobs.Progress) error { return nil }
 	noLive := func(context.Context, string) (live.Stream, error) { return nil, errors.New("no live in tests") }
-	return New(Config{DataDir: t.TempDir(), Runner: run, Live: noLive, OCR: ocr.NewRegistry("desktop", f)}), f
+	return startServer(t, Config{DataDir: t.TempDir(), Runner: run, Live: noLive, OCR: ocr.NewRegistry("desktop", f)}), f
 }
 
 func TestOCRReadRaw(t *testing.T) {

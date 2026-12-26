@@ -105,7 +105,7 @@ func searchLibrary(t *testing.T) (*Server, string) {
 	}
 	run := func(context.Context, string, string, jobs.Options, jobs.Progress) error { return nil }
 	noLive := func(context.Context, string) (live.Stream, error) { return nil, os.ErrInvalid }
-	s := New(Config{DataDir: d, Runner: run, Live: noLive})
+	s := startServer(t, Config{DataDir: d, Runner: run, Live: noLive})
 	answer(t, s, "/api/recordings", `{"stems":["Papierfabrik","live:20261001-090000-1"],"addTags":["Museum"]}`)
 	answer(t, s, "/api/recordings", `{"stems":["Alt","live:20261003-090000-1"],"hidden":true}`)
 	return s, d
@@ -227,7 +227,7 @@ func TestSearchFollowsChanges(t *testing.T) {
 	}
 
 	// another run of the app takes the text from the cache
-	again := New(Config{DataDir: d, Runner: s.cfg.Runner})
+	again := startServer(t, Config{DataDir: d, Runner: s.cfg.Runner})
 	stamp := stampOf(filepath.Join(d, "results", "Gespräch Müller"), "_final.json", "_annotations.json")
 	var kept search.Text
 	if !memo.In(d, "search").Get("text:Gespräch Müller", stamp, &kept) || !strings.Contains(kept.Words, "Bäcker") {
@@ -256,7 +256,7 @@ func TestSearchMany(t *testing.T) {
 		_ = os.WriteFile(filepath.Join(d, "audio", fmt.Sprintf("Talk %d.mp3", i)), nil, 0o644)
 		putJSON(t, model.Final{Machine: spoken("0: Der Scan liegt vor.")}, d, "results", fmt.Sprintf("Talk %d", i), "_final.json")
 	}
-	s := New(Config{DataDir: d})
+	s := startServer(t, Config{DataDir: d})
 	a := searchFor(t, s, "scan")
 	images := 0
 	for _, r := range a.Results {
@@ -297,12 +297,12 @@ func BenchmarkSearch(b *testing.B) {
 		}
 		_ = os.WriteFile(filepath.Join(d, "audio", name), nil, 0o644)
 	})
-	s := New(Config{DataDir: d})
+	s := startServer(b, Config{DataDir: d})
 	began := time.Now()
 	searchFor(b, s, "")
 	b.Logf("all texts read: %v", time.Since(began))
 	memo.Flush()
-	again := New(Config{DataDir: d})
+	again := startServer(b, Config{DataDir: d})
 	began = time.Now()
 	searchFor(b, again, "")
 	b.Logf("taken from the cache: %v", time.Since(began))

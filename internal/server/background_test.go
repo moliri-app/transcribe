@@ -48,7 +48,7 @@ func TestBackgroundPref(t *testing.T) {
 func TestAccessListsRequestsAndDeclinesTheHint(t *testing.T) {
 	run := func(context.Context, string, string, jobs.Options, jobs.Progress) error { return nil }
 	noLive := func(context.Context, string) (live.Stream, error) { return nil, errors.New("no live in tests") }
-	s := New(Config{DataDir: t.TempDir(), Runner: run, Live: noLive})
+	s := startServer(t, Config{DataDir: t.TempDir(), Runner: run, Live: noLive})
 	s.Live.Refused("https://moliri.example", "Moliri")
 	type state struct {
 		Blocked []struct{ Origin, Client string }
