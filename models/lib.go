@@ -98,7 +98,10 @@ func InstallLib(ctx context.Context, track, name, dir string) error {
 		return err
 	}
 	defer os.RemoveAll(tmp)
-	cmd := proc.Hide(exec.CommandContext(ctx, "tar", "-xjf", "-", "-C", tmp))
+	// In the folder itself, not with -C: the tar of Git for Windows, where it comes first in the PATH,
+	// reads a \t or \n in the path as a tab or a line break.
+	cmd := proc.Hide(exec.CommandContext(ctx, "tar", "-xjf", "-"))
+	cmd.Dir = tmp
 	cmd.Stdin = Counted(track, resp.Body, resp.ContentLength)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("tar: %w: %s", err, out)

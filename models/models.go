@@ -176,7 +176,10 @@ func (s Set) fetch(ctx context.Context, name string, it item) error {
 	if err := os.MkdirAll(tmp, 0o755); err != nil {
 		return err
 	}
-	cmd := proc.Hide(exec.CommandContext(ctx, "tar", "-xjf", "-", "-C", tmp))
+	// In the folder itself, not with -C: the tar of Git for Windows, where it comes first in the PATH,
+	// reads a \t or \n in the path as a tab or a line break.
+	cmd := proc.Hide(exec.CommandContext(ctx, "tar", "-xjf", "-"))
+	cmd.Dir = tmp
 	cmd.Stdin = Counted(name, resp.Body, resp.ContentLength)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		if ctx.Err() != nil {
