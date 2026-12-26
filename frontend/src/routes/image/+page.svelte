@@ -320,7 +320,7 @@
 				{serverText(auftrag.errorMsg, auftrag.error ?? '')}
 			</span>
 		</p>
-		<PackageOffer msg={auftrag.errorMsg} />
+		<div class="angebot"><PackageOffer msg={auftrag.errorMsg} /></div>
 	{/if}
 	{#if !liest && (!gelesen || neuOffen)}
 		<div class="erkennen" class:leer-erkennen={!gelesen}>
@@ -409,6 +409,12 @@
 	}
 	.fehlschlag {
 		color: hsl(var(--color-red-200));
+	}
+	.fehlschlag :global(svg) {
+		flex: none;
+	}
+	.angebot {
+		margin: 0 0.75rem;
 	}
 
 	.erkennen {
