@@ -19,6 +19,7 @@ import (
 	"github.com/moliri-app/transcribe/internal/sttapi/sttapitest"
 	"github.com/moliri-app/transcribe/jobs"
 	"github.com/moliri-app/transcribe/model"
+	"github.com/moliri-app/transcribe/pipeline"
 )
 
 // apiData is a data directory with the staged interview, its recognition set to the service.
@@ -143,5 +144,73 @@ func TestServiceWritesOwnWords(t *testing.T) {
 	}
 	if !strings.Contains(got, "Frau Borger") || strings.Contains(got, "Herr Berger") {
 		t.Errorf("live text: %q", got)
+	}
+}
+
+// They hold for a recording transcribed in full as well, with whichever service, and for a passage
+// recognised again; what was transcribed before stays as it is.
+func TestFullTranscriptWritesOwnWords(t *testing.T) {
+	services := map[string]prefs.Service{"elevenlabs": {Provider: "elevenlabs", URL: "FAKE", Key: "key"}}
+	if _, err := exec.LookPath("ffmpeg"); err == nil {
+		services["custom"] = prefs.Service{Provider: "custom", URL: "FAKE/v1"}
+	}
+	for name, api := range services {
+		t.Run(name, func(t *testing.T) {
+			dir, _ := apiData(t, api)
+			r := New(dir)
+			o := jobs.Options{Preset: "interview", Language: "de", Engine: prefs.API}
+			run := func() (string, model.Machine) {
+				t.Helper()
+				if err := r.Run(t.Context(), dir, "a.mp3", o, nil); err != nil {
+					t.Fatal(err)
+				}
+				final, err := os.ReadFile(filepath.Join(dir, "results", "a", "_final.json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				return string(final), machine(t, dir)
+			}
+			_, before := run()
+			if _, err := prefs.Update(dir, func(p *prefs.Prefs) {
+				p.LiveWords, p.LiveHeard = []string{"Kieselberg"}, map[string][]string{"Kieselberg": {"Herr Berger"}}
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if got := machine(t, dir); got.Segments[1].Text != "Herr Berger." {
+				t.Errorf("a finished transcript changed: %q", got.Segments[1].Text)
+			}
+			final, after := run()
+			old, sg := before.Segments[1], after.Segments[1]
+			if sg.Text != "Kieselberg." || len(sg.Words) != 1 || !strings.Contains(final, "Kieselberg.") {
+				t.Fatalf("segment: %+v", sg)
+			}
+			w := sg.Words[0]
+			if w.Start != old.Words[0].Start || w.End != old.Words[1].End || *w.Speaker != *old.Words[0].Speaker {
+				t.Errorf("word %+v for %+v", w, old.Words)
+			}
+			if len(after.Segments) != len(before.Segments) {
+				t.Errorf("%d segments, %d before", len(after.Segments), len(before.Segments))
+			}
+		})
+	}
+	if services["custom"].URL == "" {
+		return
+	}
+	dir, _ := apiData(t, services["custom"])
+	if _, err := prefs.Update(dir, func(p *prefs.Prefs) {
+		p.LiveWords, p.LiveHeard = []string{"Kieselberg"}, map[string][]string{"Kieselberg": {"Herr Berger"}}
+	}); err != nil {
+		t.Fatal(err)
+	}
+	got := ""
+	for range 2 { // the stand-in answers each passage with the next sentence
+		ws, err := New(dir).Retranscribe(t.Context(), filepath.Join(dir, "audio", "a.mp3"), 0, 3, "de")
+		if err != nil {
+			t.Fatal(err)
+		}
+		got += pipeline.JoinWords(ws) + " "
+	}
+	if !strings.Contains(got, "Kieselberg") {
+		t.Errorf("recognised again: %q", got)
 	}
 }

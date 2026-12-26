@@ -13,6 +13,23 @@ import (
 	"time"
 )
 
+// A word that starts with a sign of sherpa-onnx's own („Akte :b“) ended the process.
+func TestHotwordFilesWithoutSigns(t *testing.T) {
+	tokens := filepath.Join(t.TempDir(), "tokens.txt")
+	if err := os.WriteFile(tokens, []byte("<unk> 0\n▁a 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	vocab, words, err := hotwordFiles(tokens, []string{"Moliri", "Akte :b", "#x  @home", ":", "C++ 3:1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.Remove(vocab)
+	defer os.Remove(words)
+	if b, err := os.ReadFile(words); err != nil || string(b) != "Moliri\nAkte b\nx home\nC++ 3:1\n" {
+		t.Errorf("%q, %v", b, err)
+	}
+}
+
 // TestHotwords decodes each wav in HOTWORDS_WAVS with both NeMo transducers greedily, with
 // modified beam search and a hotword that is not said (what the beam costs), and with the
 // hotwords in HOTWORDS (comma-separated): the text and the time per decoding. Opt-in, with

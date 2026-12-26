@@ -1352,9 +1352,8 @@ msgstr "+ Λέξη"
 msgid "My words"
 msgstr "Οι λέξεις μου"
 
-#: src/lib/live/MeineWoerter.svelte
-msgid "Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different."
-msgstr "Ονόματα και ειδικοί όροι, όπως «Moliri»: το ζωντανό κείμενο τα γράφει έτσι, ακόμη κι αν ακούγονται λίγο διαφορετικά."
+#~ msgid "Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different."
+#~ msgstr "Ονόματα και ειδικοί όροι, όπως «Moliri»: το ζωντανό κείμενο τα γράφει έτσι, ακόμη κι αν ακούγονται λίγο διαφορετικά."
 
 #: src/routes/settings/+page.svelte
 msgid "Recordings"
@@ -1592,9 +1591,8 @@ msgstr "Το ζωντανό κείμενο αναγνωρίζει μόνο το�
 msgid "Dictate punctuation"
 msgstr "Υπαγόρευση σημείων στίξης"
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears. Otherwise the app sets them itself."
-msgstr "Πείτε «comma», «period», «question mark» ή «new paragraph» και το σημείο εμφανίζεται. Αλλιώς η εφαρμογή τα βάζει μόνη της."
+#~ msgid "Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears. Otherwise the app sets them itself."
+#~ msgstr "Πείτε «comma», «period», «question mark» ή «new paragraph» και το σημείο εμφανίζεται. Αλλιώς η εφαρμογή τα βάζει μόνη της."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Off: the app sets all punctuation itself, “comma” stays a word."
@@ -2536,9 +2534,8 @@ msgstr "{0} σε {1} δευτ.{2}"
 #~ msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
 #~ msgstr "Έτσι ηχογραφεί το Transcribe στη σελίδα <0>Live</0>, κατά την υπαγόρευση και για εφαρμογές που το αφήνουν να ακούει. Την πηγή, το μικρόφωνο και τις γλώσσες τα βρίσκετε επίσης εκεί, στο «Ρύθμιση»."
 
-#: src/routes/settings/+page.svelte
-msgid "What is spoken and how the live text writes it, also when dictating."
-msgstr "Τι λέγεται και πώς το γράφει το ζωντανό κείμενο, και κατά την υπαγόρευση."
+#~ msgid "What is spoken and how the live text writes it, also when dictating."
+#~ msgstr "Τι λέγεται και πώς το γράφει το ζωντανό κείμενο, και κατά την υπαγόρευση."
 
 #~ msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
 #~ msgstr "Πατήστε <0/> σε οποιαδήποτε εφαρμογή και μιλήστε, έπειτα πατήστε το ξανά. Το <1/> ακυρώνει. Ένα μικρό παράθυρο πάνω από τη γραμμή εργασιών δείχνει ότι το Transcribe ακούει και τι έχει καταλάβει, σαν υπότιτλος. Με κλικ σε αυτό ανοίγει η υπαγόρευση στη σελίδα Live."
@@ -6241,9 +6238,8 @@ msgstr "Έπειτα μεταγράφεται πλήρως από μόνη τη�
 msgid "becomes"
 msgstr "γίνεται"
 
-#: src/lib/live/MeineWoerter.svelte
-msgid "Live text writes"
-msgstr "Το ζωντανό κείμενο γράφει"
+#~ msgid "Live text writes"
+#~ msgstr "Το ζωντανό κείμενο γράφει"
 
 #: src/lib/live/MeineWoerter.svelte
 msgid "My word"
@@ -6257,9 +6253,8 @@ msgstr "Προσθήκη"
 msgid "Heard as"
 msgstr "Ακούγεται ως"
 
-#: src/lib/live/MeineWoerter.svelte
-msgid "When live text keeps writing one of your words wrongly: what it writes, and the word it should be."
-msgstr "Όταν το ζωντανό κείμενο γράφει συνεχώς λάθος μια λέξη σας: τι γράφει και ποια λέξη πρέπει να είναι."
+#~ msgid "When live text keeps writing one of your words wrongly: what it writes, and the word it should be."
+#~ msgstr "Όταν το ζωντανό κείμενο γράφει συνεχώς λάθος μια λέξη σας: τι γράφει και ποια λέξη πρέπει να είναι."
 
 #: src/lib/live/stand.svelte.js
 msgid "recorded by hand"
@@ -6603,3 +6598,23 @@ msgstr "Δημιουργείτε το κλειδί στον λογαριασμό
 #: src/routes/settings/+page.svelte
 msgid "Extra for text in images"
 msgstr "Πρόσθετο για κείμενο σε εικόνες"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Names and technical terms, such as “Moliri”: they are written like this in every new text, even when they sound a little different."
+msgstr "Ονόματα και ειδικοί όροι, όπως «Moliri»: γράφονται έτσι σε κάθε νέο κείμενο, ακόμη κι αν ακούγονται λίγο διαφορετικά."
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "The text says"
+msgstr "Το κείμενο γράφει"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "When one of your words keeps coming out wrong: what the text says, and the word it should be."
+msgstr "Όταν μια λέξη σας βγαίνει συνεχώς λάθος: τι γράφει το κείμενο και ποια λέξη πρέπει να είναι."
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears in live text and when dictating. Otherwise the app sets them itself."
+msgstr "Πείτε «comma», «period», «question mark» ή «new paragraph» και το σημείο εμφανίζεται στο ζωντανό κείμενο και κατά την υπαγόρευση. Αλλιώς η εφαρμογή τα βάζει μόνη της."
+
+#: src/routes/settings/+page.svelte
+msgid "What is spoken and how it is written: in live text, when dictating and in every full transcription. Finished transcripts stay as they are."
+msgstr "Τι λέγεται και πώς γράφεται: στο ζωντανό κείμενο, κατά την υπαγόρευση και σε κάθε πλήρη απομαγνητοφώνηση. Οι έτοιμες απομαγνητοφωνήσεις μένουν όπως είναι."

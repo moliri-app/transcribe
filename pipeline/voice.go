@@ -14,13 +14,14 @@ import (
 	"github.com/moliri-app/transcribe/stream"
 )
 
-// „Meine Stimme“ in the settings: the user's own words, which live transcription should write as
+// „Meine Stimme“ in the settings: the user's own words, which every transcription should write as
 // they are written, with what the models write in their place if they get one wrong time and again,
-// and punctuation they say aloud. Both apply to live text and its preview, not to
-// transcribing a recording in full.
+// and punctuation they say aloud. The words apply to live text, its preview and recordings
+// transcribed in full; spoken punctuation is for live text only, as in a recording „Punkt“ may well
+// be a word of what is told.
 //
-// The words are hotwords of Parakeet (liveRecognizer, recKey): modified beam search favours them,
-// which made it write „Obeya“ where it wrote „Ubaya“ greedily, for about 20 % more time per
+// The words are hotwords of Parakeet (liveRecognizer, recKey, Engine.Words): modified beam search
+// favours them, which made it write „Obeya“ where it wrote „Ubaya“ greedily, for about 20 % more time per
 // decoding and no more errors on the podcast of TestLiveBench. The German model got markedly
 // worse with beam search, with hotwords more so (docs/live-models.md); it decodes greedily, and
 // its live text is Parakeet's after the recording anyway. What comes out a little off is put
@@ -48,12 +49,17 @@ type Voice struct {
 	Commands bool
 }
 
+// own is the Runner's Voice; the zero value when it has none.
+func (r *Runner) own() Voice {
+	if r.Voice == nil {
+		return Voice{}
+	}
+	return r.Voice()
+}
+
 // voice is the Runner's Voice as live transcription reads it.
 func (r *Runner) voice() voice {
-	if r.Voice == nil {
-		return voice{}
-	}
-	v := r.Voice()
+	v := r.own()
 	return voice{words: v.Words, heard: heardList(v), commands: v.Commands}
 }
 
@@ -108,6 +114,8 @@ func hotwords(words []string) []string {
 // sound the same but for one sound in five, begin with the same sound and have five sounds at
 // least; shorter ones only get their spelling (case, hyphens). What the user says a word is heard as
 // becomes that word wherever it stands, letter for letter, however little it sounds like it.
+// A word written for several lasts from the start of the first to the end of the last, is as sure as
+// the least sure of them, and is otherwise as the first (its speaker, language).
 func fixWords(ws []model.Word, words []string, heard []heardAs) []model.Word {
 	if len(words) == 0 || len(ws) == 0 {
 		return ws
@@ -128,12 +136,12 @@ func fixWords(ws []model.Word, words []string, heard []heardAs) []model.Word {
 			continue
 		}
 		last := ws[i+n-1]
-		p := ws[i].P
-		for _, x := range ws[i : i+n] {
-			p = min(p, x.P)
+		own := ws[i]
+		own.W = w + last.W[len(strings.TrimRight(last.W, stream.Marks)):]
+		for _, x := range ws[i+1 : i+n] {
+			own.End, own.P = max(own.End, x.End), min(own.P, x.P)
 		}
-		trail := last.W[len(strings.TrimRight(last.W, stream.Marks)):]
-		out = append(out, model.Word{W: w + trail, Start: ws[i].Start, End: last.End, P: p})
+		out = append(out, own)
 		i += n
 	}
 	return out
@@ -157,6 +165,19 @@ func (v Voice) Write(text string) string {
 		}
 	}
 	return strings.Join(lines, "\n")
+}
+
+// WriteWords is ws, what was recognised in a passage, with the user's words as they are written
+// (fixWords). Marks said aloud stay words.
+func (v Voice) WriteWords(ws []model.Word) []model.Word {
+	return fixWords(ws, v.Words, heardList(v))
+}
+
+// WriteSegment is WriteWords in a segment of a transcript, whose text follows its words.
+func (v Voice) WriteSegment(sg *model.Segment) {
+	if ws := v.WriteWords(sg.Words); !slices.Equal(ws, sg.Words) {
+		sg.Words, sg.Text = ws, JoinWords(ws)
+	}
 }
 
 // matchHeard finds what one of the user's words is heard as at the start of ws: how many words that
@@ -227,6 +248,10 @@ func closeSound(heard, key string) bool {
 	return editDistanceRunes(h, k) <= allowed
 }
 
+// alike writes letters that sound alike as one.
+var alike = strings.NewReplacer("sch", "s", "sh", "s", "ch", "k", "ck", "k", "ph", "f", "th", "t", "qu", "kv", "tz", "ts", "z", "ts", "x", "ks", "c", "k",
+	"ey", "ai", "ay", "ai", "ei", "ai", "eu", "oi", "ie", "i", "y", "i", "w", "v", "v", "f", "dt", "t")
+
 // soundKey is roughly how a word sounds, in German or English spelling: lower case, letters that
 // sound alike as one, doubled ones once, no h after a vowel, nothing but letters and digits.
 func soundKey(s string) string {
@@ -247,8 +272,7 @@ func soundKey(s string) string {
 		}
 		return -1
 	}, s)
-	s = strings.NewReplacer("sch", "s", "sh", "s", "ch", "k", "ck", "k", "ph", "f", "th", "t", "qu", "kv", "tz", "ts", "z", "ts", "x", "ks", "c", "k",
-		"ey", "ai", "ay", "ai", "ei", "ai", "eu", "oi", "ie", "i", "y", "i", "w", "v", "v", "f", "dt", "t").Replace(s)
+	s = alike.Replace(s)
 	var b []rune
 	for _, r := range s {
 		if n := len(b); n > 0 && (b[n-1] == r || r == 'h' && strings.ContainsRune("aeiou", b[n-1])) {

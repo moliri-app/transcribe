@@ -1368,9 +1368,8 @@ msgstr "+ Слово"
 msgid "My words"
 msgstr "Мої слова"
 
-#: src/lib/live/MeineWoerter.svelte
-msgid "Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different."
-msgstr "Імена та терміни, як-от «Moliri»: Live-текст пише їх саме так, навіть якщо вони звучать трохи інакше."
+#~ msgid "Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different."
+#~ msgstr "Імена та терміни, як-от «Moliri»: Live-текст пише їх саме так, навіть якщо вони звучать трохи інакше."
 
 #: src/routes/settings/+page.svelte
 msgid "Recordings"
@@ -1616,9 +1615,8 @@ msgstr "Live-текст сам визначає мову; вибір стосу�
 msgid "Dictate punctuation"
 msgstr "Диктувати розділові знаки"
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears. Otherwise the app sets them itself."
-msgstr "Скажіть «comma», «period», «question mark» або «new paragraph», і з’явиться відповідний знак. Інакше застосунок розставляє їх сам."
+#~ msgid "Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears. Otherwise the app sets them itself."
+#~ msgstr "Скажіть «comma», «period», «question mark» або «new paragraph», і з’явиться відповідний знак. Інакше застосунок розставляє їх сам."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Off: the app sets all punctuation itself, “comma” stays a word."
@@ -2562,9 +2560,8 @@ msgstr "{0} за {1} с{2}"
 #~ msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
 #~ msgstr "Так Transcribe записує на сторінці <0>Live</0>, під час диктування та для застосунків, які дають йому слухати. Джерело, мікрофон і мови доступні також там, у розділі «Налаштувати»."
 
-#: src/routes/settings/+page.svelte
-msgid "What is spoken and how the live text writes it, also when dictating."
-msgstr "Що говориться і як Live-текст це записує, також під час диктування."
+#~ msgid "What is spoken and how the live text writes it, also when dictating."
+#~ msgstr "Що говориться і як Live-текст це записує, також під час диктування."
 
 #~ msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
 #~ msgstr "Натисніть <0/> у будь-якому застосунку й говоріть, потім натисніть ще раз. <1/> скасовує. Маленьке вікно над панеллю завдань показує, що Transcribe слухає і що він зрозумів, як субтитр. Клацання по ньому відкриває диктування на сторінці Live."
@@ -6319,9 +6316,8 @@ msgstr "Потім його буде автоматично повністю т�
 msgid "becomes"
 msgstr "стає"
 
-#: src/lib/live/MeineWoerter.svelte
-msgid "Live text writes"
-msgstr "Живий текст пише"
+#~ msgid "Live text writes"
+#~ msgstr "Живий текст пише"
 
 #: src/lib/live/MeineWoerter.svelte
 msgid "My word"
@@ -6335,9 +6331,8 @@ msgstr "Додати"
 msgid "Heard as"
 msgstr "Чується як"
 
-#: src/lib/live/MeineWoerter.svelte
-msgid "When live text keeps writing one of your words wrongly: what it writes, and the word it should be."
-msgstr "Коли живий текст раз у раз хибно пише одне з ваших слів: що він пише і яким має бути слово."
+#~ msgid "When live text keeps writing one of your words wrongly: what it writes, and the word it should be."
+#~ msgstr "Коли живий текст раз у раз хибно пише одне з ваших слів: що він пише і яким має бути слово."
 
 #: src/lib/live/stand.svelte.js
 msgid "recorded by hand"
@@ -6685,3 +6680,23 @@ msgstr "Ключ створюється у вашому обліковому з�
 #: src/routes/settings/+page.svelte
 msgid "Extra for text in images"
 msgstr "Додаток для тексту на зображеннях"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Names and technical terms, such as “Moliri”: they are written like this in every new text, even when they sound a little different."
+msgstr "Імена та терміни, як-от «Moliri»: у кожному новому тексті вони пишуться саме так, навіть якщо звучать трохи інакше."
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "The text says"
+msgstr "У тексті стоїть"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "When one of your words keeps coming out wrong: what the text says, and the word it should be."
+msgstr "Коли одне з ваших слів раз у раз записується хибно: що стоїть у тексті і яким має бути слово."
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Say “comma”, “period”, “question mark” or “new paragraph”, and the mark appears in live text and when dictating. Otherwise the app sets them itself."
+msgstr "Скажіть «comma», «period», «question mark» або «new paragraph», і в Live-тексті та під час диктування з’явиться відповідний знак. Інакше застосунок розставляє їх сам."
+
+#: src/routes/settings/+page.svelte
+msgid "What is spoken and how it is written: in live text, when dictating and in every full transcription. Finished transcripts stay as they are."
+msgstr "Що говориться і як це записується: у Live-тексті, під час диктування та в кожній повній транскрипції. Готові транскрипції залишаються без змін."
