@@ -6385,3 +6385,7 @@ msgstr[1] "# more recordings have these words. Type more to narrow it down."
 #: src/lib/library/Sidebar.svelte
 msgid "Ctrl+K"
 msgstr "Ctrl+K"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Searching…"
+msgstr "Searching…"

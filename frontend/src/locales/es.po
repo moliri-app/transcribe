@@ -6425,3 +6425,7 @@ msgstr[2] "Otras # grabaciones contienen estas palabras. Escribe más para acota
 #: src/lib/library/Sidebar.svelte
 msgid "Ctrl+K"
 msgstr "Ctrl+K"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Searching…"
+msgstr "Buscando…"

@@ -6385,3 +6385,7 @@ msgstr[1] "# ακόμη ηχογραφήσεις περιέχουν αυτές �
 #: src/lib/library/Sidebar.svelte
 msgid "Ctrl+K"
 msgstr "Ctrl+K"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Searching…"
+msgstr "Γίνεται αναζήτηση…"

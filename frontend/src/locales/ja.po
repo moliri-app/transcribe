@@ -6344,3 +6344,7 @@ msgstr[0] "これらの語を含む録音がほかに # 件あります。さら
 #: src/lib/library/Sidebar.svelte
 msgid "Ctrl+K"
 msgstr "Ctrl+K"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Searching…"
+msgstr "検索中…"

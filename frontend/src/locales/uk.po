@@ -6467,3 +6467,7 @@ msgstr[3] "Ще # запису містять ці слова. Введіть б
 #: src/lib/library/Sidebar.svelte
 msgid "Ctrl+K"
 msgstr "Ctrl+K"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Searching…"
+msgstr "Триває пошук…"

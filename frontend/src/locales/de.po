@@ -6385,3 +6385,7 @@ msgstr[1] "# weitere Aufnahmen enthalten diese Wörter. Tippe mehr, um einzugren
 #: src/lib/library/Sidebar.svelte
 msgid "Ctrl+K"
 msgstr "Strg+K"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Searching…"
+msgstr "Suche läuft …"

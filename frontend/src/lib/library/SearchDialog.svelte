@@ -37,8 +37,10 @@
 	/** what was found, and for which words @type {{ words: string, results: Found[], found: number } | null} */
 	let answer = $state.raw(null);
 	let failed = $state(false);
-	/** it takes long: the texts are read for the first time */
+	/** it takes long */
 	let slow = $state(false);
+	/** there was an answer already; before the first one the server may have to read all texts */
+	let read = $state(false);
 	/** the place of the chosen hit among all */
 	let at = $state(0);
 	/** Enter was pressed before the answer was there */
@@ -70,6 +72,7 @@
 				const a = await getJSON(`/api/search?q=${encodeURIComponent(q)}`, { signal: stop.signal });
 				const same = untrack(() => answer)?.words === q;
 				answer = { words: q, ...a };
+				read = true;
 				if (!same) at = 0;
 				if (go) enter();
 			} catch {
@@ -271,7 +274,7 @@
 			{#if failed}
 				<p class="none">Search does not work right now. Is Transcribe still running?</p>
 			{:else if words && behind && slow}
-				<p class="none">Reading the texts for the first time. This takes a moment…</p>
+				<p class="none">{#if read}Searching…{:else}Reading the texts for the first time. This takes a moment…{/if}</p>
 			{:else if words && !behind && !shown.length}
 				<p class="none"><strong>{/* @wc-context: library_search */ /* @wc-include */ `Nothing found for “${words}”.`}</strong></p>
 			{:else if words && more > 0}
