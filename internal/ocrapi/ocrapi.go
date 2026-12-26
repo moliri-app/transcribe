@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 // Package ocrapi is the OCR engine "api": an AI service reads the image, through one of three
-// interfaces (OpenAI-compatible chat completions, Anthropic Messages, Gemini generateContent),
-// with the user's own key from the app's settings. Prompt and the reading of the answer are those
+// interfaces (OpenAI-compatible chat completions, Anthropic Messages, Gemini generateContent) or
+// LlamaParse (llamaparse.go), with the user's own key from the app's settings. Prompt and the reading of the answer are those
 // of Moliri's server path (static/api/_func/ai_ocr.php), so both places give the same result:
 // lines with a box in pixels of the image, words without boxes (format 1, ocr).
 //
@@ -27,9 +27,10 @@ import (
 
 // The interfaces a service speaks.
 const (
-	OpenAI    = "openai"    // POST {url}/chat/completions
-	Anthropic = "anthropic" // POST {url}/messages
-	Gemini    = "gemini"    // POST {url}/models/{model}:generateContent
+	OpenAI    = "openai"     // POST {url}/chat/completions
+	Anthropic = "anthropic"  // POST {url}/messages
+	Gemini    = "gemini"     // POST {url}/models/{model}:generateContent
+	Parse17   = "llamaparse" // LlamaParse, which reads with OCRia 1.7 (llamaparse.go)
 )
 
 // Provider is a service one can choose, with its usual address and model.
@@ -41,6 +42,20 @@ type Provider struct {
 	Model string `json:"model"`
 	Keys  string `json:"keys,omitempty"`  // where one gets a key
 	NoKey bool   `json:"noKey,omitempty"` // works without a key (a server of one's own)
+	// Models are the only models it has, to choose from.
+	Models []string `json:"models,omitempty"`
+	// Places are the regions it runs in, each with an address and accounts of its own.
+	Places []Place `json:"places,omitempty"`
+	// Terms is the version of what the user must agree to before the service gets an image: what it
+	// costs and what it keeps, which the settings page says (prefs.Terms).
+	Terms string `json:"terms,omitempty"`
+}
+
+// Place is a region of a service.
+type Place struct {
+	ID   string `json:"id"` // "eu", "us"
+	URL  string `json:"url"`
+	Keys string `json:"keys"`
 }
 
 // Providers are the services one can choose; the first is the default.
@@ -53,6 +68,12 @@ var Providers = []Provider{
 		Keys: "https://aistudio.google.com/apikey"},
 	{ID: "mistral", Label: "Mistral", Kind: OpenAI, URL: "https://api.mistral.ai/v1", Model: "mistral-medium-latest",
 		Keys: "https://console.mistral.ai/api-keys"},
+	{ID: "llamaparse", Label: "LlamaIndex OCRia 1.7", Kind: Parse17, URL: "https://api.cloud.eu.llamaindex.ai", Model: ocria2B,
+		Keys: "https://cloud.eu.llamaindex.ai", Models: []string{ocria2B, ocria4B}, Terms: parseTerms,
+		Places: []Place{
+			{"eu", "https://api.cloud.eu.llamaindex.ai", "https://cloud.eu.llamaindex.ai"},
+			{"us", "https://api.cloud.llamaindex.ai", "https://cloud.llamaindex.ai"},
+		}},
 	{ID: "custom", Label: "Eigener Server (OpenAI-kompatibel, etwa Ollama)", Kind: OpenAI, URL: "http://localhost:11434/v1",
 		Model: "qwen2.5vl:7b", NoKey: true},
 }
@@ -73,11 +94,13 @@ type Config struct {
 	URL      string // its base address, like https://api.openai.com/v1
 	Model    string
 	Key      string
+	Agreed   string // the version of Provider.Terms the user agreed to
 }
 
 // Of is the service stored in the settings (prefs.Prefs.OCRAPI).
-func Of(s prefs.Service) Config {
-	return Config{Provider: s.Provider, URL: s.URL, Model: s.Model, Key: s.Key}
+func Of(p prefs.Prefs) Config {
+	s := p.OCRAPI
+	return Config{Provider: s.Provider, URL: s.URL, Model: s.Model, Key: s.Key, Agreed: p.Terms[Find(s.Provider).ID].Version}
 }
 
 func (c Config) provider() Provider { return Find(c.Provider) }
@@ -108,6 +131,8 @@ func (c Config) base() string { return strings.TrimRight(c.URL, "/") }
 // Usable explains what is missing before the service can be used; nil if nothing.
 func (c Config) Usable() error {
 	switch {
+	case c.Agreed != c.provider().Terms && c.provider().Terms != "":
+		return ErrNotAgreed
 	case c.URL == "":
 		return ErrNoURL
 	case c.Model == "":
@@ -120,8 +145,10 @@ func (c Config) Usable() error {
 
 // What Usable finds missing.
 var (
-	ErrNoURL   = msg.New("ocrApi.noURL", "Für den KI-Dienst fehlt die Adresse (Einstellungen, Text in Bildern)")
-	ErrNoModel = msg.New("ocrApi.noModel", "Für den KI-Dienst fehlt das Modell (Einstellungen, Text in Bildern)")
+	ErrNoURL = msg.New("ocrApi.noURL", "Für den KI-Dienst fehlt die Adresse (Einstellungen, Text in Bildern)")
+	// ErrNotAgreed: nobody agreed yet to what the service costs and keeps.
+	ErrNotAgreed = msg.New("ocrApi.notAgreed", "Bestätige zuerst in den Einstellungen (Text in Bildern), was dieser Dienst kostet und wie lange er Bilder aufbewahrt")
+	ErrNoModel   = msg.New("ocrApi.noModel", "Für den KI-Dienst fehlt das Modell (Einstellungen, Text in Bildern)")
 )
 
 // ErrNoKey is returned when no key is stored for a service that needs one.
@@ -165,6 +192,9 @@ func (e *Engine) Info() ocr.Info {
 	} else {
 		info.Ready, info.Usable = true, true
 	}
+	if c.Kind() == Parse17 {
+		info.Boxes = "words"
+	}
 	return info
 }
 
@@ -205,15 +235,18 @@ func (e *Engine) Clean(o ocr.Options) (ocr.Options, error) {
 func (e *Engine) Read(ctx context.Context, path string, o ocr.Options, _ int) (*ocr.Result, error) {
 	c := e.config()
 	if err := c.Usable(); err != nil {
-		return nil, fmt.Errorf("%w: %s", ocr.ErrUnavailable, err)
-	}
-	img, err := PrepareImage(path, MaxSide)
-	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w: %w", ocr.ErrUnavailable, err)
 	}
 	timeout := e.Timeout
 	if timeout <= 0 {
 		timeout = Timeout
+	}
+	if c.Kind() == Parse17 {
+		return readParse(ctx, c, path, o, timeout)
+	}
+	img, err := PrepareImage(path, MaxSide)
+	if err != nil {
+		return nil, err
 	}
 	content, err := Ask(ctx, c, Prompt(o.Languages, o.Layout), img, timeout)
 	if err != nil {

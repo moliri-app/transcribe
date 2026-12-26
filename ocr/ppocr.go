@@ -468,6 +468,17 @@ type part struct {
 	words []Word
 }
 
+// JoinRows makes lines of pieces of text (each with its box and words, in pixels of an upright page)
+// in reading order as PP-OCR's are made: pieces side by side on one row are one line. For engines
+// outside this package.
+func JoinRows(pieces []Line) []Line {
+	parts := make([]part, len(pieces))
+	for i, l := range pieces {
+		parts[i] = part{l.BBox, l.Words}
+	}
+	return joinRows(parts)
+}
+
 // joinRows makes lines of the parts in reading order: parts side by side on one row (a label and
 // its value on an index card) are one line, as Tesseract gives them, also when the part on the left
 // came second (a label a little lower than its value). A line whose top lies further

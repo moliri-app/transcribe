@@ -111,7 +111,7 @@ export const inBibliothek = (/** @type {string} */ name) => MEDIA.test(name) || 
 export const ANNEHMEN = 'audio/*,video/*,image/*,.tif,.tiff';
 
 /**
- * Wie ein Bild gelesen wird (jobs.OCROptions): engine eine id aus /api/ocr/engines, languages Modelle
+ * Wie ein Bild gelesen wird (jobs.OCROptions): engine eine id aus /api/image/engines, languages Modelle
  * mit + verbunden, layout auto, lines, block oder sparse; leer heißt die Vorgabe.
  * @typedef {{ engine?: string, languages?: string, layout?: string }} Lesen
  */

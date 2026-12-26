@@ -13,7 +13,9 @@ import { fehlendesPaket } from '$lib/meldungen.js';
  * removed: taken off or not wanted, it does not download itself; unneeded: a service recognises speech;
  * size: bytes on disk; download: bytes still to come; whole: bytes of all of it
  * @typedef {{ id: string, state: string, removed?: boolean, unneeded?: boolean, size: number, download: number, whole: number,
- *   done?: number, total?: number, part?: string, error?: string, errorMsg?: import('../meldungen.js').Meldung }} Package */
+ *   done?: number, total?: number, part?: string, error?: string, errorMsg?: import('../meldungen.js').Meldung,
+ *   terms?: { version: string, url: string, agreed?: string } }} Package
+ * terms: a license one has to agree to before the download; agreed: when that was, left out: not yet */
 /** What a job fetches by itself because it needs it now.
  * @typedef {{ name: string, label: string, done: number, total: number }} Fetching */
 
@@ -71,6 +73,8 @@ class Packages {
 	}
 	/** All of them throw with the server's message when it refuses. @param {string} id */
 	download = (id) => this.#act('download', { id });
+	/** Agrees to the license of a package and downloads it. @param {Package} p */
+	agree = (p) => this.#act('download', { id: p.id, agreed: p.terms?.version });
 	/** @param {string} id */
 	cancel = (id) => this.#act('cancel', { id });
 	/** @param {string} id */

@@ -40,6 +40,8 @@
 			</p>
 		{:else if p.state === 'ready'}
 			<p role="status">“{paketName(id)}” is here now. You can try again.</p>
+		{:else if p.terms}
+			<p><a href="/settings#paket-{id}">Download {paketName(id)} in the settings</a></p>
 		{:else}
 			<Button type="secondary" size="large" loading={asked} onclick={download}>
 				{#snippet iconLeft()}<IconMaterialSymbolsDownloadRounded />{/snippet}
@@ -52,6 +54,15 @@
 <style>
 	.offer {
 		margin-top: 0.5rem;
+	}
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--hit);
+		color: hsl(var(--color-text-primary));
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 	p {
 		margin: 0;

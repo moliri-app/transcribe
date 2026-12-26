@@ -11,6 +11,7 @@ import (
 	"github.com/moliri-app/transcribe/embed"
 	"github.com/moliri-app/transcribe/internal/llm"
 	"github.com/moliri-app/transcribe/internal/ocrapi"
+	"github.com/moliri-app/transcribe/internal/ocria"
 	"github.com/moliri-app/transcribe/internal/osocr"
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/internal/runner"
@@ -31,7 +32,11 @@ import (
 // make it the default, never by itself (it costs money, the image leaves the computer). Without an
 // engine in the settings, the automatic choice reads (ocr/automatic.go); a request without a
 // language is read in that of the interface. Both are looked up at every request.
-func ocrEngines(dataDir string, pl *runner.Runner) *ocr.Registry {
+//
+// own are the engines of the app's own pages: the same ones, and OCRia nano once the user
+// downloaded it. Programs do not get it, as its licence allows no service that competes with its
+// makers'.
+func ocrEngines(dataDir string, pl *runner.Runner) (programs, own *ocr.Registry) {
 	t := &ocr.Tesseract{Hint: "apt install tesseract-ocr tesseract-ocr-deu, brew install tesseract tesseract-lang"}
 	if setup.TesseractLibSupported() {
 		t = &ocr.Tesseract{
@@ -55,11 +60,22 @@ func ocrEngines(dataDir string, pl *runner.Runner) *ocr.Registry {
 	if e := osocr.New(); e != nil {
 		engines = append(engines, e)
 	}
-	engines = append(engines, &ocrapi.Engine{Config: func() ocrapi.Config { return ocrapi.Of(prefs.Load(dataDir).OCRAPI) }})
-	r := ocr.NewRegistry("desktop", engines...)
-	r.Default = func() string { return prefs.Load(dataDir).OCREngine }
-	r.Languages = func() string { return ocrLanguage(prefs.Load(dataDir).UILocale) }
-	return r
+	engines = append(engines, &ocrapi.Engine{Config: func() ocrapi.Config { return ocrapi.Of(prefs.Load(dataDir)) }})
+	nano := &ocria.Engine{
+		Dir: ocria.Dir(dataDir),
+		// on the processor, whichever runtime is loaded: small models of whole numbers
+		Nets: &ort.Nets{Present: pl.RuntimePresent, Runtime: func(ctx context.Context) (string, bool, error) {
+			dir, _, err := pl.Runtime(ctx)
+			return dir, false, err
+		}},
+	}
+	registry := func(engines ...ocr.Engine) *ocr.Registry {
+		r := ocr.NewRegistry("desktop", engines...)
+		r.Default = func() string { return prefs.Load(dataDir).OCREngine }
+		r.Languages = func() string { return ocrLanguage(prefs.Load(dataDir).UILocale) }
+		return r
+	}
+	return registry(engines...), registry(append(engines[:len(engines):len(engines)], nano)...)
 }
 
 // ocrLanguage is what an image is read in when nobody said: the language of the interface

@@ -9,6 +9,8 @@
 	import Modal from '$lib/moliri/components/ui/Modal.svelte';
 	import { groesse } from '$lib/api.js';
 	import { komponente, meldung, paketName } from '$lib/meldungen.js';
+	import { getLocale } from '$lib/moliri/i18n/locale.js';
+	import PackageTerms from './PackageTerms.svelte';
 	import { packages, underWay } from './packages.svelte.js';
 
 	/** @typedef {import('./packages.svelte.js').Package} Package */
@@ -28,7 +30,8 @@
 		images: IconMaterialSymbolsDocumentScannerOutlineRounded,
 		summaries: IconMaterialSymbolsForumOutlineRounded,
 		gpu: IconMaterialSymbolsMemoryOutlineRounded,
-		embed: IconMaterialSymbolsSearchRounded
+		embed: IconMaterialSymbolsSearchRounded,
+		ocria: IconMaterialSymbolsDocumentScannerOutlineRounded
 	};
 
 	/** @param {string} id */
@@ -44,6 +47,8 @@
 				return /* @wc-include */ 'What recognition needs to run on your NVIDIA card.';
 			case 'embed':
 				return /* @wc-include */ 'Finds objects in Moliri by what is meant, not only by the exact word.';
+			case 'ocria':
+				return /* @wc-include */ 'An extra from LlamaIndex. Reads typewriting and Fraktur print very well, handwriting poorly, and not Greek or Japanese. Transcribe never picks it by itself: you choose it for an image or in the settings under “Text in images”. Other apps cannot use it.';
 		}
 		return '';
 	}
@@ -61,6 +66,8 @@
 				return /* @wc-include */ 'Recognition then runs on the processor, which takes longer.';
 			case 'embed':
 				return /* @wc-include */ 'Moliri can then no longer search by meaning.';
+			case 'ocria':
+				return /* @wc-include */ 'Transcribe then reads images with its other text recognition again. Nothing else changes.';
 		}
 		return '';
 	}
@@ -70,6 +77,17 @@
 	let busy = $state('');
 	/** @type {Package | null} */
 	let removing = $state(null);
+	/** the package whose license is being asked about
+	 * @type {Package | null} */
+	let asking = $state(null);
+	const day = (/** @type {string} */ d) => new Date(d).toLocaleDateString(getLocale(), { dateStyle: 'long', timeZone: /^\d{4}-\d\d-\d\d$/.test(d) ? 'UTC' : undefined });
+
+	/** @param {Package} p */
+	function download(p) {
+		// a download that was cut short goes on without asking again
+		if (p.terms && (!p.terms.agreed || p.state === 'absent')) asking = p;
+		else act(p.id, packages.download);
+	}
 
 	/** @param {string} id @param {(id: string) => Promise<void>} what */
 	async function act(id, what) {
@@ -149,6 +167,12 @@
 						<span>{groesse(p.download)}</span>
 					</p>
 				{/if}
+				{#if p.terms}
+					<p>
+						Not open source: free for research, private use and smaller organizations.
+						<a href="/api/packages/terms?id={p.id}" target="_blank" rel="noreferrer">License of {day(p.terms.version)}</a>{#if p.terms.agreed && p.state !== 'absent'}, agreed to on {day(p.terms.agreed)}{/if}
+					</p>
+				{/if}
 				{#if refused[p.id]}<p class="wrong" role="alert">{refused[p.id]}</p>{/if}
 			</div>
 			<div class="act">
@@ -156,7 +180,7 @@
 					<Button type="secondary" size="large" loading={busy === p.id} aria-label="Cancel the download of {name}" onclick={() => act(p.id, packages.cancel)}>Cancel</Button>
 				{:else}
 					{#if p.state !== 'ready' && !p.unneeded}
-						<Button type="secondary" size="large" loading={busy === p.id} aria-label="Download {name}" onclick={() => act(p.id, packages.download)}>
+						<Button type="secondary" size="large" loading={busy === p.id} aria-label="Download {name}" onclick={() => download(p)}>
 							{#snippet iconLeft()}<IconMaterialSymbolsDownloadRounded />{/snippet}
 							{p.state === 'error' ? /* @wc-include */ 'Try again' : /* @wc-include */ 'Download'}
 						</Button>
@@ -178,6 +202,19 @@
 		</li>
 	{/each}
 </ul>
+
+{#if asking}
+	{@const p = asking}
+	<PackageTerms
+		{p}
+		onclose={() => (asking = null)}
+		onagree={() => {
+			const agreed = p; // p is gone with asking
+			asking = null;
+			act(agreed.id, () => packages.agree(agreed));
+		}}
+	/>
+{/if}
 
 {#if removing}
 	{@const p = removing}
@@ -271,6 +308,10 @@
 	.ready :global(svg) {
 		width: 1.25rem;
 		height: 1.25rem;
+	}
+	.text a {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 	.wrong,
 	.state.wrong {
