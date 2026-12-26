@@ -80,12 +80,13 @@ export const saveState = (page: Page) => page.getByRole('status');
 export const spoken = (page: Page) => transcript(page).locator('[aria-current="true"]');
 export const playButton = (page: Page) => page.getByRole('button', { name: /^(Abspielen|Anhalten)/ });
 
+/** the name in the head of an opened recording */
+export const recordingName = (page: Page, name: string) => page.getByRole('heading', { level: 1, name, exact: true });
+
 export async function openEditor(page: Page, recording = INTERVIEW) {
   await listenSpoken(page);
-  await page.goto('/editor');
-  const sel = page.getByRole('combobox', { name: 'Aufnahme wählen' });
-  await expect(sel.getByRole('option', { name: recording, exact: true })).toBeAttached();
-  await sel.selectOption({ label: recording });
+  await page.goto(`/editor?stem=${encodeURIComponent(recording)}`);
+  await expect(recordingName(page, recording)).toBeVisible();
   await expect(transcript(page).getByRole('button', { name: FIRST_SPEAKER[recording], exact: true }).first()).toBeVisible();
   await expect(word(page, 'Gespräch.')).toBeVisible();
 }

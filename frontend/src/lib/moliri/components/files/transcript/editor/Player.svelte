@@ -16,9 +16,9 @@
 	import { fmt, itemAt } from './model.js';
 	import { spkColor } from './editor.svelte.js';
 
-	/** title: neben dem Abspielknopf, über der Zeit
-	 * @type {{ ed: import('./editor.svelte.js').Editor, title?: import('svelte').Snippet }} */
-	let { ed, title } = $props();
+	/** title: neben dem Abspielknopf, über der Zeit; lead: ganz vorn (in transcribe-go der Weg zurück)
+	 * @type {{ ed: import('./editor.svelte.js').Editor, title?: import('svelte').Snippet, lead?: import('svelte').Snippet }} */
+	let { ed, title, lead } = $props();
 
 	const RATES = [0.75, 1, 1.25, 1.5, 2].map((v) => [v, `${v.toLocaleString(getLocale())}×`]);
 
@@ -34,7 +34,8 @@
 	const d = $derived(ed.duration());
 </script>
 
-<div class="player" role="group" aria-label="Player">
+<div class="player" class:betitelt={title} role="group" aria-label="Player">
+	{#if lead}<div class="vorn">{@render lead()}</div>{/if}
 	<div class="transport">
 		<button class="rund" aria-label={/* @wc-include */ '5 seconds back'} title="{/* @wc-include */ '5 seconds back'} (←)" onclick={() => ed.skip(-5)}>
 			<IconMaterialSymbolsReplay5Rounded />
@@ -92,6 +93,10 @@
 		font: inherit;
 		color: inherit;
 		cursor: pointer;
+	}
+	.vorn {
+		flex: none;
+		margin-right: -0.5rem;
 	}
 	.transport {
 		flex: none;
@@ -321,6 +326,11 @@
 		.rechts {
 			margin-left: auto;
 		}
+		/* ein Titel braucht die ganze Breite: unter die Knöpfe */
+		.betitelt .mitte {
+			order: 1;
+			flex-basis: 100%;
+		}
 		.mitlaufen .lbl {
 			position: absolute;
 			width: 1px;
@@ -330,6 +340,14 @@
 		}
 		.mitlaufen {
 			padding: 0 0.625rem;
+		}
+	}
+	@media (max-width: 480px) {
+		.betitelt {
+			column-gap: 0.25rem;
+		}
+		.betitelt .tempo > :global(svg) {
+			display: none;
 		}
 	}
 </style>

@@ -200,8 +200,10 @@ msgstr "<0/>Приховати"
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Stimmen.svelte
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/library/TranscribeAgain.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/image/+page.svelte
@@ -218,11 +220,7 @@ msgstr "Зберегти"
 
 #: src/lib/Beschriften.svelte
 #: src/lib/Bibliothek.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/image/+page.svelte
-#: src/routes/image/+page.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "Name and tags"
 msgstr "Назва й мітки"
 
@@ -400,9 +398,8 @@ msgstr "Транскрипція"
 msgid "What is in the file (length, format) cannot be read right now."
 msgstr "Що міститься у файлі (тривалість, формат), зараз прочитати не вдається."
 
-#: src/lib/Dateiinfo.svelte
-msgid "<0/>Open in editor"
-msgstr "<0/>Відкрити в редакторі"
+#~ msgid "<0/>Open in editor"
+#~ msgstr "<0/>Відкрити в редакторі"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Dateiinfo.svelte
@@ -531,6 +528,7 @@ msgstr "Пізніше"
 
 #: src/lib/Bibliothek.svelte
 #: src/lib/Einrichtung.svelte
+#: src/routes/recording/+page.svelte
 msgid "Transcribe"
 msgstr "Транскрибувати"
 
@@ -683,12 +681,16 @@ msgid "“{0}” is saved."
 msgstr "«{0}» збережено."
 
 #. 0: title
+#. 0: title
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "“{0}” is hidden. The file stays where it is; you can show it again under “Hidden” on the left."
 msgstr "«{0}» приховано. Файл залишається на місці; знову показати його можна ліворуч у розділі «Приховані»."
 
 #. 0: title
+#. 0: title
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "“{0}” is shown again."
 msgstr "«{0}» знову показано."
 
@@ -723,6 +725,7 @@ msgid "Listen to {0}"
 msgstr "Слухати {0}"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "File details"
 msgstr "Відомості про файл"
 
@@ -783,6 +786,7 @@ msgid "<0/> Add files <1/>"
 msgstr "<0/> Додати файли <1/>"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Undo"
 msgstr "Скасувати"
@@ -832,8 +836,6 @@ msgid "No, thanks"
 msgstr "Ні, дякую"
 
 #: src/lib/library/Sidebar.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/image/+page.svelte
 msgid "Tags"
 msgstr "Мітки"
 
@@ -898,6 +900,7 @@ msgid "Cancel all"
 msgstr "Скасувати все"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "In progress"
 msgstr "Виконується"
@@ -1059,6 +1062,7 @@ msgid "Open {0} in the editor"
 msgstr "Відкрити {0} у редакторі"
 
 #: src/lib/Bibliothek.svelte
+#: src/lib/library/OpenedHead.svelte
 msgid "All with this tag"
 msgstr "Усі з цією міткою"
 
@@ -2236,7 +2240,7 @@ msgstr "Об’єднати"
 msgid "“Speaker 2” and “Mr Berger” are the same person. Merge?"
 msgstr "«Мовець 2» і «Пан Бергер» — та сама особа. Об’єднати?"
 
-#. 0: recordingName(file)
+#. 0: recording.title
 #: src/routes/editor/+page.svelte
 msgid "{0} · Editor · Transcribe by Moliri"
 msgstr "{0} · Редактор · Transcribe by Moliri"
@@ -2249,18 +2253,16 @@ msgstr "Редактор · Transcribe by Moliri"
 msgid "The list of recordings could not be loaded."
 msgstr "Не вдалося завантажити список записів."
 
-#: src/routes/editor/+page.svelte
-msgid "The corrections could not be saved. The recording was not switched."
-msgstr "Не вдалося зберегти виправлення. Запис не перемкнено."
+#~ msgid "The corrections could not be saved. The recording was not switched."
+#~ msgstr "Не вдалося зберегти виправлення. Запис не перемкнено."
 
-#. 0: recordingName(f)
+#. 0: r.title
 #: src/routes/editor/+page.svelte
 msgid "“{0}” could not be loaded."
 msgstr "Не вдалося завантажити «{0}»."
 
-#: src/routes/editor/+page.svelte
-msgid "Choose recording"
-msgstr "Вибрати запис"
+#~ msgid "Choose recording"
+#~ msgstr "Вибрати запис"
 
 #: src/routes/editor/+page.svelte
 msgid "Loading the transcript…"
@@ -2528,6 +2530,7 @@ msgstr "Під’єднані теки"
 msgid "Live and dictation"
 msgstr "Live і диктування"
 
+#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recording"
@@ -3176,6 +3179,7 @@ msgid "Check again"
 msgstr "Перевірити ще раз"
 
 #: src/lib/library/Packages.svelte
+#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Technical details"
@@ -3298,7 +3302,9 @@ msgstr "Місця зберігання"
 #. 0: a.title
 #. 0: a.title
 #. 0: a.title
+#. 0: a.title
 #. 0: name
+#: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
 #: src/lib/Bibliothek.svelte
@@ -3306,6 +3312,7 @@ msgstr "Місця зберігання"
 msgid "Open {0}"
 msgstr "Відкрити {0}"
 
+#: src/lib/Bibliothek.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open"
@@ -3403,6 +3410,7 @@ msgid "What’s new?"
 msgstr "Що нового?"
 
 #: src/lib/library/Packages.svelte
+#: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
 msgstr "Спробувати ще раз"
@@ -4218,17 +4226,14 @@ msgstr "з мовцями й часовими позначками"
 msgid "Subtitles (.vtt)"
 msgstr "Субтитри (.vtt)"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "for video players"
-msgstr "для відеоплеєрів"
+#~ msgid "for video players"
+#~ msgstr "для відеоплеєрів"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "HTML (Word, MAXQDA)"
-msgstr "HTML (Word, MAXQDA)"
+#~ msgid "HTML (Word, MAXQDA)"
+#~ msgstr "HTML (Word, MAXQDA)"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "for further editing"
-msgstr "для подальшого редагування"
+#~ msgid "for further editing"
+#~ msgstr "для подальшого редагування"
 
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
@@ -4288,6 +4293,8 @@ msgstr "Перерахувати"
 msgid "Recognise the recording once more; the corrections stay"
 msgstr "Ще раз розпізнати запис; виправлення залишаться"
 
+#: src/lib/library/OpenedHead.svelte
+#: src/lib/library/TranscribeAgain.svelte
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Transcribe again"
 msgstr "Транскрибувати знову"
@@ -4368,9 +4375,8 @@ msgctxt "te_help_timeline_t"
 msgid "Timeline"
 msgstr "Шкала часу"
 
-#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
-msgid "“Export” at the bottom: text, subtitles or HTML for Word and MAXQDA."
-msgstr "«Експорт» унизу: текст, субтитри або HTML для Word і MAXQDA."
+#~ msgid "“Export” at the bottom: text, subtitles or HTML for Word and MAXQDA."
+#~ msgstr "«Експорт» унизу: текст, субтитри або HTML для Word і MAXQDA."
 
 #: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
 msgid "Space starts and stops, the arrow keys jump 5 seconds."
@@ -4461,6 +4467,7 @@ msgid "Until you choose one, Transcribe follows the language of Windows."
 msgstr "Доки ви не виберете мову, Transcribe використовує мову Windows."
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/OpenedHead.svelte
 msgctxt "library_hide"
 msgid "Show again"
 msgstr "Показати знову"
@@ -5389,15 +5396,14 @@ msgstr "Макет"
 msgid "not recognised yet"
 msgstr "ще не розпізнано"
 
-#: src/lib/Dateiinfo.svelte
-msgid "<0/>Open text"
-msgstr "<0/>Відкрити текст"
+#~ msgid "<0/>Open text"
+#~ msgstr "<0/>Відкрити текст"
 
 #: src/lib/Einrichtung.svelte
 msgid "No audio, video or image file found."
 msgstr "Не знайдено жодного аудіо-, відео- чи графічного файлу."
 
-#. 0: bild.title
+#. 0: recording?.title ?? bild.title
 #: src/routes/image/+page.svelte
 msgid "{0} · Text · Transcribe by Moliri"
 msgstr "{0} · Текст · Transcribe by Moliri"
@@ -5415,10 +5421,8 @@ msgstr "Не вдалося зберегти виправлення: {0}"
 msgid "Copying to the clipboard did not work."
 msgstr "Не вдалося скопіювати в буфер обміну."
 
-#: src/routes/editor/+page.svelte
-#: src/routes/editor/+page.svelte
-#: src/routes/image/+page.svelte
-#: src/routes/image/+page.svelte
+#: src/lib/library/OpenedBack.svelte
+#: src/lib/library/OpenedBack.svelte
 msgid "Back to the library"
 msgstr "Назад до бібліотеки"
 
@@ -5464,6 +5468,7 @@ msgstr "Завантажити як текстовий файл"
 msgid "Waiting in the queue…"
 msgstr "Очікує в черзі…"
 
+#: src/lib/library/JobState.svelte
 #: src/routes/image/+page.svelte
 msgid "Paused, like all transcriptions in the library."
 msgstr "Призупинено, як і всі транскрипції в бібліотеці."
@@ -5718,10 +5723,12 @@ msgstr "Повідомлення"
 msgid "Paused"
 msgstr "Призупинено"
 
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Waiting for the live recording"
 msgstr "Чекає на живий запис"
 
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Starting soon"
 msgstr "Незабаром почнеться"
@@ -5803,6 +5810,146 @@ msgstr[1] "# мовців приховано"
 msgstr[2] "# мовців приховано"
 msgstr[3] "# мовця приховано"
 
+#: src/lib/Dateiinfo.svelte
+msgid "Open text"
+msgstr "Відкрити текст"
+
+#: src/lib/Dateiinfo.svelte
+msgid "Open in editor"
+msgstr "Відкрити в редакторі"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "Word (.docx)"
+msgstr "Word (.docx)"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "to read, print and edit"
+msgstr "для читання, друку та редагування"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "Markdown (.md)"
+msgstr "Markdown (.md)"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for notes and websites"
+msgstr "для нотаток і вебсайтів"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "Subtitles (.srt)"
+msgstr "Субтитри (.srt)"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for video editing and most players"
+msgstr "для відеомонтажу та більшості програвачів"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for videos on websites"
+msgstr "для відео на вебсайтах"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "HTML (.html)"
+msgstr "HTML (.html)"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "for MAXQDA and Word, with time marks"
+msgstr "для MAXQDA і Word, з часовими позначками"
+
+#: src/lib/moliri/components/files/transcript/editor/TranscriptEditor.svelte
+msgid "“Export” at the bottom saves the transcript as a file, with speakers and corrections: as text or subtitles."
+msgstr "«Експорт» унизу зберігає транскрипцію як файл, з мовцями та виправленнями: як текст або субтитри."
+
+#: src/lib/library/JobState.svelte
+msgid "Cancelling…"
+msgstr "Скасування…"
+
+#: src/lib/library/JobState.svelte
+msgid "Waiting for the recordings before it"
+msgstr "Очікує на попередні записи"
+
+#: src/lib/library/OpenedHead.svelte
+msgid "What can be done with it"
+msgstr "Що з ним можна зробити"
+
+#. 0: x.title
+#: src/lib/library/OpenedHead.svelte
+msgid "More for {0}"
+msgstr "Більше для {0}"
+
+#~ msgid "<0/>Transcribe again"
+#~ msgstr ""
+
+#~ msgid "<0/>Name and tags"
+#~ msgstr ""
+
+#~ msgid "<0/>File details"
+#~ msgstr ""
+
+#: src/lib/library/TranscribeAgain.svelte
+msgid "The corrections could not be saved. The recording is not transcribed again."
+msgstr "Не вдалося зберегти виправлення. Запис не транскрибується знову."
+
+#. 0: r.title
+#: src/lib/library/TranscribeAgain.svelte
+msgid "Transcribe “{0}” again"
+msgstr "Транскрибувати «{0}» знову"
+
+#: src/lib/library/TranscribeAgain.svelte
+msgid "For example with another number of speakers or other languages. Your corrections are kept."
+msgstr "Наприклад, з іншою кількістю мовців або іншими мовами. Ваші виправлення збережуться."
+
+#: src/routes/editor/+page.svelte
+msgid "The new transcript is ready."
+msgstr "Нова транскрипція готова."
+
+#: src/routes/editor/+page.svelte
+msgid "Show it"
+msgstr "Показати"
+
+#. 0: meldung(j.errorMsg, j.error ?? '')
+#: src/routes/editor/+page.svelte
+msgid "Transcribing again failed; this is the earlier transcript. {0}"
+msgstr "Повторне транскрибування не вдалося; це попередня транскрипція. {0}"
+
+#: src/routes/editor/+page.svelte
+msgid "The corrections could not be saved. The earlier transcript stays open."
+msgstr "Не вдалося зберегти виправлення. Попередня транскрипція залишається відкритою."
+
+#: src/routes/editor/+page.svelte
+msgid "This is the new transcript. Your corrections are kept."
+msgstr "Це нова транскрипція. Ваші виправлення збережено."
+
+#: src/routes/editor/+page.svelte
+#: src/routes/recording/+page.svelte
+msgid "Recording not found"
+msgstr "Запис не знайдено"
+
+#: src/routes/editor/+page.svelte
+#: src/routes/recording/+page.svelte
+msgid "This recording is not (or no longer) in the library. <0>Go to library</0>"
+msgstr "Цього запису немає (вже немає) в бібліотеці. <0>До бібліотеки</0>"
+
+#. 0: reason
+#: src/routes/recording/+page.svelte
+msgid "This recording could not be transcribed: {0}"
+msgstr "Не вдалося транскрибувати цей запис: {0}"
+
+#: src/routes/recording/+page.svelte
+msgid "There is no transcript yet. “Transcribe” writes down what is said and who says it."
+msgstr "Транскрипції ще немає. «Транскрибувати» записує, що сказано і хто це говорить."
+
+#: src/lib/library/OpenedHead.svelte
+msgctxt "library_hide"
+msgid "Hide"
+msgstr "Приховати"
+
+#: src/lib/library/OpenedHead.svelte
+msgid "Tags of this recording"
+msgstr "Мітки цього запису"
+
+#: src/routes/recording/+page.svelte
+msgid "This recording could not be transcribed. The file may be damaged or hold no sound."
+msgstr "Не вдалося транскрибувати цей запис. Можливо, файл пошкоджений або не містить звуку."
+
 #: src/lib/meldungen.js
 msgid "This package does not exist here."
 msgstr "Такого пакета тут немає."
@@ -5835,6 +5982,18 @@ msgstr "Пакет «Мовлення» не завантажено (Налаш�
 #: src/lib/meldungen.js
 msgid "The package “Text in images” has not been downloaded (Settings, Models)."
 msgstr "Пакет «Текст на зображеннях» не завантажено (Налаштування, Моделі)."
+
+#: src/lib/meldungen.js
+msgid "The address of the AI service is missing (Settings, Text in images)"
+msgstr "Не вказано адресу сервісу ШІ (Налаштування, Текст на зображеннях)"
+
+#: src/lib/meldungen.js
+msgid "The model of the AI service is missing (Settings, Text in images)"
+msgstr "Не вказано модель сервісу ШІ (Налаштування, Текст на зображеннях)"
+
+#: src/lib/meldungen.js
+msgid "No key for the AI service has been entered yet (Settings, Text in images)"
+msgstr "Ключ для сервісу ШІ ще не вказано (Налаштування, Текст на зображеннях)"
 
 #: src/lib/meldungen.js
 msgid "Text recognition Spanish"
@@ -5893,14 +6052,6 @@ msgstr "Мовна модель"
 msgid "Transcribe is still downloading. The jobs start by themselves as soon as that is done."
 msgstr "Transcribe ще завантажує. Завдання почнуться самі, щойно це завершиться."
 
-#: src/lib/Leseoptionen.svelte
-msgid "Spanish"
-msgstr "Іспанська"
-
-#: src/lib/Leseoptionen.svelte
-msgid "French"
-msgstr "Французька"
-
 #. 0: name
 #: src/lib/Einrichtung.svelte
 msgid "Your {0} can make recognition faster."
@@ -5909,6 +6060,14 @@ msgstr "Ваша {0} може пришвидшити розпізнавання.
 #: src/lib/Einrichtung.svelte
 msgid "Recordings, videos and images; they go into the library and become text"
 msgstr "Записи, відео й зображення: вони потрапляють до бібліотеки й стають текстом"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Spanish"
+msgstr "Іспанська"
+
+#: src/lib/Leseoptionen.svelte
+msgid "French"
+msgstr "Французька"
 
 #: src/lib/library/FirstStart.svelte
 msgid "Welcome to Transcribe"
@@ -6055,17 +6214,22 @@ msgstr "<0/>Готово"
 msgid "Partly downloaded, {0} missing"
 msgstr "Завантажено частково, бракує {0}"
 
-#~ msgid "Not downloaded <0/>"
-#~ msgstr "Не завантажено <0/>"
+#: src/lib/library/Packages.svelte
+msgid "Not downloaded yet, comes with the first image"
+msgstr "Ще не завантажено, з’явиться з першим зображенням"
 
 #: src/lib/library/Packages.svelte
-msgid "Details<0/>"
-msgstr "Подробиці<0/>"
+msgid "Not downloaded"
+msgstr "Не завантажено"
 
 #. 0: name
 #: src/lib/library/Packages.svelte
 msgid "Cancel the download of {0}"
 msgstr "Скасувати завантаження: {0}"
+
+#: src/lib/library/Packages.svelte
+msgid "Details<0/>"
+msgstr "Подробиці<0/>"
 
 #. 0: paketName(p.id)
 #: src/lib/library/Packages.svelte
@@ -6081,6 +6245,7 @@ msgstr "Це звільнить {0}. Ваші записи й тексти за�
 msgid "Keep"
 msgstr "Залишити"
 
+#: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "Waiting for the download"
 msgstr "Чекає на завантаження"
@@ -6152,10 +6317,6 @@ msgid "Transcribe works with these on your computer. Take off what you do not ne
 msgstr "З цим Transcribe працює на вашому комп’ютері. Непотрібне можна видалити, а згодом завантажити знову."
 
 #: src/routes/settings/+page.svelte
-msgid "Details: what is where"
-msgstr "Подробиці: що де лежить"
-
-#: src/routes/settings/+page.svelte
 msgid "Details: installing them yourself"
 msgstr "Подробиці: встановити самостійно"
 
@@ -6173,22 +6334,6 @@ msgstr "Бракує: {0}. Установіть <0>CUDA Toolkit {0}</0> і <1>cu
 msgid "Recognition runs on the processor. To compute on this card, libraries from NVIDIA are needed."
 msgstr "Розпізнавання працює на процесорі. Щоб обчислювати на цій карті, потрібні бібліотеки NVIDIA."
 
-#: src/lib/meldungen.js
-msgid "The address of the AI service is missing (Settings, Text in images)"
-msgstr "Не вказано адресу сервісу ШІ (Налаштування, Текст на зображеннях)"
-
-#: src/lib/meldungen.js
-msgid "The model of the AI service is missing (Settings, Text in images)"
-msgstr "Не вказано модель сервісу ШІ (Налаштування, Текст на зображеннях)"
-
-#: src/lib/meldungen.js
-msgid "No key for the AI service has been entered yet (Settings, Text in images)"
-msgstr "Ключ для сервісу ШІ ще не вказано (Налаштування, Текст на зображеннях)"
-
-#: src/lib/library/Packages.svelte
-msgid "Not downloaded yet, comes with the first image"
-msgstr "Ще не завантажено, з’явиться з першим зображенням"
-
-#: src/lib/library/Packages.svelte
-msgid "Not downloaded"
-msgstr "Не завантажено"
+#: src/routes/settings/+page.svelte
+msgid "Details: what is where"
+msgstr "Подробиці: що де лежить"

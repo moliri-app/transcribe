@@ -47,7 +47,7 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
     await expect(shelf.getByRole('heading')).toHaveText([KORRIGIERT]);
 
     await shelf.getByRole('link', { name: KORRIGIERT, exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Aufnahme wählen' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: KORRIGIERT })).toBeVisible();
     await page.getByRole('link', { name: 'Zurück zur Bibliothek' }).click();
     await expect(page).toHaveURL(/\/\?in=tag/);
     await expect(shelf.getByRole('heading')).toHaveText([KORRIGIERT]);
@@ -100,7 +100,7 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
     const menu = page.getByRole('button', { name: 'Menü', exact: true });
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(sidebar(page)).toHaveCount(0); // closed, neither the keyboard nor a screen reader gets there
-    for (const path of ['/', '/live', '/editor', '/settings']) {
+    for (const path of ['/', '/live', '/editor', '/recording?stem=Neue%20Aufnahme', '/settings']) {
       await page.goto(path);
       await expect(menu).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390);
@@ -157,7 +157,7 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
   });
 
   test('höchstens ein gefüllter Knopf je Seite', async ({ page }) => {
-    for (const path of ['/', '/live', '/editor', '/settings#transkribieren', '/settings#programme', '/settings#modelle', '/settings#ocr', '/settings#system']) {
+    for (const path of ['/', '/live', '/editor', '/recording?stem=Neue%20Aufnahme', '/settings#transkribieren', '/settings#programme', '/settings#modelle', '/settings#ocr', '/settings#system']) {
       await page.goto(path);
       await expect(entry(page, 'Einstellungen')).toBeVisible();
       await page.waitForTimeout(800); // until the page has what it asked the server for
@@ -179,7 +179,7 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
 
   test('ist alles da, steht nichts von Downloads auf der Seite', async ({ page }) => {
     await page.goto('/editor');
-    await expect(page.getByRole('combobox', { name: 'Aufnahme wählen' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Papierfabrik/ })).toBeVisible();
     await page.waitForTimeout(1500);
     await expect(page.getByText(/Download/)).toHaveCount(0);
   });

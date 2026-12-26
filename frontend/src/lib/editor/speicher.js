@@ -9,12 +9,6 @@
 // Vorschaubilder, Export, Clips und „Neu berechnen“ über /api/apply. Ohne Versionsstand: es gibt nur
 // diesen einen Nutzer. Sprache und Zusammenlegen rechnet erst „Neu berechnen“, deshalb `recompute`.
 
-/** title: der Name in Transcribe, file: der der Datei (ohne Endung)
- * @typedef {{ name: string, stem: string, title: string, file: string, tags: string[], hidden: boolean, url: string, video: boolean, engines: { final?: boolean }[] }} Datei */
-
-/** Name einer Aufnahme ohne Endung, wie in der Auswahl (eine in einem verbundenen Ordner ohne das Kürzel davor) */
-export const recordingName = (/** @type {Datei} */ f) => (f.title === f.file ? f.title.replace(/_/g, ' ') : f.title);
-
 /** Gemerktes im Browser (Präfix ed:, wie bisher); im privaten Fenster eben nicht */
 export const merken = {
 	get(/** @type {string} */ k) {
@@ -64,7 +58,7 @@ async function fetchOk(/** @type {string} */ url) {
 
 /**
  * Lädt, was der Editor zum Öffnen einer Aufnahme braucht (Editor.load).
- * @param {Datei} f
+ * @param {import('$lib/library/store.svelte.js').Recording} f
  */
 export async function loadRecording(f) {
 	const path = resultsPath(f.stem);
@@ -77,7 +71,7 @@ export async function loadRecording(f) {
 			.then((r) => (r.ok ? r.json() : {}))
 			.catch(() => ({}))
 	]);
-	return { final, annotations, version: 0, isVideo: !!f.video, mediaUrl: '/' + f.url, canEdit: true };
+	return { final, annotations, version: 0, isVideo: !!f.video, mediaUrl: `/audio/${encodeURIComponent(f.name)}`, canEdit: true };
 }
 
 /**
@@ -88,6 +82,8 @@ export function transcribeStore(stem) {
 	const q = encodeURIComponent(stem);
 
 	return {
+		formats: ['docx', 'txt', 'md', 'srt', 'vtt', 'html'],
+
 		async save(ann) {
 			// Aufnahme und Korrekturen gehen zusammen weg; der Server prüft, dass sie zusammengehören.
 			// Kurz genug, geht es auch noch beim Verlassen der Seite weg (keepalive trägt bis 64 KB).

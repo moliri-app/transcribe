@@ -11,19 +11,20 @@
 <script>
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
+	import OpenedBack from '$lib/library/OpenedBack.svelte';
+	import OpenedHead from '$lib/library/OpenedHead.svelte';
 	import { library } from '$lib/library/store.svelte.js';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import OcrEditor from '$lib/moliri/components/ocrEditor/OcrEditor.svelte';
 	import { OcrEditorState } from '$lib/moliri/components/ocrEditor/ocrEditorState.svelte.js';
 	import { correctLine, ocrBlocks, ocrLines, ocrPages, ocrPlainText } from '$lib/moliri/components/files/ocr/ocrModel.js';
-	import Beschriften from '$lib/Beschriften.svelte';
 	import Leseoptionen from '$lib/Leseoptionen.svelte';
 	import PackageOffer from '$lib/library/PackageOffer.svelte';
 	import { getJSON, lesen as einreihen, lesesprache, post, serverFehler } from '$lib/api.js';
 	import { meldung as serverText, schritt, leserName } from '$lib/meldungen.js';
 
 	/** @typedef {{ ok: boolean, name: string, stem: string, file: string, title: string, view: string, ocr: boolean,
-	 *   result?: any, corrections?: any, options?: import('$lib/api.js').Lesen, done?: number, tags?: string[] }} Bild */
+	 *   result?: any, corrections?: any, options?: import('$lib/api.js').Lesen, done?: number }} Bild */
 	/** @typedef {{ id: string, audio: string, status: string, progress: number, step: string | null, error: string | null,
 	 *   errorMsg?: any }} Auftrag */
 
@@ -53,26 +54,23 @@
 	/** @type {any} */
 	let stand = null;
 	let speichern = Promise.resolve();
-	/** @type {Beschriften} */
-	let beschrifter;
-	/** @type {string[]} */
-	let alleSchlagworte = $state([]);
 
+	/** what the library knows of it: name, tags, date */
+	const recording = $derived(library.byStem.get(stem) ?? null);
 	const zeilen = $derived(ocrLines(bild?.result));
 	const hatText = $derived(zeilen.some((l) => l.text));
 	const korrigiert = $derived(zeilen.filter((l) => l.edited).length);
 	const ohneZeile = $derived(Number(bild?.result?.corrections_unmatched) || 0);
 	const liest = $derived(!!auftrag && LAUFEND.includes(auftrag.status));
 	const gelesen = $derived(!!bild?.result);
-	const titel = $derived(bild ? /* @wc-include */ `${bild.title} · Text · Transcribe by Moliri` : /* @wc-include */ 'Text · Transcribe by Moliri');
+	const titel = $derived(bild ? /* @wc-include */ `${recording?.title ?? bild.title} · Text · Transcribe by Moliri` : /* @wc-include */ 'Text · Transcribe by Moliri');
 
 	$effect(() => {
 		const next = ocrBlocks(zeilen, ocrPages(bild?.result));
 		untrack(() => editor.setBlocks(next));
 	});
 
-	/** @param {boolean} [ganz] auch, was die Bibliothek über das Bild weiß (Name, Schlagworte) */
-	async function laden(ganz = false) {
+	async function laden() {
 		const s = stem;
 		try {
 			const r = await fetch(`/api/image?stem=${encodeURIComponent(s)}`);
@@ -85,15 +83,6 @@
 			if (!r.ok) throw serverFehler(j, r);
 			/** @type {Bild} */
 			const b = j;
-			if (ganz || !bild) {
-				try {
-					const idx = await getJSON('/api/index');
-					b.tags = idx.find((/** @type {any} */ a) => a.stem === s)?.tags ?? [];
-					alleSchlagworte = [...new Set(idx.flatMap((/** @type {any} */ a) => a.tags))];
-				} catch {
-					b.tags = [];
-				}
-			} else b.tags = bild.tags;
 			bild = b;
 			stand = b.corrections ?? null;
 			if (b.options) lesen = { engine: b.options.engine || lesen.engine, languages: b.options.languages || lesesprache(), layout: b.options.layout || 'auto' };
@@ -126,7 +115,8 @@
 	}
 
 	onMount(() => {
-		laden(true).then(nachsehen);
+		library.look();
+		laden().then(nachsehen);
 		const t = setInterval(nachsehen, 1500);
 		return () => clearInterval(t);
 	});
@@ -209,7 +199,7 @@
 	}
 
 	function herunterladen() {
-		const name = (bild?.title || 'Text').replace(/[\\/:*?"<>|]+/g, '_');
+		const name = (recording?.title || bild?.title || 'Text').replace(/[\\/:*?"<>|]+/g, '_');
 		const url = URL.createObjectURL(new Blob([ocrPlainText(zeilen) + '\n'], { type: 'text/plain;charset=utf-8' }));
 		const a = document.createElement('a');
 		a.href = url;
@@ -244,30 +234,10 @@
 <svelte:head><title>{titel}</title></svelte:head>
 <svelte:window onkeydown={taste} />
 
-<Beschriften
-	bind:this={beschrifter}
-	vorhanden={alleSchlagworte}
-	ondone={(_, s) => {
-		if (bild) bild = { ...bild, ...s };
-	}}
-/>
-
 <div class="seite">
 	<header class="kopf">
-		<a class="zurueck" href={library.backUrl} title="Back to the library" aria-label="Back to the library">
-			<IconMaterialSymbolsArrowBackRounded aria-hidden="true" />
-		</a>
-		<div class="wahlzeile">
-			<h1>{bild?.title ?? ''}</h1>
-			{#if bild}
-				{@const b = bild}
-				<button type="button" class="beschriften" title="Name and tags" aria-label="Name and tags" onclick={() => beschrifter.open({ stem: b.stem, title: b.title, file: b.file, tags: b.tags ?? [], hidden: false })}>
-					<IconMaterialSymbolsSellOutline aria-hidden="true" />
-					{#if !b.tags?.length}<span>Tags</span>{/if}
-				</button>
-				{#each b.tags ?? [] as t (t)}<span class="marke">{t}</span>{/each}
-			{/if}
-		</div>
+		<OpenedBack />
+		<OpenedHead {recording} />
 		<span class="platz"></span>
 		{#if gelesen && !liest}
 			<Button type="secondary" size="large" onclick={() => (neuOffen = !neuOffen)} data-testid="ocr-rerun">
@@ -412,71 +382,8 @@
 		padding: 0.5rem 1rem 0.5rem 0.75rem;
 		border-bottom: 1px solid hsl(var(--color-neutral-10));
 	}
-	.kopf h1 {
-		font-size: 1.375rem;
-		font-weight: 700;
-		letter-spacing: -0.01em;
-		overflow-wrap: anywhere;
-	}
-	.zurueck {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: 2rem;
-		color: hsl(var(--color-text-secondary));
-	}
-	.zurueck:hover {
-		background: hsl(var(--color-bg-secondary));
-		color: hsl(var(--color-text-primary));
-	}
-	.zurueck :global(svg) {
-		width: 1.5rem;
-		height: 1.5rem;
-	}
-	.wahlzeile {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.5rem;
-		min-width: 0;
-	}
 	.platz {
 		flex: 1;
-	}
-	.beschriften {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.375rem;
-		min-height: 2.25rem;
-		min-width: 2.25rem;
-		justify-content: center;
-		padding: 0 0.5rem;
-		border-radius: 2rem;
-		color: hsl(var(--color-text-secondary));
-		font-size: 0.9375rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.beschriften:hover {
-		background: hsl(var(--color-bg-secondary));
-		color: hsl(var(--color-text-primary));
-	}
-	.beschriften :global(svg) {
-		width: 1.25rem;
-		height: 1.25rem;
-	}
-	.marke {
-		display: inline-flex;
-		align-items: center;
-		min-height: 1.75rem;
-		padding: 0 0.75rem;
-		border-radius: 2rem;
-		background: hsl(var(--color-bg-secondary));
-		color: hsl(var(--color-text-secondary));
-		font-size: 0.875rem;
-		font-weight: 600;
 	}
 
 	.meldung {

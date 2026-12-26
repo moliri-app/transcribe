@@ -37,6 +37,20 @@ test.describe('Export', () => {
     expect(html).toContain('Interviewerin:');
   });
 
+  test('als Word-Dokument, als Markdown und als Untertitel (.srt)', async ({ page }) => {
+    await openEditor(page, KORRIGIERT);
+    const word = await exportAs(page, 'Word (.docx)');
+    expect(word.suggestedFilename()).toBe('Papierfabrik mit Korrekturen.docx');
+    expect(await downloadText(word)).toMatch(/^PK/); // a zip; what is in it, export/export_test.go checks
+
+    const md = await downloadText(await exportAs(page, 'Markdown (.md)'));
+    expect(md).toContain('# Papierfabrik mit Korrekturen\n');
+    expect(md).toContain('**Herr Berger:** [00:00:10] Angefangen hat es im Sommer 1960.');
+
+    const srt = await downloadText(await exportAs(page, 'Untertitel (.srt)'));
+    expect(srt).toMatch(/^1\n00:00:00,934 --> 00:00:08,820\nInterviewerin: Guten Tag. Herr Berger Sie haben/);
+  });
+
   test('eine gerade getippte Korrektur ist im Export', async ({ page }) => {
     await openEditor(page);
     await selectWord(page, 'Habaga');

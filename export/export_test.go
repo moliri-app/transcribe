@@ -5,6 +5,10 @@
 package export
 
 import (
+	"archive/zip"
+	"bytes"
+	"encoding/xml"
+	"io"
 	"strings"
 	"testing"
 
@@ -60,5 +64,98 @@ func TestClipsTXT(t *testing.T) {
 	if !strings.Contains(txt, "1. Begrüßung") || !strings.Contains(txt, "Schlagworte: Anfang, Ben") ||
 		!strings.Contains(txt, "Ben: [00:00:04] Guten Tag.") || strings.Contains(txt, "Hallo") {
 		t.Errorf("clip text: %q", txt)
+	}
+}
+
+func TestSubRip(t *testing.T) {
+	f := fixture()
+	f.Segments[1].Words = append(f.Segments[1].Words, annotate.Word{"w": "A --> B.", "start": 20.0, "end": 21.5, "speaker": 1.0})
+	want := "1\n00:00:00,000 --> 00:00:02,000\nAnna: Hallo Welt.\n\n" +
+		"2\n00:00:04,000 --> 00:00:06,000\nBerta: Servus Tag.\n\n" +
+		"3\n00:00:20,000 --> 00:00:21,500\nA → B.\n\n" // Berta goes on: no name again
+	ann := &annotate.Annotations{
+		Speakers: map[string]annotate.SpeakerAnn{"1": {Name: "Berta"}},
+		Edits:    []annotate.EditAnn{{Start: 4, End: 5, Text: "Servus", Mode: "replace"}},
+	}
+	if srt := ToSRT(f, ann); srt != want {
+		t.Errorf("srt: %q\nwant %q", srt, want)
+	}
+}
+
+func TestMarkdown(t *testing.T) {
+	f := fixture()
+	f.Audio = "a_b.mp3"
+	f.Segments[0].Words[0]["w"] = "*Hallo*"
+	want := "# a\\_b\n\n**Anna:** [00:00:00] \\*Hallo\\* Welt.\n\n**Ben:** [00:00:04] Guten Tag.\n"
+	if md := ToMD(f, &annotate.Annotations{}); md != want {
+		t.Errorf("md: %q\nwant %q", md, want)
+	}
+}
+
+// docxFiles unpacks a .docx and checks that every part is well-formed XML.
+func docxFiles(t *testing.T, b []byte) map[string]string {
+	t.Helper()
+	z, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]string{}
+	for _, f := range z.File {
+		r, err := f.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := io.ReadAll(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for d := xml.NewDecoder(bytes.NewReader(p)); ; {
+			if _, err := d.Token(); err == io.EOF {
+				break
+			} else if err != nil {
+				t.Fatalf("%s: %v", f.Name, err)
+			}
+		}
+		out[f.Name] = string(p)
+	}
+	return out
+}
+
+func TestWord(t *testing.T) {
+	f := fixture()
+	f.Audio = "Müller & Söhne.mp3"
+	ann := &annotate.Annotations{
+		Speakers: map[string]annotate.SpeakerAnn{"1": {Name: "Berta <B>"}},
+		Edits:    []annotate.EditAnn{{Start: 4, End: 6, Text: "Servus\x01 & hallo", Mode: "replace"}},
+	}
+	b, ctype, err := Render("docx", f, ann, "")
+	if err != nil || !strings.Contains(ctype, "wordprocessingml") {
+		t.Fatal(ctype, err)
+	}
+	files := docxFiles(t, b)
+	doc := files["word/document.xml"]
+	for _, want := range []string{"Müller &amp; Söhne", "Hallo Welt.", ">Anna<", "Berta &lt;B&gt;", "Servus", "&amp; hallo", "00:00:04"} {
+		if !strings.Contains(doc, want) {
+			t.Errorf("document.xml lacks %q: %s", want, doc)
+		}
+	}
+	if strings.Contains(doc, "Guten") || strings.Contains(doc, "\x01") {
+		t.Errorf("correction not applied or control character left: %s", doc)
+	}
+	if !strings.Contains(files["docProps/core.xml"], "Müller &amp; Söhne") {
+		t.Error("title missing in the properties")
+	}
+	for _, part := range []string{"[Content_Types].xml", "_rels/.rels", "word/_rels/document.xml.rels", "word/styles.xml", "word/footer1.xml"} {
+		if files[part] == "" {
+			t.Errorf("%s missing", part)
+		}
+	}
+}
+
+func TestEmptyTranscript(t *testing.T) {
+	for name := range Formats {
+		if b, _, err := Render(name, &Final{}, nil, ""); err != nil || name != "srt" && len(b) == 0 {
+			t.Errorf("%s: %d bytes, %v", name, len(b), err)
+		}
 	}
 }

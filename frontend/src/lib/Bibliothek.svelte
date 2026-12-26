@@ -27,7 +27,7 @@
 	import Abspielen from '$lib/live/Abspielen.svelte';
 	import { notice } from '$lib/library/notice.svelte.js';
 	import PackageOffer from '$lib/library/PackageOffer.svelte';
-	import { ACTIVE as LAUFEND, inSection, library, sectionUrl } from '$lib/library/store.svelte.js';
+	import { ACTIVE as LAUFEND, inSection, library, recordingUrl, sectionUrl } from '$lib/library/store.svelte.js';
 	import { ANNEHMEN, BILD, beschriften, dauer, einreihen, groesse, lesesprache, post, upload, vorgaben } from '$lib/api.js';
 	import { sprachname } from '$lib/live/stand.svelte.js';
 	import { meldung as serverText, schritt } from '$lib/meldungen.js';
@@ -450,15 +450,6 @@
 		return korrekturen && clips ? /* @wc-include */ `${korrekturen} and ${clips}` : korrekturen || clips;
 	}
 
-	/** Der Editor öffnet die Aufnahme, die hier zuletzt gewählt wurde. */
-	function imEditor(/** @type {string} */ stem) {
-		try {
-			localStorage.setItem('ed:stem', stem);
-		} catch {
-			// ohne Speicher öffnet der Editor die zuletzt dort gewählte Aufnahme
-		}
-	}
-
 	/** @param {Auftrag} j */
 	function laufzeit(j) {
 		if (!j.started) return '';
@@ -521,7 +512,7 @@
 
 <!-- ein Bild statt des Anhörens: klein, wie es ist; ein Klick öffnet seinen Text -->
 {#snippet vorschau(/** @type {Aufnahme} */ a)}
-	<a class="vorschau" href="/image?stem={encodeURIComponent(a.stem)}" title="Open {a.title}" aria-label="Open {a.title}">
+	<a class="vorschau" href={recordingUrl(a)} title="Open {a.title}" aria-label="Open {a.title}">
 		<img src={a.view} alt="" loading="lazy" />
 	</a>
 {/snippet}
@@ -543,6 +534,9 @@
 <!-- je Aufnahme: Details, Name und Schlagworte, dann Löschen oder, wo Transcribe nichts löscht
      (verbundene Ordner), Ausblenden; unter „Ausgeblendet“ statt beidem Einblenden -->
 {#snippet knoepfe(/** @type {Aufnahme} */ a)}
+	{#if !a.summary && !a.image}
+		<a class="neu-tx" href={recordingUrl(a)} title="Open" aria-label="Open {a.title}"><IconMaterialSymbolsArrowForwardRounded aria-hidden="true" /></a>
+	{/if}
 	<button class="neu-tx" type="button" title="File details" aria-label="Details for {a.title}" onclick={() => zeigeDetails(a)}>
 		<IconMaterialSymbolsInfoOutlineRounded aria-hidden="true" />
 	</button>
@@ -887,11 +881,7 @@
 							{@render abspielknopf(a)}
 							<div class="haupt">
 								<h3 class="titel">
-									{#if a.image}
-										<a href="/image?stem={encodeURIComponent(a.stem)}" title="Open {a.title}">{a.title}</a>
-									{:else}
-										<a href="/editor" onclick={() => imEditor(a.stem)} title="Open {a.title} in the editor">{a.title}</a>
-									{/if}
+									<a href={recordingUrl(a)} title={a.image ? /* @wc-include */ `Open ${a.title}` : /* @wc-include */ `Open ${a.title} in the editor`}>{a.title}</a>
 								</h3>
 								{#if wo}<span class="wo">{wo}</span>{/if}
 								{#each a.tags as t (t)}
@@ -971,7 +961,7 @@
 	{/if}
 
 	<Beschriften bind:this={beschrifter} vorhanden={alleSchlagworte} ondone={beschriftet} />
-	<Dateiinfo bind:this={details} oneditor={(a) => imEditor(a.stem)} />
+	<Dateiinfo bind:this={details} editor />
 
 	<dialog class="rueckfrage" bind:this={rueckfrage} aria-labelledby="h-loeschen" onclose={() => (loeschen = null)}>
 		{#if loeschen}

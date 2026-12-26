@@ -6,7 +6,8 @@
 	import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
 	import '@fontsource-variable/atkinson-hyperlegible-mono';
 	import '../app.scss';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import Einrichtung from '$lib/Einrichtung.svelte';
 	import Zugriff from '$lib/Zugriff.svelte';
 	import ConnectFolder from '$lib/library/ConnectFolder.svelte';
@@ -22,6 +23,27 @@
 
 	/** @type {HTMLElement} */
 	let content;
+
+	// Back from an opened recording, the list stands where it was left, with the focus on the recording:
+	// also after the arrow in its head or the sidebar, where the browser itself would begin at the top.
+	const OPENED = ['/editor', '/recording', '/image'];
+	/** @type {{ url: string, y: number } | null} */
+	let left = null;
+	/** the address of the recording opened last */
+	let opened = '';
+	beforeNavigate(({ from, to }) => {
+		if (from?.route.id === '/' && to?.route.id !== '/') left = { url: from.url.pathname + from.url.search, y: scrollY };
+	});
+	afterNavigate(async ({ from, to }) => {
+		if (OPENED.includes(to?.route.id ?? '')) opened = `${to?.url.pathname}${to?.url.search}`;
+		if (to?.route.id !== '/' || !OPENED.includes(from?.route.id ?? '') || left?.url !== to.url.pathname + to.url.search) return;
+		await tick();
+		scrollTo(0, left.y);
+		// a list that draws only the rows in sight has them now
+		await tick();
+		await new Promise(requestAnimationFrame);
+		/** @type {HTMLElement | null} */ (content.querySelector(`a[href="${CSS.escape(opened)}"]`))?.focus({ preventScroll: true });
+	});
 
 	onMount(() => library.start());
 	onMount(() => packages.start());

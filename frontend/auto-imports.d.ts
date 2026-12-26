@@ -54,8 +54,8 @@ declare global {
   const IconMaterialSymbolsManageSearchRounded: typeof import('~icons/material-symbols/manage-search-rounded').default
   const IconMaterialSymbolsMemoryOutlineRounded: typeof import('~icons/material-symbols/memory-outline-rounded').default
   const IconMaterialSymbolsMenuRounded: typeof import('~icons/material-symbols/menu-rounded').default
-  const IconMaterialSymbolsMicOutlineRounded: typeof import('~icons/material-symbols/mic-outline-rounded').default
   const IconMaterialSymbolsMicRounded: typeof import('~icons/material-symbols/mic-rounded').default
+  const IconMaterialSymbolsMoreHoriz: typeof import('~icons/material-symbols/more-horiz').default
   const IconMaterialSymbolsMovieOutlineRounded: typeof import('~icons/material-symbols/movie-outline-rounded').default
   const IconMaterialSymbolsOpenInFullRounded: typeof import('~icons/material-symbols/open-in-full-rounded').default
   const IconMaterialSymbolsPauseCircleOutlineRounded: typeof import('~icons/material-symbols/pause-circle-outline-rounded').default

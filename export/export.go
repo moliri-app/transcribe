@@ -2,7 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// Package export renders a transcript as HTML (noScribe anchors), plain text or WebVTT, corrections included.
+// Package export renders a transcript as plain text, Markdown, Word (.docx), HTML (noScribe anchors) or
+// subtitles (WebVTT, SubRip), corrections included.
 package export
 
 import (
@@ -30,6 +31,9 @@ var (
 
 // Final is the part of _final.json an export needs.
 type Final struct {
+	// Title names the recording in the export; without one its file does. The program that exports sets
+	// it: a name people gave the recording stands beside the transcript, not in it.
+	Title  string `json:"-"`
 	Audio  string `json:"audio"`
 	Events []struct {
 		Label string  `json:"label"`
@@ -51,7 +55,10 @@ type Format struct {
 }
 
 var Formats = map[string]Format{
+	"docx": {func(f *Final, a *annotate.Annotations) string { return string(ToDOCX(f, a)) }, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
 	"html": {func(f *Final, a *annotate.Annotations) string { return ToHTML(f, a, "") }, "text/html; charset=utf-8"},
+	"md":   {ToMD, "text/markdown; charset=utf-8"},
+	"srt":  {ToSRT, "application/x-subrip; charset=utf-8"},
 	"txt":  {ToTXT, "text/plain; charset=utf-8"},
 	"vtt":  {ToVTT, "text/vtt; charset=utf-8"},
 }
@@ -240,8 +247,11 @@ func vttTime(t float64) string {
 	return fmt.Sprintf("%02d:%02d:%02d.%03d", ms/3600000, ms/60000%60, ms/1000%60, ms%1000)
 }
 
-// titleOf is the audio file name without folder and extension.
+// titleOf is the title of the recording, else its audio file name without folder and extension.
 func titleOf(f *Final) string {
+	if f.Title != "" {
+		return f.Title
+	}
 	name := f.Audio
 	if name == "" {
 		name = "Transkript"
@@ -283,11 +293,7 @@ func txtLines(lines []string, bs []block) []string {
 		if b.name != "" {
 			label = b.name + ": "
 		}
-		texts := make([]string, len(b.sentences))
-		for i, s := range b.sentences {
-			texts[i] = s.text
-		}
-		lines = append(lines, label+"["+hms(b.start)+"] "+strings.Join(texts, " "), "")
+		lines = append(lines, label+"["+hms(b.start)+"] "+joined(b.sentences), "")
 	}
 	return lines
 }
@@ -301,35 +307,27 @@ func escape(s string, quote bool) string {
 	return strings.NewReplacer(pairs...).Replace(s)
 }
 
-func ToVTT(f *Final, ann *annotate.Annotations) string {
-	out := []string{"WEBVTT " + titleOf(f), ""}
-	n := 0
-	cue := func(start, end float64, text, name string) {
-		n++
-		voice := ""
-		if name != "" {
-			voice = "<v " + strings.ReplaceAll(strings.ReplaceAll(name, ">", ""), "&", "&amp;") + ">"
-		}
-		out = append(out, strconv.Itoa(n), vttTime(start)+" --> "+vttTime(math.Max(end, start+0.05)), voice+escape(text, false), "")
-	}
+// subtitle is one cue of the subtitle formats.
+type subtitle struct {
+	start, end float64
+	text, name string // name "" = no speaker named
+	event      bool   // music, applause …
+}
+
+// subtitles cuts the paragraphs at sentences into cues short enough to read along.
+func subtitles(f *Final, ann *annotate.Annotations) []subtitle {
+	var out []subtitle
 	for _, b := range blocks(f, ann) {
 		if b.cue {
-			cue(b.start, b.end, "["+b.text+"]", "")
+			out = append(out, subtitle{start: b.start, end: b.end, text: "[" + b.text + "]", event: true})
 			continue
 		}
 		var group []sentence
-		join := func() string {
-			t := make([]string, len(group))
-			for i, g := range group {
-				t[i] = g.text
-			}
-			return strings.Join(t, " ")
-		}
 		for i := 0; i <= len(b.sentences); i++ {
 			last := i == len(b.sentences)
 			if len(group) > 0 && (last || b.sentences[i].end-group[0].start > cueMaxS ||
-				utf8.RuneCountInString(join())+utf8.RuneCountInString(b.sentences[i].text) > cueMaxChar) {
-				cue(group[0].start, group[len(group)-1].end, join(), b.name)
+				utf8.RuneCountInString(joined(group))+utf8.RuneCountInString(b.sentences[i].text) > cueMaxChar) {
+				out = append(out, subtitle{start: group[0].start, end: group[len(group)-1].end, text: joined(group), name: b.name})
 				group = nil
 			}
 			if !last {
@@ -337,7 +335,71 @@ func ToVTT(f *Final, ann *annotate.Annotations) string {
 			}
 		}
 	}
+	for i := range out {
+		out[i].end = math.Max(out[i].end, out[i].start+0.05)
+	}
+	return out
+}
+
+func joined(sents []sentence) string {
+	t := make([]string, len(sents))
+	for i, s := range sents {
+		t[i] = s.text
+	}
+	return strings.Join(t, " ")
+}
+
+func ToVTT(f *Final, ann *annotate.Annotations) string {
+	out := []string{"WEBVTT " + titleOf(f), ""}
+	for i, c := range subtitles(f, ann) {
+		voice := ""
+		if c.name != "" {
+			voice = "<v " + strings.ReplaceAll(strings.ReplaceAll(c.name, ">", ""), "&", "&amp;") + ">"
+		}
+		out = append(out, strconv.Itoa(i+1), vttTime(c.start)+" --> "+vttTime(c.end), voice+escape(c.text, false), "")
+	}
 	return strings.Join(out, "\n")
+}
+
+// ToSRT writes SubRip subtitles. The format knows no speakers, so the name stands before the text
+// where somebody else begins to speak.
+func ToSRT(f *Final, ann *annotate.Annotations) string {
+	var out strings.Builder
+	time := func(t float64) string { return strings.Replace(vttTime(t), ".", ",", 1) }
+	name := ""
+	for i, c := range subtitles(f, ann) {
+		text := c.text
+		if !c.event {
+			if c.name != "" && c.name != name {
+				text = c.name + ": " + text
+			}
+			name = c.name
+		}
+		// an arrow inside the text would be read as the time line of the next cue
+		fmt.Fprintf(&out, "%d\n%s --> %s\n%s\n\n", i+1, time(c.start), time(c.end), strings.ReplaceAll(text, "-->", "→"))
+	}
+	return out.String()
+}
+
+// mdEscape keeps as they are the characters Markdown would read as formatting, a link or HTML in the
+// middle of a line; what only counts at its beginning (#, >, 1.) never stands there.
+var mdEscape = strings.NewReplacer(`\`, `\\`, "`", "\\`", "*", `\*`, "_", `\_`, "[", `\[`, "]", `\]`, "<", `\<`)
+
+// ToMD writes Markdown: the title as heading, a paragraph per speaker with name and time.
+func ToMD(f *Final, ann *annotate.Annotations) string {
+	parts := []string{"# " + mdEscape.Replace(titleOf(f))}
+	for _, b := range blocks(f, ann) {
+		if b.cue {
+			parts = append(parts, "*["+mdEscape.Replace(b.text)+"]*")
+			continue
+		}
+		label := ""
+		if b.name != "" {
+			label = "**" + mdEscape.Replace(b.name) + ":** "
+		}
+		parts = append(parts, label+"["+hms(b.start)+"] "+mdEscape.Replace(joined(b.sentences)))
+	}
+	return strings.Join(parts, "\n\n") + "\n"
 }
 
 // ToHTML uses the anchor format of noScribe (<a name="ts_<start ms>_<end ms>_S01">). media overrides the audio_source.
