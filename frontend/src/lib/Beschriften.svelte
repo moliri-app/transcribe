@@ -112,10 +112,10 @@
 		margin: auto;
 		padding: 1.5rem 1.75rem;
 		border: 0;
-		border-radius: 0.75rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-primary));
-		box-shadow: 0 24px 64px -24px hsl(var(--color-neutral-100) / 0.5);
+		box-shadow: var(--float-shadow);
 	}
 	.beschriften::backdrop {
 		background: hsl(var(--color-neutral-100) / 0.3);
@@ -127,8 +127,7 @@
 	}
 	h2 {
 		margin-bottom: 0.5rem;
-		font-size: 1.375rem;
-		letter-spacing: -0.01em;
+		font-size: var(--t-section);
 	}
 	.feldname {
 		display: grid;
@@ -153,7 +152,7 @@
 		min-height: 2.25rem;
 		padding: 0 0.875rem;
 		border: 1px solid hsl(190 12% 80%);
-		border-radius: 2rem;
+		border-radius: var(--r-tag);
 		background: hsl(var(--color-bg-primary));
 		color: hsl(var(--color-text-secondary));
 		font-size: 0.9375rem;

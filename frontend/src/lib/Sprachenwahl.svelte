@@ -150,7 +150,7 @@
 		min-height: var(--hit);
 		padding: 0.3rem 0.5rem;
 		border: 1px solid hsl(var(--color-border-secondary));
-		border-radius: 0.5rem;
+		border-radius: var(--r-control);
 		background-color: hsl(var(--color-bg-primary));
 		cursor: text;
 		transition: border-color 0.15s;
@@ -168,7 +168,7 @@
 		gap: 0.125rem;
 		height: 2rem;
 		padding: 0 0.25rem 0 0.75rem;
-		border-radius: 999px;
+		border-radius: var(--r-tag);
 		background: hsl(var(--color-bg-inverse));
 		color: hsl(var(--color-text-inverse));
 		font-size: 0.9375rem;
@@ -181,7 +181,7 @@
 		width: 1.5rem;
 		height: 1.5rem;
 		border: 0;
-		border-radius: 50%;
+		border-radius: var(--r-tag);
 		background: transparent;
 		color: inherit;
 		cursor: pointer;
@@ -222,11 +222,9 @@
 		max-height: 17rem;
 		overflow-y: auto;
 		border: 1px solid hsl(var(--color-border-secondary));
-		border-radius: 0.5rem;
+		border-radius: var(--r-float);
 		background: hsl(var(--color-bg-primary));
-		box-shadow:
-			0 1px 2px hsl(var(--color-neutral-100) / 0.08),
-			0 14px 30px -10px hsl(var(--color-neutral-100) / 0.3);
+		box-shadow: var(--float-shadow);
 	}
 	li[role='option'] {
 		display: grid;
@@ -235,7 +233,7 @@
 		column-gap: 0.75rem;
 		min-height: var(--hit);
 		padding: 0.375rem 0.75rem;
-		border-radius: 0.375rem;
+		border-radius: var(--r-control);
 		color: hsl(var(--color-text-primary));
 		cursor: pointer;
 	}

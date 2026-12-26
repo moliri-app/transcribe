@@ -110,7 +110,7 @@
 		max-width: 48rem;
 		margin: 1.5rem auto;
 		padding: 1.75rem 2.25rem 2rem;
-		border-radius: 0.75rem;
+		border-radius: var(--r-sheet);
 		background: hsl(var(--color-bg-primary));
 	}
 	.sheet > :global(.spieler),

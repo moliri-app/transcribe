@@ -151,7 +151,7 @@
 	}
 	.stelle::-webkit-slider-runnable-track {
 		height: 0.375rem;
-		border-radius: 2rem;
+		border-radius: 3px;
 		background: linear-gradient(
 			to right,
 			hsl(var(--color-neutral-100)) var(--pct),
@@ -160,7 +160,7 @@
 	}
 	.stelle::-moz-range-track {
 		height: 0.375rem;
-		border-radius: 2rem;
+		border-radius: 3px;
 		background: linear-gradient(
 			to right,
 			hsl(var(--color-neutral-100)) var(--pct),

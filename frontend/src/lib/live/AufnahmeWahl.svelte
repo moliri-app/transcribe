@@ -102,8 +102,8 @@
 		align-items: flex-start;
 		gap: 0.75rem;
 		padding: 0.625rem 0.75rem;
-		border: 1px solid hsl(var(--color-border-primary));
-		border-radius: 0.75rem;
+		border: 1px solid hsl(var(--line));
+		border-radius: var(--r-sheet);
 		cursor: pointer;
 		transition:
 			background-color 0.15s,
@@ -113,8 +113,8 @@
 		border-color: hsl(var(--color-text-secondary));
 	}
 	.quelle.an {
-		border-color: hsl(var(--color-neutral-100));
-		box-shadow: inset 0 0 0 1px hsl(var(--color-neutral-100));
+		border-color: hsl(var(--color-green-100));
+		background: hsl(var(--color-green-100) / 0.06);
 	}
 	.quelle.aus {
 		cursor: default;

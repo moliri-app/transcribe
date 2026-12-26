@@ -26,7 +26,7 @@
 		gap: 0.5rem;
 		margin-bottom: 0.625rem;
 		padding: 0.625rem 0.75rem 0.75rem;
-		border-radius: 0.5rem;
+		border-radius: var(--r-sheet);
 		background: var(--desk);
 	}
 	p {
@@ -44,7 +44,7 @@
 		min-height: 44px;
 		padding: 0 1rem;
 		border: 1px solid var(--rule-2);
-		border-radius: 2rem;
+		border-radius: var(--r-control);
 		background: var(--paper);
 		color: var(--ink);
 		font: inherit;

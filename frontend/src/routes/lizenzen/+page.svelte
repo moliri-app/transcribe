@@ -97,14 +97,14 @@
 		margin-bottom: 1.25rem;
 	}
 	h1 {
-		font-size: 1.75rem;
+		font-size: var(--t-title);
 		margin-bottom: 0.5rem;
 	}
 	h2 {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-size: 1.25rem;
+		font-size: var(--t-section);
 		margin-bottom: 0.25rem;
 	}
 	h3 {
@@ -120,7 +120,8 @@
 	}
 	section {
 		background: hsl(var(--color-bg-primary));
-		border-radius: 4px;
+		border-radius: var(--r-sheet);
+		box-shadow: var(--sheet-edge);
 		padding: 1.25rem 1.5rem;
 		margin-bottom: 1rem;
 	}
@@ -128,7 +129,7 @@
 		min-width: 1.75rem;
 		height: 1.5rem;
 		padding: 0 0.45rem;
-		border-radius: 999px;
+		border-radius: var(--r-tag);
 		background: hsl(var(--color-bg-secondary));
 		font-size: 0.85rem;
 		display: inline-flex;
@@ -175,7 +176,7 @@
 	pre {
 		margin-top: 0.5rem;
 		padding: 1rem;
-		border-radius: 4px;
+		border-radius: var(--r-control);
 		background: hsl(var(--color-bg-secondary));
 		font-family: var(--font-mono);
 		font-size: 0.875rem;
