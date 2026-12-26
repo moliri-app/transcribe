@@ -973,6 +973,12 @@ func (h *Hub) sendAccess() { h.broadcast(h.access()) }
 // Subscribe returns what the Live page shows now and a channel with every change after it
 // (JSON messages). The channel is closed when the page falls behind; it then subscribes anew.
 func (h *Hub) Subscribe() (snapshot []byte, updates <-chan []byte, cancel func()) {
+	// Listening comes before reading the state: a change in between would else be in neither, and a
+	// page opened while a recording starts would never hear that it runs.
+	ch := make(chan []byte, 256)
+	h.mu.Lock()
+	h.subs[ch] = struct{}{}
+	h.mu.Unlock()
 	mic := h.micState()
 	acc := h.access()
 	p := prefs.Load(h.dataDir)
@@ -987,8 +993,6 @@ func (h *Hub) Subscribe() (snapshot []byte, updates <-chan []byte, cancel func()
 		"blocked": acc["blocked"], "allowed": acc["allowed"], "enabled": !p.LiveOff, "warm": h.warm,
 		"apiSave": !p.LiveAPINoSave, "apiKeepHours": p.LiveAPIKeepHours, "consent": !p.LiveNoConsent,
 		"voice": voiceMsg(p)})
-	ch := make(chan []byte, 256)
-	h.subs[ch] = struct{}{}
 	if !h.watching {
 		h.watching = true
 		go h.watchDevices()
