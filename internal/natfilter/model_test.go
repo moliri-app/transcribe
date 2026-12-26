@@ -128,7 +128,10 @@ Datierung von;greater(_or_equal)?;1(800|801|799)
 Datierung (bis|von);less(_or_equal)?;1(900|899|901)`},
 	{"schwerer als 10 Kilo und mit Kurierbegleitung", `Gewicht;greater;10(000)?
 Kurierbegleitung;equals;1|ja`},
-	{"grüne Objekte ohne Bild", `Bilddateiname|Bildadresse;empty;`},
+	{"grüne Objekte ohne Bild", `Bilddateiname|Bildadresse;empty;
+|||
+Bilddateiname|Bildadresse;empty;
+Objektbeschreibung;contains;grün.*`},
 	{"Leihgaben der Sammlung Grünewald", `Leihgeber|Kreditlinie;equals|contains;.*Grünewald.*`},
 }
 
