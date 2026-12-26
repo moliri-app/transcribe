@@ -4,15 +4,15 @@
 <!-- Eine Aufnahme benennen und verschlagworten, in der Bibliothek und im Editor. Name und
      Schlagworte gehören Transcribe (library.json, internal/shelf), die Datei behält ihren Namen; so
      geht es auch in verbundenen Ordnern. Schlagworte wie bei den Clips: mit Komma getrennt, die
-     schon vergebenen als Pillen zum Antippen. Unten links „Ausblenden“, das die Aufnahme aus den
-     Listen nimmt, ohne etwas zu löschen. open(a) öffnet, ondone(a, stand) meldet, was gespeichert ist. -->
+     schon vergebenen als Pillen zum Antippen. open(a) öffnet, ondone(a, stand)
+     meldet, was gespeichert ist. -->
 <script>
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import { beschriften } from '$lib/api.js';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 
-	/** @typedef {{ stem: string, title: string, file: string, tags: string[], hidden: boolean }} Beschriftbar */
-	/** @typedef {{ title: string, tags: string[], hidden: boolean }} Stand */
+	/** @typedef {{ stem: string, title: string, file: string, tags: string[] }} Beschriftbar */
+	/** @typedef {{ title: string, tags: string[] }} Stand */
 
 	/** vorhanden: die Schlagworte der ganzen Bibliothek, zum Antippen
 	 * @type {{ vorhanden?: string[], ondone: (a: Beschriftbar, stand: Stand) => void }} */
@@ -49,7 +49,7 @@
 		tags = (has ? tagList.filter((k) => k.toLowerCase() !== t.toLowerCase()) : [...tagList, t]).join(', ');
 	}
 
-	/** @param {{ title?: string, tags?: string[], hidden?: boolean }} was */
+	/** @param {{ title?: string, tags?: string[] }} was */
 	async function speichern(was) {
 		if (!a) return;
 		speichert = true;
@@ -96,11 +96,6 @@
 			{/if}
 			{#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
 			<div class="fuss">
-				<button type="button" class="leise" disabled={speichert} onclick={() => speichern({ hidden: !a?.hidden })}>
-					{#if a.hidden}<IconMaterialSymbolsVisibilityOutlineRounded aria-hidden="true" />{/* @wc-context: library_hide */ /* @wc-include */ 'Show again'}{:else}<IconMaterialSymbolsVisibilityOffOutlineRounded
-							aria-hidden="true"
-						/>Hide{/if}
-				</button>
 				<span class="platz"></span>
 				<Button type="secondary" size="large" onclick={() => dlg.close()}>Cancel</Button>
 				<Button type="primary" size="large" nativeType="submit" loading={speichert}>Save</Button>
@@ -183,25 +178,5 @@
 	}
 	.platz {
 		flex: 1;
-	}
-	.leise {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		min-height: var(--hit);
-		padding: 0 0.75rem;
-		margin-left: -0.75rem;
-		border-radius: 2rem;
-		font-weight: 600;
-		color: hsl(var(--color-text-secondary));
-		cursor: pointer;
-	}
-	.leise:hover:not(:disabled) {
-		background: hsl(var(--color-bg-secondary));
-		color: hsl(var(--color-text-primary));
-	}
-	.leise :global(svg) {
-		width: 1.25rem;
-		height: 1.25rem;
 	}
 </style>

@@ -62,15 +62,16 @@ type Server struct {
 	// Restart ends the app and starts it anew, once the data moved to another folder; nil when a
 	// start parameter (--data, TRANSCRIBE_DATA) fixes the data dir, which then cannot move. Set it
 	// before serving.
-	Restart func()
-	mux       *http.ServeMux
-	started   time.Time
-	lastPing  atomic.Int64 // unix nanos of the last UI heartbeat
-	hidden    atomic.Bool  // the last heartbeat came from a page out of sight (minimized, covered)
-	lastBye   atomic.Int64
-	uiLocale  atomic.Value // string: the interface language the pages last reported, as stored
-	move      moving
-	filters   filterQueue
+	Restart  func()
+	mux      *http.ServeMux
+	started  time.Time
+	lastPing atomic.Int64 // unix nanos of the last UI heartbeat
+	hidden   atomic.Bool  // the last heartbeat came from a page out of sight (minimized, covered)
+	lastBye  atomic.Int64
+	uiLocale atomic.Value // string: the interface language the pages last reported, as stored
+	move     moving
+	filters  filterQueue
+	last     lastIndex
 }
 
 // WindowGone reports whether the UI stopped sending heartbeats: no ping for
@@ -161,6 +162,7 @@ func New(cfg Config) *Server {
 	m.HandleFunc("/api/folders/pick", s.folderPick)
 	m.HandleFunc("/api/delete", s.deleteRecording)
 	m.HandleFunc("/api/recording", s.shelve)
+	m.HandleFunc("/api/recordings", s.shelveMany)
 	m.HandleFunc("/api/fileinfo", s.fileInfo)
 	m.HandleFunc("/api/annotations", s.annotations)
 	m.HandleFunc("/api/apply", s.apply)

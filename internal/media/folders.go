@@ -30,6 +30,11 @@ type Linked struct {
 	Path   string // where it is
 	Folder string // the connected folder it is in
 	Dir    string // the subfolder of Folder it is in, with "/" between folders; "" at the top
+
+	// The file as the walk of the folder saw it: listing thousands of them needs no look at each.
+	Size  int64 `json:",omitempty"`
+	Mod   int64 `json:",omitempty"` // last changed, unix nanoseconds; 0 in a listing kept by an older version
+	Birth int64 `json:",omitempty"` // created, unix seconds; 0 where the system does not say
 }
 
 const hashLen = 10
@@ -67,15 +72,34 @@ func skipDir(path, name, dataDir string) bool {
 	return strings.HasPrefix(name, ".") || prefs.SamePath(path, dataDir)
 }
 
-// maxLinked is how many recordings the connected folders give at most, so that connecting a whole
-// drive by mistake does not stall the library.
-const maxLinked = 5000
+// MaxLinked is how many files the connected folders give at most, together, so that connecting a
+// whole drive by mistake does not stall the library. Which folders had more, LeftOut says.
+const MaxLinked = 20000
+
+// maxLinked is MaxLinked; tests set it lower.
+var maxLinked = MaxLinked
 
 type scan struct {
-	at    time.Time
-	key   string
-	items []Linked
+	at      time.Time
+	key     string
+	items   []Linked
+	leftOut []string         // the folders with more files than were taken
+	byName  map[string]int32 // the place in items of each name
+	byStem  map[string]int32 // and of each stem
 }
+
+func newScan(at time.Time, key string, items []Linked, leftOut []string) scan {
+	s := scan{at, key, items, leftOut, make(map[string]int32, len(items)), make(map[string]int32, len(items))}
+	for i, l := range items {
+		s.byName[l.Name] = int32(i)
+		if stem := Stem(l.Name); !has(s.byStem, stem) {
+			s.byStem[stem] = int32(i)
+		}
+	}
+	return s
+}
+
+func has[V any](m map[string]V, k string) bool { _, ok := m[k]; return ok }
 
 var (
 	scanMu sync.Mutex // guards scans, rescans and forgets
@@ -96,8 +120,9 @@ var (
 // after a start gives it at once and walks the folders in the background, which on a big or slow
 // folder takes long.
 type listing struct {
-	Key   string   `json:"key"`
-	Items []Linked `json:"items"`
+	Key     string   `json:"key"`
+	Items   []Linked `json:"items"`
+	LeftOut []string `json:"leftOut,omitempty"`
 }
 
 func listingPath(dataDir string) string { return filepath.Join(dataDir, "cache", "folders.json") }
@@ -111,7 +136,17 @@ const fresh = 2 * time.Second
 // LinkedIn lists the recordings in the connected folders, also in their subfolders. Only the first
 // listing, or the first after the folders changed or Forget, waits for the folders to be walked;
 // the first after a start not even then, when the last run kept its listing.
-func LinkedIn(dataDir string) []Linked {
+func LinkedIn(dataDir string) []Linked { return linked(dataDir).items }
+
+// LeftOut are the connected folders that hold more files than the library takes (MaxLinked), as
+// the last listing found them; it never waits for a walk.
+func LeftOut(dataDir string) []string {
+	scanMu.Lock()
+	defer scanMu.Unlock()
+	return scans[dataDir].leftOut
+}
+
+func linked(dataDir string) scan {
 	folders := prefs.Load(dataDir).Folders
 	key := strings.Join(folders, "\x00")
 	scanMu.Lock()
@@ -119,7 +154,7 @@ func LinkedIn(dataDir string) []Linked {
 		kept[dataDir] = true
 		var l listing
 		if fileutil.ReadJSON(listingPath(dataDir), &l) == nil && l.Key == key {
-			scans[dataDir] = scan{time.Time{}, key, l.Items} // as old as can be: walked again at once
+			scans[dataDir] = newScan(time.Time{}, key, l.Items, l.LeftOut) // as old as can be: walked again at once
 		}
 	}
 	if s, ok := scans[dataDir]; ok && s.key == key {
@@ -135,7 +170,7 @@ func LinkedIn(dataDir string) []Linked {
 			}()
 		}
 		scanMu.Unlock()
-		return s.items
+		return s
 	}
 	scanMu.Unlock()
 	return rescan(dataDir, folders, key, time.Now())
@@ -143,7 +178,7 @@ func LinkedIn(dataDir string) []Linked {
 
 // rescan walks folders and keeps the listing, unless Forget was called meanwhile. With since, it
 // first takes a listing made by another walk that ended after since.
-func rescan(dataDir string, folders []string, key string, since time.Time) []Linked {
+func rescan(dataDir string, folders []string, key string, since time.Time) scan {
 	walkMu.Lock()
 	defer walkMu.Unlock()
 	scanMu.Lock()
@@ -151,30 +186,31 @@ func rescan(dataDir string, folders []string, key string, since time.Time) []Lin
 	gen := forgets[dataDir]
 	scanMu.Unlock()
 	if ok && s.key == key && !since.IsZero() && !s.at.Before(since) {
-		return s.items
+		return s
 	}
-	items := walkFolders(dataDir, folders)
+	items, leftOut := walkFolders(dataDir, folders)
+	now := newScan(time.Now(), key, items, leftOut)
 	scanMu.Lock()
 	keep := forgets[dataDir] == gen
 	if keep {
-		scans[dataDir] = scan{time.Now(), key, items}
+		scans[dataDir] = now
 	}
 	scanMu.Unlock()
-	if keep && (!ok || s.key != key || !slices.Equal(s.items, items)) {
-		_ = fileutil.WriteJSON(listingPath(dataDir), listing{key, items})
+	if keep && (!ok || s.key != key || !slices.Equal(s.items, items) || !slices.Equal(s.leftOut, leftOut)) {
+		if b, err := fileutil.JSON(listing{key, items, leftOut}, ""); err == nil {
+			_ = fileutil.WriteAtomic(listingPath(dataDir), b)
+		}
 	}
-	return items
+	return now
 }
 
-func walkFolders(dataDir string, folders []string) []Linked {
+// walkFolders lists the recordings and images in folders, up to maxLinked, and the folders that
+// had more.
+func walkFolders(dataDir string, folders []string) (items []Linked, leftOut []string) {
 	abs, _ := filepath.Abs(dataDir)
-	var items []Linked
 	seen := map[string]bool{}
 	for _, folder := range folders {
 		_ = filepath.WalkDir(folder, func(path string, d fs.DirEntry, err error) error {
-			if len(items) >= maxLinked {
-				return fs.SkipAll
-			}
 			if err != nil || d == nil {
 				return nil // a folder that cannot be read (or is gone) gives nothing
 			}
@@ -195,12 +231,32 @@ func walkFolders(dataDir string, folders []string) []Linked {
 			if seen[name] { // in a folder connected twice, as itself and below another
 				return nil
 			}
+			if len(items) >= maxLinked {
+				leftOut = append(leftOut, folder)
+				return fs.SkipAll
+			}
 			seen[name] = true
-			items = append(items, Linked{Name: name, Path: path, Folder: folder, Dir: filepath.ToSlash(dir)})
+			l := Linked{Name: name, Path: path, Folder: folder, Dir: filepath.ToSlash(dir)}
+			if st, err := fileInfo(path, d); err == nil {
+				l.Size, l.Mod = st.Size(), st.ModTime().UnixNano()
+				if b := Birth(st); !b.IsZero() {
+					l.Birth = b.Unix()
+				}
+			}
+			items = append(items, l)
 			return nil
 		})
 	}
-	return items
+	return items, leftOut
+}
+
+// fileInfo is what the walk knows of the file already (on Windows without asking for it again), or
+// for a link, of the file it leads to.
+func fileInfo(path string, d fs.DirEntry) (fs.FileInfo, error) {
+	if d.Type()&fs.ModeSymlink != 0 {
+		return os.Stat(path)
+	}
+	return d.Info()
 }
 
 // Forget drops the kept listing of the connected folders, after they changed: the next one walks
@@ -220,10 +276,12 @@ func findLinked(dataDir, s string, stem bool) (Linked, bool) {
 		if try == 1 {
 			Forget(dataDir)
 		}
-		for _, l := range LinkedIn(dataDir) {
-			if l.Name == s || stem && Stem(l.Name) == s {
-				return l, true
-			}
+		sc := linked(dataDir)
+		if i, ok := sc.byName[s]; ok {
+			return sc.items[i], true
+		}
+		if i, ok := sc.byStem[s]; ok && stem {
+			return sc.items[i], true
 		}
 	}
 	return Linked{}, false
@@ -245,6 +303,32 @@ func Path(dataDir, name string) string {
 	}
 	return p
 }
+
+// Files are the recordings and images in audio/ and the connected folders at one moment, to look up
+// many without going through the folders for each.
+type Files struct {
+	names  map[string]bool // in audio/
+	stems  map[string]bool
+	linked scan
+}
+
+// FilesIn looks at what there is in dataDir's audio/ and in the connected folders.
+func FilesIn(dataDir string) Files {
+	f := Files{names: map[string]bool{}, stems: map[string]bool{}, linked: linked(dataDir)}
+	entries, _ := os.ReadDir(AudioDir(dataDir))
+	for _, e := range entries {
+		if !e.IsDir() && InLibrary(e.Name()) {
+			f.names[e.Name()], f.stems[Stem(e.Name())] = true, true
+		}
+	}
+	return f
+}
+
+// Has reports whether there is a recording or image called name.
+func (f Files) Has(name string) bool { return f.names[name] || has(f.linked.byName, name) }
+
+// HasStem reports whether there is a recording or image whose stem is stem.
+func (f Files) HasStem(stem string) bool { return f.stems[stem] || has(f.linked.byStem, stem) }
 
 // CountMedia counts the recordings in dir and the folders below it, down to depth levels, up to
 // max; skipping hidden folders and the data folder.

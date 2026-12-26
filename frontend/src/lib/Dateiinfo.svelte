@@ -10,8 +10,9 @@
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import Abspielen from '$lib/live/Abspielen.svelte';
 	import { dauer, getJSON, groesse } from '$lib/api.js';
-	import { recordingUrl } from '$lib/library/store.svelte.js';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
+	import Failure from '$lib/library/Failure.svelte';
+	import { library, recordingUrl } from '$lib/library/store.svelte.js';
 	import plural from '../locales/plural.js';
 
 	/** @typedef {{ format: string, duration: number, bitrate: number, recorded: string, title: string, artist: string,
@@ -32,6 +33,8 @@
 	/** @type {Info | null} */
 	let info = $state(null);
 	let fehler = $state('');
+	/** what became of the last try, if it failed */
+	const job = $derived(a ? library.jobOf.get(a.name) : null);
 
 	/** @param {Zeigbar} aufnahme */
 	export async function open(aufnahme) {
@@ -192,6 +195,7 @@
 				</dd>
 				{/if}
 			</dl>
+			{#if job?.status === 'error'}<div class="gescheitert"><Failure {job} /></div>{/if}
 			{#if !m && !a.image}
 				<p class="leise">What is in the file (length, format) cannot be read right now.</p>
 			{/if}

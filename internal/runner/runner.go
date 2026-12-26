@@ -12,9 +12,12 @@ import (
 	"context"
 	"errors"
 	"log"
+	"net"
 	"os"
 	"path/filepath"
+	goruntime "runtime"
 	"strings"
+	"syscall"
 
 	"github.com/moliri-app/transcribe/internal/media"
 	"github.com/moliri-app/transcribe/internal/msg"
@@ -181,8 +184,27 @@ func explain(err error) error {
 		return msg.New("job.empty", err.Error())
 	case errors.As(err, &short) && short.Error() == err.Error():
 		return msg.New("job.tooShort", "Die Aufnahme ist zu kurz ({seconds} s), um darin etwas zu erkennen.", "seconds", short.Seconds)
+	case diskFull(err):
+		return msg.New("job.diskFull", "Auf der Festplatte ist kein Platz mehr.", "cause", err)
+	case offline(err):
+		return msg.New("job.offline", "Ein Modell fehlt noch und lässt sich gerade nicht herunterladen. Besteht eine Verbindung zum Internet?", "cause", err)
+	case strings.HasPrefix(err.Error(), "ffmpeg:"):
+		return msg.New("job.unreadable", "Die Datei lässt sich nicht lesen. Sie ist beschädigt, unvollständig oder enthält keinen Ton.", "cause", err)
 	}
 	return err
+}
+
+// offline is whether err is a connection that did not come about while a model was downloaded.
+func offline(err error) bool {
+	var op *net.OpError
+	var dns *net.DNSError
+	return strings.HasPrefix(err.Error(), "download ") && (errors.As(err, &op) || errors.As(err, &dns))
+}
+
+// diskFull is whether a file could not be written for want of space.
+func diskFull(err error) bool {
+	const errorDiskFull = syscall.Errno(112) // Windows; elsewhere it is ENOSPC
+	return errors.Is(err, syscall.ENOSPC) || goruntime.GOOS == "windows" && errors.Is(err, errorDiskFull)
 }
 
 func (r *Runner) run(ctx context.Context, dataDir, audioFile string, o jobs.Options, p jobs.Progress) error {

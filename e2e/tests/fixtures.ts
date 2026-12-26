@@ -21,7 +21,7 @@ export type App = {
   writeJSON(rel: string, value: unknown): void;
 };
 
-type Options = { appOptions: { missing?: string[]; api?: boolean } };
+type Options = { appOptions: { missing?: string[]; api?: boolean; big?: number } };
 
 export const test = base.extend<Options & { app: App }>({
   appOptions: [{}, { option: true }],
@@ -59,6 +59,23 @@ const FIRST_SPEAKER: Record<string, string> = { [INTERVIEW]: 'Sprecher 1', [KORR
 export const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Hauptnavigation' });
 /** the one notice at the bottom, with its actions and "Schließen" */
 export const notice = (page: Page) => page.getByRole('group', { name: 'Hinweis' });
+
+// ---- library ----
+/** the rows in sight; a big library has more of them (aria-setsize) */
+export const rows = (page: Page) => page.getByRole('list', { name: 'Aufnahmen und Bilder' }).getByRole('listitem');
+export const row = (page: Page, title: string) => rows(page).filter({ has: page.getByRole('link', { name: title, exact: true }) });
+/** the names of the rows in sight, from top to bottom */
+export const names = (page: Page) =>
+  rows(page).evaluateAll(els => els.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map(e => e.querySelector('a')!.getAttribute('aria-label')));
+/** the bar at the bottom while something is selected */
+export const selection = (page: Page) => page.getByRole('toolbar', { name: 'Auswahl' });
+/** opens the "…" of a row and chooses an entry */
+export async function choose(page: Page, title: string, entry: string) {
+  await row(page, title).getByRole('button', { name: `Mehr zu ${title}` }).click();
+  await page.getByRole('menuitem', { name: entry, exact: true }).click();
+}
+/** what the queue holds, straight from the server */
+export const queue = async (page: Page): Promise<any[]> => (await (await page.request.get('/api/queue')).json()).jobs;
 
 export const annotationsOf = (app: App, stem: string) => app.json(`results/${stem}/_annotations.json`);
 

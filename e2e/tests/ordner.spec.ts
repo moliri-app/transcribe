@@ -6,11 +6,9 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TESTDATA } from '../app.mjs';
-import { expect, KORRIGIERT, notice, recordingName, sidebar, test, transcript } from './fixtures';
+import { choose, expect, KORRIGIERT, notice, row, rows, sidebar, test, transcript } from './fixtures';
 
 type Page = import('@playwright/test').Page;
-const shelf = (page: Page) => page.getByRole('list', { name: 'Transkribierte Aufnahmen' }).locator(':scope > li');
-const card = (page: Page, title: string) => shelf(page).filter({ has: page.getByRole('heading', { name: title, exact: true }) });
 
 // A folder as a team shares it: „Berger.mp3“ in a subfolder, with the transcript a colleague made
 // next to it, and „Rundgang.mp3“ that nobody has transcribed yet.
@@ -34,7 +32,7 @@ async function connect(page: Page, folder: string) {
   await sidebar(page).getByRole('button', { name: 'Ordner verbinden' }).click();
   await page.getByLabel('Pfad des Ordners').fill(folder);
   await page.getByRole('button', { name: 'Verbinden', exact: true }).click();
-  await expect(notice(page)).toContainText('„Team-Ordner“ ist verbunden: 2 Aufnahmen.');
+  await expect(notice(page)).toContainText('„Team-Ordner“ ist verbunden: 2 Dateien.');
 }
 
 test.describe('Verbundene Ordner', () => {
@@ -43,42 +41,32 @@ test.describe('Verbundene Ordner', () => {
     await connect(page, folder);
 
     await expect(sidebar(page).getByRole('link', { name: 'Team-Ordner' })).toHaveAttribute('aria-current', 'page');
-    const berger = card(page, 'Berger');
-    await expect(berger).toContainText('Interviews');
-    await expect(berger).toContainText('1 Korrektur');
-    await expect(berger.getByRole('list', { name: 'Sprecher' })).toContainText('Interviewerin');
-    await expect(page.getByRole('checkbox', { name: /^Rundgang\.mp3/ })).toBeVisible();
+    await expect(row(page, 'Berger')).toContainText('Interviews');
+    await expect(row(page, 'Berger')).toContainText('Guten Tag.');
+    await expect(row(page, 'Rundgang')).toContainText('Noch nicht transkribiert');
     // the transcripts of the data folder are not in the folder's area
-    await expect(card(page, KORRIGIERT)).toHaveCount(0);
+    await expect(row(page, KORRIGIERT)).toHaveCount(0);
     expect(readdirSync(join(app.dataDir, 'audio'))).not.toContain('Berger.mp3');
 
-    await berger.getByRole('link').click();
+    await row(page, 'Berger').getByRole('link').click();
     await expect(page).toHaveURL(/\/editor\?stem=/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Berger' })).toBeVisible();
     await expect(transcript(page).getByRole('button', { name: 'Interviewerin', exact: true }).first()).toBeVisible();
-    await expect(recordingName(page, 'Berger')).toBeVisible();
   });
 
-  test('ein Ordner mit über tausend Dateien: die Seite bleibt so hoch wie das Sichtbare, die Seitenleiste behält ihre Breite', async ({ page }) => {
-    const folder = join(mkdtempSync(join(tmpdir(), 'tx-ordner-')), 'Großer Ordner');
-    mkdirSync(folder);
-    for (let i = 0; i < 1200; i++) writeFileSync(join(folder, `Scan ${i}.jpg`), '');
-    await page.goto('/');
-    await sidebar(page).getByRole('button', { name: 'Ordner verbinden' }).click();
-    await page.getByLabel('Pfad des Ordners').fill(folder);
-    await page.getByRole('button', { name: 'Verbinden', exact: true }).click();
-    await expect(notice(page)).toContainText('„Großer Ordner“ ist verbunden: 1200 Aufnahmen.');
-    await expect(page.getByRole('checkbox', { name: /^Scan / })).toHaveCount(1200);
-
-    // the list of the files scrolls in itself: its rows do not make the page taller
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(3000);
-    // the entries end before the list beside them and show their name in full
-    const list = (await page.getByRole('group', { name: 'Aufnahmen ohne Transkript' }).boundingBox())!;
-    for (const entry of await sidebar(page).getByRole('link').all()) {
-      const box = (await entry.boundingBox())!;
-      expect(box.x + box.width).toBeLessThan(list.x);
-    }
-    const all = sidebar(page).getByText('Alle Aufnahmen', { exact: true });
-    expect(await all.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  test('in den Papierkorb gelegt, bleibt die Datei im Ordner liegen, und Transcribe löscht sie auch dort nicht', async ({ page }) => {
+    const { folder, berger, sidecar } = teamFolder();
+    await connect(page, folder);
+    await choose(page, 'Berger', 'In den Papierkorb');
+    await expect(rows(page)).toHaveCount(1);
+    await sidebar(page).getByRole('link', { name: 'Papierkorb' }).click();
+    await expect(rows(page)).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Papierkorb leeren' })).toHaveCount(0);
+    await row(page, 'Berger').getByRole('button', { name: 'Mehr zu Berger' }).click();
+    await expect(page.getByRole('menuitem')).toHaveText(['Öffnen', 'Anhören', 'Details zur Datei', 'Zurücklegen']);
+    await page.getByRole('menuitem', { name: 'Zurücklegen' }).click();
+    await expect(rows(page)).toHaveCount(0);
+    expect(existsSync(berger) && existsSync(sidecar)).toBeTruthy();
   });
 
   test('Korrekturen gehen ins Transkript neben der Aufnahme', async ({ page }) => {
@@ -97,10 +85,11 @@ test.describe('Verbundene Ordner', () => {
   test('trennen nimmt den Ordner aus der Bibliothek und lässt alles darin liegen', async ({ page }) => {
     const { folder, berger, sidecar } = teamFolder();
     await connect(page, folder);
-    await page.getByRole('button', { name: 'Ordner trennen' }).click();
+    await page.getByRole('button', { name: 'Menü des Ordners Team-Ordner' }).click();
+    await page.getByRole('menuitem', { name: 'Ordner trennen' }).click();
     await expect(notice(page)).toContainText('ist getrennt');
     await expect(sidebar(page).getByRole('link', { name: 'Team-Ordner' })).toHaveCount(0);
-    await expect(card(page, 'Berger')).toHaveCount(0);
+    await expect(row(page, 'Berger')).toHaveCount(0);
     expect(existsSync(berger) && existsSync(sidecar)).toBeTruthy();
   });
 

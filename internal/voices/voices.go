@@ -223,15 +223,20 @@ func ForgetAll(dataDir string) error {
 	return save(dataDir, &file{})
 }
 
-// ForgetRecording drops what is known of a recording that was deleted. The voices learnt from it
+// ForgetRecording drops what is known of recordings that were deleted. The voices learnt from it
 // stay: the user asked to remember them.
-func ForgetRecording(dataDir, stem string) error {
+func ForgetRecording(dataDir string, stems ...string) error {
 	return update(dataDir, func(f *file) bool {
-		_, changed := f.Heard[stem]
-		delete(f.Heard, stem)
+		changed := false
+		for _, stem := range stems {
+			if _, ok := f.Heard[stem]; ok {
+				delete(f.Heard, stem)
+				changed = true
+			}
+		}
 		for _, v := range f.Voices {
 			for i := range v.Samples {
-				if v.Samples[i].Stem == stem {
+				if v.Samples[i].Stem != "" && slices.Contains(stems, v.Samples[i].Stem) {
 					v.Samples[i].Stem, changed = "", true
 				}
 			}

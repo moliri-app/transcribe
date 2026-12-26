@@ -21,9 +21,12 @@ type Prefs struct {
 	Speakers int    `json:"speakers"` // 0 = automatic
 	Language string `json:"language"`
 	Threads  int    `json:"threads"`
-	DropMode string `json:"dropMode"` // "ask": show the queue options on drop, "auto": start right away
-	Accel    string `json:"accel"`    // "cpu" or "cuda"
-	GpuAsked bool   `json:"gpuAsked"` // the one-time GPU question was answered
+	DropMode string `json:"dropMode"` // "auto": files added start right away, "ask": show the options first
+	// DropChosen is set once someone chose DropMode. Up to 0.6 "ask" was the default and written
+	// down without being asked for, so on its own it does not count.
+	DropChosen bool   `json:"dropChosen,omitempty"`
+	Accel      string `json:"accel"`    // "cpu" or "cuda"
+	GpuAsked   bool   `json:"gpuAsked"` // the one-time GPU question was answered
 
 	// Recognition is where speech is recognised: "local" (the models on this computer), "api" (a
 	// service, no models are loaded) or "both". With both, LiveEngine and FileEngine say which one
@@ -134,7 +137,7 @@ func DictateLabel(key string) string {
 var mu sync.Mutex
 
 func Default() Prefs {
-	return Prefs{Preset: "auto", Language: "auto", Threads: DefaultThreads(), DropMode: "ask", Accel: "cpu",
+	return Prefs{Preset: "auto", Language: "auto", Threads: DefaultThreads(), DropMode: "auto", Accel: "cpu",
 		Recognition: Local, LiveEngine: Local, FileEngine: Local}
 }
 
@@ -182,8 +185,8 @@ func (p *Prefs) normalize() {
 	if p.Threads < 1 || p.Threads > 64 {
 		p.Threads = d.Threads
 	}
-	if p.DropMode != "auto" {
-		p.DropMode = "ask"
+	if p.DropMode != "ask" || !p.DropChosen {
+		p.DropMode = "auto"
 	}
 	if p.Accel != "cuda" {
 		p.Accel = "cpu"

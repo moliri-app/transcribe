@@ -151,7 +151,7 @@ func main() {
 	srv := server.New(server.Config{DataDir: *data, Runner: pl.Run, Retranscriber: pl, Threads: *threads, Live: pl.OpenLive, Warmer: pl, Voices: pl,
 		OCR: ocrEngines(*data, pl), Updater: upd, Embed: embedModel(*data, pl, *threads),
 		EmbedFetch: func(ctx context.Context) error { return setup.FetchEmbedModel(ctx, *data) },
-		Filter: filterModel(*data), FilterModel: setup.LLMModelName, FilterSizeMB: setup.LLMSizeMB,
+		Filter:     filterModel(*data), FilterModel: setup.LLMModelName, FilterSizeMB: setup.LLMSizeMB,
 		FilterFetch: func(ctx context.Context) error { return setup.FetchLLM(ctx, *data) }})
 	srv.Live.Warm() // while the live mode is on, recognition is loaded once it can be
 	go func() {
@@ -286,4 +286,5 @@ func main() {
 	srv.Queue.Wait()
 	sidecar.Flush()
 	memo.Flush()
+	srv.FlushIndex()
 }
