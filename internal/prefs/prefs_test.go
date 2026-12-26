@@ -4,7 +4,11 @@
 
 package prefs
 
-import "testing"
+import (
+	"os"
+	"testing"
+	"time"
+)
 
 func TestRecognition(t *testing.T) {
 	dir := t.TempDir()
@@ -24,5 +28,25 @@ func TestRecognition(t *testing.T) {
 	p, _ = Update(dir, func(p *Prefs) { p.Recognition = "nonsense" })
 	if p.Recognition != Local || p.Engine(API, p.FileEngine) != Local {
 		t.Errorf("unknown: %+v", p)
+	}
+}
+
+// On Windows a file another program has open cannot be replaced: a virus scanner that looks at the
+// settings for a moment must not cost a change.
+func TestUpdateWhileAnotherProgramReads(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := Update(dir, func(p *Prefs) { p.LiveWords = []string{"Moliri"} }); err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Open(path(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.AfterFunc(200*time.Millisecond, func() { f.Close() })
+	if _, err := Update(dir, func(p *Prefs) { p.LiveWords = append(p.LiveWords, "Obeya") }); err != nil {
+		t.Error(err)
+	}
+	if p := Load(dir); len(p.LiveWords) != 2 {
+		t.Errorf("kept: %v", p.LiveWords)
 	}
 }

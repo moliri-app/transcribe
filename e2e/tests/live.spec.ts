@@ -148,6 +148,7 @@ test.describe('Setting up a recording', () => {
   });
 
   test('my voice: own words, what they are heard as, and spoken punctuation, kept in the settings', async ({ page, app }) => {
+    test.slow(); // many steps, each of which takes seconds on a busy computer
     await page.goto('/settings#stimme');
     const stimme = page.getByRole('region', { name: 'Meine Stimme' });
     await expect(stimme.getByRole('combobox', { name: 'Sprachen' })).toBeVisible();
@@ -185,6 +186,68 @@ test.describe('Setting up a recording', () => {
     await page.reload();
     await expect(stimme.getByRole('button', { name: /entfernen$/ })).toHaveCount(1);
     await expect(ansagen).not.toBeChecked();
+  });
+
+  test('own words entered and removed in quick succession are all kept, whichever request arrives first', async ({ page, app }) => {
+    test.slow();
+    // every request to save them waits until the test lets it through
+    const held: (() => Promise<void>)[] = [];
+    await page.route('**/api/live/words', (route) => {
+      held.push(async () => {
+        const answered = page.waitForResponse((r) => r.request() === route.request());
+        await route.continue();
+        await answered;
+      });
+    });
+    await page.goto('/settings#stimme');
+    const stimme = page.getByRole('region', { name: 'Meine Stimme' });
+    const words = stimme.getByRole('button', { name: /entfernen$/ });
+    const feld = stimme.getByRole('textbox', { name: 'Meine Wörter' });
+    const add = async (word: string) => {
+      await feld.fill(word);
+      await feld.press('Enter');
+    };
+    const saved = () => app.json('settings.json').liveWords;
+
+    // the first one is answered while the second is on its way, and a third is typed after that
+    await add('Moliri');
+    await add('Obeya');
+    await expect.poll(() => held.length).toBe(2);
+    await held[0]();
+    await expect.poll(saved).toEqual(['Moliri']);
+    await add('Kieselberg');
+    await expect(words).toHaveCount(3);
+    await stimme.getByRole('button', { name: 'Obeya entfernen' }).click();
+    await expect(words).toHaveCount(2);
+
+    // the last one overtakes the two before it
+    await expect.poll(() => held.length).toBe(4);
+    await held[3]();
+    await held[2]();
+    await held[1]();
+    await expect(words).toHaveCount(2);
+    expect(saved()).toEqual(['Moliri', 'Kieselberg']);
+    await page.reload();
+    await expect(words).toHaveCount(2);
+    await expect(stimme.getByRole('button', { name: 'Kieselberg entfernen' })).toBeVisible();
+  });
+
+  test('own words entered right before the page is reloaded are kept', async ({ page, app }) => {
+    await page.goto('/settings#stimme');
+    const feld = page.getByRole('region', { name: 'Meine Stimme' }).getByRole('textbox', { name: 'Meine Wörter' });
+    await expect(feld).toBeVisible();
+    const words = Array.from({ length: 12 }, (_, i) => `Wort ${i + 1}`);
+    await feld.evaluate((el: HTMLInputElement, words) => {
+      for (const w of words) {
+        el.value = w;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      }
+      location.reload();
+    }, words);
+    // they are on their way while the page loads anew, on a busy computer for longer than usual
+    await expect.poll(() => app.json('settings.json').liveWords, { timeout: 25_000 }).toEqual(words);
+    await expect(page.getByRole('button', { name: /^Wort \d+ entfernen$/ })).toHaveCount(12);
   });
 });
 

@@ -395,12 +395,14 @@ func (s *Server) liveAPI(w http.ResponseWriter, r *http.Request) {
 		Words    []string            `json:"words"`
 		Heard    map[string][]string `json:"heard"`
 		Hours    *int                `json:"keepHours"`
+		live.Order
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&in) != nil {
 		http.Error(w, "bad request", 400)
 		return
 	}
 	var err error
+	reply := map[string]any{"ok": true}
 	switch action {
 	case "device":
 		if in.Device == nil {
@@ -431,11 +433,11 @@ func (s *Server) liveAPI(w http.ResponseWriter, r *http.Request) {
 		}
 		err = s.Live.SetAPINotes(nil, in.Hours)
 	case "words":
-		err = s.Live.SetWords(in.Words, in.Heard)
+		reply["voice"], err = s.Live.SetWords(in.Words, in.Heard, in.Order)
 	case "consent":
 		err = s.Live.SetConsent(in.On)
 	case "commands":
-		err = s.Live.SetCommands(in.On)
+		reply["voice"], err = s.Live.SetCommands(in.On, in.Order)
 	case "start":
 		err = s.Live.StartDauer(context.Background(), in.Save)
 	case "stop":
@@ -457,7 +459,7 @@ func (s *Server) liveAPI(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, err)
 		return
 	}
-	writeJSON(w, 200, map[string]any{"ok": true})
+	writeJSON(w, 200, reply)
 }
 
 // transcribeRecorded has a recording made by hand transcribed in full, with speakers, as soon as it
