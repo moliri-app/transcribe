@@ -15,8 +15,8 @@ import (
 	"time"
 )
 
-// patience is how long Rename and Remove wait for a file that another program or another part of
-// the app has open.
+// patience is how long ReadFile, Rename and Remove wait for a file that another program or another
+// part of the app has open.
 const patience = time.Second
 
 // patiently runs f again while it fails because the file is in use. Windows neither replaces nor
@@ -34,6 +34,15 @@ func patiently(within time.Duration, f func() error) error {
 		time.Sleep(wait)
 		wait = min(2*wait, 50*time.Millisecond)
 	}
+}
+
+// ReadFile is os.ReadFile, but waits a moment for a file others are kept from reading.
+func ReadFile(path string) (b []byte, err error) {
+	err = patiently(patience, func() error {
+		b, err = os.ReadFile(path)
+		return err
+	})
+	return b, err
 }
 
 // Rename is os.Rename, but waits a moment for a file in use.

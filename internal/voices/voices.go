@@ -81,7 +81,7 @@ func path(dataDir string) string { return filepath.Join(dataDir, "voices.json") 
 
 func load(dataDir string) (*file, error) {
 	f := &file{Version: 1}
-	b, err := os.ReadFile(path(dataDir))
+	b, err := fileutil.ReadFile(path(dataDir))
 	if errors.Is(err, fs.ErrNotExist) {
 		return f, nil
 	} else if err != nil {

@@ -7,6 +7,8 @@ package prefs
 
 import (
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -348,23 +350,32 @@ func path(dataDir string) string { return filepath.Join(dataDir, "settings.json"
 func Load(dataDir string) Prefs {
 	mu.Lock()
 	defer mu.Unlock()
-	return load(dataDir)
-}
-
-func load(dataDir string) Prefs {
-	p := Default()
-	if b, err := os.ReadFile(path(dataDir)); err == nil {
-		_ = json.Unmarshal(b, &p)
-	}
-	p.normalize()
+	p, _ := load(dataDir)
 	return p
 }
 
-// Update loads the preferences, lets f change them, then validates and saves the result.
+// load returns the stored preferences; when there are some that cannot be read, the defaults and an error.
+func load(dataDir string) (Prefs, error) {
+	p := Default()
+	b, err := fileutil.ReadFile(path(dataDir))
+	if err == nil {
+		_ = json.Unmarshal(b, &p)
+	} else if errors.Is(err, fs.ErrNotExist) {
+		err = nil
+	}
+	p.normalize()
+	return p, err
+}
+
+// Update loads the preferences, lets f change them, then validates and saves the result. Settings
+// that cannot be read are left as they are: saving would replace them with the defaults.
 func Update(dataDir string, f func(*Prefs)) (Prefs, error) {
 	mu.Lock()
 	defer mu.Unlock()
-	p := load(dataDir)
+	p, err := load(dataDir)
+	if err != nil {
+		return p, err
+	}
 	f(&p)
 	p.normalize()
 	b, err := json.MarshalIndent(p, "", "  ")

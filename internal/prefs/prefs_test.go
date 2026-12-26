@@ -50,3 +50,17 @@ func TestUpdateWhileAnotherProgramReads(t *testing.T) {
 		t.Errorf("kept: %v", p.LiveWords)
 	}
 }
+
+// Settings that are there but cannot be read are not replaced by the defaults.
+func TestUpdateUnreadable(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(path(dir), 0o755); err != nil { // a folder in its place cannot be read on any system
+		t.Fatal(err)
+	}
+	if _, err := Update(dir, func(*Prefs) { t.Error("the defaults were changed, to be saved") }); err == nil {
+		t.Error("no error")
+	}
+	if p := Load(dir); p.Preset != "auto" {
+		t.Errorf("loaded: %+v", p)
+	}
+}
