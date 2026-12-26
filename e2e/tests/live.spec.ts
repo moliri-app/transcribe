@@ -56,9 +56,9 @@ test.describe('Live recordings in the library', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the search finds what was said and marks it on the page of the recording', async ({ page }) => {
+  test('the list is narrowed down to what was said, and the page of the recording marks it', async ({ page }) => {
     await page.goto('/?in=live');
-    await page.getByRole('searchbox').fill('eine Absperrung');
+    await page.getByRole('searchbox', { name: 'Diese Liste filtern' }).fill('eine Absperrung');
     await expect.poll(() => names(page)).toEqual([TOUR_NAME]);
     await row(page, TOUR_NAME).getByRole('link').click();
     await expect(text(page).locator('mark').first()).toHaveText('eine Absperrung');

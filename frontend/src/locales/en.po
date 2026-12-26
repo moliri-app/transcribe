@@ -387,6 +387,8 @@ msgstr "What is in the file (length, format) cannot be read right now."
 #: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -665,12 +667,12 @@ msgid "Log"
 msgstr "Log"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Not transcribed yet"
 msgstr "Not transcribed yet"
 
-#: src/lib/library/Library.svelte
-msgid "Name, speaker or text"
-msgstr "Name, speaker or text"
+#~ msgid "Name, speaker or text"
+#~ msgstr "Name, speaker or text"
 
 #: src/lib/library/Library.svelte
 msgid "Sort by"
@@ -3895,7 +3897,9 @@ msgid "whole recording"
 msgstr "whole recording"
 
 #. 0: library.query
+#. 0: words
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgctxt "library_search"
 msgid "Nothing found for “{0}”."
 msgstr "Nothing found for “{0}”."
@@ -5409,9 +5413,8 @@ msgstr "Folder"
 msgid "Menu of the folder {0}"
 msgstr "Menu of the folder {0}"
 
-#: src/lib/library/Library.svelte
-msgid "Search the library"
-msgstr "Search the library"
+#~ msgid "Search the library"
+#~ msgstr "Search the library"
 
 #: src/lib/library/Library.svelte
 msgid "<0/>Empty trash"
@@ -5474,6 +5477,7 @@ msgid "Waiting"
 msgstr "Waiting"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Text not read yet"
 msgstr "Text not read yet"
 
@@ -6315,3 +6319,69 @@ msgstr "e.g. Molly Riley"
 #: src/lib/live/MeineWoerter.svelte
 msgid "e.g. Moliri"
 msgstr "e.g. Moliri"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Library.svelte
+msgid "Filter this list"
+msgstr "Filter this list"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Tag"
+msgstr "Tag"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "File"
+msgstr "File"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Folder"
+msgstr "Folder"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "App"
+msgstr "App"
+
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
+msgid "Search everything"
+msgstr "Search everything"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search names, speakers and everything that was said"
+msgstr "Search names, speakers and everything that was said"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Newest"
+msgstr "Newest"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Hits"
+msgstr "Hits"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Found in one place in this text"
+msgid_plural "Found in # places in this text"
+msgstr[0] "Found in one place in this text"
+msgstr[1] "Found in # places in this text"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search does not work right now. Is Transcribe still running?"
+msgstr "Search does not work right now. Is Transcribe still running?"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Reading the texts for the first time. This takes a moment…"
+msgstr "Reading the texts for the first time. This takes a moment…"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "One more recording has these words. Type more to narrow it down."
+msgid_plural "# more recordings have these words. Type more to narrow it down."
+msgstr[0] "One more recording has these words. Type more to narrow it down."
+msgstr[1] "# more recordings have these words. Type more to narrow it down."
+
+#: src/lib/library/Sidebar.svelte
+msgid "Ctrl+K"
+msgstr "Ctrl+K"

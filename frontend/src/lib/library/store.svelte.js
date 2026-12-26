@@ -65,6 +65,28 @@ export function sectionUrl(section, show = 'all') {
 export const recordingUrl = (r) =>
 	r.live && !r.summary ? liveUrl(r.live.id) : `/${r.image ? 'image' : r.summary ? 'editor' : 'recording'}?stem=${encodeURIComponent(r.stem)}`;
 
+/** The same page, opened at a place the search found (internal/server: passage): the word is marked and in sight.
+ * @param {Parameters<typeof recordingUrl>[0]} r @param {{ hit?: string, time?: number, line?: string }} place */
+export function placeUrl(r, { hit, time, line }) {
+	let url = recordingUrl(r);
+	if (hit) url += `&q=${encodeURIComponent(hit)}`;
+	if (time !== undefined) url += `&t=${time}`;
+	if (line) url += `&line=${encodeURIComponent(line)}`;
+	return url;
+}
+
+/** The place in the address of an opened recording; null if it names none.
+ * @param {URL} url @returns {{ query: string, time: number | null, line: string } | null} */
+export function placeOf(url) {
+	const p = url.searchParams;
+	if (!['q', 't', 'line'].some((k) => p.has(k))) return null;
+	const time = parseFloat(p.get('t') ?? '');
+	return { query: p.get('q') ?? '', time: isNaN(time) ? null : time, line: p.get('line') ?? '' };
+}
+
+/** The address of an opened recording without the place in it. @param {string} url */
+export const withoutPlace = (url) => url.replace(/&(q|t|line)=[^&]*/g, '');
+
 /** The page of a live recording. @param {string} id */
 export const liveUrl = (id) => `/live?aufnahme=${encodeURIComponent(id)}`;
 
@@ -217,7 +239,7 @@ class Library {
 	watched = false;
 	/** the address of the section one was in last, where "back" leads */
 	backUrl = $state(lastUrl());
-	/** what is searched for in the list; it stays when one opens a recording and comes back */
+	/** what the list is narrowed down to; it stays when one opens a recording and comes back */
 	query = $state('');
 	/** how the list is sorted @type {'date' | 'name' | 'length'} */
 	sort = $state(/** @type {any} */ (choice('sort', 'date')));
@@ -225,8 +247,10 @@ class Library {
 	preview = $state(choice('preview', 'off') === 'on');
 	/** the file that was just added: the list goes there */
 	added = $state('');
-	/** "Search" was chosen: the library puts the cursor into its search field and takes this back */
-	searchWanted = $state(false);
+	/** the search over everything is open (SearchDialog.svelte) */
+	searching = $state(false);
+	/** counts how often the page one is on was opened again at the same place: it goes there once more */
+	again = $state(0);
 	/** the "Connect folder" dialog is open (ConnectFolder.svelte) */
 	connecting = $state(false);
 
@@ -259,12 +283,6 @@ class Library {
 		} catch {
 			// without storage, "back" leads to all recordings after a reload
 		}
-	}
-
-	/** Leads to the search field of the library, over all recordings. */
-	async search() {
-		await goto('/');
-		this.searchWanted = true;
 	}
 
 	/** @param {'date' | 'name' | 'length'} by */

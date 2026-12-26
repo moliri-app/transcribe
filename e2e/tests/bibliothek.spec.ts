@@ -281,7 +281,7 @@ test.describe('Bibliothek', () => {
     await expect(page.getByRole('list', { name: 'Schlagworte dieser Aufnahme' }).getByRole('link', { name: 'Papierfabrik' })).toBeVisible();
   });
 
-  test('filtern, sortieren und suchen', async ({ page }) => {
+  test('filtern, sortieren und die Liste nach Wörtern eingrenzen', async ({ page }) => {
     await page.goto('/');
     await expect(rows(page)).toHaveCount(3);
     const filter = page.getByRole('navigation', { name: 'Filter' });
@@ -297,9 +297,13 @@ test.describe('Bibliothek', () => {
     await page.reload();
     await expect.poll(() => names(page)).toEqual([NEU, INTERVIEW, KORRIGIERT]);
 
-    await page.getByRole('searchbox').fill('interviewerin');
+    const words = page.getByRole('searchbox', { name: 'Diese Liste filtern' });
+    await words.fill('interviewerin');
     await expect(rows(page).getByRole('link')).toHaveAccessibleName(KORRIGIERT);
-    await page.getByRole('searchbox').fill('gibt es nicht');
+    // also by what stands far down in the text
+    await words.fill('filze waschen');
+    await expect.poll(() => names(page)).toEqual([INTERVIEW, KORRIGIERT]);
+    await words.fill('gibt es nicht');
     await expect(page.getByText('Nichts gefunden zu „gibt es nicht“.')).toBeVisible();
   });
 

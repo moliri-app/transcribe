@@ -6,9 +6,11 @@
      live text of a saved recording; below it the text sentence by sentence with the time and, when microphone
      and system audio are mixed, the source beside it. While it runs, the text scrolls along. A saved
      recording can be played: the sentence at that point is marked, and a click on the time of a sentence
-     plays from there. What the library was searched for is marked. -->
+     plays from there. The search opens it at a sentence (&t=…&q=…), with the words marked; so are those the
+     list was narrowed down to. -->
 <script>
 	import { tick } from 'svelte';
+	import { page } from '$app/state';
 	import { dauer } from '$lib/api.js';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import Failure from '$lib/library/Failure.svelte';
@@ -16,7 +18,7 @@
 	import JobState from '$lib/library/JobState.svelte';
 	import OpenedBack from '$lib/library/OpenedBack.svelte';
 	import OpenedHead from '$lib/library/OpenedHead.svelte';
-	import { ACTIVE, hasFile, library, liveTitle } from '$lib/library/store.svelte.js';
+	import { ACTIVE, hasFile, library, liveTitle, placeOf } from '$lib/library/store.svelte.js';
 	import Teilen from '$lib/Teilen.svelte';
 	import PackageOffer from '$lib/library/PackageOffer.svelte';
 	import Abspielen from './Abspielen.svelte';
@@ -29,8 +31,10 @@
 
 	const hand = $derived(vonHand(n));
 	const laeuft = $derived(!n.ended);
-	/** the words the library was searched for */
-	const words = $derived(library.query.trim().toLowerCase());
+	/** the place the search found */
+	const place = $derived(placeOf(page.url));
+	/** the words that were searched for */
+	const words = $derived((place ? place.query : library.query).trim().toLowerCase());
 	/** Sprache, die schon gehört, aber noch nicht erkannt ist */
 	const gehoert = $derived(laeuft ? live.gehoert[n.id] : undefined);
 	const title = $derived(
@@ -62,13 +66,13 @@
 	/** a sentence in pieces, those that were searched for marked
 	 * @param {string} t @returns {{ t: string, on: boolean }[]} */
 	function pieces(t) {
-		if (words.length < 2) return [{ t, on: false }];
+		if (!place && words.length < 2) return [{ t, on: false }];
 		/** @type {{ t: string, on: boolean }[]} */
 		const out = [];
 		const low = t.toLowerCase();
 		let at = 0;
 		// in a few languages lower case is longer: then nothing is marked rather than something wrong
-		for (let i = low.length === t.length ? low.indexOf(words) : -1; i >= 0; i = low.indexOf(words, at)) {
+		for (let i = words && low.length === t.length ? low.indexOf(words) : -1; i >= 0; i = low.indexOf(words, at)) {
 			if (i > at) out.push({ t: t.slice(at, i), on: false });
 			at = i + words.length;
 			out.push({ t: t.slice(i, at), on: true });
@@ -106,8 +110,14 @@
 	// what was searched for stands in sight
 	$effect(() => {
 		n.id;
-		if (words.length < 2 || !n.ended) return;
-		tick().then(() => blatt?.querySelector('mark')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+		library.again;
+		if (!n.ended || (!place && words.length < 2)) return;
+		const t = place?.time ?? null;
+		const sentence = t === null ? -1 : n.lines.findLastIndex((l) => l.start <= t + 0.05);
+		tick().then(() => {
+			const at = blatt?.querySelectorAll('.satz')[sentence];
+			(at?.querySelector('mark') ?? at ?? blatt?.querySelector('mark'))?.scrollIntoView({ block: 'center', behavior: 'instant' });
+		});
 	});
 
 	/** die Zeilen mit Quelle beim Wechsel */

@@ -387,6 +387,8 @@ msgstr "Το περιεχόμενο του αρχείου (διάρκεια, μ�
 #: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -665,12 +667,12 @@ msgid "Log"
 msgstr "Αρχείο καταγραφής"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Not transcribed yet"
 msgstr "Δεν απομαγνητοφωνήθηκαν ακόμη"
 
-#: src/lib/library/Library.svelte
-msgid "Name, speaker or text"
-msgstr "Όνομα, ομιλητής ή κείμενο"
+#~ msgid "Name, speaker or text"
+#~ msgstr "Όνομα, ομιλητής ή κείμενο"
 
 #: src/lib/library/Library.svelte
 msgid "Sort by"
@@ -3895,7 +3897,9 @@ msgid "whole recording"
 msgstr "ολόκληρη η ηχογράφηση"
 
 #. 0: library.query
+#. 0: words
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgctxt "library_search"
 msgid "Nothing found for “{0}”."
 msgstr "Δεν βρέθηκε τίποτα για «{0}»."
@@ -5409,9 +5413,8 @@ msgstr "Φάκελος"
 msgid "Menu of the folder {0}"
 msgstr "Μενού του φακέλου {0}"
 
-#: src/lib/library/Library.svelte
-msgid "Search the library"
-msgstr "Αναζήτηση στη βιβλιοθήκη"
+#~ msgid "Search the library"
+#~ msgstr "Αναζήτηση στη βιβλιοθήκη"
 
 #: src/lib/library/Library.svelte
 msgid "<0/>Empty trash"
@@ -5474,6 +5477,7 @@ msgid "Waiting"
 msgstr "Σε αναμονή"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Text not read yet"
 msgstr "Το κείμενο δεν έχει διαβαστεί ακόμη"
 
@@ -6315,3 +6319,69 @@ msgstr "π.χ. Μόλι Ρίλεϊ"
 #: src/lib/live/MeineWoerter.svelte
 msgid "e.g. Moliri"
 msgstr "π.χ. Moliri"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Library.svelte
+msgid "Filter this list"
+msgstr "Φιλτράρισμα αυτής της λίστας"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Tag"
+msgstr "Λέξη-κλειδί"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "File"
+msgstr "Αρχείο"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Folder"
+msgstr "Φάκελος"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "App"
+msgstr "Εφαρμογή"
+
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
+msgid "Search everything"
+msgstr "Αναζήτηση παντού"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search names, speakers and everything that was said"
+msgstr "Αναζήτηση σε ονόματα, ομιλητές και όλα όσα ειπώθηκαν"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Newest"
+msgstr "Νεότερα"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Hits"
+msgstr "Αποτελέσματα"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Found in one place in this text"
+msgid_plural "Found in # places in this text"
+msgstr[0] "Βρέθηκε σε ένα σημείο αυτού του κειμένου"
+msgstr[1] "Βρέθηκε σε # σημεία αυτού του κειμένου"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search does not work right now. Is Transcribe still running?"
+msgstr "Η αναζήτηση δεν λειτουργεί αυτή τη στιγμή. Εκτελείται ακόμη το Transcribe;"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Reading the texts for the first time. This takes a moment…"
+msgstr "Τα κείμενα διαβάζονται για πρώτη φορά. Αυτό παίρνει λίγο χρόνο…"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "One more recording has these words. Type more to narrow it down."
+msgid_plural "# more recordings have these words. Type more to narrow it down."
+msgstr[0] "Μία ακόμη ηχογράφηση περιέχει αυτές τις λέξεις. Πληκτρολογήστε περισσότερα για πιο ακριβή αναζήτηση."
+msgstr[1] "# ακόμη ηχογραφήσεις περιέχουν αυτές τις λέξεις. Πληκτρολογήστε περισσότερα για πιο ακριβή αναζήτηση."
+
+#: src/lib/library/Sidebar.svelte
+msgid "Ctrl+K"
+msgstr "Ctrl+K"

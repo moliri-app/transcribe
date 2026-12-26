@@ -36,8 +36,7 @@ type Entry struct {
 	ErrorMsg  *msg.M    `json:"errorMsg,omitempty"`
 	Transient bool      `json:"transient,omitempty"` // never saved, gone a few minutes after it ended
 	Audio     string    `json:"-"`                   // the recording it saved in audio/
-
-	text string // all of it in lower case, for Find
+	Lines     []Line    `json:"-"`                   // all of its text, for the search
 }
 
 // stemPrefix begins what the library calls a note without a file. No recording's stem begins like
@@ -59,7 +58,10 @@ const previewLen = 240
 
 func entryOf(n *Note) *Entry {
 	e := &Entry{ID: n.ID, Kind: n.Kind, Client: n.Client, Started: n.Started, Running: n.Ended == nil,
-		Error: n.Error, ErrorMsg: n.ErrorMsg, Transient: n.Transient, Audio: n.Audio}
+		Error: n.Error, ErrorMsg: n.ErrorMsg, Transient: n.Transient, Audio: n.Audio, Lines: slices.Clone(n.Lines)}
+	if n.Ended == nil {
+		return e
+	}
 	var b strings.Builder
 	for _, l := range n.Lines {
 		if t := strings.Join(strings.Fields(l.Text), " "); t != "" {
@@ -69,11 +71,8 @@ func entryOf(n *Note) *Entry {
 			b.WriteString(t)
 		}
 	}
-	e.text = strings.ToLower(b.String())
-	if n.Ended != nil {
-		e.Duration = max(0, n.Ended.Sub(n.Started).Seconds())
-		e.Preview = cut(b.String(), previewLen)
-	}
+	e.Duration = max(0, n.Ended.Sub(n.Started).Seconds())
+	e.Preview = cut(b.String(), previewLen)
 	return e
 }
 
@@ -155,25 +154,6 @@ func (h *Hub) Changes() int {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	return h.changes
-}
-
-// Find returns the ids of the notes in whose text q stands, whatever its case.
-func (h *Hub) Find(q string) []string {
-	q = strings.ToLower(strings.Join(strings.Fields(q), " "))
-	out := []string{}
-	if q == "" {
-		return out
-	}
-	<-h.loaded
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	for id, e := range h.entries {
-		if strings.Contains(e.text, q) {
-			out = append(out, id)
-		}
-	}
-	slices.Sort(out)
-	return out
 }
 
 // Has reports whether there is a note with this id (no call).

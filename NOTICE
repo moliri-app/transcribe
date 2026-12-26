@@ -32,6 +32,10 @@ Go image decoders (golang.org/x/image: BMP, TIFF, WebP, for text recognition)
   BSD 3-Clause License. Copyright 2009 The Go Authors.
   https://pkg.go.dev/golang.org/x/image
 
+Go text packages (golang.org/x/text: letters without their accents, for the search)
+  BSD 3-Clause License. Copyright 2009 The Go Authors.
+  https://pkg.go.dev/golang.org/x/text
+
 Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono (in the build of the
 interface, from @fontsource-variable/atkinson-hyperlegible-next and
 @fontsource-variable/atkinson-hyperlegible-mono)

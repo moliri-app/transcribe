@@ -395,6 +395,8 @@ msgstr "Що міститься у файлі (тривалість, форма�
 #: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -675,12 +677,12 @@ msgid "Log"
 msgstr "Журнал"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Not transcribed yet"
 msgstr "Ще не транскрибовані"
 
-#: src/lib/library/Library.svelte
-msgid "Name, speaker or text"
-msgstr "Назва, мовець або текст"
+#~ msgid "Name, speaker or text"
+#~ msgstr "Назва, мовець або текст"
 
 #: src/lib/library/Library.svelte
 msgid "Sort by"
@@ -3921,7 +3923,9 @@ msgid "whole recording"
 msgstr "увесь запис"
 
 #. 0: library.query
+#. 0: words
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgctxt "library_search"
 msgid "Nothing found for “{0}”."
 msgstr "Нічого не знайдено за запитом «{0}»."
@@ -5459,9 +5463,8 @@ msgstr "Тека"
 msgid "Menu of the folder {0}"
 msgstr "Меню теки {0}"
 
-#: src/lib/library/Library.svelte
-msgid "Search the library"
-msgstr "Пошук у бібліотеці"
+#~ msgid "Search the library"
+#~ msgstr "Пошук у бібліотеці"
 
 #: src/lib/library/Library.svelte
 msgid "<0/>Empty trash"
@@ -5524,6 +5527,7 @@ msgid "Waiting"
 msgstr "Очікує"
 
 #: src/lib/library/Library.svelte
+#: src/lib/library/SearchDialog.svelte
 msgid "Text not read yet"
 msgstr "Текст ще не прочитано"
 
@@ -6393,3 +6397,73 @@ msgstr "напр. Моллі Рі"
 #: src/lib/live/MeineWoerter.svelte
 msgid "e.g. Moliri"
 msgstr "напр. Moliri"
+
+#: src/lib/library/Library.svelte
+#: src/lib/library/Library.svelte
+msgid "Filter this list"
+msgstr "Фільтрувати цей список"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Tag"
+msgstr "Мітка"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "File"
+msgstr "Файл"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "Folder"
+msgstr "Тека"
+
+#: src/lib/library/SearchDialog.svelte
+msgctxt "search_field"
+msgid "App"
+msgstr "Застосунок"
+
+#: src/lib/library/SearchDialog.svelte
+#: src/lib/library/SearchDialog.svelte
+msgid "Search everything"
+msgstr "Шукати всюди"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search names, speakers and everything that was said"
+msgstr "Шукати назви, мовців і все, що було сказано"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Newest"
+msgstr "Найновіші"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Hits"
+msgstr "Збіги"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Found in one place in this text"
+msgid_plural "Found in # places in this text"
+msgstr[0] "Знайдено в # місці цього тексту"
+msgstr[1] "Знайдено в # місцях цього тексту"
+msgstr[2] "Знайдено в # місцях цього тексту"
+msgstr[3] "Знайдено в # місця цього тексту"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Search does not work right now. Is Transcribe still running?"
+msgstr "Пошук зараз не працює. Transcribe ще працює?"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "Reading the texts for the first time. This takes a moment…"
+msgstr "Тексти читаються вперше. Це триватиме хвильку…"
+
+#: src/lib/library/SearchDialog.svelte
+msgid "One more recording has these words. Type more to narrow it down."
+msgid_plural "# more recordings have these words. Type more to narrow it down."
+msgstr[0] "Ще # запис містить ці слова. Введіть більше, щоб звузити пошук."
+msgstr[1] "Ще # записи містять ці слова. Введіть більше, щоб звузити пошук."
+msgstr[2] "Ще # записів містять ці слова. Введіть більше, щоб звузити пошук."
+msgstr[3] "Ще # запису містять ці слова. Введіть більше, щоб звузити пошук."
+
+#: src/lib/library/Sidebar.svelte
+msgid "Ctrl+K"
+msgstr "Ctrl+K"

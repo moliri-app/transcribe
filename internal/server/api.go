@@ -21,7 +21,6 @@ import (
 	"sync/atomic"
 	"time"
 
-
 	"github.com/moliri-app/transcribe/annotate"
 	"github.com/moliri-app/transcribe/export"
 	"github.com/moliri-app/transcribe/fileutil"
@@ -122,33 +121,64 @@ func (f *source) look(st os.FileInfo) {
 	}
 }
 
+// sideBySide calls do for each of n, several at a time, and waits for all.
+func sideBySide(n int, do func(i int)) {
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range min(slots, n) {
+		wg.Go(func() {
+			for {
+				i := int(next.Add(1)) - 1
+				if i >= n {
+					return
+				}
+				do(i)
+			}
+		})
+	}
+	wg.Wait()
+}
+
+// notes are the live recordings: those that belong to one of files, which they saved, by its name,
+// and the others, which are entries of their own.
+func (s *Server) notes(files []source) (of map[string]live.Entry, alone []live.Entry) {
+	of = map[string]live.Entry{}
+	if s.Live == nil {
+		return of, nil
+	}
+	there := map[string]bool{}
+	for _, f := range files {
+		there[f.name] = f.linked == nil
+	}
+	for _, n := range s.Live.Entries() {
+		if n.Audio != "" && there[n.Audio] {
+			of[n.Audio] = n
+		} else {
+			alone = append(alone, n)
+		}
+	}
+	return of, alone
+}
+
+// withResults are the stems that have a folder results/<stem>/: most files of a big library have
+// none, and there is nothing to look for.
+func (s *Server) withResults() map[string]bool {
+	has := map[string]bool{}
+	dirs, _ := os.ReadDir(s.resultsDir())
+	for _, d := range dirs {
+		has[d.Name()] = d.IsDir()
+	}
+	return has
+}
+
 // buildIndex lists the recordings and images, each with what there is of its transcript or text. A
 // recording in a connected folder takes a sidecar someone else changed first.
 func (s *Server) buildIndex() []map[string]any {
 	files := s.sources()
 	shelved := shelf.All(s.cfg.DataDir)
 	write := !prefs.Load(s.cfg.DataDir).SidecarOff
-	hasResults := map[string]bool{} // most files of a big library have none: nothing to look for
-	dirs, _ := os.ReadDir(s.resultsDir())
-	for _, d := range dirs {
-		hasResults[d.Name()] = d.IsDir()
-	}
-	// live recordings: beside the file they saved, else as an entry of their own
-	noteOf := map[string]live.Entry{}
-	var alone []live.Entry
-	if s.Live != nil {
-		there := map[string]bool{}
-		for _, f := range files {
-			there[f.name] = f.linked == nil
-		}
-		for _, n := range s.Live.Entries() {
-			if n.Audio != "" && there[n.Audio] {
-				noteOf[n.Audio] = n
-			} else {
-				alone = append(alone, n)
-			}
-		}
-	}
+	hasResults := s.withResults()
+	noteOf, alone := s.notes(files)
 	items := make([]map[string]any, len(files), len(files)+len(alone))
 	one := func(i int) {
 		f := files[i]
@@ -180,20 +210,7 @@ func (s *Server) buildIndex() []map[string]any {
 		items[i]["source"], items[i]["folder"], items[i]["dir"], items[i]["path"] = "folder", f.linked.Folder, f.linked.Dir, f.path
 		items[i]["sidecar"] = side
 	}
-	var next atomic.Int64
-	var wg sync.WaitGroup
-	for range min(slots, len(files)) {
-		wg.Go(func() {
-			for {
-				i := int(next.Add(1)) - 1
-				if i >= len(files) {
-					return
-				}
-				one(i)
-			}
-		})
-	}
-	wg.Wait()
+	sideBySide(len(files), one)
 	for _, n := range alone {
 		stem := live.Stem(n.ID)
 		items = append(items, noteItem(n, stem, shelved[stem]))

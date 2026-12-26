@@ -12,6 +12,8 @@ erschließen.
   Neu berechnen überschreibt sie nie.
 - **Hören und Mitlesen.** Der Editor spielt die Aufnahme ab und markiert die gesprochene Stelle; Sprecher
   benennen und zusammenlegen, Text ersetzen, Clips markieren und exportieren.
+- **Wiederfinden.** Eine Suche (Strg+K) über Namen, Schlagworte, Sprecher und alles Gesagte, auch in
+  Live-Aufnahmen und im Text von Bildern; ein Treffer öffnet die Aufnahme an der Stelle.
 - **Weiterverwenden.** Das Transkript geht mit Sprechern und Korrekturen als Word-Datei, Text, Markdown,
   Untertitel (SRT, VTT) oder HTML hinaus.
 
