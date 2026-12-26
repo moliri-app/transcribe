@@ -10,6 +10,7 @@ import (
 	"os"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/moliri-app/transcribe/pipeline"
 )
@@ -143,5 +144,18 @@ func TestTooShort(t *testing.T) {
 	}
 	if Any(dir) {
 		t.Error("remembered it all the same")
+	}
+}
+
+// On Windows a file another program has open cannot be replaced: the voice is remembered all the same.
+func TestRememberWhileAnotherProgramReads(t *testing.T) {
+	dir := t.TempDir()
+	must(t, Remember(dir, "Anna", "a", at(0, 60)))
+	f, err := os.Open(path(dir))
+	must(t, err)
+	time.AfterFunc(200*time.Millisecond, func() { f.Close() })
+	must(t, Remember(dir, "Jan", "a", at(90, 60)))
+	if l, _ := List(dir, ""); len(l) != 2 {
+		t.Errorf("voices %+v", l)
 	}
 }
