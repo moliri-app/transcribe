@@ -53,7 +53,7 @@ type Hub struct {
 	entries  map[string]*Entry // of all notes but calls (entries.go)
 	changes  int               // see Changes
 	unsaved  map[string]*Note  // whose files could not be written (saveUnsaved)
-	again    bool              // saveUnsaved is due
+	again    *time.Timer       // when saveUnsaved is due
 	subs     map[chan []byte]struct{}
 	watching bool // watchDevices runs
 	blocked  []Refusal
