@@ -23,7 +23,7 @@
 //     await page.screenshot({ path: '../_shots/x.png' });
 //   } finally { await stop(); }
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -141,7 +141,6 @@ async function startVite(appUrl) {
     else try { process.kill(-child.pid, 'SIGKILL'); } catch {}
   };
   let output = '';
-  const putBack = keepFiles(join(FRONTEND, 'src', 'locales'), /\.js$/);
   try {
     const url = await new Promise((done, reject) => {
       // long: with every core busy Vite takes over a minute; if it fails, it ends at once (exit, below)
@@ -160,23 +159,7 @@ async function startVite(appUrl) {
   } catch (err) {
     kill();
     throw err;
-  } finally {
-    putBack();
   }
-}
-
-// wuchale writes its loaders and plural.js anew whenever Vite starts, over the committed ones (plural.js is
-// changed by hand). Looking must not change the checkout: returns a function that puts back what was rewritten.
-function keepFiles(dir, which) {
-  const before = readdirSync(dir).filter(f => which.test(f)).map(f => join(dir, f))
-    .map(file => ({ file, content: readFileSync(file), mtimeMs: statSync(file).mtimeMs }));
-  return () => {
-    for (const { file, content, mtimeMs } of before) {
-      if (statSync(file, { throwIfNoEntry: false })?.mtimeMs === mtimeMs) continue;
-      writeFileSync(file, content);
-      utimesSync(file, mtimeMs / 1000, mtimeMs / 1000); // or warnIfStale would take it for a change
-    }
-  };
 }
 
 /** The EXE shows web/dist as it was at the last `pnpm build`: says so if frontend/src has changed since. */
@@ -187,8 +170,9 @@ function warnIfStale() {
   if (!existsSync(built)) return console.error(`The interface has not been built (web/dist): ${how}.`);
   const since = statSync(built).mtimeMs;
   const src = join(FRONTEND, 'src');
-  // not what the build and Vite write there themselves (frontend/.gitignore)
-  const generated = /^lib\/generated\/|^locales\/(\.wuchale\/|.*\.po\.)/;
+  // not what the build and Vite write there themselves: what frontend/.gitignore names, and the committed
+  // files that wuchale writes anew, with the same content, whenever Vite starts
+  const generated = /^lib\/generated\/|^locales\/(\.wuchale\/|.*\.po\.|(data|plural|main\.loader\.svelte)\.js$)/;
   let last = { mtimeMs: since };
   for (const f of readdirSync(src, { recursive: true }).map(f => f.replaceAll('\\', '/'))) {
     if (generated.test(f)) continue;
