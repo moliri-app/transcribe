@@ -626,8 +626,10 @@ func (p *Packages) First(ids []string, gpu bool) error {
 	if err := p.start(want, true); err != nil {
 		return err
 	}
+	// a card found only later (nvidia-smi did not answer) is still worth the notice
+	asked := gpu || p.gpu(false).Present
 	_, err := prefs.Update(p.DataDir, func(pr *prefs.Prefs) {
-		pr.FirstStart, pr.GpuAsked = false, true
+		pr.FirstStart, pr.GpuAsked = false, asked
 		for _, id := range PackageIDs {
 			if optional(id) && !slices.Contains(ids, id) && !slices.Contains(pr.PackagesOff, id) {
 				pr.PackagesOff = append(pr.PackagesOff, id)

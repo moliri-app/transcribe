@@ -74,6 +74,21 @@ func eventually(t *testing.T, what string, ok func() bool) {
 	t.Fatal("never: " + what)
 }
 
+// A card that was on offer and not wanted is not offered again; one that was not found is, later.
+func TestFirstStartRemembersTheCard(t *testing.T) {
+	for _, there := range []bool{false, true} {
+		p, _ := shelf(t)
+		p.GPU = func(bool) GPU { return GPU{Present: there} }
+		p.Begin()
+		if err := p.First(nil, false); err != nil {
+			t.Fatal(err)
+		}
+		if asked := prefs.Load(p.DataDir).GpuAsked; asked != there {
+			t.Errorf("card there: %v, remembered as asked: %v", there, asked)
+		}
+	}
+}
+
 func TestFirstStart(t *testing.T) {
 	p, gate := shelf(t)
 	if !p.Begin() || p.Loading("") {
@@ -89,7 +104,7 @@ func TestFirstStart(t *testing.T) {
 		t.Fatal(err)
 	}
 	pr := prefs.Load(p.DataDir)
-	if pr.FirstStart || !pr.GpuAsked || !slices.Equal(pr.PackagesOff, []string{Images}) || !slices.Equal(pr.PackagesWanted, []string{Speech}) {
+	if pr.FirstStart || pr.GpuAsked || !slices.Equal(pr.PackagesOff, []string{Images}) || !slices.Equal(pr.PackagesWanted, []string{Speech}) {
 		t.Errorf("settings: %+v", pr)
 	}
 	if Allowed(p.DataDir, Speech) != nil || Allowed(p.DataDir, Images) == nil {

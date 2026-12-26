@@ -37,7 +37,9 @@ type GPU struct {
 var cudaVer = regexp.MustCompile(`CUDA Version:\s*(\d+)\.(\d+)`)
 
 func nvidiaSmi(args ...string) string {
-	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	// about a second, but the first call after Windows has started, or on a busy computer, takes long;
+	// given up too early, the card counts as not there
+	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 	defer cancel()
 	out, err := proc.Hide(exec.CommandContext(ctx, "nvidia-smi", args...)).Output()
 	if err != nil {
