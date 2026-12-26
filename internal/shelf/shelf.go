@@ -10,7 +10,8 @@ package shelf
 
 import (
 	"encoding/json"
-	"os"
+	"errors"
+	"io/fs"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -20,6 +21,7 @@ import (
 
 	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/internal/media"
+	"github.com/moliri-app/transcribe/internal/msg"
 )
 
 // Entry is what the library knows of a recording beyond its file.
@@ -47,15 +49,19 @@ var mu sync.Mutex
 
 func path(dataDir string) string { return filepath.Join(dataDir, "library.json") }
 
-func load(dataDir string) map[string]Entry {
+// load returns every entry; when there is a file that cannot be read, none and an error.
+func load(dataDir string) (map[string]Entry, error) {
 	var f file
-	if b, err := os.ReadFile(path(dataDir)); err == nil {
+	b, err := fileutil.ReadFile(path(dataDir))
+	if err == nil {
 		_ = json.Unmarshal(b, &f)
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return nil, msg.New("library.unreadable", "Es wurde nichts geändert: Die Datei mit den Namen und Schlagworten (library.json) lässt sich gerade nicht lesen, wahrscheinlich benutzt sie ein anderes Programm. Versuche es gleich noch einmal.", "error", err)
 	}
 	if f.Recordings == nil {
 		f.Recordings = map[string]Entry{}
 	}
-	return f.Recordings
+	return f.Recordings, nil
 }
 
 func save(dataDir string, all map[string]Entry) error {
@@ -66,8 +72,15 @@ func save(dataDir string, all map[string]Entry) error {
 	return fileutil.WriteAtomic(path(dataDir), b)
 }
 
-// All returns every entry, by stem.
+// All returns every entry, by stem, and none when they cannot be read. What may only be done to a
+// recording without an entry needs Read.
 func All(dataDir string) map[string]Entry {
+	all, _ := Read(dataDir)
+	return all
+}
+
+// Read is All that says when the entries cannot be read, as while another program locks their file.
+func Read(dataDir string) (map[string]Entry, error) {
 	mu.Lock()
 	defer mu.Unlock()
 	return load(dataDir)
@@ -92,11 +105,15 @@ func Update(dataDir, stem string, f func(*Entry)) (Entry, error) {
 	return all[stem], err
 }
 
-// UpdateAll is Update for many stems at once; it returns their entries, by stem.
+// UpdateAll is Update for many stems at once; it returns their entries, by stem. Entries that cannot
+// be read are left as they are: saving would leave only the ones of stems.
 func UpdateAll(dataDir string, stems []string, f func(*Entry)) (map[string]Entry, error) {
 	mu.Lock()
 	defer mu.Unlock()
-	all := load(dataDir)
+	all, err := load(dataDir)
+	if err != nil {
+		return nil, err
+	}
 	out := make(map[string]Entry, len(stems))
 	for _, stem := range stems {
 		e := all[stem]
@@ -119,11 +136,15 @@ func UpdateAll(dataDir string, stems []string, f func(*Entry)) (map[string]Entry
 	return out, save(dataDir, all)
 }
 
-// Forget drops the entries of stems, when their recordings are deleted.
+// Forget drops the entries of stems, when their recordings are deleted. Like UpdateAll it leaves
+// entries that cannot be read as they are.
 func Forget(dataDir string, stems ...string) error {
 	mu.Lock()
 	defer mu.Unlock()
-	all := load(dataDir)
+	all, err := load(dataDir)
+	if err != nil {
+		return err
+	}
 	n := len(all)
 	for _, stem := range stems {
 		delete(all, stem)

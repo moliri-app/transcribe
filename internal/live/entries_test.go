@@ -6,6 +6,8 @@ package live
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -63,6 +65,35 @@ func TestPruneKeepsWhatWasNamed(t *testing.T) {
 	h.prune()
 	if e := h.Entries(); len(e) != 1 || e[0].ID != ids[0] {
 		t.Errorf("left: %+v", e)
+	}
+}
+
+// While the names cannot be read, nothing tells which notes have one: none is deleted.
+func TestPruneWaitsForTheNames(t *testing.T) {
+	dir := t.TempDir()
+	old := time.Now().Add(-50 * time.Hour)
+	ended := old.Add(time.Minute)
+	if err := saveNote(dir, &Note{ID: old.Format(idTime) + "-1", Kind: KindAudio, Started: old, Ended: &ended, Lines: []Line{}}); err != nil {
+		t.Fatal(err)
+	}
+	names := filepath.Join(dir, "library.json")
+	if err := os.Mkdir(names, 0o755); err != nil { // a folder in its place cannot be read on any system
+		t.Fatal(err)
+	}
+	if _, err := prefs.Update(dir, func(p *prefs.Prefs) { p.LiveAPIKeepHours = 24 }); err != nil {
+		t.Fatal(err)
+	}
+	h := NewHub(dir, nil)
+	h.prune()
+	if n := len(h.Entries()); n != 1 {
+		t.Errorf("%d notes left", n)
+	}
+	if err := os.Remove(names); err != nil {
+		t.Fatal(err)
+	}
+	h.prune()
+	if n := len(h.Entries()); n != 0 {
+		t.Errorf("%d notes left once the names can be read", n)
 	}
 }
 

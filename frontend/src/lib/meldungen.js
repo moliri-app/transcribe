@@ -120,6 +120,8 @@ function text(m) {
 			return /* @wc-include */ 'Transcribe does not delete anything in a connected folder.';
 		case 'library.deleteRunning':
 			return /* @wc-include */ 'This recording is being transcribed. Cancel that first.';
+		case 'library.unreadable':
+			return /* @wc-include */ 'Nothing was changed: the file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Try again in a moment.';
 
 		// transcriptions
 		case 'job.interrupted':

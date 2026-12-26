@@ -6577,3 +6577,7 @@ msgstr "「comma」「period」「question mark」「new paragraph」と言う�
 #: src/routes/settings/+page.svelte
 msgid "What is spoken and how it is written: in live text, when dictating and in every full transcription. Finished transcripts stay as they are."
 msgstr "話される言語と、その書き方。ライブテキスト、音声入力、すべての完全な文字起こしに適用されます。完成済みの文字起こしは変わりません。"
+
+#: src/lib/meldungen.js
+msgid "Nothing was changed: the file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Try again in a moment."
+msgstr "何も変更されていません。名前とタグのファイル（library.json）をいま読み取れません。別のプログラムが使っている可能性があります。少し待ってからもう一度お試しください。"

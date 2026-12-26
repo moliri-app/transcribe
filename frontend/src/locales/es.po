@@ -6658,3 +6658,7 @@ msgstr "Di «comma», «period», «question mark» o «new paragraph», y apare
 #: src/routes/settings/+page.svelte
 msgid "What is spoken and how it is written: in live text, when dictating and in every full transcription. Finished transcripts stay as they are."
 msgstr "Qué se dice y cómo se escribe: en el texto en directo, al dictar y en cada transcripción completa. Las transcripciones terminadas se quedan como están."
+
+#: src/lib/meldungen.js
+msgid "Nothing was changed: the file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Try again in a moment."
+msgstr "No se ha cambiado nada: el archivo con los nombres y las etiquetas (library.json) no se puede leer en este momento, probablemente porque lo está usando otro programa. Inténtalo de nuevo en un momento."

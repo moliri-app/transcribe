@@ -8,8 +8,11 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
+	"log"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -89,6 +92,11 @@ type Queue struct {
 	gate    jobs.Gate          // shut while paused or held: the running job waits at its next step
 	low     bool               // Background was last called with true
 
+	// unread: there is a _queue.json that could not be read yet, as while another program locks it.
+	// It is left alone until it can be (load), and jobs holds only what came since. chosen: Pause or
+	// Resume was called, which counts more than what the file says.
+	unread, chosen bool
+
 	// Background is told whether a job is working (running, not waiting at the gate), to lower
 	// the app's priority meanwhile (prio.Background unless set otherwise).
 	Background func(on bool)
@@ -102,7 +110,9 @@ func New(dataDir string, run Runner, defaultThreads int) *Queue {
 	}
 	q := &Queue{DataDir: dataDir, DefaultThreads: defaultThreads, run: run, wake: make(chan struct{}, 1),
 		Background: prio.Background}
-	q.load()
+	if err := q.load(fileutil.ReadFile); err != nil {
+		log.Println("queue: cannot be read yet, trying again:", err)
+	}
 	return q
 }
 
@@ -112,17 +122,32 @@ func ptr[T any](v T) *T { return &v }
 
 func (q *Queue) path() string { return filepath.Join(q.DataDir, "results", "_queue.json") }
 
-func (q *Queue) load() {
+// load takes over the jobs kept in _queue.json, read with read; what was queued since the app
+// started comes after them. It fails, and is to be tried again, when the file is there but cannot be
+// read. It must be called with mu held (or before the queue is shared).
+func (q *Queue) load(read func(string) ([]byte, error)) error {
 	var f struct {
 		Jobs   []*Job `json:"jobs"`
 		Paused bool   `json:"paused"`
 	}
-	if fileutil.ReadJSON(q.path(), &f) != nil {
-		return
+	b, err := read(q.path())
+	q.unread = err != nil && !errors.Is(err, fs.ErrNotExist)
+	if q.unread {
+		return err
 	}
-	q.paused = f.Paused
-	q.hold()
+	if err != nil || json.Unmarshal(b, &f) != nil {
+		return nil
+	}
+	if !q.chosen {
+		q.paused = f.Paused
+		q.hold()
+	}
+	since := q.jobs
+	q.jobs = nil
 	for _, j := range f.Jobs {
+		if j.Status == Queued && slices.ContainsFunc(since, func(x *Job) bool { return x.Audio == j.Audio }) {
+			continue // queued once more meanwhile
+		}
 		switch j.Status {
 		case Running, Paused:
 			// a shutdown puts its job back in the queue (runNext), so this one was running when the
@@ -137,11 +162,23 @@ func (q *Queue) load() {
 		}
 		q.jobs = append(q.jobs, j)
 	}
+	q.jobs = append(q.jobs, since...)
 	q.save()
+	return nil
 }
 
-// save must be called with mu held (or before the queue is shared).
+// reload tries once more to read a _queue.json that could not be read, without waiting for it; it
+// reports whether the jobs kept there are known. It must be called with mu held.
+func (q *Queue) reload() bool {
+	return !q.unread || q.load(os.ReadFile) == nil
+}
+
+// save must be called with mu held (or before the queue is shared). It never replaces a file whose
+// jobs are not known yet.
 func (q *Queue) save() {
+	if !q.reload() {
+		return
+	}
 	_ = os.MkdirAll(filepath.Dir(q.path()), 0o755)
 	jobs := q.jobs
 	if jobs == nil {
@@ -186,7 +223,7 @@ func (q *Queue) priority() {
 func (q *Queue) Pause() {
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	q.paused = true
+	q.paused, q.chosen = true, true
 	q.hold()
 	q.save()
 }
@@ -195,7 +232,7 @@ func (q *Queue) Pause() {
 func (q *Queue) Resume() {
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	q.paused = false
+	q.paused, q.chosen = false, true
 	q.hold()
 	q.save()
 	q.poke()
@@ -571,6 +608,7 @@ func (q *Queue) loop(ctx context.Context) {
 
 func (q *Queue) runNext(parent context.Context) bool {
 	q.mu.Lock()
+	q.reload()
 	if q.paused || q.holds > 0 {
 		q.mu.Unlock()
 		return false
