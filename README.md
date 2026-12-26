@@ -160,6 +160,25 @@ im geteilten Ordner, in einem Export oder in der API für Programme. In den **Ei
 „Transkribieren › Gemerkte Stimmen“ lassen sie sich einzeln oder alle löschen. Wie sicher der
 Vergleich ist, steht in [docs/voices.md](docs/voices.md).
 
+### Zusammenfassen
+
+**Zusammenfassen** über einem Transkript, im Editor und in der Vorschau neben der Liste, lässt ein
+Sprachmodell eine Zusammenfassung schreiben: worum es ging, die wichtigsten Punkte und, wo es welche
+gibt, Entscheidungen und nächste Schritte. Sie entsteht nur auf Wunsch, auch bei stundenlangen
+Aufnahmen, und ersetzt das Transkript nie. Ändert sich danach der Text oder ein Name, sagt die Seite,
+dass die Zusammenfassung nicht mehr aktuell ist. Im Export steht sie vor dem Transkript, mit Modell
+und Datum. Ein Sprachmodell kann sich irren, gerade darin, wer was übernimmt; es gilt der Text
+darunter.
+
+Das Modell läuft auf dem Rechner und kommt mit dem Paket „Sprachmodell“ (**Einstellungen ›
+Modelle**), das auch Moliris Filter beantwortet; der Text verlässt den Rechner nicht. Mit einer
+NVIDIA-Grafikkarte dauert eine Zusammenfassung etwa eine Minute, auf dem Prozessor eines Laptops
+einige Minuten, bei einer Stunde Gespräch rund eine halbe Stunde. Wer einen eigenen Server mit
+OpenAI-kompatibler Schnittstelle hat (Ollama, LM Studio, llama.cpp), trägt ihn dort unter
+„Zusammenfassungen“ ein; der Text geht dann an ihn. Wie es gemacht ist, steht in
+[docs/summaries.md](docs/summaries.md), der Vergleich der Modelle in
+[docs/summary-models.md](docs/summary-models.md).
+
 ### Mit Windows starten, im Hintergrund weiterlaufen
 
 In den **Einstellungen** unter „Programme › Im Hintergrund“:
