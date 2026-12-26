@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1\n"
 "X-Plurals-Order: other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -195,6 +201,7 @@ msgstr "<0/>再表示"
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Recorder.svelte
 #: src/lib/library/TranscribeAgain.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/image/+page.svelte
@@ -204,6 +211,7 @@ msgstr "キャンセル"
 
 #: src/lib/Beschriften.svelte
 #: src/lib/library/Recorder.svelte
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -543,6 +551,7 @@ msgstr "削除"
 
 #: src/lib/library/store.svelte.js
 #: src/lib/library/store.svelte.js
+#: src/lib/summary/Summary.svelte
 #: src/routes/bausteine/+page.svelte
 msgid "Undo"
 msgstr "元に戻す"
@@ -642,6 +651,8 @@ msgstr "不明"
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/live/MeineWoerter.svelte
+#: src/lib/summary/ServerSettings.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Remove"
@@ -1002,12 +1013,14 @@ msgid "Request and response"
 msgstr "リクエストと応答"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/image/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copied"
 msgstr "コピーしました"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/image/+page.svelte
 #: src/routes/image/+page.svelte
 msgid "Copy"
@@ -1904,6 +1917,8 @@ msgstr "Live と録音全体に何を使うかを決められます。必要な�
 #. 0: (e).message
 #. 0: (e).message
 #. 0: (e).message
+#. 0: (e).message
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -1911,11 +1926,13 @@ msgstr "Live と録音全体に何を使うかを決められます。必要な�
 msgid "Not saved: {0}"
 msgstr "保存されませんでした：{0}"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key saved."
 msgstr "キーを保存しました。"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key removed."
@@ -1974,6 +1991,7 @@ msgstr "1 つのテキストブロック（ラベルなど）"
 msgid "Scattered, such as lettering on objects"
 msgstr "散在する文字（物に書かれた文字など）"
 
+#: src/lib/summary/Summary.svelte
 #: src/routes/settings/+page.svelte
 msgid "Copying didn’t work."
 msgstr "コピーできませんでした。"
@@ -2053,8 +2071,9 @@ msgstr "保存したリクエスト"
 msgid "AI service"
 msgstr "AI サービス"
 
-#~ msgid "Try it"
-#~ msgstr "試してみる"
+#: src/lib/summary/ServerSettings.svelte
+msgid "Try it"
+msgstr "試してみる"
 
 #: src/lib/live/stand.svelte.js
 #: src/lib/meldungen.js
@@ -2118,11 +2137,13 @@ msgstr "音声を認識する場所"
 msgid "Service <0/>"
 msgstr "サービス <0/>"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Address <0/>"
 msgstr "アドレス <0/>"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Model <0/>"
@@ -2148,21 +2169,26 @@ msgstr "API キー"
 
 #. 0: a.keyHint
 #. 0: a.keyHint
+#. 0: a.keyHint
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "stored (ends in {0})"
 msgstr "保存済み（末尾 {0}）"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "stored"
 msgstr "保存済み"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Key"
 msgstr "キー"
 
+#: src/lib/summary/ServerSettings.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Replace"
@@ -2858,6 +2884,7 @@ msgstr "新機能"
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
 #: src/lib/live/Aufnahme.svelte
+#: src/lib/summary/Summary.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
@@ -4371,9 +4398,8 @@ msgstr "文字認識 フラクトゥール（frak2021）"
 msgid "Search by meaning (EmbeddingGemma)"
 msgstr "意味で検索（EmbeddingGemma）"
 
-#: src/lib/meldungen.js
-msgid "Filter in your own words (Qwen 2.5 7B)"
-msgstr "自分の言葉でフィルター（Qwen 2.5 7B）"
+#~ msgid "Filter in your own words (Qwen 2.5 7B)"
+#~ msgstr "自分の言葉でフィルター（Qwen 2.5 7B）"
 
 #. 0: api[1]
 #: src/lib/meldungen.js
@@ -5049,6 +5075,7 @@ msgstr "一時停止中"
 
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Sidebar.svelte
+#: src/lib/summary/Summary.svelte
 msgid "Waiting for the live recording"
 msgstr "ライブ録音の終了待ち"
 
@@ -5089,6 +5116,7 @@ msgctxt "sidebar_search"
 msgid "Search"
 msgstr "検索"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "one more waiting"
@@ -5909,9 +5937,8 @@ msgstr "録音をテキストにし、話者を区別します。Live、音声�
 msgid "Reads the text in photos and scans, such as index cards, letters and Fraktur print."
 msgstr "写真やスキャンの文字を読みます。カード、手紙、フラクトゥールの印刷物など。"
 
-#: src/lib/library/Packages.svelte
-msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
-msgstr "Moliri で「1950年より前の写真」のような普段の言葉での検索に答えます。"
+#~ msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
+#~ msgstr "Moliri で「1950年より前の写真」のような普段の言葉での検索に答えます。"
 
 #: src/lib/library/Packages.svelte
 msgid "What recognition needs to run on your NVIDIA card."
@@ -5929,9 +5956,8 @@ msgstr "録音の文字起こしができなくなり、ライブ文字起こし
 msgid "Text in images can then no longer be read, also for apps such as Moliri, unless you have chosen Windows or an AI service to read it."
 msgstr "画像の文字を読めなくなります。Moliri などのアプリでも同じです。ただし、Windows または AI サービスを選んでいる場合は除きます。"
 
-#: src/lib/library/Packages.svelte
-msgid "Moliri can then no longer search in plain words."
-msgstr "Moliri で普段の言葉による検索ができなくなります。"
+#~ msgid "Moliri can then no longer search in plain words."
+#~ msgstr "Moliri で普段の言葉による検索ができなくなります。"
 
 #: src/lib/library/Packages.svelte
 msgid "Recognition then runs on the processor, which takes longer."
@@ -6557,6 +6583,201 @@ msgstr "キーは <0/> の自分のアカウントで作成します。<1/>"
 #: src/routes/settings/+page.svelte
 msgid "Extra for text in images"
 msgstr "画像の文字のための追加モデル"
+
+#: src/lib/meldungen.js
+msgid "A summary is being made. The package can be removed once it is done."
+msgstr "要約を作成中です。完了すると、パッケージを削除できます。"
+
+#: src/lib/meldungen.js
+msgid "The package “Language model” has not been downloaded (Settings, Models)."
+msgstr "パッケージ「言語モデル」がダウンロードされていません（設定 › モデル）。"
+
+#: src/lib/meldungen.js
+msgid "The language model does not run on this computer. In the settings you can enter a server of your own."
+msgstr "このコンピューターでは言語モデルが動作しません。設定で自分のサーバーを指定できます。"
+
+#: src/lib/meldungen.js
+msgid "The recording has no transcript yet."
+msgstr "この録音にはまだ文字起こしがありません。"
+
+#: src/lib/meldungen.js
+msgid "The transcript is too short for a summary."
+msgstr "文字起こしが短すぎて要約できません。"
+
+#: src/lib/meldungen.js
+msgid "The answer of the language model held no summary. Try again."
+msgstr "言語モデルの回答に要約が含まれていませんでした。もう一度お試しください。"
+
+#: src/lib/meldungen.js
+msgid "The language model can only read very short texts at once. Give it more context on the server."
+msgstr "言語モデルが一度に読めるのはごく短いテキストだけです。サーバーでコンテキストを増やしてください。"
+
+#. 0: a.error
+#: src/lib/meldungen.js
+msgid "The summary did not work: {0}"
+msgstr "要約できませんでした: {0}"
+
+#: src/lib/meldungen.js
+msgid "The address of your own server is missing (Settings, Models)."
+msgstr "自分のサーバーのアドレスが未入力です（設定 › モデル）。"
+
+#: src/lib/meldungen.js
+msgid "The model on your own server is missing (Settings, Models)."
+msgstr "自分のサーバーのモデルが未入力です（設定 › モデル）。"
+
+#: src/lib/meldungen.js
+msgid "The address of your own server must begin with http:// or https:// (Settings, Models)."
+msgstr "自分のサーバーのアドレスは http:// または https:// で始まる必要があります（設定 › モデル）。"
+
+#. 0: a.error
+#: src/lib/meldungen.js
+msgid "Your own server cannot be reached: {0}"
+msgstr "自分のサーバーに接続できません: {0}"
+
+#: src/lib/meldungen.js
+msgid "Your own server rejects the key (Settings, Models)."
+msgstr "自分のサーバーがキーを拒否しています（設定 › モデル）。"
+
+#. 0: a.model
+#: src/lib/meldungen.js
+msgid "Your own server does not know the address or the model “{0}”."
+msgstr "自分のサーバーにこのアドレスまたはモデル「{0}」がありません。"
+
+#. 0: a.status
+#: src/lib/meldungen.js
+msgid "Your own server reports an error ({0})."
+msgstr "自分のサーバーがエラーを返しました（{0}）。"
+
+#: src/lib/meldungen.js
+msgid "Language model (Gemma 4 E4B)"
+msgstr "言語モデル（Gemma 4 E4B）"
+
+#: src/lib/library/Packages.svelte
+msgid "Writes summaries of recordings, and answers searches in plain words in Moliri, such as “photos from before 1950”."
+msgstr "録音の要約を書き、Moliri で「1950年より前の写真」のような普段の言葉での検索に答えます。"
+
+#: src/lib/library/Packages.svelte
+msgid "Summaries can then no longer be written on this computer, and Moliri can no longer search in plain words."
+msgstr "このコンピューターで要約を書けなくなり、Moliri で普段の言葉による検索もできなくなります。"
+
+#: src/lib/library/Sidebar.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Summary"
+msgstr "要約"
+
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Summarising"
+msgstr "要約中"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "The settings could not be loaded."
+msgstr "設定を読み込めませんでした。"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "It works: the server answered as expected."
+msgstr "接続できました。サーバーは期待どおりに応答しました。"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Use a server of my own"
+msgstr "自分のサーバーを使う"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "The text of a recording goes to this server when you summarise it."
+msgstr "録音を要約すると、そのテキストがこのサーバーに送られます。"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Off: the language model on this computer writes them, and nothing leaves it."
+msgstr "オフ: このコンピューターの言語モデルが書き、外部には何も送られません。"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "API key (if the server requires one) <0/>"
+msgstr "API キー（サーバーが必要とする場合） <0/>"
+
+#: src/lib/summary/ServerSettings.svelte
+msgid "Any server with the OpenAI-compatible interface works, such as Ollama, LM Studio or llama.cpp. With Ollama, give the model a context of 16,000 tokens or more; with less, long recordings take longer and the summary gets coarser."
+msgstr "Ollama、LM Studio、llama.cpp など、OpenAI 互換インターフェースを持つサーバーならどれでも使えます。Ollama ではモデルに 16,000 トークン以上のコンテキストを設定してください。少ないと長い録音に時間がかかり、要約も粗くなります。"
+
+#: src/lib/summary/Summary.svelte
+msgid "Writing the summary"
+msgstr "要約を書いています"
+
+#: src/lib/summary/Summary.svelte
+msgid "Loading the language model"
+msgstr "言語モデルを読み込んでいます"
+
+#: src/lib/summary/Summary.svelte
+msgid "Waiting for its turn"
+msgstr "順番を待っています"
+
+#: src/lib/summary/Summary.svelte
+msgid "The corrections could not be saved, so there is no summary yet."
+msgstr "修正を保存できなかったため、要約はまだ作成していません。"
+
+#: src/lib/summary/Summary.svelte
+msgid "Summary removed."
+msgstr "要約を削除しました。"
+
+#: src/lib/summary/Summary.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Decisions and next steps"
+msgstr "決定事項と次のステップ"
+
+#: src/lib/summary/Summary.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Open the settings"
+msgstr "設定を開く"
+
+#: src/lib/summary/Summary.svelte
+msgid "Use a server of your own instead"
+msgstr "代わりに自分のサーバーを使う"
+
+#: src/lib/summary/Summary.svelte
+msgid "Progress of the summary"
+msgstr "要約の進行状況"
+
+#: src/lib/summary/Summary.svelte
+msgid "This takes several minutes on the processor. You can go on working meanwhile."
+msgstr "プロセッサーでは数分かかります。その間も作業を続けられます。"
+
+#: src/lib/summary/Summary.svelte
+msgid "You can go on working meanwhile."
+msgstr "その間も作業を続けられます。"
+
+#: src/lib/summary/Summary.svelte
+msgid "<0/> Summary"
+msgstr "<0/> 要約"
+
+#: src/lib/summary/Summary.svelte
+msgid "The text or a name has changed since this summary was made."
+msgstr "この要約の作成後に、テキストまたは名前が変更されました。"
+
+#: src/lib/summary/Summary.svelte
+#: src/lib/summary/Summary.svelte
+msgid "Summarise again"
+msgstr "もう一度要約する"
+
+#. 0: made.model; 1: when
+#: src/lib/summary/Summary.svelte
+msgid "Written by {0} on {1}. A language model can get things wrong: what counts is the text below."
+msgstr "{1} に {0} が作成。言語モデルは間違えることがあります。正しいのは下のテキストです。"
+
+#: src/lib/summary/Summary.svelte
+msgid "Takes several minutes on the processor."
+msgstr "プロセッサーでは数分かかります。"
+
+#: src/lib/summary/Summary.svelte
+msgid "Summarise"
+msgstr "要約する"
+
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+msgid "Summaries"
+msgstr "要約"
+
+#: src/routes/settings/+page.svelte
+msgid "“Summarise” above a transcript has a language model write a summary: what it was about, the most important points, decisions and next steps."
+msgstr "文字起こしの上にある「要約する」を押すと、言語モデルが要約を書きます。何の話だったか、重要な点、決定事項と次のステップです。"
 
 #: src/lib/live/MeineWoerter.svelte
 msgid "Names and technical terms, such as “Moliri”: they are written like this in every new text, even when they sound a little different."

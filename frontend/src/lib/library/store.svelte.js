@@ -219,6 +219,8 @@ class Library {
 	recordings = $state.raw(null);
 	/** @type {Job[]} */
 	jobs = $state.raw(kept('auftraege') ?? []);
+	/** the summaries being made or waiting @type {import('$lib/summary/summary.svelte.js').SummaryJob[]} */
+	summaries = $state.raw([]);
 	/** @type {Folders} */
 	folders = $state.raw(kept('ordner') ?? { folders: [], sidecar: true, pick: false });
 	/** the server has said what there is, it is not only what was kept from last time */
@@ -408,6 +410,7 @@ class Library {
 		try {
 			const q = await getJSON('/api/queue', { signal: AbortSignal.timeout(8000) });
 			this.jobs = q.jobs;
+			this.summaries = q.summaries ?? [];
 			keep('auftraege', q.jobs.map((/** @type {Job} */ j) => ({ ...j, log: null })));
 			this.paused = !!q.paused;
 			this.liveHolds = !!q.live;

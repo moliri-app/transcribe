@@ -506,7 +506,7 @@ func (s *Server) queueList(w http.ResponseWriter, r *http.Request) {
 	paused, live := s.Queue.Paused()
 	// setup: until the packages chosen at the first start are there
 	setup := live && s.settingUp()
-	out := map[string]any{"jobs": s.Queue.List(), "paused": paused, "live": live && !setup, "setup": setup}
+	out := map[string]any{"jobs": s.Queue.List(), "paused": paused, "live": live && !setup, "setup": setup, "summaries": s.summaries.list()}
 	if s.Live != nil {
 		if rec := s.Live.Recording(); rec != nil {
 			out["recording"] = rec

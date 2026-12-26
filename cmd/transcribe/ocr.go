@@ -98,8 +98,8 @@ func embedModel(dataDir string, pl *runner.Runner, threads int) *embed.Model {
 	}
 }
 
-// filterModel is Qwen 2.5 7B on llama.cpp's server for Moliri's filter in plain words
-// (docs/filter-api.md): program and model come when Moliri or the settings page asks for them,
+// filterModel is Gemma 4 E4B on llama.cpp's server for summaries (docs/summaries.md) and Moliri's
+// filter in plain words (docs/filter-api.md): program and model come when Moliri or the settings page asks for them,
 // and it runs on the graphics card where that is faster (setup.LLMBuilds). nil where llama.cpp
 // has no build for this system.
 func filterModel(dataDir string) server.Chatter {

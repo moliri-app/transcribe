@@ -42,7 +42,7 @@
 			case 'images':
 				return /* @wc-include */ 'Reads the text in photos and scans, such as index cards, letters and Fraktur print.';
 			case 'summaries':
-				return /* @wc-include */ 'Answers searches in plain words in Moliri, such as “photos from before 1950”.';
+				return /* @wc-include */ 'Writes summaries of recordings, and answers searches in plain words in Moliri, such as “photos from before 1950”.';
 			case 'gpu':
 				return /* @wc-include */ 'What recognition needs to run on your NVIDIA card.';
 			case 'embed':
@@ -61,7 +61,7 @@
 			case 'images':
 				return /* @wc-include */ 'Text in images can then no longer be read, also for apps such as Moliri, unless you have chosen Windows or an AI service to read it.';
 			case 'summaries':
-				return /* @wc-include */ 'Moliri can then no longer search in plain words.';
+				return /* @wc-include */ 'Summaries can then no longer be written on this computer, and Moliri can no longer search in plain words.';
 			case 'gpu':
 				return /* @wc-include */ 'Recognition then runs on the processor, which takes longer.';
 			case 'embed':

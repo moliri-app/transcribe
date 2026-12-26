@@ -4,7 +4,7 @@
 
 // Package setup prepares what the app needs beside the engine's models: ffmpeg, the GPU runtime
 // and NVIDIA's libraries, Tesseract and PP-OCR for text recognition, EmbeddingGemma for Moliri's
-// field search, Qwen 2.5 and llama.cpp for its filter in plain words; it lists them all for the
+// field search, Gemma 4 and llama.cpp for summaries and its filter in plain words; it lists them all for the
 // settings page and downloads them on request.
 package setup
 
@@ -35,7 +35,7 @@ func init() {
 		"ppocr":              "Texterkennung (PP-OCR)",
 		"ocria":              "Texterkennung (OCRia nano)",
 		"embed":              "Suche nach Bedeutung (EmbeddingGemma)",
-		"llm":                "Filter in eigenen Worten (Qwen 2.5 7B)",
+		"llm":                "Sprachmodell (Gemma 4 E4B)",
 	} {
 		models.SetLabel(name, label)
 	}

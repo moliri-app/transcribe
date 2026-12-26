@@ -152,6 +152,46 @@ func TestWord(t *testing.T) {
 	}
 }
 
+// The summary stands before the text in every format that is read, and never among subtitles, which
+// players show at a time.
+func TestSummary(t *testing.T) {
+	f := fixture()
+	f.Audio = "a.mp3"
+	f.Summary = &Summary{Title: "Summary", Overview: "Anna & Ben greet.", Points: []string{"One <1>", "Two"},
+		AgreedTitle: "Decisions", Agreed: []string{"Ben writes."}, Note: "Written by M"}
+	order := func(format, text string, want ...string) {
+		t.Helper()
+		for at := 0; len(want) > 0; want = want[1:] {
+			i := strings.Index(text[at:], want[0])
+			if i < 0 {
+				t.Errorf("%s: %q missing or out of order: %s", format, want[0], text)
+				return
+			}
+			at += i
+		}
+	}
+	render := func(format string) string {
+		t.Helper()
+		b, _, err := Render(format, f, &annotate.Annotations{}, "")
+		if err != nil {
+			t.Fatal(format, err)
+		}
+		if format == "docx" {
+			return docxFiles(t, b)["word/document.xml"]
+		}
+		return string(b)
+	}
+	order("txt", render("txt"), "Summary\n", "Anna & Ben greet.", "- One <1>", "- Two", "Decisions\n", "- Ben writes.", "(Written by M)", "Hallo Welt.")
+	order("md", render("md"), "## Summary\n\nAnna", "- Two\n\n### Decisions\n\n- Ben writes.", "*Written by M*", "Hallo Welt.")
+	order("html", render("html"), "Anna &amp; Ben greet.", "One &lt;1&gt;", "Decisions", "Written by M", "Hallo")
+	order("docx", render("docx"), "Heading1", "Anna &amp; Ben greet.", "One &lt;1&gt;", "Heading2", "Ben writes.", "Written by M", "Hallo Welt.")
+	for _, format := range []string{"srt", "vtt"} {
+		if s := render(format); strings.Contains(s, "Decisions") {
+			t.Errorf("%s has the summary: %s", format, s)
+		}
+	}
+}
+
 func TestEmptyTranscript(t *testing.T) {
 	for name := range Formats {
 		if b, _, err := Render(name, &Final{}, nil, ""); err != nil || name != "srt" && len(b) == 0 {

@@ -33,9 +33,11 @@ var (
 type Final struct {
 	// Title names the recording in the export; without one its file does. The program that exports sets
 	// it: a name people gave the recording stands beside the transcript, not in it.
-	Title  string `json:"-"`
-	Audio  string `json:"audio"`
-	Events []struct {
+	Title string `json:"-"`
+	// Summary stands before the text, in every format but the subtitles; nil for none.
+	Summary *Summary `json:"-"`
+	Audio   string   `json:"audio"`
+	Events  []struct {
 		Label string  `json:"label"`
 		Start float64 `json:"start"`
 		End   float64 `json:"end"`
@@ -46,6 +48,17 @@ type Final struct {
 	Segments []struct {
 		Words []annotate.Word `json:"words"`
 	} `json:"segments"`
+}
+
+// Summary is a summary of the transcript, which the program that exports brings with it, headings
+// included: the transcript itself has none.
+type Summary struct {
+	Title       string // heading above all of it
+	Overview    string
+	Points      []string
+	AgreedTitle string // heading above Agreed
+	Agreed      []string
+	Note        string // who made it and when
 }
 
 // Format is how to render and how to serve one export format.
@@ -263,7 +276,25 @@ func titleOf(f *Final) string {
 }
 
 func ToTXT(f *Final, ann *annotate.Annotations) string {
-	lines := txtLines([]string{titleOf(f), ""}, blocks(f, ann))
+	lines := []string{titleOf(f), ""}
+	if s := f.Summary; s != nil {
+		lines = append(lines, s.Title, "", s.Overview, "")
+		for _, p := range s.Points {
+			lines = append(lines, "- "+p)
+		}
+		if len(s.Points) > 0 {
+			lines = append(lines, "")
+		}
+		if len(s.Agreed) > 0 {
+			lines = append(lines, s.AgreedTitle, "")
+			for _, p := range s.Agreed {
+				lines = append(lines, "- "+p)
+			}
+			lines = append(lines, "")
+		}
+		lines = append(lines, "("+s.Note+")", "", "* * *", "")
+	}
+	lines = txtLines(lines, blocks(f, ann))
 	return strings.TrimRight(strings.Join(lines, "\n"), " \t\r\n\v\f") + "\n"
 }
 
@@ -388,6 +419,25 @@ var mdEscape = strings.NewReplacer(`\`, `\\`, "`", "\\`", "*", `\*`, "_", `\_`, 
 // ToMD writes Markdown: the title as heading, a paragraph per speaker with name and time.
 func ToMD(f *Final, ann *annotate.Annotations) string {
 	parts := []string{"# " + mdEscape.Replace(titleOf(f))}
+	if s := f.Summary; s != nil {
+		list := func(points []string) {
+			if len(points) == 0 {
+				return
+			}
+			lines := make([]string, len(points))
+			for i, p := range points {
+				lines[i] = "- " + mdEscape.Replace(p)
+			}
+			parts = append(parts, strings.Join(lines, "\n"))
+		}
+		parts = append(parts, "## "+mdEscape.Replace(s.Title), mdEscape.Replace(s.Overview))
+		list(s.Points)
+		if len(s.Agreed) > 0 {
+			parts = append(parts, "### "+mdEscape.Replace(s.AgreedTitle))
+			list(s.Agreed)
+		}
+		parts = append(parts, "*"+mdEscape.Replace(s.Note)+"*", "---")
+	}
 	for _, b := range blocks(f, ann) {
 		if b.cue {
 			parts = append(parts, "*["+mdEscape.Replace(b.text)+"]*")
@@ -417,6 +467,21 @@ func ToHTML(f *Final, ann *annotate.Annotations, media string) string {
 	}
 	ms := func(t float64) int64 { return int64(math.RoundToEven(t * 1000)) }
 	var parts []string
+	if s := f.Summary; s != nil {
+		// without anchors: noScribe and MAXQDA take a paragraph with one for spoken text
+		list := func(points []string) {
+			for _, p := range points {
+				parts = append(parts, "<p>– "+escape(p, true)+"</p>")
+			}
+		}
+		parts = append(parts, `<p style="font-weight: 600">`+escape(s.Title, true)+"</p>", "<p>"+escape(s.Overview, true)+"</p>")
+		list(s.Points)
+		if len(s.Agreed) > 0 {
+			parts = append(parts, `<p style="font-weight: 600">`+escape(s.AgreedTitle, true)+"</p>")
+			list(s.Agreed)
+		}
+		parts = append(parts, `<p style="color: #595959">`+escape(s.Note, true)+"</p>", "<hr />")
+	}
 	for _, b := range bs {
 		if b.cue {
 			parts = append(parts, fmt.Sprintf(`<p><a name="ts_%d_%d_">[%s]</a></p>`, ms(b.start), ms(b.end), escape(b.text, true)))
