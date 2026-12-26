@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -22,31 +23,54 @@ import (
 	"github.com/moliri-app/transcribe/internal/prefs"
 )
 
-func writeTone(t *testing.T, path string, hz float64) {
+// writeTone writes a tone of that many seconds to path and returns it as a recording of the file
+// gives it.
+func writeTone(t *testing.T, path string, hz float64, seconds int) []float32 {
+	t.Helper()
 	w, err := createWav(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := w.Write(tone(hz, SR, SR*5)); err != nil {
+	if err := w.Write(tone(hz, SR, SR*seconds)); err != nil {
 		t.Fatal(err)
 	}
 	if err := w.Close(); err != nil {
 		t.Fatal(err)
 	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s16le(b[44:])
 }
 
-// record runs capture for d and returns what it handed out.
-func recordFor(t *testing.T, source string, d time.Duration) (pcm, mic, sys []float32) {
-	ctx, cancel := context.WithTimeout(context.Background(), d)
+// recordLimit is how long recordUntil waits for the sound it needs. On a busy computer ffmpeg alone
+// can take more than ten seconds to start.
+const recordLimit = 60 * time.Second
+
+// recordUntil runs capture until enough says that what it handed out so far will do, or for
+// recordLimit, and returns that. The checks on it are the caller's: they also tell what is missing
+// when the limit ended the recording.
+func recordUntil(t *testing.T, source string, enough func(pcm, mic, sys []float32) bool) (pcm, mic, sys []float32) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), recordLimit)
 	defer cancel()
 	var mu sync.Mutex
+	done := false
 	err := capture(ctx, source, "", func(p, m, s []float32) {
 		mu.Lock()
 		defer mu.Unlock()
+		if done {
+			return // handed out while the recording ends
+		}
 		if len(p) != SR/10 || (m != nil && len(m) != len(p)) || (s != nil && len(s) != len(p)) {
 			t.Errorf("pieces of %d, %d, %d samples; want 100 ms", len(p), len(m), len(s))
 		}
 		pcm, mic, sys = append(pcm, p...), append(mic, m...), append(sys, s...)
+		if enough(pcm, mic, sys) {
+			done = true
+			cancel()
+		}
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -54,38 +78,64 @@ func recordFor(t *testing.T, source string, d time.Duration) (pcm, mic, sys []fl
 	return
 }
 
+// last is the end of pcm, n samples long, or all of it if it is shorter.
+func last(pcm []float32, n int) []float32 { return pcm[max(0, len(pcm)-n):] }
+
+// checkNothingLost checks that got is played from its start, in order: between its 100 ms pieces
+// there may be silence (a source that starts late or stalls), but none of them may be missing.
+func checkNothingLost(t *testing.T, name string, got, played []float32) {
+	t.Helper()
+	silence := make([]float32, SR/10)
+	next := 0
+	for i := 0; i+SR/10 <= len(got); i += SR / 10 {
+		p := got[i : i+SR/10]
+		if slices.Equal(p, silence) {
+			continue
+		}
+		if next+SR/10 > len(played) || !slices.Equal(p, played[next:next+SR/10]) {
+			t.Errorf("%s: what was recorded at %.1f s is not what was played at %.1f s", name, float64(i)/SR, float64(next)/SR)
+			return
+		}
+		next += SR / 10
+	}
+}
+
 func TestBothSourcesAreMixed(t *testing.T) {
 	if _, err := exec.LookPath(media.Tool("ffmpeg")); err != nil {
 		t.Skip("no ffmpeg")
 	}
 	dir := t.TempDir()
-	writeTone(t, filepath.Join(dir, "mic.wav"), 440)
-	writeTone(t, filepath.Join(dir, "system.wav"), 1000)
+	// the tones last as long as a recording may, and no two 100 ms of one are alike for a long time
+	seconds := int(recordLimit/time.Second) + 1
+	micTone := writeTone(t, filepath.Join(dir, "mic.wav"), 440.13, seconds)
+	sysTone := writeTone(t, filepath.Join(dir, "system.wav"), 1000.17, seconds)
 	t.Setenv("TRANSCRIBE_LIVE_INPUT", filepath.Join(dir, "mic.wav"))
 	t.Setenv("TRANSCRIBE_LIVE_SYSTEM_INPUT", filepath.Join(dir, "system.wav"))
 
-	pcm, mic, sys := recordFor(t, SourceBoth, 3*time.Second)
-	if len(pcm) < SR {
-		t.Fatalf("%d samples in 3 s", len(pcm))
+	// Either source may start seconds after the other, and silence stands in for one that stalls:
+	// so wait for two seconds in which both are there.
+	const window = 2 * SR
+	loud := func(pcm []float32) bool { return len(pcm) >= window && rms(last(pcm, window)) >= 0.3 }
+	pcm, mic, sys := recordUntil(t, SourceBoth, func(_, mic, sys []float32) bool { return loud(mic) && loud(sys) })
+	if !loud(mic) {
+		t.Errorf("microphone: %d samples, RMS %.3f at the end", len(mic), rms(last(mic, window)))
 	}
-	// the system sound comes in after the mixing buffer has filled
-	end := len(pcm) - SR/10
-	if r := rms(mic[SR/2 : end]); r < 0.3 {
-		t.Errorf("microphone RMS %.3f", r)
-	}
-	if r := rms(sys[SR/2 : end]); r < 0.3 {
-		t.Errorf("system sound RMS %.3f", r)
+	if !loud(sys) {
+		t.Errorf("system sound: %d samples, RMS %.3f at the end", len(sys), rms(last(sys, window)))
 	}
 	for i := range pcm {
 		if pcm[i] != mic[i]+sys[i] {
 			t.Fatalf("sample %d: %v is not %v + %v", i, pcm[i], mic[i], sys[i])
 		}
 	}
+	checkNothingLost(t, "microphone", mic, micTone)
+	checkNothingLost(t, "system sound", sys, sysTone)
 
-	_, mic, sys = recordFor(t, SourceSystem, 2*time.Second)
-	if mic != nil || len(sys) < SR/2 || rms(sys[SR/10:]) < 0.3 {
+	_, mic, sys = recordUntil(t, SourceSystem, func(_, _, sys []float32) bool { return len(sys) >= SR })
+	if mic != nil || len(sys) < SR || rms(sys) < 0.3 {
 		t.Errorf("system sound alone: %d samples of the microphone, %d of the system (RMS %.3f)", len(mic), len(sys), rms(sys))
 	}
+	checkNothingLost(t, "system sound alone", sys, sysTone)
 }
 
 // stepper is a recorder for mix that hands out a piece each time the test says so.
@@ -196,16 +246,25 @@ func TestMixKeepsTheSystemSoundWhileTheMicrophoneStalls(t *testing.T) {
 	}
 }
 
-// TestLoopback records this computer's output for two seconds; set TRANSCRIBE_TEST_LOOPBACK=1.
-// While nothing plays, it is silence, without gaps.
+// TestLoopback records two seconds of this computer's output; set TRANSCRIBE_TEST_LOOPBACK=1.
+// While nothing plays, it is silence, without gaps: once the device has started, the sound comes
+// about as fast as time passes.
 func TestLoopback(t *testing.T) {
 	if runtime.GOOS != "windows" || os.Getenv("TRANSCRIBE_TEST_LOOPBACK") == "" {
 		t.Skip("set TRANSCRIBE_TEST_LOOPBACK=1 on Windows")
 	}
-	pcm, _, sys := recordFor(t, SourceSystem, 2*time.Second)
-	t.Logf("%d samples, RMS %.4f", len(pcm), rms(sys))
-	if len(pcm) < SR*12/10 {
-		t.Errorf("%d samples in 2 s", len(pcm))
+	var first time.Time
+	var took time.Duration
+	pcm, _, sys := recordUntil(t, SourceSystem, func(pcm, _, _ []float32) bool {
+		if first.IsZero() {
+			first = time.Now()
+		}
+		took = time.Since(first)
+		return len(pcm) >= 2*SR
+	})
+	t.Logf("%d samples in %v, RMS %.4f", len(pcm), took, rms(sys))
+	if len(pcm) < 2*SR || took > 3300*time.Millisecond {
+		t.Errorf("%d samples in %v after the first ones, want 2 s of them in about that time", len(pcm), took)
 	}
 }
 
@@ -214,8 +273,8 @@ func TestDictationRecordsTheMicrophone(t *testing.T) {
 		t.Skip("no ffmpeg")
 	}
 	dir := t.TempDir()
-	writeTone(t, filepath.Join(dir, "mic.wav"), 440)
-	writeTone(t, filepath.Join(dir, "system.wav"), 1000)
+	writeTone(t, filepath.Join(dir, "mic.wav"), 440, 5)
+	writeTone(t, filepath.Join(dir, "system.wav"), 1000, 5)
 	t.Setenv("TRANSCRIBE_LIVE_INPUT", filepath.Join(dir, "mic.wav"))
 	t.Setenv("TRANSCRIBE_LIVE_SYSTEM_INPUT", filepath.Join(dir, "system.wav"))
 	if _, err := prefs.Update(dir, func(p *prefs.Prefs) { p.LiveSource = SourceBoth }); err != nil {
@@ -273,7 +332,7 @@ func TestStopDauerTellsTheLivePageLast(t *testing.T) {
 		t.Skip("no ffmpeg")
 	}
 	dir := t.TempDir()
-	writeTone(t, filepath.Join(dir, "mic.wav"), 440)
+	writeTone(t, filepath.Join(dir, "mic.wav"), 440, 5)
 	t.Setenv("TRANSCRIBE_LIVE_INPUT", filepath.Join(dir, "mic.wav"))
 	if err := os.MkdirAll(media.AudioDir(dir), 0o755); err != nil {
 		t.Fatal(err)
