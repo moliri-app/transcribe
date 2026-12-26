@@ -35,34 +35,27 @@ msgstr[1] "# byte"
 msgid "Transcribe does not answer"
 msgstr "Το Transcribe δεν απαντά"
 
-#: src/lib/live/suche.js
-msgid "All"
-msgstr "Όλα"
+#~ msgid "All"
+#~ msgstr "Όλα"
 
 #: src/lib/live/stand.svelte.js
-#: src/lib/live/suche.js
 msgid "Manual"
 msgstr "Χειροκίνητα"
 
-#: src/lib/live/suche.js
-msgid "Via API"
-msgstr "Μέσω API"
+#~ msgid "Via API"
+#~ msgstr "Μέσω API"
 
-#: src/lib/live/suche.js
-msgid "AI & OCR"
-msgstr "ΤΝ & OCR"
+#~ msgid "AI & OCR"
+#~ msgstr "ΤΝ & OCR"
 
-#: src/lib/live/suche.js
-msgid "Newest first"
-msgstr "Νεότερες πρώτα"
+#~ msgid "Newest first"
+#~ msgstr "Νεότερες πρώτα"
 
-#: src/lib/live/suche.js
-msgid "Oldest first"
-msgstr "Παλαιότερες πρώτα"
+#~ msgid "Oldest first"
+#~ msgstr "Παλαιότερες πρώτα"
 
-#: src/lib/live/suche.js
-msgid "Longest first"
-msgstr "Μεγαλύτερες πρώτα"
+#~ msgid "Longest first"
+#~ msgstr "Μεγαλύτερες πρώτα"
 
 #: src/lib/moliri/components/files/transcript/editor/Clip.svelte
 #: src/lib/moliri/components/files/transcript/editor/model.js
@@ -138,7 +131,8 @@ msgid "replaced:"
 msgstr "αντικαταστάθηκε:"
 
 #: src/lib/library/Library.svelte
-#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Library.svelte
+#: src/routes/live/+page.svelte
 msgid "Live"
 msgstr "Live"
 
@@ -170,7 +164,9 @@ msgid "Version {0} is available: install it in Settings"
 msgstr "Η έκδοση {0} είναι διαθέσιμη: εγκαταστήστε την στις Ρυθμίσεις"
 
 #. 0: (e).message
+#. 0: (e).message
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 msgid "That could not be saved: {0}"
 msgstr "Δεν ήταν δυνατή η αποθήκευση: {0}"
 
@@ -196,6 +192,7 @@ msgstr "<0/>Εμφάνιση ξανά"
 #: src/lib/library/Options.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/library/Recorder.svelte
 #: src/lib/library/TranscribeAgain.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
@@ -205,6 +202,7 @@ msgid "Cancel"
 msgstr "Άκυρο"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -217,6 +215,7 @@ msgid "Name and tags"
 msgstr "Όνομα και λέξεις-κλειδιά"
 
 #: src/lib/Beschriften.svelte
+#: src/lib/library/Recorder.svelte
 msgid "Name <0/>"
 msgstr "Όνομα <0/>"
 
@@ -388,6 +387,8 @@ msgstr "Το περιεχόμενο του αρχείου (διάρκεια, μ�
 #: src/lib/library/Library.svelte
 #: src/lib/library/Notice.svelte
 #: src/lib/library/Notice.svelte
+#: src/lib/live/Anfrage.svelte
+#: src/lib/live/Anfrage.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
 #: src/lib/moliri/components/files/transcript/editor/Bereich.svelte
@@ -467,12 +468,12 @@ msgstr "Αργότερα"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Options.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/live/Aufnahme.svelte
 #: src/routes/recording/+page.svelte
 msgid "Transcribe"
 msgstr "Απομαγνητοφώνηση"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Liste.svelte
 msgid "Error"
 msgstr "Σφάλμα"
 
@@ -494,8 +495,10 @@ msgstr "Ο φάκελος «{0}» συνδέθηκε: {1}."
 msgid "“{0}” has been deleted."
 msgstr "Το «{0}» διαγράφηκε."
 
-#. 0: s.title
+#. 0: shown.title
+#. 0: title
 #: src/lib/library/Actions.svelte
+#: src/lib/library/intake.svelte.js
 msgid "“{0}” is saved."
 msgstr "Το «{0}» αποθηκεύτηκε."
 
@@ -639,6 +642,7 @@ msgstr "άγνωστο"
 
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/live/MeineWoerter.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Remove"
@@ -702,10 +706,8 @@ msgstr "Transcribe by Moliri"
 msgid "Transcribe runs on its own on your computer, without an account, and your recordings stay here. It is also the companion app to the museum database Moliri: once connected, you dictate into Moliri’s text fields, and Transcribe reads the text from scans."
 msgstr "Το Transcribe λειτουργεί αυτόνομα στον υπολογιστή σας, χωρίς λογαριασμό, και οι ηχογραφήσεις σας μένουν εδώ. Είναι επίσης η συνοδευτική εφαρμογή της βάσης δεδομένων μουσείων Moliri: όταν συνδεθεί, υπαγορεύετε στα πεδία κειμένου του Moliri, και το Transcribe διαβάζει το κείμενο από σαρώσεις."
 
-#. 0: q
-#: src/lib/live/Liste.svelte
-msgid "Nothing found for “{0}”."
-msgstr "Δεν βρέθηκε τίποτα για «{0}»."
+#~ msgid "Nothing found for “{0}”."
+#~ msgstr "Δεν βρέθηκε τίποτα για «{0}»."
 
 #: src/lib/library/OpenedHead.svelte
 msgid "All with this tag"
@@ -788,8 +790,10 @@ msgstr "Γλώσσα"
 #. 0: langName(c)
 #. 0: name
 #. 0: w
+#. 0: s
 #: src/lib/Sprachenwahl.svelte
 #: src/lib/library/Packages.svelte
+#: src/lib/live/MeineWoerter.svelte
 #: src/lib/live/MeineWoerter.svelte
 msgid "Remove {0}"
 msgstr "Αφαίρεση {0}"
@@ -950,14 +954,10 @@ msgstr "{0} από {1}"
 msgid "Copying did not work."
 msgstr "Η αντιγραφή δεν λειτούργησε."
 
-#: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>All recordings"
-msgstr "<0/>Όλες οι ηχογραφήσεις"
+#~ msgid "<0/>All recordings"
+#~ msgstr "<0/>Όλες οι ηχογραφήσεις"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "<0/>running"
 msgstr "<0/>σε εξέλιξη"
 
@@ -996,7 +996,6 @@ msgid "Delete request {0}, {1}"
 msgstr "Διαγραφή αιτήματος {0}, {1}"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Aufnahme.svelte
 msgid "<0/>Delete"
 msgstr "<0/>Διαγραφή"
 
@@ -1017,6 +1016,7 @@ msgid "Copy"
 msgstr "Αντιγραφή"
 
 #: src/lib/live/Anfrage.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Request"
 msgstr "Αίτημα"
 
@@ -1033,7 +1033,7 @@ msgid "Response"
 msgstr "Απάντηση"
 
 #: src/lib/live/Anfrage.svelte
-#: src/lib/live/Liste.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Running…"
 msgstr "Σε εξέλιξη…"
 
@@ -1067,6 +1067,7 @@ msgstr "Ολοκληρώθηκε"
 msgid "Service"
 msgstr "Υπηρεσία"
 
+#: src/lib/library/store.svelte.js
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/stand.svelte.js
 msgid "App"
@@ -1081,7 +1082,6 @@ msgid "Duration"
 msgstr "Διάρκεια"
 
 #: src/lib/live/Aufnahmeleiste.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
 msgid "saving audio"
 msgstr "αποθήκευση ήχου"
 
@@ -1089,29 +1089,24 @@ msgstr "αποθήκευση ήχου"
 msgid "text only"
 msgstr "μόνο κείμενο"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "off"
-msgstr "ανενεργό"
+#~ msgid "off"
+#~ msgstr "ανενεργό"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "on, ready at once"
-msgstr "ενεργό, άμεσα έτοιμο"
+#~ msgid "on, ready at once"
+#~ msgstr "ενεργό, άμεσα έτοιμο"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "loading recognition…"
-msgstr "φόρτωση αναγνώρισης…"
+#~ msgid "loading recognition…"
+#~ msgstr "φόρτωση αναγνώρισης…"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "on"
-msgstr "ενεργό"
+#~ msgid "on"
+#~ msgstr "ενεργό"
 
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "the microphone"
 msgstr "το μικρόφωνο"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Record"
-msgstr "Ηχογράφηση"
+#~ msgid "Record"
+#~ msgstr "Ηχογράφηση"
 
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "<0/>Stopping…"
@@ -1124,11 +1119,12 @@ msgstr "<0/>Διακοπή"
 #: src/lib/library/Library.svelte
 #: src/lib/library/Preview.svelte
 #: src/lib/library/Sidebar.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/live/+page.svelte
 msgid "Starting…"
 msgstr "Έναρξη…"
 
-#: src/lib/live/Aufnahmeleiste.svelte
+#: src/lib/library/Recorder.svelte
+#: src/routes/live/+page.svelte
 msgid "Start recording"
 msgstr "Έναρξη ηχογράφησης"
 
@@ -1160,19 +1156,15 @@ msgstr "Μικρόφωνο"
 msgid "System"
 msgstr "Σύστημα"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-#: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/settings/+page.svelte
 msgid "Ready in the background"
 msgstr "Έτοιμο στο παρασκήνιο"
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "On: Other apps like Moliri may have Transcribe record from the microphone, and the recognition stays loaded so everything starts at once. This takes about 1 GB of memory. Transcribe always processes audio and images that an app sends."
-msgstr "Ενεργό: Άλλες εφαρμογές όπως το Moliri μπορούν να ζητούν από το Transcribe να ηχογραφεί από το μικρόφωνο, και η αναγνώριση μένει φορτωμένη ώστε όλα να ξεκινούν αμέσως. Αυτό καταλαμβάνει περίπου 1 GB μνήμης. Το Transcribe επεξεργάζεται πάντα τον ήχο και τις εικόνες που στέλνει μια εφαρμογή."
+#~ msgid "On: Other apps like Moliri may have Transcribe record from the microphone, and the recognition stays loaded so everything starts at once. This takes about 1 GB of memory. Transcribe always processes audio and images that an app sends."
+#~ msgstr "Ενεργό: Άλλες εφαρμογές όπως το Moliri μπορούν να ζητούν από το Transcribe να ηχογραφεί από το μικρόφωνο, και η αναγνώριση μένει φορτωμένη ώστε όλα να ξεκινούν αμέσως. Αυτό καταλαμβάνει περίπου 1 GB μνήμης. Το Transcribe επεξεργάζεται πάντα τον ήχο και τις εικόνες που στέλνει μια εφαρμογή."
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
-msgstr "Ανενεργό: Άλλες εφαρμογές δεν μπορούν να ζητούν από το Transcribe να ηχογραφεί από το μικρόφωνο, και τίποτα δεν μένει φορτωμένο. Το Transcribe εξακολουθεί να επεξεργάζεται τον ήχο και τις εικόνες που στέλνει μια εφαρμογή. Η χειροκίνητη ηχογράφηση λειτουργεί επίσης, απλώς ξεκινά λίγο πιο αργά."
+#~ msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
+#~ msgstr "Ανενεργό: Άλλες εφαρμογές δεν μπορούν να ζητούν από το Transcribe να ηχογραφεί από το μικρόφωνο, και τίποτα δεν μένει φορτωμένο. Το Transcribe εξακολουθεί να επεξεργάζεται τον ήχο και τις εικόνες που στέλνει μια εφαρμογή. Η χειροκίνητη ηχογράφηση λειτουργεί επίσης, απλώς ξεκινά λίγο πιο αργά."
 
 #: src/lib/Einrichtung.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
@@ -1180,6 +1172,7 @@ msgid "Set up"
 msgstr "Ρύθμιση"
 
 #: src/lib/live/Aufnahmeleiste.svelte
+#: src/routes/live/+page.svelte
 msgid "Set up recording"
 msgstr "Ρύθμιση ηχογράφησης"
 
@@ -1187,45 +1180,37 @@ msgstr "Ρύθμιση ηχογράφησης"
 msgid "Changes apply from the next recording on."
 msgstr "Οι αλλαγές ισχύουν από την επόμενη ηχογράφηση."
 
-#: src/lib/live/Aufnahmeleiste.svelte
-msgid "Custom words, punctuation and dictation: all settings for Live <0/>"
-msgstr "Οι λέξεις μου, στίξη και υπαγόρευση: όλες οι ρυθμίσεις για το Live <0/>"
+#~ msgid "Custom words, punctuation and dictation: all settings for Live <0/>"
+#~ msgstr "Οι λέξεις μου, στίξη και υπαγόρευση: όλες οι ρυθμίσεις για το Live <0/>"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Copying didn't work."
 msgstr "Η αντιγραφή δεν λειτούργησε."
 
-#: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
-msgid "cancelled"
-msgstr "ακυρώθηκε"
+#~ msgid "cancelled"
+#~ msgstr "ακυρώθηκε"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "<0/>Dictated with a keyboard shortcut"
 msgstr "<0/>Υπαγορεύτηκε με συντόμευση πληκτρολογίου"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>By hand, on this page"
-msgstr "<0/>Χειροκίνητα, σε αυτή τη σελίδα"
+#~ msgid "<0/>By hand, on this page"
+#~ msgstr "<0/>Χειροκίνητα, σε αυτή τη σελίδα"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Source <0/>"
 msgstr "Πηγή <0/>"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "# sentence"
-msgid_plural "# sentences"
-msgstr[0] "# πρόταση"
-msgstr[1] "# προτάσεις"
+#~ msgid "# sentence"
+#~ msgid_plural "# sentences"
+#~ msgstr[0] "# πρόταση"
+#~ msgstr[1] "# προτάσεις"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "no sentences"
-msgstr "καμία πρόταση"
+#~ msgid "no sentences"
+#~ msgstr "καμία πρόταση"
 
-#. 0: treffer ? plural(treffer, ['# sentence', '# sentences']) \\: /* @wc-include */ 'no sentences'; 1: suche
-#: src/lib/live/Aufnahme.svelte
-msgid "{0} with “{1}”"
-msgstr "{0} με «{1}»"
+#~ msgid "{0} with “{1}”"
+#~ msgstr "{0} με «{1}»"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Length <0/>"
@@ -1236,23 +1221,18 @@ msgstr "Διάρκεια <0/>"
 msgid "Language <0/>"
 msgstr "Γλώσσα <0/>"
 
-#: src/lib/live/Aufnahme.svelte
-msgid "<0/>Transcribe in full"
-msgstr "<0/>Πλήρης απομαγνητοφώνηση"
+#~ msgid "<0/>Transcribe in full"
+#~ msgstr "<0/>Πλήρης απομαγνητοφώνηση"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "<0/>Copy text"
 msgstr "<0/>Αντιγραφή κειμένου"
 
-#. 0: uhrzeit(n.started)
-#: src/lib/live/Aufnahme.svelte
-msgid "Share recording {0}"
-msgstr "Κοινοποίηση ηχογράφησης {0}"
+#~ msgid "Share recording {0}"
+#~ msgstr "Κοινοποίηση ηχογράφησης {0}"
 
-#. 0: tag(n.started, live.jetzt); 1: uhrzeit(n.started)
-#: src/lib/live/Aufnahme.svelte
-msgid "Delete recording {0}, {1}"
-msgstr "Διαγραφή ηχογράφησης {0}, {1}"
+#~ msgid "Delete recording {0}, {1}"
+#~ msgstr "Διαγραφή ηχογράφησης {0}, {1}"
 
 #: src/lib/live/Aufnahme.svelte
 msgid "Recording text"
@@ -1263,7 +1243,6 @@ msgid "Play from here"
 msgstr "Αναπαραγωγή από εδώ"
 
 #: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "Loading recognition…"
 msgstr "Φόρτωση αναγνώρισης…"
 
@@ -1271,19 +1250,16 @@ msgstr "Φόρτωση αναγνώρισης…"
 msgid "Listening… just start speaking."
 msgstr "Ακούει… απλώς αρχίστε να μιλάτε."
 
+#: src/lib/library/Library.svelte
 #: src/lib/live/Aufnahme.svelte
-#: src/lib/live/Liste.svelte
 msgid "Nothing was recognised."
 msgstr "Δεν αναγνωρίστηκε τίποτα."
 
-#: src/lib/live/Aufnahme.svelte
-msgid "Once fully transcribed, it gets speakers and can be corrected in the editor."
-msgstr "Μετά την πλήρη απομαγνητοφώνηση αποκτά ομιλητές και μπορεί να διορθωθεί στον επεξεργαστή."
+#~ msgid "Once fully transcribed, it gets speakers and can be corrected in the editor."
+#~ msgstr "Μετά την πλήρη απομαγνητοφώνηση αποκτά ομιλητές και μπορεί να διορθωθεί στον επεξεργαστή."
 
-#. 0: n.audio
-#: src/lib/live/Aufnahme.svelte
-msgid "Recording saved as “{0}”."
-msgstr "Η ηχογράφηση αποθηκεύτηκε ως «{0}»."
+#~ msgid "Recording saved as “{0}”."
+#~ msgstr "Η ηχογράφηση αποθηκεύτηκε ως «{0}»."
 
 #: src/lib/live/AufnahmeWahl.svelte
 msgid "What is said into the microphone."
@@ -1357,9 +1333,8 @@ msgstr "Μικρόφωνο <0/> <1/>"
 msgid "Save recording"
 msgstr "Αποθήκευση ηχογράφησης"
 
-#: src/lib/live/AufnahmeWahl.svelte
-msgid "It goes to your recordings and can be fully transcribed afterwards, with speakers."
-msgstr "Πηγαίνει στις ηχογραφήσεις σας και μπορεί αργότερα να απομαγνητοφωνηθεί πλήρως, με ομιλητές."
+#~ msgid "It goes to your recordings and can be fully transcribed afterwards, with speakers."
+#~ msgstr "Πηγαίνει στις ηχογραφήσεις σας και μπορεί αργότερα να απομαγνητοφωνηθεί πλήρως, με ομιλητές."
 
 #: src/lib/live/AufnahmeWahl.svelte
 msgid "Off: only the text is kept."
@@ -1377,124 +1352,94 @@ msgstr "Οι λέξεις μου"
 msgid "Names and technical terms, such as “Moliri”: live text writes them like this, even when they sound a little different."
 msgstr "Ονόματα και ειδικοί όροι, όπως «Moliri»: το ζωντανό κείμενο τα γράφει έτσι, ακόμη κι αν ακούγονται λίγο διαφορετικά."
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recordings"
 msgstr "Ηχογραφήσεις"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "Search all recordings"
-msgstr "Αναζήτηση σε όλες τις ηχογραφήσεις"
+#~ msgid "Search all recordings"
+#~ msgstr "Αναζήτηση σε όλες τις ηχογραφήσεις"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "Clear search"
-msgstr "Καθαρισμός αναζήτησης"
+#~ msgid "Clear search"
+#~ msgstr "Καθαρισμός αναζήτησης"
 
-#: src/lib/live/Liste.svelte
-msgid "Origin"
-msgstr "Προέλευση"
+#~ msgid "Origin"
+#~ msgstr "Προέλευση"
 
-#: src/lib/live/Liste.svelte
-msgid "# match"
-msgid_plural "# matches"
-msgstr[0] "# αποτέλεσμα"
-msgstr[1] "# αποτελέσματα"
+#~ msgid "# match"
+#~ msgid_plural "# matches"
+#~ msgstr[0] "# αποτέλεσμα"
+#~ msgstr[1] "# αποτελέσματα"
 
-#: src/lib/live/Liste.svelte
-msgid "no matches"
-msgstr "κανένα αποτέλεσμα"
+#~ msgid "no matches"
+#~ msgstr "κανένα αποτέλεσμα"
 
-#: src/lib/live/Liste.svelte
-msgid "# request"
-msgid_plural "# requests"
-msgstr[0] "# αίτημα"
-msgstr[1] "# αιτήματα"
+#~ msgid "# request"
+#~ msgid_plural "# requests"
+#~ msgstr[0] "# αίτημα"
+#~ msgstr[1] "# αιτήματα"
 
 #: src/lib/Stimmen.svelte
-#: src/lib/live/Liste.svelte
 msgid "# recording"
 msgid_plural "# recordings"
 msgstr[0] "# ηχογράφηση"
 msgstr[1] "# ηχογραφήσεις"
 
-#: src/lib/live/Liste.svelte
-msgid "When searching, the best matches come first"
-msgstr "Κατά την αναζήτηση, τα καλύτερα αποτελέσματα εμφανίζονται πρώτα"
+#~ msgid "When searching, the best matches come first"
+#~ msgstr "Κατά την αναζήτηση, τα καλύτερα αποτελέσματα εμφανίζονται πρώτα"
 
-#: src/lib/live/Liste.svelte
-msgid "Best matches"
-msgstr "Καλύτερα αποτελέσματα"
+#~ msgid "Best matches"
+#~ msgstr "Καλύτερα αποτελέσματα"
 
-#: src/lib/live/Liste.svelte
-msgid "Sorting"
-msgstr "Ταξινόμηση"
+#~ msgid "Sorting"
+#~ msgstr "Ταξινόμηση"
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings yet. Start one below, or have an app send speech through the API."
-msgstr "Δεν υπάρχουν ακόμη ηχογραφήσεις. Ξεκινήστε μία παρακάτω ή αφήστε μια εφαρμογή να στείλει ομιλία μέσω του API."
+#~ msgid "No recordings yet. Start one below, or have an app send speech through the API."
+#~ msgstr "Δεν υπάρχουν ακόμη ηχογραφήσεις. Ξεκινήστε μία παρακάτω ή αφήστε μια εφαρμογή να στείλει ομιλία μέσω του API."
 
-#. 0: q; 1: HERKUNFT[herkunft]
-#: src/lib/live/Liste.svelte
-msgid "Nothing found for “{0}” in “{1}”."
-msgstr "Δεν βρέθηκε τίποτα για «{0}» στο «{1}»."
+#~ msgid "Nothing found for “{0}” in “{1}”."
+#~ msgstr "Δεν βρέθηκε τίποτα για «{0}» στο «{1}»."
 
-#: src/lib/live/Liste.svelte
-msgid "No requests to AI or text recognition yet."
-msgstr "Δεν υπάρχουν ακόμη αιτήματα προς ΤΝ ή αναγνώριση κειμένου."
+#~ msgid "No requests to AI or text recognition yet."
+#~ msgstr "Δεν υπάρχουν ακόμη αιτήματα προς ΤΝ ή αναγνώριση κειμένου."
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings made by hand."
-msgstr "Δεν υπάρχουν χειροκίνητες ηχογραφήσεις."
+#~ msgid "No recordings made by hand."
+#~ msgstr "Δεν υπάρχουν χειροκίνητες ηχογραφήσεις."
 
-#: src/lib/live/Liste.svelte
-msgid "No recordings via API."
-msgstr "Δεν υπάρχουν ηχογραφήσεις μέσω API."
+#~ msgid "No recordings via API."
+#~ msgstr "Δεν υπάρχουν ηχογραφήσεις μέσω API."
 
-#: src/lib/live/Liste.svelte
-msgid "Show all"
-msgstr "Εμφάνιση όλων"
+#~ msgid "Show all"
+#~ msgstr "Εμφάνιση όλων"
 
-#: src/lib/live/Liste.svelte
-msgid ", via API"
-msgstr ", μέσω API"
+#~ msgid ", via API"
+#~ msgstr ", μέσω API"
 
-#: src/lib/live/Liste.svelte
-msgid "not saved"
-msgstr "δεν αποθηκεύτηκε"
+#~ msgid "not saved"
+#~ msgstr "δεν αποθηκεύτηκε"
 
-#: src/lib/live/Liste.svelte
+#: src/lib/live/Anfragen.svelte
 msgid "Empty response"
 msgstr "Κενή απάντηση"
 
-#: src/lib/live/Liste.svelte
-msgid "No text"
-msgstr "Χωρίς κείμενο"
+#~ msgid "No text"
+#~ msgstr "Χωρίς κείμενο"
 
-#: src/lib/live/Liste.svelte
-msgid "Listening …"
-msgstr "Ακρόαση …"
+#~ msgid "Listening …"
+#~ msgstr "Ακρόαση …"
 
-#: src/lib/live/Liste.svelte
-msgid "Recording saved"
-msgstr "Η ηχογράφηση αποθηκεύτηκε"
+#~ msgid "Recording saved"
+#~ msgstr "Η ηχογράφηση αποθηκεύτηκε"
 
-#: src/lib/live/Liste.svelte
-msgid "saved"
-msgstr "αποθηκεύτηκε"
+#~ msgid "saved"
+#~ msgstr "αποθηκεύτηκε"
 
-#: src/lib/live/Liste.svelte
-#: src/lib/live/Liste.svelte
-msgid "# site wanted to connect"
-msgid_plural "# sites wanted to connect"
-msgstr[0] "# ιστότοπος ήθελε να συνδεθεί"
-msgstr[1] "# ιστότοποι ήθελαν να συνδεθούν"
+#~ msgid "# site wanted to connect"
+#~ msgid_plural "# sites wanted to connect"
+#~ msgstr[0] "# ιστότοπος ήθελε να συνδεθεί"
+#~ msgstr[1] "# ιστότοποι ήθελαν να συνδεθούν"
 
-#: src/lib/live/Liste.svelte
-msgid "Connect apps"
-msgstr "Σύνδεση εφαρμογών"
+#~ msgid "Connect apps"
+#~ msgstr "Σύνδεση εφαρμογών"
 
 #: src/lib/live/stand.svelte.js
 msgid "Microphone and system audio"
@@ -1556,6 +1501,7 @@ msgstr "Φίλτρο με δικά σας λόγια"
 msgid "Search by meaning"
 msgstr "Αναζήτηση κατά νόημα"
 
+#: src/lib/library/store.svelte.js
 #: src/lib/live/stand.svelte.js
 msgctxt "live_who"
 msgid "Dictation"
@@ -1569,9 +1515,8 @@ msgstr "έστειλε ήχο"
 msgid "let the app listen in"
 msgstr "άφησε το Transcribe να ακούει"
 
-#: src/lib/live/stand.svelte.js
-msgid "recorded on this page"
-msgstr "ηχογραφήθηκε σε αυτή τη σελίδα"
+#~ msgid "recorded on this page"
+#~ msgstr "ηχογραφήθηκε σε αυτή τη σελίδα"
 
 #: src/lib/live/stand.svelte.js
 msgid "dictated with the keyboard shortcut"
@@ -1617,13 +1562,11 @@ msgstr "Φόρτωση της αναγνώρισης ομιλίας, την πρ
 msgid "Applies from the next recording on."
 msgstr "Ισχύει από την επόμενη ηχογράφηση."
 
-#: src/lib/live/stand.svelte.js
-msgid "Being transcribed, then it will be in the library."
-msgstr "Απομαγνητοφωνείται και μετά θα βρίσκεται στη βιβλιοθήκη."
+#~ msgid "Being transcribed, then it will be in the library."
+#~ msgstr "Απομαγνητοφωνείται και μετά θα βρίσκεται στη βιβλιοθήκη."
 
-#: src/lib/live/stand.svelte.js
-msgid "Already being transcribed."
-msgstr "Απομαγνητοφωνείται ήδη."
+#~ msgid "Already being transcribed."
+#~ msgstr "Απομαγνητοφωνείται ήδη."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
@@ -1838,34 +1781,27 @@ msgstr "Αυτό δεν πέτυχε"
 msgid "{0} Is Transcribe still running? Then reload the page."
 msgstr "{0} Εκτελείται ακόμη το Transcribe; Τότε φορτώστε ξανά τη σελίδα."
 
-#: src/routes/live/+page.svelte
-msgid "Live · Transcribe by Moliri"
-msgstr "Live · Transcribe by Moliri"
+#~ msgid "Live · Transcribe by Moliri"
+#~ msgstr "Live · Transcribe by Moliri"
 
 #: src/routes/live/+page.svelte
 msgid "<0/>No connection to the app. Is it still running?"
 msgstr "<0/>Δεν υπάρχει σύνδεση με την εφαρμογή. Εκτελείται ακόμη;"
 
-#: src/routes/live/+page.svelte
-msgid "stays on the left as a recording."
-msgstr "παραμένει αριστερά ως ηχογράφηση."
+#~ msgid "stays on the left as a recording."
+#~ msgstr "παραμένει αριστερά ως ηχογράφηση."
 
-#: src/routes/live/+page.svelte
-msgid "shows on the left while it runs."
-msgstr "εμφανίζεται αριστερά όσο εκτελείται."
+#~ msgid "shows on the left while it runs."
+#~ msgstr "εμφανίζεται αριστερά όσο εκτελείται."
 
-#: src/routes/live/+page.svelte
-msgid "Speech as text, instantly"
-msgstr "Η ομιλία αμέσως σε κείμενο"
+#~ msgid "Speech as text, instantly"
+#~ msgstr "Η ομιλία αμέσως σε κείμενο"
 
-#: src/routes/live/+page.svelte
-msgid "Start a recording below: through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting. The text appears here while people speak."
-msgstr "Ξεκινήστε παρακάτω μια ηχογράφηση: μέσω του μικροφώνου και, αν θέλετε, με τον ήχο που αναπαράγει ο υπολογιστής σας, όπως οι άλλοι σε μια διαδικτυακή σύσκεψη. Το κείμενο εμφανίζεται εδώ όσο μιλούν."
+#~ msgid "Start a recording below: through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting. The text appears here while people speak."
+#~ msgstr "Ξεκινήστε παρακάτω μια ηχογράφηση: μέσω του μικροφώνου και, αν θέλετε, με τον ήχο που αναπαράγει ο υπολογιστής σας, όπως οι άλλοι σε μια διαδικτυακή σύσκεψη. Το κείμενο εμφανίζεται εδώ όσο μιλούν."
 
-#. 0: live.apiSpeichern ? /* @wc-include */ 'stays on the left as a recording.' \\: /* @wc-include */ 'shows on the left while it runs.'
-#: src/routes/live/+page.svelte
-msgid "Or let apps like Moliri send speech through the <0>live API</0>. Each request {0}"
-msgstr "Ή αφήστε εφαρμογές όπως το Moliri να στέλνουν ομιλία μέσω του <0>live API</0>. Κάθε αίτημα {0}"
+#~ msgid "Or let apps like Moliri send speech through the <0>live API</0>. Each request {0}"
+#~ msgstr "Ή αφήστε εφαρμογές όπως το Moliri να στέλνουν ομιλία μέσω του <0>live API</0>. Κάθε αίτημα {0}"
 
 #: src/routes/lizenzen/+page.svelte
 msgid "User interface"
@@ -2077,12 +2013,15 @@ msgstr "Συνδεδεμένοι φάκελοι"
 msgid "Live and dictation"
 msgstr "Live και υπαγόρευση"
 
+#: src/lib/live/Aufnahme.svelte
+#: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Recording"
 msgstr "Ηχογράφηση"
 
+#: src/routes/live/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "My voice"
@@ -2426,21 +2365,17 @@ msgstr "Ο ήχος αποστέλλεται ως δυαδικά μηνύματ�
 msgid "Apps reach Transcribe at this address. In Moliri, you enter it in your profile:"
 msgstr "Σε αυτή τη διεύθυνση οι εφαρμογές βρίσκουν το Transcribe. Στο Moliri, την καταχωρίζετε στο προφίλ σας:"
 
-#: src/routes/settings/+page.svelte
-msgid "Every request appears on the <0>Live</0> page as a recording “Via API”; what apps have read, ask the language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering text to an app, it does not quit."
-msgstr "Κάθε αίτημα εμφανίζεται στη σελίδα <0>Live</0> ως ηχογράφηση «Μέσω API»· ό,τι ζητούν οι εφαρμογές να διαβαστεί, να ρωτηθεί το γλωσσικό μοντέλο ή να μετατραπεί για αναζήτηση κατά νόημα εμφανίζεται εκεί στο «ΤΝ & OCR». Όσο το Transcribe παραδίδει κείμενο σε μια εφαρμογή, δεν τερματίζεται."
+#~ msgid "Every request appears on the <0>Live</0> page as a recording “Via API”; what apps have read, ask the language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering text to an app, it does not quit."
+#~ msgstr "Κάθε αίτημα εμφανίζεται στη σελίδα <0>Live</0> ως ηχογράφηση «Μέσω API»· ό,τι ζητούν οι εφαρμογές να διαβαστεί, να ρωτηθεί το γλωσσικό μοντέλο ή να μετατραπεί για αναζήτηση κατά νόημα εμφανίζεται εκεί στο «ΤΝ & OCR». Όσο το Transcribe παραδίδει κείμενο σε μια εφαρμογή, δεν τερματίζεται."
 
-#: src/routes/settings/+page.svelte
-msgid "Save requests as recordings"
-msgstr "Αποθήκευση αιτημάτων ως ηχογραφήσεις"
+#~ msgid "Save requests as recordings"
+#~ msgstr "Αποθήκευση αιτημάτων ως ηχογραφήσεις"
 
-#: src/routes/settings/+page.svelte
-msgid "Every request stays on the Live page, with its text, even after a restart."
-msgstr "Κάθε αίτημα παραμένει στη σελίδα Live, με το κείμενό του, ακόμη και μετά από επανεκκίνηση."
+#~ msgid "Every request stays on the Live page, with its text, even after a restart."
+#~ msgstr "Κάθε αίτημα παραμένει στη σελίδα Live, με το κείμενό του, ακόμη και μετά από επανεκκίνηση."
 
-#: src/routes/settings/+page.svelte
-msgid "Off: a request only appears on the Live page while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
-msgstr "Ανενεργό: ένα αίτημα εμφανίζεται στη σελίδα Live μόνο όσο εκτελείται και για λίγα λεπτά μετά. Τίποτα από αυτό δεν μένει στον υπολογιστή."
+#~ msgid "Off: a request only appears on the Live page while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
+#~ msgstr "Ανενεργό: ένα αίτημα εμφανίζεται στη σελίδα Live μόνο όσο εκτελείται και για λίγα λεπτά μετά. Τίποτα από αυτό δεν μένει στον υπολογιστή."
 
 #. 0: live.apiLoeschen
 #: src/routes/settings/+page.svelte
@@ -2451,9 +2386,8 @@ msgstr "Μετά από {0} ώρες"
 msgid "Delete automatically <0/>"
 msgstr "Αυτόματη διαγραφή <0/>"
 
-#: src/routes/settings/+page.svelte
-msgid "Counted from the end of a request; this also applies to those already saved. Recordings you start on the Live page and dictations are kept."
-msgstr "Μετράει από το τέλος ενός αιτήματος· ισχύει και για όσα έχουν ήδη αποθηκευτεί. Οι ηχογραφήσεις που ξεκινάτε στη σελίδα Live και οι υπαγορεύσεις διατηρούνται."
+#~ msgid "Counted from the end of a request; this also applies to those already saved. Recordings you start on the Live page and dictations are kept."
+#~ msgstr "Μετράει από το τέλος ενός αιτήματος· ισχύει και για όσα έχουν ήδη αποθηκευτεί. Οι ηχογραφήσεις που ξεκινάτε στη σελίδα Live και οι υπαγορεύσεις διατηρούνται."
 
 #. 0: l.version
 #: src/routes/settings/+page.svelte
@@ -2596,17 +2530,15 @@ msgstr "{0} σε {1} δευτ.{2}"
 #~ msgid "Read an image of your own, with the engine, language and kind of text you choose."
 #~ msgstr "Διαβάστε μια δική σας εικόνα, με τη μηχανή αναγνώρισης, τη γλώσσα και το είδος κειμένου που επιλέγετε."
 
-#: src/routes/settings/+page.svelte
-msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
-msgstr "Έτσι ηχογραφεί το Transcribe στη σελίδα <0>Live</0>, κατά την υπαγόρευση και για εφαρμογές που το αφήνουν να ακούει. Την πηγή, το μικρόφωνο και τις γλώσσες τα βρίσκετε επίσης εκεί, στο «Ρύθμιση»."
+#~ msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
+#~ msgstr "Έτσι ηχογραφεί το Transcribe στη σελίδα <0>Live</0>, κατά την υπαγόρευση και για εφαρμογές που το αφήνουν να ακούει. Την πηγή, το μικρόφωνο και τις γλώσσες τα βρίσκετε επίσης εκεί, στο «Ρύθμιση»."
 
 #: src/routes/settings/+page.svelte
 msgid "What is spoken and how the live text writes it, also when dictating."
 msgstr "Τι λέγεται και πώς το γράφει το ζωντανό κείμενο, και κατά την υπαγόρευση."
 
-#: src/routes/settings/+page.svelte
-msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
-msgstr "Πατήστε <0/> σε οποιαδήποτε εφαρμογή και μιλήστε, έπειτα πατήστε το ξανά. Το <1/> ακυρώνει. Ένα μικρό παράθυρο πάνω από τη γραμμή εργασιών δείχνει ότι το Transcribe ακούει και τι έχει καταλάβει, σαν υπότιτλος. Με κλικ σε αυτό ανοίγει η υπαγόρευση στη σελίδα Live."
+#~ msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation on the Live page."
+#~ msgstr "Πατήστε <0/> σε οποιαδήποτε εφαρμογή και μιλήστε, έπειτα πατήστε το ξανά. Το <1/> ακυρώνει. Ένα μικρό παράθυρο πάνω από τη γραμμή εργασιών δείχνει ότι το Transcribe ακούει και τι έχει καταλάβει, σαν υπότιτλος. Με κλικ σε αυτό ανοίγει η υπαγόρευση στη σελίδα Live."
 
 #: src/routes/settings/+page.svelte
 msgid "With a keyboard shortcut you dictate into any app: text that appears where the cursor is."
@@ -2644,17 +2576,16 @@ msgstr "Ανενεργό: το πρόχειρο μένει όπως ήταν."
 msgid "Keyboard shortcut <0/>"
 msgstr "Συντόμευση πληκτρολογίου <0/>"
 
-#: src/routes/settings/+page.svelte
-msgid "Both off: the dictation only appears in the small window and stays on the Live page, as a note or for copying by hand."
-msgstr "Και τα δύο ανενεργά: η υπαγόρευση εμφανίζεται μόνο στο μικρό παράθυρο και παραμένει στη σελίδα Live, ως σημείωση ή για χειροκίνητη αντιγραφή."
+#~ msgid "Both off: the dictation only appears in the small window and stays on the Live page, as a note or for copying by hand."
+#~ msgstr "Και τα δύο ανενεργά: η υπαγόρευση εμφανίζεται μόνο στο μικρό παράθυρο και παραμένει στη σελίδα Live, ως σημείωση ή για χειροκίνητη αντιγραφή."
 
+#: src/routes/live/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Dictate into any app"
 msgstr "Υπαγόρευση σε οποιαδήποτε εφαρμογή"
 
-#: src/routes/settings/+page.svelte
-msgid "Dictation uses the microphone and language set on the <0>Live</0> page. Every dictation then appears there too."
-msgstr "Η υπαγόρευση χρησιμοποιεί το μικρόφωνο και τη γλώσσα που έχουν οριστεί στη σελίδα <0>Live</0>. Κάθε υπαγόρευση εμφανίζεται έπειτα και εκεί."
+#~ msgid "Dictation uses the microphone and language set on the <0>Live</0> page. Every dictation then appears there too."
+#~ msgstr "Η υπαγόρευση χρησιμοποιεί το μικρόφωνο και τη γλώσσα που έχουν οριστεί στη σελίδα <0>Live</0>. Κάθε υπαγόρευση εμφανίζεται έπειτα και εκεί."
 
 #: src/routes/settings/+page.svelte
 msgid "Checking the graphics card…"
@@ -2838,6 +2769,8 @@ msgid "Open {0}"
 msgstr "Άνοιγμα {0}"
 
 #: src/lib/library/Actions.svelte
+#: src/lib/library/Preview.svelte
+#: src/lib/library/intake.svelte.js
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Open"
@@ -2937,6 +2870,7 @@ msgstr "Τι νέο υπάρχει;"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
+#: src/lib/live/Aufnahme.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Try again"
@@ -5313,6 +5247,7 @@ msgid "This is the new transcript. Your corrections are kept."
 msgstr "Αυτή είναι η νέα απομαγνητοφώνηση. Οι διορθώσεις σας διατηρήθηκαν."
 
 #: src/routes/editor/+page.svelte
+#: src/routes/live/+page.svelte
 #: src/routes/recording/+page.svelte
 msgid "Recording not found"
 msgstr "Η εγγραφή δεν βρέθηκε"
@@ -5374,6 +5309,7 @@ msgstr "Ανάγνωση κειμένου"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Actions.svelte
 #: src/lib/library/Options.svelte
+#: src/lib/library/intake.svelte.js
 #: src/lib/library/intake.svelte.js
 msgid "Change options"
 msgstr "Αλλαγή επιλογών"
@@ -5454,7 +5390,9 @@ msgid "Earlier"
 msgstr "Παλαιότερα"
 
 #. 0: heading
+#. 0: r?.title ?? /* @wc-include */ 'Live'
 #: src/lib/library/Library.svelte
+#: src/routes/live/+page.svelte
 msgid "{0} · Transcribe by Moliri"
 msgstr "{0} · Transcribe by Moliri"
 
@@ -5726,6 +5664,8 @@ msgid "Adding {0}…"
 msgstr "Προσθήκη: {0}…"
 
 #. 0: title
+#. 0: title
+#: src/lib/library/intake.svelte.js
 #: src/lib/library/intake.svelte.js
 msgid "“{0}” is being transcribed."
 msgstr "Το «{0}» απομαγνητοφωνείται."
@@ -6191,3 +6131,187 @@ msgstr "Η αναγνώριση τρέχει στον επεξεργαστή. Γ
 msgid "Details: what is where"
 msgstr "Λεπτομέρειες: τι βρίσκεται πού"
 
+#: src/lib/library/Actions.svelte
+msgid "Stop recording"
+msgstr "Διακοπή ηχογράφησης"
+
+#: src/lib/library/Actions.svelte
+#: src/lib/library/Preview.svelte
+msgid "This recording is still running."
+msgstr "Αυτή η ηχογράφηση συνεχίζεται ακόμη."
+
+#: src/lib/library/Actions.svelte
+msgid "What was written down will be deleted from this computer."
+msgstr "Το κείμενο που καταγράφηκε θα διαγραφεί από αυτόν τον υπολογιστή."
+
+#: src/lib/library/Library.svelte
+msgid "By hand"
+msgstr "Χειροκίνητα"
+
+#: src/lib/library/Library.svelte
+msgid "Dictations"
+msgstr "Υπαγορεύσεις"
+
+#: src/lib/library/Library.svelte
+msgid "From apps"
+msgstr "Από εφαρμογές"
+
+#: src/lib/library/Library.svelte
+#: src/lib/live/Aufnahme.svelte
+msgid "<0/>Set up recording"
+msgstr "<0/>Ρύθμιση ηχογράφησης"
+
+#: src/lib/library/Library.svelte
+msgid "<0/>Recording…"
+msgstr "<0/>Γίνεται ηχογράφηση…"
+
+#: src/lib/library/Library.svelte
+msgid "No live recordings yet"
+msgstr "Δεν υπάρχουν ακόμη ζωντανές ηχογραφήσεις"
+
+#: src/lib/library/Library.svelte
+msgid "“Record” in the sidebar writes down what is said while people speak. Dictations and what apps send are kept here too."
+msgstr "Η «Εγγραφή» στην πλαϊνή στήλη καταγράφει όσα λέγονται ενώ μιλάτε. Εδώ φυλάσσονται και οι υπαγορεύσεις και όσα στέλνουν οι εφαρμογές."
+
+#: src/lib/library/Recorder.svelte
+msgid "Does everyone agree to be recorded?"
+msgstr "Συμφωνούν όλοι να ηχογραφηθούν;"
+
+#: src/lib/library/Recorder.svelte
+msgid "This recording takes in what the computer plays, so also the others in a call. Tell them before you start: in many countries, recording someone without their consent is an offence."
+msgstr "Αυτή η ηχογράφηση περιλαμβάνει όσα αναπαράγει ο υπολογιστής, άρα και τους άλλους σε μια κλήση. Ενημερώστε τους πριν ξεκινήσετε: σε πολλές χώρες η ηχογράφηση χωρίς συγκατάθεση είναι αδίκημα."
+
+#: src/lib/library/Recorder.svelte
+msgid "<0/>Don’t remind me again"
+msgstr "<0/>Να μη μου το υπενθυμίσετε ξανά"
+
+#: src/lib/library/Recorder.svelte
+msgid "The full transcription with speakers starts by itself."
+msgstr "Η πλήρης μεταγραφή με ομιλητές ξεκινά από μόνη της."
+
+#: src/lib/library/Recorder.svelte
+msgid "Name the recording"
+msgstr "Ονομασία της ηχογράφησης"
+
+#: src/lib/library/recorder.svelte.js
+msgid "Nothing was recorded."
+msgstr "Δεν ηχογραφήθηκε τίποτα."
+
+#: src/lib/live/Aufnahme.svelte
+msgid "running"
+msgstr "σε εξέλιξη"
+
+#. 0: title
+#: src/lib/live/Aufnahme.svelte
+msgid "Share “{0}”"
+msgstr "Κοινή χρήση του «{0}»"
+
+#: src/lib/live/Anfragen.svelte
+msgid "Show # request"
+msgid_plural "Show all # requests"
+msgstr[0] "Εμφάνιση # αιτήματος"
+msgstr[1] "Εμφάνιση και των # αιτημάτων"
+
+#: src/lib/live/Anfragen.svelte
+msgid "No app has had an image read or asked the language model yet."
+msgstr "Καμία εφαρμογή δεν έχει ζητήσει ακόμη ανάγνωση εικόνας ούτε έχει ρωτήσει το γλωσσικό μοντέλο."
+
+#: src/lib/live/Aufnahmeleiste.svelte
+msgid "All settings for Live and dictation <0/>"
+msgstr "Όλες οι ρυθμίσεις για Live και υπαγόρευση <0/>"
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Remind me to ask for consent"
+msgstr "Υπενθύμιση για συγκατάθεση"
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Before a recording that takes in the system audio, so also the others in a call."
+msgstr "Πριν από ηχογράφηση που περιλαμβάνει τον ήχο του συστήματος, άρα και τους άλλους σε μια κλήση."
+
+#: src/lib/live/AufnahmeWahl.svelte
+msgid "Afterwards it is transcribed in full by itself, with speakers."
+msgstr "Έπειτα μεταγράφεται πλήρως από μόνη της, με ομιλητές."
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "becomes"
+msgstr "γίνεται"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Live text writes"
+msgstr "Το ζωντανό κείμενο γράφει"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "My word"
+msgstr "Η λέξη μου"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Add"
+msgstr "Προσθήκη"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "Heard as"
+msgstr "Ακούγεται ως"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "When live text keeps writing one of your words wrongly: what it writes, and the word it should be."
+msgstr "Όταν το ζωντανό κείμενο γράφει συνεχώς λάθος μια λέξη σας: τι γράφει και ποια λέξη πρέπει να είναι."
+
+#: src/lib/live/stand.svelte.js
+msgid "recorded by hand"
+msgstr "ηχογραφήθηκε χειροκίνητα"
+
+#: src/routes/live/+page.svelte
+msgid "This recording is not (or no longer) in the library. <0>Go to the live recordings</0>"
+msgstr "Αυτή η ηχογράφηση δεν υπάρχει (πια) στη βιβλιοθήκη. <0>Στις ζωντανές ηχογραφήσεις</0>"
+
+#: src/routes/live/+page.svelte
+msgid "New recording"
+msgstr "Νέα ηχογράφηση"
+
+#: src/routes/live/+page.svelte
+msgid "The text appears while people speak, through the microphone and, if you like, with the sound your computer plays, such as the others in an online meeting."
+msgstr "Το κείμενο εμφανίζεται ενώ μιλάτε, από το μικρόφωνο και, αν θέλετε, με τον ήχο που αναπαράγει ο υπολογιστής, όπως οι άλλοι σε μια διαδικτυακή σύσκεψη."
+
+#: src/routes/settings/+page.svelte
+msgid "What apps say is in the library under <0>Live</0>; what they have read, ask the language model or convert for search by meaning is listed below under <1>Saved requests</1>. As long as Transcribe is delivering text to an app, it does not quit."
+msgstr "Όσα λέγονται σε εφαρμογές βρίσκονται στη βιβλιοθήκη, στο <0>Live</0>· όσα ζητούν να διαβαστούν, ρωτούν το γλωσσικό μοντέλο ή μετατρέπουν για αναζήτηση κατά νόημα αναφέρονται πιο κάτω, στα <1>Αποθηκευμένα αιτήματα</1>. Όσο το Transcribe δίνει κείμενο σε μια εφαρμογή, δεν κλείνει."
+
+#: src/routes/settings/+page.svelte
+msgid "Save requests"
+msgstr "Αποθήκευση αιτημάτων"
+
+#: src/routes/settings/+page.svelte
+msgid "Every request is kept with its text, even after a restart: speech in the library under Live, all others here."
+msgstr "Κάθε αίτημα διατηρείται με το κείμενό του, ακόμη και μετά από επανεκκίνηση: η ομιλία στη βιβλιοθήκη, στο «Live», όλα τα άλλα εδώ."
+
+#: src/routes/settings/+page.svelte
+msgid "Off: a request is only listed while it runs and for a few minutes afterwards. Nothing of it stays on the computer."
+msgstr "Ανενεργό: ένα αίτημα εμφανίζεται μόνο όσο εκτελείται και για λίγα λεπτά μετά. Τίποτα δεν μένει στον υπολογιστή."
+
+#: src/routes/settings/+page.svelte
+msgid "Counted from the end of a request; this also applies to those already saved. What you record or dictate yourself is kept, and so is what you have given a name or tags."
+msgstr "Μετρά από το τέλος ενός αιτήματος· ισχύει και για όσα έχουν ήδη αποθηκευτεί. Όσα ηχογραφείτε ή υπαγορεύετε εσείς διατηρούνται, όπως και όσα έχουν όνομα ή ετικέτες."
+
+#: src/routes/settings/+page.svelte
+msgid "This is how Transcribe records with “Record”, when dictating and for apps that let it listen in. The same choices are on the page <0>New recording</0>."
+msgstr "Έτσι ηχογραφεί το Transcribe με την «Εγγραφή», στην υπαγόρευση και για εφαρμογές που το αφήνουν να ακούει. Οι ίδιες επιλογές βρίσκονται στη σελίδα <0>Νέα ηχογράφηση</0>."
+
+#: src/routes/settings/+page.svelte
+msgid "Press <0/> in any app and speak, then press it again. <1/> cancels. A small window above the taskbar shows that Transcribe is listening and what it has understood, like a subtitle. Clicking it opens the dictation."
+msgstr "Πατήστε <0/> σε οποιαδήποτε εφαρμογή και μιλήστε, έπειτα πατήστε το ξανά. Το <1/> ακυρώνει. Ένα μικρό παράθυρο πάνω από τη γραμμή εργασιών δείχνει, σαν υπότιτλος, ότι το Transcribe ακούει και τι κατάλαβε. Με ένα κλικ ανοίγει η υπαγόρευση."
+
+#: src/routes/settings/+page.svelte
+msgid "Both off: the dictation only appears in the small window and stays in the library under Live, as a note or for copying by hand."
+msgstr "Και τα δύο ανενεργά: η υπαγόρευση εμφανίζεται μόνο στο μικρό παράθυρο και μένει στη βιβλιοθήκη, στο «Live», ως σημείωση ή για αντιγραφή με το χέρι."
+
+#: src/routes/settings/+page.svelte
+msgid "Dictation uses the microphone and language set here. Every dictation is then in the library under <0>Live</0>."
+msgstr "Η υπαγόρευση χρησιμοποιεί το μικρόφωνο και τη γλώσσα που ορίζονται εδώ. Κάθε υπαγόρευση βρίσκεται έπειτα στη βιβλιοθήκη, στο <0>Live</0>."
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "e.g. Molly Riley"
+msgstr "π.χ. Μόλι Ρίλεϊ"
+
+#: src/lib/live/MeineWoerter.svelte
+msgid "e.g. Moliri"
+msgstr "π.χ. Moliri"

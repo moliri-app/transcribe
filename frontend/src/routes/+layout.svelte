@@ -13,6 +13,7 @@
 	import Options from '$lib/library/Options.svelte';
 	import ConnectFolder from '$lib/library/ConnectFolder.svelte';
 	import Notice from '$lib/library/Notice.svelte';
+	import Recorder from '$lib/library/Recorder.svelte';
 	import Sidebar from '$lib/library/Sidebar.svelte';
 	import { frame } from '$lib/library/frame.svelte.js';
 	import { packages } from '$lib/library/packages.svelte.js';
@@ -27,7 +28,7 @@
 
 	// Back from an opened recording, the list stands where it was left, with the focus on the recording:
 	// also after the arrow in its head or the sidebar, where the browser itself would begin at the top.
-	const OPENED = ['/editor', '/recording', '/image'];
+	const OPENED = ['/editor', '/recording', '/image', '/live'];
 	/** @type {{ url: string, y: number } | null} */
 	let left = null;
 	/** the address of the recording opened last */
@@ -83,6 +84,7 @@
 	</div>
 	<ConnectFolder />
 	<Options />
+	<Recorder />
 	<Einrichtung />
 	<Zugriff />
 	<Notice />

@@ -2,7 +2,8 @@
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <!-- Wie Live aufnimmt: Quelle (Mikrofon, Systemaudio, beides), welches Mikrofon und ob die Aufnahme
-     gespeichert wird. Steht unter „Einrichten“ auf der Seite Live und in den Einstellungen unter
+     gespeichert wird; nimmt sie das Systemaudio auf, auch die Erinnerung, um Einverständnis zu bitten. Steht
+     auf der Seite „Neue Aufnahme“ (Live), dort während einer Aufnahme unter „Einrichten“, und in den Einstellungen unter
      „Live und Diktieren“; beide zeigen denselben Stand (stand.svelte.js). -->
 <script>
 	import Toggle from '$lib/moliri/components/ui/Toggle.svelte';
@@ -67,12 +68,20 @@
 	</label>
 {/if}
 
+{#if live.quelle !== 'mic'}
+	<Toggle
+		bind:checked={() => live.consent, (v) => live.setConsent(v)}
+		title="Remind me to ask for consent"
+		description="Before a recording that takes in the system audio, so also the others in a call."
+	/>
+{/if}
+
 <Toggle
 	bind:checked={() => live.speichern, (v) => live.speichernSetzen(v)}
 	disabled={!!live.laufend}
 	title="Save recording"
 	description={live.speichern
-		? /* @wc-include */ 'It goes to your recordings and can be fully transcribed afterwards, with speakers.'
+		? /* @wc-include */ 'Afterwards it is transcribed in full by itself, with speakers.'
 		: /* @wc-include */ 'Off: only the text is kept.'}
 />
 

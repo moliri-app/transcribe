@@ -68,6 +68,9 @@ func TestHeardAs(t *testing.T) {
 		if got := text(fixWords(said(c.in), v.Words, heardList(v))); got != c.want {
 			t.Errorf("%q: got %q, want %q", c.in, got, c.want)
 		}
+		if got := v.Write("Vorher.\n" + c.in); got != "Vorher.\n"+c.want {
+			t.Errorf("text %q: got %q", c.in, got)
+		}
 	}
 }
 

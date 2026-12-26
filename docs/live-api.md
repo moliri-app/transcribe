@@ -1,28 +1,27 @@
 # Live transcription API
 
 Transcribe can turn speech into text while it is spoken, for other programs: Moliri, a browser
-extension, a script. Every request is kept as a note on the app's **Live** page, where its text
-scrolls by as well.
+extension, a script. Every request is kept as a note and stands in the app's library under **Live**,
+like the recordings made by hand; opened there, its text scrolls by while it runs.
 
-The app listens on `http://localhost:31765` (or the port given with `--port`; the Live page shows
-the address in use). Live transcription is a WebSocket:
+The app listens on `http://localhost:31765` (or the port given with `--port`; Settings › Apps
+shows the address in use). Live transcription is a WebSocket:
 
 ```
 ws://localhost:31765/api/live
 ```
 
 Recognition runs on this computer (Parakeet with Silero VAD); nothing leaves it. While a live
-transcription runs (a request here, a recording on the Live page or dictation), the transcription
+transcription runs (a request here, a recording by hand or dictation), the transcription
 of whole recordings in the library pauses where it is and goes on once the last one has ended, so
 the live text comes first. The background mode
-(„Im Hintergrund bereit“), switched on and off on the Live page and in the settings under „Andere
-Programme“, keeps the model loaded while it is on (the default), so a request starts at once; only
+(„Im Hintergrund bereit“), switched on and off in the settings under „Programme“, keeps the model loaded while it is on (the default), so a request starts at once; only
 when the model has not been downloaded yet, the first request downloads and loads it, which takes a
 while. The switch only concerns listen mode (`mode=mic`, Transcribe recording the microphone or
-what the Live page records): while it is off, such a request is turned away with an `error`
+what is chosen under „Neue Aufnahme“): while it is off, such a request is turned away with an `error`
 message, and nothing is kept loaded. Audio a program sends (audio mode) is transcribed either way,
 loading recognition when it starts, and so are images sent to text recognition
-([ocr-api.md](ocr-api.md)). Recording by hand on the Live page and dictating with the global
+([ocr-api.md](ocr-api.md)). Recording by hand and dictating with the global
 shortcut work either way too.
 If the settings (Recognition) send live transcription to a service's API instead, the audio goes
 there: to ElevenLabs as a stream, to an OpenAI-compatible service utterance by utterance, each
@@ -33,16 +32,17 @@ after a pause (no `partial` messages then). The protocol here stays the same.
 | Mode | URL | Who records | What the program does |
 | --- | --- | --- | --- |
 | Audio (default) | `/api/live` | the program | sends audio as binary messages, gets the text back |
-| Listen | `/api/live?mode=mic` | Transcribe, from the source chosen on the Live page | gets the text from now until it sends `stop` |
+| Listen | `/api/live?mode=mic` | Transcribe, from the source chosen under „Neue Aufnahme“ | gets the text from now until it sends `stop` |
 
-The source chosen on the Live page is the microphone, the system audio (what the computer plays,
+The source is chosen on the page „Neue Aufnahme“ (library, Live, „Aufnahme einrichten“) and in the
+settings under „Live und Diktieren“. It is the microphone, the system audio (what the computer plays,
 such as the others in an online meeting), or both mixed. In listen mode it is recorded once,
 however many programs listen: each gets what was said from the moment it connected. A recording
-started on the Live page and programs listening at the same time share it.
+started by hand and programs listening at the same time share it.
 
 The language chosen there applies too: for German the app uses its own German model, otherwise
 Parakeet tells the language apart itself (audio mode always does that), also when several languages
-are chosen. A recording saved from the Live page is transcribed in full in that language, or with
+are chosen. A recording made by hand that saved its sound is transcribed in full in that language, or with
 several only among them.
 
 System audio is what plays on the default output device: on Windows through WASAPI loopback, on
@@ -53,7 +53,7 @@ Linux through the PulseAudio monitor of the default output. On macOS it cannot b
 | Parameter | Values | Default |
 | --- | --- | --- |
 | `mode` | `audio`, `mic` | `audio` |
-| `name` | what the note on the Live page is called (e.g. `Moliri`) | the page's host |
+| `name` | what the note is called in the library (e.g. `Moliri`) | the page's host |
 | `sample_rate` | 8000 to 96000 (audio mode) | `16000` |
 | `encoding` | `s16le` (16-bit signed little endian) or `f32le` (32-bit float), mono (audio mode) | `s16le` |
 
@@ -89,8 +89,9 @@ the model is unsure of, or what sounds English) are checked with the German mode
 language was chosen, and dropped only when it hears nothing either. Quiet input is raised before
 recognition, slowly and without clipping.
 
-What the user set under „Meine Stimme“ on the Live page applies to every request: their own words
-(names and terms such as „Moliri“) are written as they are written there, and punctuation they say
+What the user set under „Meine Stimme“ applies to every request: their own words (names and terms such
+as „Moliri“) are written as they are written there, also in place of what they said the word is heard
+as („Molly Riley“), whoever recognises the speech; and, recognised on this computer, punctuation they say
 aloud („Komma“, „Punkt“, „Fragezeichen“, „neuer Absatz“; „comma“, „full stop“, „new line“ in
 English) becomes the mark or the line break, unless they switched that off. A mark said at the
 start of an utterance belongs to the end of the one before: its `final` then begins with it
@@ -98,7 +99,7 @@ start of an utterance belongs to the end of the one before: its `final` then beg
 in place of a mark there. A `final` may end in a line break (`"\n"`, or `"\n\n"` for a
 paragraph); the next one follows it without a space.
 
-`source` is only there when the source chosen on the Live page mixes microphone and system audio:
+`source` is only there when the chosen source mixes microphone and system audio:
 `mic` or `system`, whichever was louder while the utterance was spoken. It tells the own voice
 from the others in a meeting; several people on one side are not told apart.
 
@@ -106,7 +107,8 @@ from the others in a meeting; several people on one side are not told apart.
 
 Programs that are no web page (no `Origin` header) and pages served from this computer
 (`localhost`, `127.0.0.1`) may always connect. A page from any other address is turned away with an
-`error` message the first time; the Live page then lists it with a button to allow it. Allowed
+`error` message the first time; the app then asks about it on whatever page is open, and
+lists it under Settings › Apps with a button to allow it. Allowed
 addresses are kept in `settings.json` (`liveOrigins`).
 
 ## Example
@@ -136,7 +138,7 @@ mic.connect(proc);
 proc.connect(ctx.destination);
 ```
 
-The Live page follows the same recognition over its own stream (`/api/live/events`, not part of
+The app's pages follow the same recognition over its own stream (`/api/live/events`, not part of
 this API): it also learns there how much speech has been heard but not yet recognised, and shows
 placeholders for it, and whether the microphone sends only telephone quality or is very quiet. The
 messages of this API stay as they are.
@@ -144,18 +146,22 @@ messages of this API stay as they are.
 ## Notes
 
 Each request is saved as `<data>/live/<id>.json`: who asked, when, and every utterance with its
-times. The Live page shows the newest 200, copies their text and deletes them.
+times, and the name and tags the user gave it in `library.json`. All of them stand in the library
+under Live (`GET /api/index`, items with `live`; without a sound file their stem is `live:<id>`), with
+search, names, tags and trash as for every recording. The stream for the pages carries the newest 200
+in full; an older one is read when it is opened (`GET /api/live/recording?id=<note>`).
 
 Under Einstellungen › Programme › Gespeicherte Anfragen, saving requests can be switched off
-(`liveApiNoSave` in `settings.json`): a request's note is then only held in memory, shown on the
-Live page (marked "nicht gespeichert") while it runs and for five minutes after it ended, readable from `GET /api/live/note` for as long, and never written to disk.
+(`liveApiNoSave` in `settings.json`): a request's note is then only held in memory, shown in the
+library (on its page marked "Wird nicht gespeichert") while it runs and for five minutes after it ended, readable from `GET /api/live/note` for as long, and never written to disk.
 Saved requests can instead be deleted automatically some time after they ended
 (`liveApiKeepHours`; 0 keeps them), also those saved before; the app looks for them at start and
-every ten minutes. Both apply only to requests over this API, not to recordings started on the
-Live page or dictations. A recording started
-on the Live page can also save its audio to `audio/Live <date> <time>.wav`; the Live page plays it
-back beside its text, and from there it can be transcribed in full like any other recording, with
-speakers.
+every ten minutes. Both apply only to requests over this API, not to recordings
+made by hand or dictations, and what the user gave a name or tags is not deleted by itself.
+
+A recording made by hand saves its sound to `audio/Live <date> <time>.wav` unless that is switched
+off. Once it has ended, the app queues it for a full transcription with speakers by itself, like a
+file that was added; its page then leads to the editor.
 
 When German was chosen for the recording, live transcription uses the German model, which keeps
 up easily but makes more errors. Once such a note has ended, its whole audio runs through the
@@ -173,4 +179,4 @@ instead of the system audio; several files (separated like `PATH`) play in turn,
 recording.
 `TRANSCRIBE_LIVE_DEVICES=<file>` stands in for the microphones connected, once that file exists:
 a name per line, the system's default marked with a leading `* `; rewriting it plugs them in and
-out, and the Live page follows.
+out, and the app follows.

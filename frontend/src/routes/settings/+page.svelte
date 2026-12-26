@@ -24,6 +24,7 @@
 	import { ladeUpdate, update, updateAktion, versionText, vorherigeVersion } from '$lib/update.svelte.js';
 	import AufnahmeWahl from '$lib/live/AufnahmeWahl.svelte';
 	import StimmeWahl from '$lib/live/StimmeWahl.svelte';
+	import Anfragen from '$lib/live/Anfragen.svelte';
 	import { live, LOESCHEN, uhrzeit } from '$lib/live/stand.svelte.js';
 	import MoliriLogo from '$lib/MoliriLogo.svelte';
 	import Stimmen from '$lib/Stimmen.svelte';
@@ -1241,9 +1242,9 @@
 					</div>
 					{#if kopierFehler}<p class="warnung" role="status">{kopierFehler}</p>{/if}
 					<p class="meta">
-						Every request appears on the <a href="/live">Live</a> page as a recording “Via API”; what apps have read, ask the
-						language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering
-						text to an app, it does not quit.
+						What apps say is in the library under <a href="/?in=live">Live</a>; what they have read, ask the language model or
+						convert for search by meaning is listed below under <a href="#anfragen">Saved requests</a>. As long as Transcribe
+						is delivering text to an app, it does not quit.
 					</p>
 					<details class="protokoll">
 						<summary>For developers: how to talk to Transcribe</summary>
@@ -1284,10 +1285,10 @@ ws.onmessage = (e) => {
 					<div class="schalter">
 						<Toggle
 							bind:checked={() => live.apiSpeichern, (v) => live.apiSpeichernSetzen(v)}
-							title="Save requests as recordings"
+							title="Save requests"
 							description={live.apiSpeichern
-								? /* @wc-include */ 'Every request stays on the Live page, with its text, even after a restart.'
-								: /* @wc-include */ 'Off: a request only appears on the Live page while it runs and for a few minutes afterwards. Nothing of it stays on the computer.'}
+								? /* @wc-include */ 'Every request is kept with its text, even after a restart: speech in the library under Live, all others here.'
+								: /* @wc-include */ 'Off: a request is only listed while it runs and for a few minutes afterwards. Nothing of it stays on the computer.'}
 						/>
 						{#if live.apiSpeichern}
 							<label class="feldname">
@@ -1300,12 +1301,13 @@ ws.onmessage = (e) => {
 								</select>
 							</label>
 							<p class="meta">
-								Counted from the end of a request; this also applies to those already saved. Recordings you start on the Live page
-								and dictations are kept.
+								Counted from the end of a request; this also applies to those already saved. What you record or dictate yourself is
+								kept, and so is what you have given a name or tags.
 							</p>
 						{/if}
 					</div>
 					{#if live.meldung}<p class="warnung" role="status">{live.meldung}</p>{/if}
+					<Anfragen />
 				</section>
 
 				<section id="suche" class="blatt" aria-labelledby="h-suche">
@@ -1564,8 +1566,8 @@ ws.onmessage = (e) => {
 				<section id="aufnahme" class="blatt" aria-labelledby="h-aufnahme">
 					<h2 id="h-aufnahme">Recording</h2>
 					<p class="hinweis">
-						This is how Transcribe records on the <a href="/live">Live</a> page, when dictating and for apps that let it listen
-						in. You can also reach source, microphone and languages there under “Set up”.
+						This is how Transcribe records with “Record”, when dictating and for apps that let it listen in. The same choices are
+						on the page <a href="/live">New recording</a>.
 					</p>
 					<div class="schalter"><AufnahmeWahl /></div>
 					{#if live.meldung}<p class="hinweis" role="status">{live.meldung}</p>{/if}
@@ -1586,7 +1588,7 @@ ws.onmessage = (e) => {
 						{#if kuerzel}
 							Press <kbd>{kuerzel}</kbd> in any app and speak, then press it again.
 							<kbd>Esc</kbd> cancels. A small window above the taskbar shows that Transcribe is listening and what it has
-							understood, like a subtitle. Clicking it opens the dictation on the Live page.
+							understood, like a subtitle. Clicking it opens the dictation.
 						{:else}
 							With a keyboard shortcut you dictate into any app: text that appears where the cursor is.
 						{/if}
@@ -1620,13 +1622,13 @@ ws.onmessage = (e) => {
 					</div>
 					{#if dk.key !== 'off' && !dk.insert && !dk.clipboard}
 						<p class="hinweis">
-							Both off: the dictation only appears in the small window and stays on the Live page, as a note or for copying by
-							hand.
+							Both off: the dictation only appears in the small window and stays in the library under Live, as a note or for copying
+							by hand.
 						</p>
 					{/if}
 					<p class="hinweis">
-						Dictation uses the microphone and language set on the <a href="/live">Live</a> page. Every dictation then appears
-						there too.
+						Dictation uses the microphone and language set here. Every dictation is then in the library under
+						<a href="/?in=live&show=dictated">Live</a>.
 					</p>
 					{#if dk.error}<p class="warnung">{meldung(dk.errorMsg, dk.error)}</p>{/if}
 					{#if diktatFehler}<p class="warnung">{diktatFehler}</p>{/if}

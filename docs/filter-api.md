@@ -12,7 +12,7 @@ of its own. The prompt and the check of the answer are those of Moliri's server
 (`static/api/_func/natural_filter.php`), so the answer is the one the instance's AI account would
 give with the same model.
 
-The app listens on `http://localhost:31765` (or the port given with `--port`; the Live page shows the
+The app listens on `http://localhost:31765` (or the port given with `--port`; Settings › Apps shows the
 address in use).
 
 | Request | Answer |

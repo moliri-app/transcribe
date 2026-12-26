@@ -122,7 +122,7 @@ was mit allen zugleich geht. Neben der Liste lässt sich eine **Vorschau** einsc
 **Pausieren** hält die Transkriptionen an, damit der Rechner frei für anderes ist: Die laufende bleibt
 an ihrer Stelle stehen, mit ihren Modellen im Arbeitsspeicher, die wartenden beginnen nicht.
 **Fortsetzen** macht dort weiter. Die Pause hält auch über einen Neustart, die unterbrochene
-Transkription beginnt dann von vorn. Während einer Live-Transkription (Live-Seite, Diktieren oder ein
+Transkription beginnt dann von vorn. Während einer Live-Transkription (Aufnehmen, Diktieren oder ein
 anderes Programm über die Live-API) pausieren die Transkriptionen von selbst und gehen danach weiter,
 damit die Live-Anfrage den Rechner zuerst hat.
 
@@ -181,12 +181,21 @@ der Taskleiste, ohne Fenster und ohne Zugriff aufs Mikrofon.
 
 ## Live-Transkription
 
-Die Seite **Live** macht aus Sprache sofort Text: selbst aufnehmen, übers Mikrofon, den Systemton
-(was der Rechner abspielt, etwa die anderen in einem Online-Meeting) oder beides gemischt (auf
-Wunsch mit gespeicherter Aufnahme, die sich danach vollständig mit Sprechern transkribieren lässt),
-oder andere Programme verbinden. Die öffnen `ws://localhost:31765/api/live` (Moliri trägt dafür nur
+**Aufnehmen** in der Seitenleiste macht auf jeder Seite aus Sprache sofort Text: übers Mikrofon, den
+Systemton (was der Rechner abspielt, etwa die anderen in einem Online-Meeting) oder beides gemischt.
+Was aufgenommen wird, steht unter **Live** bei „Aufnahme einrichten“. Ist der Systemton dabei,
+erinnert die App vorher daran, alle um ihr Einverständnis zu bitten; das lässt sich abschalten. Nach
+dem Beenden schlägt sie einen Namen aus Datum und ersten Worten vor, und wurde der Ton gespeichert,
+startet die vollständige Transkription mit Sprechern von selbst. Alle Live-Aufnahmen und Diktate
+stehen in der Bibliothek, mit Namen, Schlagworten und Papierkorb wie jede andere Aufnahme.
+
+Schreibt der Live-Text einen Namen oder Fachbegriff immer wieder falsch, hilft „Meine Stimme“ in den
+**Einstellungen**: Unter „Meine Wörter“ steht, wie er geschrieben wird, unter „Gehört als“, was
+stattdessen ankommt.
+
+Auch andere Programme können Transcribe zuhören lassen. Sie öffnen `ws://localhost:31765/api/live` (Moliri trägt dafür nur
 `http://localhost:31765` ein) und schicken entweder selbst Ton, oder lassen Transcribe mithören und
-bekommen den Text laufend zurück. Jede Anfrage bleibt als Notiz stehen. Adresse, Erlaubnisse und was von Anfragen bleibt,
+bekommen den Text laufend zurück. Gesprochenes aus Programmen steht unter Live. Adresse, Erlaubnisse und alle anderen Anfragen (gelesene Bilder, das Sprachmodell)
 stehen in den **Einstellungen** unter „Programme“. Das Protokoll steht in
 [docs/live-api.md](docs/live-api.md).
 
@@ -196,7 +205,7 @@ kein Fenster zu sehen, meldet es sich mit einer Benachrichtigung am Symbol im In
 darauf zeigt die Anfrage. Startet Transcribe nicht mit Windows, schlägt es dabei vor, das und das
 Weiterlaufen im Hintergrund einzuschalten, damit Programme es immer erreichen.
 
-Der Schalter **Im Hintergrund bereit** unten auf der Seite (derselbe wie in den Einstellungen) hält
+Der Schalter **Im Hintergrund bereit** in den Einstellungen unter „Programme“ hält
 die Erkennung geladen und lässt Programme zu, solange er an ist (so ist es anfangs): Eine Aufnahme
 beginnt dann sofort, ohne Ladezeit, und belegt dafür etwa 1 GB Arbeitsspeicher. Aus werden Programme
 abgewiesen, und nichts bleibt geladen; von Hand aufnehmen geht immer. Ein gewähltes Mikrofon nimmt

@@ -14,7 +14,8 @@
 	import { intake } from './intake.svelte.js';
 	import { notice } from './notice.svelte.js';
 	import RowMenu from './RowMenu.svelte';
-	import { ACTIVE, library, recordingUrl } from './store.svelte.js';
+	import { recorder } from './recorder.svelte.js';
+	import { ACTIVE, hasFile, library, recordingUrl, titled } from './store.svelte.js';
 
 	/** @typedef {import('./store.svelte.js').Recording} Recording */
 
@@ -55,16 +56,20 @@
 		/** @type {import('./RowMenu.svelte').Item[]} */
 		const m = [];
 		if (one && !opened) m.push({ label: /* @wc-include */ 'Open', icon: IconMaterialSymbolsOpenInFullRounded, run: () => goto(recordingUrl(one)) });
-		if (one && !one.image && onlisten) m.push({ label: /* @wc-include */ 'Listen', icon: IconMaterialSymbolsPlayArrowRounded, run: () => onlisten(one) });
+		if (one?.live?.running) {
+			if (one.live.kind === 'dauer') m.push({ label: /* @wc-include */ 'Stop recording', icon: IconMaterialSymbolsStopRounded, run: () => recorder.stop() });
+			return m;
+		}
+		if (one && !one.image && hasFile(one) && onlisten) m.push({ label: /* @wc-include */ 'Listen', icon: IconMaterialSymbolsPlayArrowRounded, run: () => onlisten(one) });
 		if (rs.every((r) => r.hidden)) {
-			if (one) m.push({ label: /* @wc-include */ 'File details', icon: IconMaterialSymbolsInfoOutlineRounded, run: () => details.open(one) });
+			if (one && hasFile(one)) m.push({ label: /* @wc-include */ 'File details', icon: IconMaterialSymbolsInfoOutlineRounded, run: () => details.open(one) });
 			m.push({ label: /* @wc-include */ 'Put back', icon: IconMaterialSymbolsRestoreFromTrashOutlineRounded, run: () => restore(rs) });
 			if (rs.some(own)) m.push({ label: /* @wc-include */ 'Delete forever', icon: IconMaterialSymbolsDeleteForeverOutlineRounded, danger: true, rule: true, run: () => erase(rs) });
 			return m;
 		}
 
 		const waiting = rs.filter(live);
-		const rest = rs.filter((r) => !live(r));
+		const rest = rs.filter((r) => !live(r) && hasFile(r));
 		if (job?.status === 'error') {
 			m.push({ label: /* @wc-include */ 'Try again', icon: IconMaterialSymbolsRefreshRounded, run: () => (intake.again([job.audio]), ondone?.()) });
 			// an open transcript is saved first, and transcribing it anew asks for the options anyway
@@ -93,7 +98,7 @@
 		}
 		if (one) {
 			m.push({ label: /* @wc-include */ 'Name and tags', icon: IconMaterialSymbolsSellOutline, run: () => namer.open(one) });
-			m.push({ label: /* @wc-include */ 'File details', icon: IconMaterialSymbolsInfoOutlineRounded, run: () => details.open(one) });
+			if (hasFile(one)) m.push({ label: /* @wc-include */ 'File details', icon: IconMaterialSymbolsInfoOutlineRounded, run: () => details.open(one) });
 		} else m.push({ label: /* @wc-include */ 'Add tags', icon: IconMaterialSymbolsSellOutline, run: () => tag(rs) });
 		m.push({ label: /* @wc-include */ 'Move to trash', icon: IconMaterialSymbolsDeleteOutlineRounded, danger: true, rule: true, run: () => trash(rs) });
 		return m;
@@ -107,6 +112,8 @@
 	/** @param {Recording[]} rs */
 	export async function trash(rs) {
 		ondone?.();
+		rs = rs.filter((r) => !r.live?.running); // one has to stop that first
+		if (!rs.length) return notice.say(/* @wc-include */ 'This recording is still running.');
 		if (opened) await goto(library.backUrl);
 		library.trash(rs);
 	}
@@ -176,8 +183,9 @@
 	bind:this={namer}
 	vorhanden={library.tags}
 	ondone={(a, s) => {
-		library.patch([a.stem], s);
-		notice.say(/* @wc-include */ `“${s.title}” is saved.`);
+		const shown = titled(library.byStem.get(a.stem) ?? a, s.title);
+		library.patch([a.stem], { ...shown, tags: s.tags });
+		notice.say(/* @wc-include */ `“${shown.title}” is saved.`);
 		library.loadRecordings();
 	}}
 />
@@ -218,7 +226,7 @@
 			{#if one}Delete “{one.title}” forever?{:else}{plural(erasing.rs.length, ['Delete # file forever?', 'Delete # files forever?'])}{/if}
 		</h2>
 		<p>
-			{#if one}The file will be deleted from this computer, and with it its text, all corrections, speaker names and clips.{:else}The
+			{#if one && !hasFile(one)}What was written down will be deleted from this computer.{:else if one}The file will be deleted from this computer, and with it its text, all corrections, speaker names and clips.{:else}The
 				files will be deleted from this computer, and with them their texts, all corrections, speaker names and clips.{/if}
 		</p>
 		{#if work}<p>This includes {work}.</p>{/if}

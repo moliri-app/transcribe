@@ -5,7 +5,7 @@ Recognition runs on this computer and the image does not leave it, except with t
 (an AI service with the user's own key, below), which reads only when a request names it or the
 user made it the default in the settings.
 
-The app listens on `http://localhost:31765` (or the port given with `--port`; the Live page shows the
+The app listens on `http://localhost:31765` (or the port given with `--port`; Settings › Apps shows the
 address in use).
 
 | Request | Answer |

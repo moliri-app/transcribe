@@ -11,7 +11,9 @@
 	import { beschriften } from '$lib/api.js';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 
-	/** @typedef {{ stem: string, title: string, file: string, tags: string[] }} Beschriftbar */
+	/** named: ob title ein vergebener Name ist (sonst ist er es, wenn er anders ist als der der Datei); file: '' bei
+	 * einer Live-Aufnahme ohne Datei
+	 * @typedef {{ stem: string, title: string, named?: boolean, file: string, tags: string[] }} Beschriftbar */
 	/** @typedef {{ title: string, tags: string[] }} Stand */
 
 	/** vorhanden: die Schlagworte der ganzen Bibliothek, zum Antippen
@@ -36,7 +38,7 @@
 	/** @param {Beschriftbar} aufnahme */
 	export function open(aufnahme) {
 		a = aufnahme;
-		name = aufnahme.title === aufnahme.file ? '' : aufnahme.title;
+		name = (aufnahme.named ?? aufnahme.title !== aufnahme.file) ? aufnahme.title : '';
 		tags = aufnahme.tags.join(', ');
 		fehler = '';
 		dlg.showModal();
@@ -78,9 +80,9 @@
 			<h2 id="h-beschriften">Name and tags</h2>
 			<label class="feldname">
 				Name
-				<input class="feld" bind:this={namenfeld} bind:value={name} placeholder={a.file} autocomplete="off" maxlength="200" />
+				<input class="feld" bind:this={namenfeld} bind:value={name} placeholder={a.named === false ? a.title : a.file} autocomplete="off" maxlength="200" />
 			</label>
-			<p class="hinweis">Only in Transcribe. The file keeps its name “{a.file}”.</p>
+			{#if a.file}<p class="hinweis">Only in Transcribe. The file keeps its name “{a.file}”.</p>{/if}
 			<label class="feldname">
 				Tags
 				<input class="feld" bind:value={tags} placeholder="Separate with commas, e.g. interview, paper mill" autocomplete="off" />

@@ -139,6 +139,26 @@ func fixWords(ws []model.Word, words []string, heard []heardAs) []model.Word {
 	return out
 }
 
+// Write is text with the user's words as they are written (fixWords), for text that was recognised
+// elsewhere, by a service. Its line breaks stay.
+func (v Voice) Write(text string) string {
+	if len(v.Words) == 0 {
+		return text
+	}
+	heard := heardList(v)
+	lines := strings.Split(text, "\n")
+	for i, l := range lines {
+		var ws []model.Word
+		for _, w := range strings.Fields(l) {
+			ws = append(ws, model.Word{W: w})
+		}
+		if got := liveText(fixWords(ws, v.Words, heard)); got != strings.Join(strings.Fields(l), " ") {
+			lines[i] = got
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
 // matchHeard finds what one of the user's words is heard as at the start of ws: how many words that
 // takes and the user's word, 0 if none.
 func matchHeard(ws []model.Word, heard []heardAs) (int, string) {
