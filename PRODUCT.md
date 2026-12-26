@@ -34,6 +34,8 @@ Starke Automatik ohne Zutun, gekoppelt an eine Korrekturschicht, die von der Mas
 
 - Öffentlich als freie Software unter der Mozilla Public License 2.0 (Repo `github.com/moliri-app/transcribe`); Drittkomponenten und Modelle mit Lizenz und Namensnennung in `NOTICE`.
 - Oberflächensprachen wie in Moliri: Deutsch, Englisch, Spanisch, Französisch, Japanisch, Ukrainisch, Griechisch (Einstellungen › System › Sprache; sonst die Sprache von Windows).
+- Models come as three packages (speech, text in images, language model), each with its size, downloaded and removed on its own; the first start asks what to download before anything is loaded. Nothing needs to be installed.
+- Images are read automatically by whichever engine reads them best (print and photographs PP-OCR; Fraktur, Cyrillic and Greek Tesseract); the choice is open in the settings.
 - Library: name and tag recordings and move them to the trash, one or many in one request, without touching the file (`library.json` in the data folder); so also in connected folders, where Transcribe deletes nothing. Only what lies in the data folder can be deleted, from the trash and after a question. It holds up to 20,000 files of connected folders and says when there are more.
 - Files that are added are transcribed at once with the defaults of the settings; the options can be changed afterwards, also while it runs. Asking first is a choice in the settings.
 - Bibliothek: jede Aufnahme, mit Transkript oder ohne, aus der Liste anhören, in der Vorschau daneben lesen; ihre Details (Dateiname, Ort, Größe, Länge, Aufnahme-, Erstellungs- und Änderungsdatum, Format, Ton, Bild) in einem Dialog (GET /api/fileinfo).

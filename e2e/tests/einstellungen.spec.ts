@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import { join } from 'node:path';
 import { choose, expect, notice, test } from './fixtures';
 
 test.describe('Einstellungen', () => {
@@ -46,10 +47,10 @@ test.describe('Einstellungen', () => {
     await expect(page).toHaveURL(/#system$/);
     await expect(menu.getByRole('link', { name: 'System' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { name: 'Erkennung', exact: true })).toHaveCount(0);
-    await menu.getByRole('link', { name: 'Speicher und Modelle' }).click();
+    await menu.getByRole('link', { name: 'Datenordner' }).click();
     await expect(page).toHaveURL(/#speicher$/);
-    await expect(page.getByRole('heading', { name: 'Speicher und Modelle' })).toBeInViewport();
-    await expect(menu.getByRole('link', { name: 'Speicher und Modelle' })).toHaveAttribute('aria-current', 'location');
+    await expect(page.getByRole('heading', { name: 'Datenordner' })).toBeInViewport();
+    await expect(menu.getByRole('link', { name: 'Datenordner' })).toHaveAttribute('aria-current', 'location');
 
     // a section in the address opens its category
     await page.goto('/settings#stimme');
@@ -124,26 +125,18 @@ test.describe('Einstellungen', () => {
     await expect(bereich).not.toContainText('Symbol im Infobereich läuft');
   });
 
-  test('zeigt Datenordner, Modelle und Programm', async ({ page, app }) => {
+  test('zeigt Datenordner und Programm', async ({ page, app }) => {
     await page.goto('/settings#system');
-    await expect(page.getByRole('heading', { name: 'Speicherorte' })).toBeVisible();
-    await expect(page.getByRole('list', { name: 'Speicherorte' }).getByText(app.dataDir, { exact: true })).toBeVisible();
+    const folder = page.getByRole('region', { name: 'Datenordner' });
+    await expect(folder.getByText(app.dataDir, { exact: true }).first()).toBeVisible();
     // started with --data: the place is fixed, and cannot move here
-    await expect(page.getByRole('heading', { name: 'Ort des Datenordners' })).toBeVisible();
-    await expect(page.getByText('Beim Start mit')).toContainText('festgelegt');
+    await expect(folder.getByText('Beim Start mit')).toContainText('festgelegt');
     await expect(page.getByRole('button', { name: 'Anderen Ort wählen …' })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Modelle und Komponenten' })).toBeVisible();
-    for (const label of ['Erkennungs-Laufzeit (sherpa-onnx)', 'Spracherkennung (Parakeet v3)', 'Sprechertrennung (pyannote)']) {
-      await expect(page.getByText(label, { exact: true })).toBeVisible();
-    }
-    await expect(page.getByText('installiert', { exact: true }).first()).toBeVisible();
-    // Whisper turbo, Kroko (German live) and the PP-OCR models are only fetched when needed; row by row,
-    // since which rows there are depends on the platform (Tesseract) and on the graphics card (CUDA)
-    const liste = page.getByRole('list', { name: 'Modelle und Komponenten' });
-    for (const label of ['Fremdsprachen (Whisper turbo)', 'Deutsch live (Kroko)', 'Texterkennung (PP-OCR)']) {
-      await expect(liste.getByRole('listitem').filter({ hasText: label })).toContainText('bei Bedarf');
-    }
-    await expect(liste.getByRole('listitem').filter({ hasText: 'Spracherkennung (Parakeet v3)' })).toContainText('installiert');
+    // the single folders only under "Details"
+    const places = page.getByRole('list', { name: 'Speicherorte' });
+    await expect(places).toBeHidden();
+    await folder.getByText('Details: was wo liegt').click();
+    await expect(places.getByText(join(app.dataDir, 'models'), { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Über Transcribe', exact: true })).toBeVisible();
   });
 });

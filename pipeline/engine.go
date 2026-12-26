@@ -7,6 +7,7 @@ package pipeline
 import (
 	"context"
 	"fmt"
+	"log"
 	"math"
 	"os"
 	"sort"
@@ -81,6 +82,9 @@ type Engine struct {
 	rec     map[string]*sherpa.Recognizer
 	lid     *sherpa.LangID
 	missing map[string]bool
+
+	// unfilled: gaps were left open, as Whisper turbo is not there and could not be downloaded
+	unfilled bool
 }
 
 func NewEngine(m models.Set, threads int, status func(string)) *Engine {
@@ -454,6 +458,16 @@ func (e *Engine) fillGaps(ctx context.Context, segs []tseg, pcm []float32, o Tex
 		}
 		if speechActivity(pcm, g.a, g.b, ref) < 0.25 {
 			continue
+		}
+		// Without the model (no internet) the gaps stay open: the rest is no worse for it, and
+		// losing the whole transcript over half a second would be.
+		if err := e.M.Ensure(ctx, e.say, "whisper-turbo"); err != nil {
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			log.Println("gaps in the transcript stay open:", err)
+			e.unfilled = true
+			return segs, nil
 		}
 		lang := o.Lang
 		if l := e.spokenLanguage(ctx, pcm, g.a, g.b, 3.0); l != "?" && l != o.Lang {

@@ -21,14 +21,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/moliri-app/transcribe/models"
 
 	"github.com/moliri-app/transcribe/annotate"
 	"github.com/moliri-app/transcribe/export"
 	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/internal/media"
 	"github.com/moliri-app/transcribe/internal/memo"
-	"github.com/moliri-app/transcribe/internal/msg"
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/internal/queue"
 	"github.com/moliri-app/transcribe/internal/results"
@@ -445,7 +443,9 @@ func (s *Server) queueList(w http.ResponseWriter, r *http.Request) {
 	// paused: by the user until they go on; live: while a live transcription runs
 	// recording: started by hand and running, which the sidebar shows on every page
 	paused, live := s.Queue.Paused()
-	out := map[string]any{"jobs": s.Queue.List(), "paused": paused, "live": live}
+	// setup: until the packages chosen at the first start are there
+	setup := live && s.settingUp()
+	out := map[string]any{"jobs": s.Queue.List(), "paused": paused, "live": live && !setup, "setup": setup}
 	if s.Live != nil {
 		if rec := s.Live.Recording(); rec != nil {
 			out["recording"] = rec
@@ -735,17 +735,4 @@ func (s *Server) apply(w http.ResponseWriter, r *http.Request) {
 		"log":   fmt.Sprintf("-> %s/_final.json: %d Sprecher, %d Wörter, annotiert: %s", stem, len(sp), len(f.Words), py),
 		"final": json.RawMessage(raw),
 	})
-}
-
-func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
-	type item struct {
-		models.Status
-		ErrorMsg *msg.M `json:"errorMsg,omitempty"` // Error for the interface to translate (internal/msg)
-	}
-	snap, ready := models.Snapshot()
-	items := make([]item, len(snap))
-	for i, st := range snap {
-		items[i] = item{st, msg.Of(st.Err())}
-	}
-	writeJSON(w, 200, map[string]any{"ready": ready, "items": items})
 }

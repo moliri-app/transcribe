@@ -5,13 +5,35 @@
 package pipeline
 
 import (
+	"context"
 	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/moliri-app/transcribe/audio"
 	"github.com/moliri-app/transcribe/model"
+	"github.com/moliri-app/transcribe/models"
 )
+
+// Without Whisper turbo and without internet a transcript with gaps is still a transcript.
+func TestGapsStayOpenWithoutTurbo(t *testing.T) {
+	pcm := make([]float32, 6*audio.SR)
+	for i := range pcm {
+		pcm[i] = float32(i%2)*0.2 - 0.1
+	}
+	w := model.Word{W: "Guten", Start: 0, End: 1}
+	segs := []tseg{{Segment: model.Segment{Start: 0, End: 1, Text: "Guten", Words: []model.Word{w}}}}
+	e := NewEngine(models.Set{Dir: t.TempDir(), Offline: true}, 1, nil)
+	got, err := e.fillGaps(context.Background(), segs, pcm, TextOptions{Speakers: []SpeakerSeg{{Start: 0, End: 6}}, Fill: true, Lang: "de"})
+	if err != nil || len(got) != 1 || !e.unfilled {
+		t.Fatalf("got %v, unfilled %v, error %v", got, e.unfilled, err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := e.fillGaps(ctx, segs, pcm, TextOptions{Speakers: []SpeakerSeg{{Start: 0, End: 6}}, Fill: true, Lang: "de"}); err == nil {
+		t.Error("a cancelled job goes on")
+	}
+}
 
 // An empty live recording made the speaker analysis panic, a very short one crashed the app.
 func TestTooShortRecordingsAreExplained(t *testing.T) {

@@ -7,6 +7,8 @@
 import { einreihen, getJSON, post, vorgaben } from '$lib/api.js';
 import { langName } from '$lib/moliri/components/files/transcript/editor/sprachen.js';
 import { getLocale } from '$lib/moliri/i18n/locale.js';
+import { notice } from '$lib/library/notice.svelte.js';
+import { missingIn } from '$lib/library/packages.svelte.js';
 import { argumente, leserName, meldung } from '$lib/meldungen.js';
 import plural from '../../locales/plural.js';
 
@@ -575,7 +577,9 @@ class Live {
 			await post('/api/live/start', { save: this.speichern });
 			this.meldung = '';
 		} catch (e) {
-			this.meldung = /** @type {Error} */ (e).message;
+			// fehlt das Paket Sprache, bietet der Hinweis seinen Download an
+			this.meldung = missingIn(e) ? '' : /** @type {Error} */ (e).message;
+			if (missingIn(e)) notice.fail(e);
 		} finally {
 			this.startet = false;
 		}

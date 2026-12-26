@@ -5,20 +5,22 @@
      der offenen ihren Abschnitten; zu sehen ist immer eine Kategorie. Transkribieren: wo die Sprache
      erkannt wird (auf diesem Rechner, über eine API oder beides; welche API), Vorgaben für neue
      Aufnahmen (Sprecher und Sprachen, sofort gespeichert), verbundene Ordner. Live und Diktieren: was
-     Live aufnimmt, „Meine Stimme“, Diktieren per Tastenkürzel. Programme: wer Transcribe nutzen darf,
-     Start mit Windows und Weiterlaufen im Hintergrund, die Adresse der API und was von Anfragen bleibt.
-     Texterkennung (OCR): die Erkennungen samt Vorgabe für Programme, der KI-Dienst mit eigenem
-     Schlüssel, ein Bild zum Ausprobieren. System: GPU-Beschleunigung, Speicherorte, Modelle und
-     Komponenten samt Download, Angaben zum Programm samt Version und Update (internal/update).
-     Die Adresse trägt die Kategorie oder einen Abschnitt als #anker, etwa /settings#programme. -->
+     Live aufnimmt, „Meine Stimme“, Diktieren per Tastenkürzel. Text in Bildern: womit gelesen wird, der
+     KI-Dienst mit eigenem Schlüssel, ein Bild zum Ausprobieren. Modelle: die drei Pakete mit Download
+     und Entfernen (library/Packages.svelte), die Grafikkarte. Programme: wer Transcribe nutzen darf,
+     Start mit Windows und Weiterlaufen im Hintergrund, die Adresse der API, was von Anfragen bleibt und
+     das Modell für Moliris Suche. System: Sprache, Datenordner, Version und Update (internal/update).
+     Was man selten braucht, steht unter „Details“. Die Adresse trägt die Kategorie oder einen Abschnitt
+     als #anker, etwa /settings#programme. -->
 <script>
 	import { onMount, tick } from 'svelte';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import Toggle from '$lib/moliri/components/ui/Toggle.svelte';
 	import AuftragsOptionen from '$lib/AuftragsOptionen.svelte';
-	import { einrichtung } from '$lib/Einrichtung.svelte';
-	import { ENGINES, einzeln, getJSON, post, serverFehler, sprecherAus, verbindung } from '$lib/api.js';
-	import { dienstName, komponente, leserName, meldung, tastenkuerzel } from '$lib/meldungen.js';
+	import Packages from '$lib/library/Packages.svelte';
+	import { packages, underWay } from '$lib/library/packages.svelte.js';
+	import { ENGINES, einzeln, getJSON, groesse as inEinheiten, lesesprache, post, serverFehler, sprecherAus, verbindung } from '$lib/api.js';
+	import { dienstName, leserName, meldung, tastenkuerzel } from '$lib/meldungen.js';
 	import { ladeUpdate, update, updateAktion, versionText, vorherigeVersion } from '$lib/update.svelte.js';
 	import AufnahmeWahl from '$lib/live/AufnahmeWahl.svelte';
 	import StimmeWahl from '$lib/live/StimmeWahl.svelte';
@@ -31,12 +33,11 @@
 	import plural from '../../locales/plural.js';
 
 	/** @typedef {{ key: string, path: string, size: number }} Ordner */
-	/** @typedef {{ name: string, label: string, path: string, installed: boolean, size: number, state: string,
-	 *   done: number, total: number, error?: string, onDemand: boolean, device?: string }} Komponente */
+	/** @typedef {import('svelte').ComponentProps<typeof Packages>['parts']} Komponenten */
 	/** @typedef {{ target: string, done: number, total: number, state: string, error: string }} Umzug */
 	/** @typedef {{ dataDir: string, default: string, fixed: boolean, pick: boolean, move: Umzug | null }} Ort */
 	/** @typedef {{ dataDir: string, exe: string, log: string, os: string, sherpa: string,
-	 *   folders: Ordner[], components: Komponente[], location: Ort }} Stand */
+	 *   folders: Ordner[], components: Komponenten, location: Ort }} Stand */
 	/** @typedef {{ gpu: { present: boolean, supported: boolean, ready: boolean, name: string, memoryMB: number,
 	 *   driver: string, cudaMajor: number, missing: string[], fetch?: number }, installed: boolean, accel: string, active: string,
 	 *   restartNeeded: boolean }} Gpu */
@@ -50,16 +51,7 @@
 		bin: 'ffmpeg'
 	});
 
-
-	const groesse = (/** @type {number} */ n) =>
-		n >= 1073741824
-			? (n / 1073741824).toLocaleString(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' GB'
-			: n >= 1048576
-				? Math.round(n / 1048576) + ' MB'
-				: n > 0
-					? Math.max(1, Math.round(n / 1024)) + ' KB'
-					: '–';
-	const prozent = (/** @type {Komponente} */ c) => (c.total ? Math.round((c.done * 100) / c.total) : 0);
+	const groesse = (/** @type {number} */ n) => (n > 0 ? inEinheiten(n) : '–');
 
 	// ---- Erkennung ----
 	const ARTEN = [
@@ -106,11 +98,8 @@
 			erkennungFehler = /* @wc-include */ `Not saved: ${/** @type {Error} */ (e).message}`;
 			return false;
 		}
-		// dürfen die Modelle wieder genutzt werden, lädt die App, was fehlt; die Leiste zeigt es
-		if (vorher === 'api' && erkennung?.recognition !== 'api') {
-			einrichtung.neu++;
-			ladeStand();
-		}
+		// dürfen die Modelle wieder genutzt werden, lädt die App, was fehlt; die Seitenleiste zeigt es
+		if (vorher === 'api' && erkennung?.recognition !== 'api') packages.load();
 		return true;
 	}
 
@@ -212,31 +201,16 @@
 	/** @type {Stand | null} */
 	let stand = $state(null);
 	let offline = $state(false);
-	/** Fehler einer Aktion, je Ordner oder Komponente */
+	/** Fehler beim Öffnen, je Ordner */
 	let fehler = $state(/** @type {Record<string, string>} */ ({}));
-	/** Komponenten, deren Download gerade angefordert wird */
-	let fordert = $state(/** @type {string[]} */ ([]));
-
-	/** nur bei Bedarf geladen: in der Liste erst, wenn sie da sind oder gerade laden */
-	const NACH_BEDARF = ['runtime-cuda', 'nvidia'];
-	const komponenten = $derived(
-		(stand?.components ?? []).filter((c) => !NACH_BEDARF.includes(c.name) || c.installed || c.state === 'downloading')
-	);
-	const cuda = $derived(stand?.components.find((c) => c.name === 'runtime-cuda') ?? null);
-	const nvidia = $derived(stand?.components.find((c) => c.name === 'nvidia') ?? null);
-	/** pending: wartet in „GPU einrichten“ auf die NVIDIA-Bibliotheken */
-	const imGang = (/** @type {Komponente | null} */ c) => c?.state === 'downloading' || c?.state === 'pending';
 
 	const server = verbindung();
 
 	async function ladeStand() {
-		const vorher = nvidia?.state;
 		try {
 			stand = await getJSON('/api/settings', { signal: AbortSignal.timeout(8000) });
 			server.ok();
 			offline = false;
-			// sind die Bibliotheken fertig, gleich neu prüfen statt mit der gemerkten Antwort
-			if (vorher === 'downloading' && nvidia?.state !== 'downloading') ladeGpu(true);
 		} catch (e) {
 			offline = server.fehler(e);
 		}
@@ -252,8 +226,8 @@
 	let ortFertig = $state('');
 
 	/** System offers several steps at once; only the first of them has the filled button: moving the
-	 * data, which was asked for just now, before an update, before the GPU */
-	const hauptschritt = $derived(ortZiel ? 'move' : ['available', 'failed'].includes(update.stand?.state ?? '') ? 'update' : 'gpu');
+	 * data, which was asked for just now, before an update */
+	const hauptschritt = $derived(ortZiel ? 'move' : 'update');
 	let ortFehler = $state('');
 	let ortEingabe = $state('');
 	let ortLaeuft = $state('');
@@ -322,24 +296,21 @@
 		}
 	}
 
-	/** @param {string} name */
-	async function herunterladen(name) {
-		delete fehler[name];
-		fordert.push(name);
-		try {
-			await post('/api/settings/download', { name });
-		} catch (e) {
-			fehler[name] = /** @type {Error} */ (e).message;
-		}
-		await ladeStand();
-		fordert = fordert.filter((n) => n !== name);
-	}
-
 	// ---- GPU ----
 	/** @type {Gpu | null} */
 	let gpu = $state(null);
 	let pruefe = $state(false);
 	let gpuFehler = $state('');
+	/** what recognition on the card needs, as a package */
+	const karte = $derived(packages.get('gpu'));
+	const karteLaedt = $derived(underWay(karte));
+	let gpuFragt = $state(false);
+	/** once it has come, ask the card anew instead of taking the remembered answer */
+	let hatGeladen = false;
+	$effect(() => {
+		if (hatGeladen && !karteLaedt) ladeGpu(true);
+		hatGeladen = karteLaedt;
+	});
 
 	/** @param {boolean} [frisch] neu erkennen statt der gemerkten Antwort */
 	async function ladeGpu(frisch = false) {
@@ -358,13 +329,14 @@
 
 	async function gpuLaden() {
 		gpuFehler = '';
+		gpuFragt = true;
 		try {
 			await post('/api/gpu/enable');
-			einrichtung.neu++;
 		} catch (e) {
 			gpuFehler = /** @type {Error} */ (e).message;
 		}
-		await Promise.all([ladeStand(), ladeGpu()]);
+		await Promise.all([packages.load(), ladeGpu()]);
+		gpuFragt = false;
 	}
 
 	/** @param {boolean} an */
@@ -442,7 +414,7 @@
 	 * @type {{ engines: Leser[] } | null | false} */
 	let ocr = $state(null);
 	/** die Sprachen zum Ausprobieren, mit + verbunden wie in der API */
-	let ocrSprachen = $state('deu');
+	let ocrSprachen = $state(lesesprache());
 	let ocrLayout = $state('auto');
 	/** die Erkennung zum Ausprobieren; leer: die erste, die liest */
 	let ocrLeser = $state('');
@@ -453,7 +425,7 @@
 	let ocrFehler = $state('');
 
 	/** Tesseract's models in their order (models/status.go) */
-	const OCR_REIHE = ['deu', 'eng', 'frk', 'Fraktur', 'frak2021', 'latin', 'cyrillic', 'greek', 'japanese', 'fra', 'ita', 'spa', 'nld', 'pol', 'ces', 'dan', 'swe', 'nor', 'rus'];
+	const OCR_REIHE = ['deu', 'eng', 'frk', 'Fraktur', 'frak2021', 'latin', 'cyrillic', 'greek', 'japanese', 'fra', 'ita', 'spa', 'nld', 'pol', 'ces', 'dan', 'swe', 'nor', 'rus', 'ukr', 'bel', 'srp', 'bul', 'mkd', 'ell', 'grc'];
 	/** names of the models that are not a language; languages are named by Intl in the interface language */
 	const OCR_SCHRIFTEN = /** @type {Record<string, string>} */ ({
 		frk: /* @wc-include */ 'Fraktur (frk)',
@@ -472,11 +444,16 @@
 		os: /* @wc-include */ 'The text recognition built into Windows: available at once and very fast, with the position of each word, but without Fraktur or handwriting. Its languages come from Windows; you add more under Settings › Time & language › Language.',
 		api: /* @wc-include */ 'An AI model reads the image, in any language and script, including handwriting and Kurrent. It finds the lines, but not the position of each word. For this, the image goes to the service, billed through your key.'
 	});
+	const AUTOMATISCH = {
+		get text() {
+			return /* @wc-include */ 'Transcribe picks for each image what reads it best: PP-OCR for print, typewriting, handwriting and photos, Tesseract for Fraktur, Cyrillic and Greek. The AI service never reads unless you choose it.';
+		}
+	};
 	/** die Sprache, mit der eine Erkennung beim Ausprobieren anfängt
 	 * @param {Leser} l */
 	const ersteSprache = (l) => {
 		const s = ocrReihe([...l.languages, ...l.download]);
-		return s.includes('deu') ? 'deu' : (s[0] ?? 'deu');
+		return s.includes(lesesprache()) ? lesesprache() : (s[0] ?? 'deu');
 	};
 	const OCR_LAYOUTS = /** @type {Record<string, string>} */ ({
 		auto: /* @wc-include */ 'Page with columns (automatic)',
@@ -675,6 +652,34 @@
 			]
 		},
 		{
+			id: 'ocr',
+			name: /* @wc-include */ 'Text in images',
+			abschnitte: [
+				[
+					'ocr-leser',
+					/* @wc-include */ 'Reading'
+				],
+				[
+					'ocr-ki',
+					/* @wc-include */ 'AI service'
+				]
+			]
+		},
+		{
+			id: 'modelle',
+			name: /* @wc-include */ 'Models',
+			abschnitte: [
+				[
+					'pakete',
+					/* @wc-include */ 'Packages'
+				],
+				[
+					'gpu',
+					/* @wc-include */ 'Graphics card'
+				]
+			]
+		},
+		{
 			id: 'programme',
 			name: /* @wc-include */ 'Apps',
 			abschnitte: [
@@ -693,24 +698,10 @@
 				[
 					'anfragen',
 					/* @wc-include */ 'Saved requests'
-				]
-			]
-		},
-		{
-			id: 'ocr',
-			name: /* @wc-include */ 'Text recognition',
-			abschnitte: [
-				[
-					'ocr-leser',
-					/* @wc-include */ 'Engines'
 				],
 				[
-					'ocr-ki',
-					/* @wc-include */ 'AI service'
-				],
-				[
-					'ocr-probe',
-					/* @wc-include */ 'Try it'
+					'suche',
+					/* @wc-include */ 'Search by meaning'
 				]
 			]
 		},
@@ -723,12 +714,8 @@
 					/* @wc-include */ 'Language'
 				],
 				[
-					'gpu',
-					/* @wc-include */ 'Graphics card'
-				],
-				[
 					'speicher',
-					/* @wc-include */ 'Storage and models'
+					/* @wc-include */ 'Data folder'
 				],
 				[
 					'programm',
@@ -757,11 +744,16 @@
 	 * @param {string} anker ohne # */
 	const kategorieVon = (anker) => KATEGORIEN.find((k) => k.id === anker || k.abschnitte.some(([id]) => id === anker));
 
-	/** Der Abschnitt zu einem #anker. #teil-<name> nennt ein Modell oder eine Komponente (die Meldung eines
-	 * gescheiterten Downloads): in „Speicher und Modelle“, was die GPU braucht, unter „Grafikkarte“
+	/** Der Abschnitt zu einem #anker, der etwas darin nennt: #paket-<id> ein Paket (die Meldung eines
+	 * gescheiterten Downloads), #teil-<name> ein Modell oder eine Komponente, #ocr-probe das Ausprobieren
 	 * @param {string} anker ohne # */
-	const abschnittVon = (anker) =>
-		!anker.startsWith('teil-') ? anker : NACH_BEDARF.includes(anker.slice('teil-'.length)) ? 'gpu' : 'speicher';
+	function abschnittVon(anker) {
+		if (anker === 'ocr-probe') return 'ocr-leser';
+		const teil = anker.startsWith('teil-') ? anker.slice('teil-'.length) : '';
+		const paket = anker.startsWith('paket-') ? anker.slice('paket-'.length) : teil && (stand?.components?.find((c) => c.name === teil)?.package ?? 'speech');
+		if (!paket) return anker;
+		return paket === 'gpu' ? 'gpu' : paket === 'embed' ? 'suche' : 'pakete';
+	}
 
 	/** Öffnet, was der #anker nennt: eine Kategorie (von oben), einen Abschnitt oder ein Modell (in ihrer Kategorie).
 	 * @param {string} anker ohne # */
@@ -774,6 +766,9 @@
 		aktuell = angeklickt = abschnitt || k.abschnitte[0][0];
 		await tick();
 		const teil = ziel === anker ? null : document.getElementById(anker);
+		// steht es unter „Details“, geht das auf
+		const details = teil?.closest('details');
+		if (details) details.open = true;
 		if (teil) teil.scrollIntoView({ block: 'center' });
 		else if (abschnitt) document.getElementById(abschnitt)?.scrollIntoView();
 		else scrollTo({ top: 0 });
@@ -1061,18 +1056,21 @@
 					<AuftragsOptionen bind:optionen onchange={optionenSpeichern} erkennung={erkennung?.recognition} />
 				</fieldset>
 
-				<dl class="erklaerung">
-					<dt>Speakers</dt>
-					<dd>
-						Usually the app detects by itself how many people are speaking. A fixed number helps when voices sound alike or someone
-						speaks only briefly.
-					</dd>
-					<dt>Languages</dt>
-					<dd>
-						On automatic, the app recognizes any language. If you name the languages that occur, it chooses only among them; this
-						helps with dialect and short passages in other languages.
-					</dd>
-				</dl>
+				<details>
+					<summary>What speakers and languages do</summary>
+					<dl class="erklaerung">
+						<dt>Speakers</dt>
+						<dd>
+							Usually the app detects by itself how many people are speaking. A fixed number helps when voices sound alike or someone
+							speaks only briefly.
+						</dd>
+						<dt>Languages</dt>
+						<dd>
+							On automatic, the app recognizes any language. If you name the languages that occur, it chooses only among them; this
+							helps with dialect and short passages in other languages.
+						</dd>
+					</dl>
+				</details>
 
 				<div class="ablegen">
 					<h3 class="feldname">When you drag files or folders into the window</h3>
@@ -1242,16 +1240,6 @@
 						</Button>
 					</div>
 					{#if kopierFehler}<p class="warnung" role="status">{kopierFehler}</p>{/if}
-					<dl class="modi">
-						<dt>Send audio</dt>
-						<dd>The app records by itself and sends the sound; the text comes back right away.</dd>
-						<dt>Let Transcribe listen in <code>?mode=mic</code></dt>
-						<dd>
-							The app only says “from now on” and “up to now”. In between, Transcribe records what is selected under
-							<a href="#aufnahme">Live and dictation › Recording</a> and keeps sending the text to the app.
-							{#if !live.an}<strong>This only works while “Ready in the background” is on.</strong>{/if}
-						</dd>
-					</dl>
 					<p class="meta">
 						Every request appears on the <a href="/live">Live</a> page as a recording “Via API”; what apps have read, ask the
 						language model or convert for search by meaning appears there under “AI & OCR”. As long as Transcribe is delivering
@@ -1259,6 +1247,16 @@
 					</p>
 					<details class="protokoll">
 						<summary>For developers: how to talk to Transcribe</summary>
+						<dl class="modi">
+							<dt>Send audio</dt>
+							<dd>The app records by itself and sends the sound; the text comes back right away.</dd>
+							<dt>Let Transcribe listen in <code>?mode=mic</code></dt>
+							<dd>
+								The app only says “from now on” and “up to now”. In between, Transcribe records what is selected under
+								<a href="#aufnahme">Live and dictation › Recording</a> and keeps sending the text to the app.
+								{#if !live.an}<strong>This only works while “Ready in the background” is on.</strong>{/if}
+							</dd>
+						</dl>
 						<p>
 							WebSocket at <code>{adresse}</code>. Parameters: <code>mode=audio</code> (default) or <code>mic</code>,
 							<code>name=</code> what the recording should be called, for audio <code>sample_rate=16000</code> and
@@ -1309,96 +1307,171 @@ ws.onmessage = (e) => {
 					</div>
 					{#if live.meldung}<p class="warnung" role="status">{live.meldung}</p>{/if}
 				</section>
+
+				<section id="suche" class="blatt" aria-labelledby="h-suche">
+					<h2 id="h-suche">Search by meaning</h2>
+					<p class="hinweis">Moliri can search by meaning if Transcribe computes it. Whoever does not use Moliri does not need this.</p>
+					<Packages ids={['embed']} parts={stand?.components} label="Search by meaning" />
+				</section>
 			{/if}
 
 			{#if offen.id === 'ocr' && ocr !== false}
 				<section id="ocr-leser" class="blatt" aria-labelledby="h-ocr">
-					<h2 id="h-ocr">Text recognition</h2>
+					<h2 id="h-ocr">Reading text in images</h2>
 					<p class="hinweis">
-						Transcribe also reads text from images, such as index cards, labels or Fraktur print, for apps like Moliri. The image
-						does not leave the computer unless you let an AI service read it.
+						For the images in your library and for apps such as Moliri. The image does not leave the computer unless you let an
+						AI service read it.
 					</p>
 					{#if !ocr}
 						<p class="leer">Loading…</p>
 					{:else}
-						{#each ocr.engines as l (l.id)}
-							<div class="leser">
-								<p class="karte">
-									<IconMaterialSymbolsDocumentScannerOutlineRounded aria-hidden="true" />
-									<strong>{l.name}</strong>
-									<span class="meta">
-										{l.id === 'api'
-											? /* @wc-include */ `Model ${l.version}`
-											: l.version
-												? /* @wc-include */ `Version ${l.version}`
-												: l.gpu
-													? /* @wc-include */ 'on the graphics card'
-													: ''}
-									</span>
-									{#if l.ready}
-										<span class="zustand da"><IconMaterialSymbolsCheckRounded aria-hidden="true" />ready</span>
-									{:else if l.usable}
-										<span class="zustand">downloads on first read</span>
-									{:else}
-										<span class="zustand fehlt">{l.id === 'api' ? /* @wc-include */ 'not set up' : /* @wc-include */ 'not installed'}</span>
-									{/if}
-								</p>
-								<p class="hinweis">
-									{OCR_LESER[l.id] ?? ''}
-									{#if l.languages.length && l.id !== 'api'}Installed: {ocrReihe(l.languages).map(ocrName).join(', ')}.{/if}
-									{#if l.download.length}
-										Downloaded on first read: {ocrReihe(l.download).map(ocrName).join(', ')}.{/if}
-									{#if !l.usable && l.id === 'tesseract'}
-										On Linux and macOS, the installed program <code>tesseract</code> does the reading; install it with its languages,
-										then reload this page.
-									{:else if !l.usable && l.error}
-										{meldung(l.errorMsg, l.error)}.
-									{/if}
-								</p>
-								{#if l.id === 'onnx' && ocrDienst?.ocrModels.length}
-									{@const od = ocrDienst}
-									<div class="schalter">
-										<label class="feldname">
-											Model
-											<select class="feld" value={od.ocrModel === od.ocrModels[0].id ? '' : od.ocrModel} onchange={(ev) => ocrDienstSetzen({ ocrModel: ev.currentTarget.value })}>
-												{#each od.ocrModels as m, i (m.id)}
-													<option value={i === 0 ? '' : m.id}>
-														{i === 0 ? /* @wc-include */ `${m.name} (recommended, ${groesse(m.size)})` : `${m.name} (${groesse(m.size)})`}
-													</option>
-												{/each}
-											</select>
-										</label>
-									</div>
-									<p class="hinweis">
-										PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5
-										reads Fraktur a little better. A model is downloaded the first time it reads.
-									</p>
-								{/if}
-							</div>
-						{/each}
-
 						{#if ocrDienst}
 							{@const od = ocrDienst}
 							{@const vorgabe = ocr.engines.find((l) => l.id === od.ocrEngine)}
 							<div class="schalter">
 								<label class="feldname">
-									For Moliri and other apps
+									Read with
 									<select class="feld" value={od.ocrEngine} onchange={(ev) => ocrDienstSetzen({ ocrEngine: ev.currentTarget.value })}>
-										<option value="">{/* @wc-include */ 'Automatic'}</option>
+										<option value="">{/* @wc-include */ 'Automatic (recommended)'}</option>
 										{#each ocr.engines as l (l.id)}<option value={l.id}>{l.name}</option>{/each}
 									</select>
 								</label>
 							</div>
-							<p class="hinweis">
-								Transcribe reads with this when an app names no engine, as Moliri does. Automatic takes the first one that can read,
-								never the AI service.
-							</p>
+							<p class="hinweis">{od.ocrEngine ? (OCR_LESER[od.ocrEngine] ?? '') : AUTOMATISCH.text}</p>
 							{#if vorgabe && !vorgabe.usable}
 								<p class="warnung">{vorgabe.name} can’t read yet; until then, Transcribe chooses automatically.</p>
 							{/if}
-
 							{#if ocrDienstFehler}<p class="warnung">{ocrDienstFehler}</p>{/if}
 						{/if}
+						<details>
+							<summary>Details: what each one reads</summary>
+							{#each ocr.engines as l (l.id)}
+								<div class="leser">
+									<p class="karte">
+										<IconMaterialSymbolsDocumentScannerOutlineRounded aria-hidden="true" />
+										<strong>{l.name}</strong>
+										<span class="meta">
+											{l.id === 'api'
+												? /* @wc-include */ `Model ${l.version}`
+												: l.version
+													? /* @wc-include */ `Version ${l.version}`
+													: l.gpu
+														? /* @wc-include */ 'on the graphics card'
+														: ''}
+										</span>
+										{#if l.ready}
+											<span class="zustand da"><IconMaterialSymbolsCheckRounded aria-hidden="true" />ready</span>
+										{:else if l.usable}
+											<span class="zustand">downloads on first read</span>
+										{:else}
+											<span class="zustand fehlt">{l.id === 'api' ? /* @wc-include */ 'not set up' : /* @wc-include */ 'not installed'}</span>
+										{/if}
+									</p>
+									<p class="hinweis">
+										{OCR_LESER[l.id] ?? ''}
+										{#if l.languages.length && l.id !== 'api'}Installed: {ocrReihe(l.languages).map(ocrName).join(', ')}.{/if}
+										{#if l.download.length}
+											Downloaded on first read: {ocrReihe(l.download).map(ocrName).join(', ')}.{/if}
+										{#if !l.usable && l.id === 'tesseract'}
+											On Linux and macOS, the installed program <code>tesseract</code> does the reading; install it with its languages,
+											then reload this page.
+										{:else if !l.usable && l.error}
+											{meldung(l.errorMsg, l.error)}.
+										{/if}
+									</p>
+								</div>
+							{/each}
+						</details>
+						{@const lesbar = ocrLesbar()}
+						{@const leser = lesbar.find((l) => l.id === ocrLeser) ?? lesbar[0]}
+						<details id="ocr-probe">
+							<summary>Try it with an image</summary>
+							{#if !leser}
+								<p class="leer">No engine can read yet.</p>
+							{:else}
+								{@const sprachen = ocrReihe([...leser.languages, ...leser.download])}
+								<div class="probe">
+									<div class="apifelder">
+										{#if lesbar.length > 1}
+											<label class="feldname">
+												Engine
+												<select
+													class="feld"
+													value={leser.id}
+													onchange={(e) => {
+														ocrLeser = e.currentTarget.value;
+														const l = lesbar.find((x) => x.id === ocrLeser);
+														if (l) {
+															ocrSprachen = ersteSprache(l);
+															if (!l.layouts.includes(ocrLayout)) ocrLayout = l.layouts[0] ?? 'auto';
+														}
+													}}
+												>
+													{#each lesbar as l (l.id)}<option value={l.id}>{l.name}</option>{/each}
+												</select>
+											</label>
+										{/if}
+										<label class="feldname">
+											Language and script
+											<select class="feld" bind:value={ocrSprachen}>
+												{#each sprachen as s (s)}<option value={s}>{ocrName(s)}</option>{/each}
+												{#if sprachen.includes('deu') && sprachen.includes('frak2021')}
+													<option value="deu+frak2021">German and Fraktur</option>
+												{/if}
+												{#if sprachen.includes('deu') && sprachen.includes('eng')}
+													<option value="deu+eng">German and English</option>
+												{/if}
+											</select>
+										</label>
+										{#if leser.layouts.length > 1}
+											<label class="feldname">
+												What the image shows
+												<select class="feld" bind:value={ocrLayout}>
+													{#each leser.layouts as la (la)}<option value={la}>{OCR_LAYOUTS[la] ?? la}</option>{/each}
+												</select>
+											</label>
+										{/if}
+									</div>
+									<label class="bildwahl" class:liest>
+										{#if liest}<IconEosIconsLoading aria-hidden="true" />{:else}<IconMaterialSymbolsImageOutlineRounded aria-hidden="true" />{/if}
+										{liest ? /* @wc-include */ 'Reading…' : /* @wc-include */ 'Read image'}
+										<input class="sr" type="file" accept="image/*" disabled={liest} onchange={bildLesen} />
+									</label>
+									{#if liest && leser.id === 'api'}
+										<p class="hinweis">The image is with the AI service. Large models think about a full page for a while.</p>
+									{:else if liest && !leser.ready}
+										<p class="hinweis">
+											{leser.id === 'onnx'
+												? /* @wc-include */ 'The first time, Transcribe downloads the PP-OCR model; this takes a moment.'
+												: /* @wc-include */ 'The first time, Transcribe downloads Tesseract and the language; this takes a moment.'}
+										</p>
+									{/if}
+									{#if ocrFehler}<p class="warnung">{ocrFehler}</p>{/if}
+									{#if gelesen}
+										<div class="ergebnis">
+											<svg
+												class="seite"
+												viewBox="0 0 {gelesen.breite} {gelesen.hoehe}"
+												role="img"
+												aria-label="The image that was read, with the words found outlined"
+											>
+												<image href={gelesen.bild} width={gelesen.breite} height={gelesen.hoehe} />
+												{#each gelesen.kaesten as k, i (i)}<rect x={k[0]} y={k[1]} width={k[2]} height={k[3]} />{/each}
+											</svg>
+											<div class="gelesen">
+												<p class="meta">
+													{plural(gelesen.zeilen, ['# line', '# lines'])} in {gelesen.sekunden.toLocaleString(getLocale(), {
+														minimumFractionDigits: 1,
+														maximumFractionDigits: 1
+													})} s{gelesen.leser ? `, ${gelesen.leser}` : ''}
+												</p>
+												<pre>{gelesen.text || /* @wc-include */ 'No text found.'}</pre>
+											</div>
+										</div>
+									{/if}
+								</div>
+							{/if}
+						</details>
 					{/if}
 				</section>
 
@@ -1412,168 +1485,77 @@ ws.onmessage = (e) => {
 							With your own key, an AI model on the internet or on your own network does the reading. This is a different service
 							from the one for speech under <a href="#erkennung">Transcribing › Recognition</a>, with its own model and key.
 						</p>
-						<div class="api">
-							<div class="apifelder">
-								<label class="feldname">
-									Service
-									<select class="feld" value={a.provider} onchange={(ev) => ocrApiSetzen({ provider: ev.currentTarget.value })}>
-										{#each od.ocrApiProviders as d (d.id)}<option value={d.id}>{dienstName(d, 'ocr')}</option>{/each}
-									</select>
-								</label>
-								<label class="feldname adresse">
-									Address
-									<input class="feld" spellcheck="false" value={a.url} onchange={(ev) => ocrApiSetzen({ url: ev.currentTarget.value })} />
-								</label>
-								<label class="feldname">
-									Model
-									<input class="feld" spellcheck="false" value={a.model} onchange={(ev) => ocrApiSetzen({ model: ev.currentTarget.value })} />
-								</label>
-							</div>
-							{#if dienst.kind === 'openai'}
-								<p class="hinweis">
-									Speaks the OpenAI-compatible interface, like OpenAI, Mistral or a server of your own (such as Ollama). The model
-									must be able to read images, such as qwen2.5vl.
-								</p>
-							{/if}
-
-							<label class="feldname" for="ocr-schluessel"
-								>{dienst.noKey ? /* @wc-include */ 'API key (if the server requires one)' : /* @wc-include */ 'API key'}</label
-							>
-							<form
-								class="schluesselzeile"
-								onsubmit={(ev) => {
-									ev.preventDefault();
-									if (ocrSchluessel.trim()) ocrSchluesselSpeichern(ocrSchluessel.trim());
-								}}
-							>
-								<input
-									id="ocr-schluessel"
-									class="feld"
-									type="password"
-									autocomplete="off"
-									spellcheck="false"
-									placeholder={a.keySet
-										? a.keyHint
-											? /* @wc-include */ `stored (ends in ${a.keyHint})`
-											: /* @wc-include */ 'stored'
-										: /* @wc-include */ 'Key'}
-									bind:value={ocrSchluessel}
-								/>
-								<Button type="primary" size="large" nativeType="submit" disabled={!ocrSchluessel.trim()} loading={speichertOcrSchluessel}>
-									{a.keySet ? /* @wc-include */ 'Replace' : /* @wc-include */ 'Save'}
-								</Button>
-								{#if a.keySet}
-									<Button type="secondary" size="large" onclick={() => ocrSchluesselSpeichern('')}>Remove</Button>
-								{/if}
-							</form>
-							{#if ocrSchluesselStand}
-								<p class="gespeichert" role="status">{ocrSchluesselStand}</p>
-							{:else if !a.keySet && !dienst.noKey}
-								<p class="warnung">Without a key, the app can’t use {dienst.label}.</p>
-							{/if}
-							<p class="hinweis">
-								{#if dienst.keys}
-									You create the key in your account at
-									<a href={dienst.keys} target="_blank" rel="noreferrer">{dienst.label}</a>. Billing is per token, for each image and for the text the model writes.
-								{/if}
-								The key stays in the settings on this computer; Moliri does not get it.
-							</p>
-						</div>
-						{#if ocrDienstFehler}<p class="warnung">{ocrDienstFehler}</p>{/if}
-					</section>
-				{/if}
-
-				{#if ocr}
-					{@const lesbar = ocrLesbar()}
-					{@const leser = lesbar.find((l) => l.id === ocrLeser) ?? lesbar[0]}
-					<section id="ocr-probe" class="blatt" aria-labelledby="h-ocr-probe">
-						<h2 id="h-ocr-probe">Try it</h2>
-						<p class="hinweis">Read an image of your own, with the engine, language and kind of text you choose.</p>
-						{#if !leser}
-							<p class="leer">No engine can read yet.</p>
-						{:else}
-							{@const sprachen = ocrReihe([...leser.languages, ...leser.download])}
-							<div class="probe">
+						<details open={a.keySet || od.ocrEngine === 'api'}>
+							<summary>Set up the service</summary>
+							<div class="api">
 								<div class="apifelder">
-									{#if lesbar.length > 1}
-										<label class="feldname">
-											Engine
-											<select
-												class="feld"
-												value={leser.id}
-												onchange={(e) => {
-													ocrLeser = e.currentTarget.value;
-													const l = lesbar.find((x) => x.id === ocrLeser);
-													if (l) {
-														ocrSprachen = ersteSprache(l);
-														if (!l.layouts.includes(ocrLayout)) ocrLayout = l.layouts[0] ?? 'auto';
-													}
-												}}
-											>
-												{#each lesbar as l (l.id)}<option value={l.id}>{l.name}</option>{/each}
-											</select>
-										</label>
-									{/if}
 									<label class="feldname">
-										Language and script
-										<select class="feld" bind:value={ocrSprachen}>
-											{#each sprachen as s (s)}<option value={s}>{ocrName(s)}</option>{/each}
-											{#if sprachen.includes('deu') && sprachen.includes('frak2021')}
-												<option value="deu+frak2021">German and Fraktur</option>
-											{/if}
-											{#if sprachen.includes('deu') && sprachen.includes('eng')}
-												<option value="deu+eng">German and English</option>
-											{/if}
+										Service
+										<select class="feld" value={a.provider} onchange={(ev) => ocrApiSetzen({ provider: ev.currentTarget.value })}>
+											{#each od.ocrApiProviders as d (d.id)}<option value={d.id}>{dienstName(d, 'ocr')}</option>{/each}
 										</select>
 									</label>
-									{#if leser.layouts.length > 1}
-										<label class="feldname">
-											What the image shows
-											<select class="feld" bind:value={ocrLayout}>
-												{#each leser.layouts as la (la)}<option value={la}>{OCR_LAYOUTS[la] ?? la}</option>{/each}
-											</select>
-										</label>
-									{/if}
+									<label class="feldname adresse">
+										Address
+										<input class="feld" spellcheck="false" value={a.url} onchange={(ev) => ocrApiSetzen({ url: ev.currentTarget.value })} />
+									</label>
+									<label class="feldname">
+										Model
+										<input class="feld" spellcheck="false" value={a.model} onchange={(ev) => ocrApiSetzen({ model: ev.currentTarget.value })} />
+									</label>
 								</div>
-								<label class="bildwahl" class:liest>
-									{#if liest}<IconEosIconsLoading aria-hidden="true" />{:else}<IconMaterialSymbolsImageOutlineRounded aria-hidden="true" />{/if}
-									{liest ? /* @wc-include */ 'Reading…' : /* @wc-include */ 'Read image'}
-									<input class="sr" type="file" accept="image/*" disabled={liest} onchange={bildLesen} />
-								</label>
-								{#if liest && leser.id === 'api'}
-									<p class="hinweis">The image is with the AI service. Large models think about a full page for a while.</p>
-								{:else if liest && !leser.ready}
+								{#if dienst.kind === 'openai'}
 									<p class="hinweis">
-										{leser.id === 'onnx'
-											? /* @wc-include */ 'The first time, Transcribe downloads the PP-OCR model; this takes a moment.'
-											: /* @wc-include */ 'The first time, Transcribe downloads Tesseract and the language; this takes a moment.'}
+										Speaks the OpenAI-compatible interface, like OpenAI, Mistral or a server of your own (such as Ollama). The model
+										must be able to read images, such as qwen2.5vl.
 									</p>
 								{/if}
-								{#if ocrFehler}<p class="warnung">{ocrFehler}</p>{/if}
-								{#if gelesen}
-									<div class="ergebnis">
-										<svg
-											class="seite"
-											viewBox="0 0 {gelesen.breite} {gelesen.hoehe}"
-											role="img"
-											aria-label="The image that was read, with the words found outlined"
-										>
-											<image href={gelesen.bild} width={gelesen.breite} height={gelesen.hoehe} />
-											{#each gelesen.kaesten as k, i (i)}<rect x={k[0]} y={k[1]} width={k[2]} height={k[3]} />{/each}
-										</svg>
-										<div class="gelesen">
-											<p class="meta">
-												{plural(gelesen.zeilen, ['# line', '# lines'])} in {gelesen.sekunden.toLocaleString(getLocale(), {
-													minimumFractionDigits: 1,
-													maximumFractionDigits: 1
-												})} s{gelesen.leser ? `, ${gelesen.leser}` : ''}
-											</p>
-											<pre>{gelesen.text || /* @wc-include */ 'No text found.'}</pre>
-										</div>
-									</div>
+
+								<label class="feldname" for="ocr-schluessel"
+									>{dienst.noKey ? /* @wc-include */ 'API key (if the server requires one)' : /* @wc-include */ 'API key'}</label
+								>
+								<form
+									class="schluesselzeile"
+									onsubmit={(ev) => {
+										ev.preventDefault();
+										if (ocrSchluessel.trim()) ocrSchluesselSpeichern(ocrSchluessel.trim());
+									}}
+								>
+									<input
+										id="ocr-schluessel"
+										class="feld"
+										type="password"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder={a.keySet
+											? a.keyHint
+												? /* @wc-include */ `stored (ends in ${a.keyHint})`
+												: /* @wc-include */ 'stored'
+											: /* @wc-include */ 'Key'}
+										bind:value={ocrSchluessel}
+									/>
+									<Button type="secondary" size="large" nativeType="submit" disabled={!ocrSchluessel.trim()} loading={speichertOcrSchluessel}>
+										{a.keySet ? /* @wc-include */ 'Replace' : /* @wc-include */ 'Save'}
+									</Button>
+									{#if a.keySet}
+										<Button type="secondary" size="large" onclick={() => ocrSchluesselSpeichern('')}>Remove</Button>
+									{/if}
+								</form>
+								{#if ocrSchluesselStand}
+									<p class="gespeichert" role="status">{ocrSchluesselStand}</p>
+								{:else if !a.keySet && !dienst.noKey}
+									<p class="warnung">Without a key, the app can’t use {dienst.label}.</p>
 								{/if}
+								<p class="hinweis">
+									{#if dienst.keys}
+										You create the key in your account at
+										<a href={dienst.keys} target="_blank" rel="noreferrer">{dienst.label}</a>. Billing is per token, for each image and for the text the model writes.
+									{/if}
+									The key stays in the settings on this computer; Moliri does not get it.
+								</p>
 							</div>
-						{/if}
+						</details>
+						{#if ocrDienstFehler}<p class="warnung">{ocrDienstFehler}</p>{/if}
 					</section>
 				{/if}
 			{/if}
@@ -1652,12 +1634,36 @@ ws.onmessage = (e) => {
 			{/if}
 			{/if}
 
-			{#if offen.id === 'system'}
-			<section id="sprache" class="blatt" aria-labelledby="h-sprache">
-				<h2 id="h-sprache">Language</h2>
-				<label class="feldname" for="oberflaechensprache">Language of the interface</label>
-				<Oberflaechensprache id="oberflaechensprache" />
-				<p class="hinweis">Until you choose one, Transcribe follows the language of Windows.</p>
+			{#if offen.id === 'modelle'}
+			<section id="pakete" class="blatt" aria-labelledby="h-pakete">
+				<div class="zeile frei">
+					<h2 id="h-pakete">Models</h2>
+					{#if packages.free >= 0}<p class="meta">{groesse(packages.free)} free on this disk</p>{/if}
+				</div>
+				<p class="hinweis">Transcribe works with these on your computer. Take off what you do not need; what is missing you can download again.</p>
+				<Packages ids={['speech', 'images', 'summaries']} parts={stand?.components} label="Models">
+					{#snippet extra(id)}
+						{#if id === 'images' && ocrDienst?.ocrModels.length}
+							{@const od = ocrDienst}
+							<div class="schalter">
+								<label class="feldname">
+									Model for print and photos
+									<select class="feld" value={od.ocrModel === od.ocrModels[0].id ? '' : od.ocrModel} onchange={(ev) => ocrDienstSetzen({ ocrModel: ev.currentTarget.value })}>
+										{#each od.ocrModels as m, i (m.id)}
+											<option value={i === 0 ? '' : m.id}>
+												{i === 0 ? /* @wc-include */ `${m.name} (recommended, ${groesse(m.size)})` : `${m.name} (${groesse(m.size)})`}
+											</option>
+										{/each}
+									</select>
+								</label>
+							</div>
+							<p class="hinweis">
+								PP-OCRv6 reads handwriting and photographed pages better than PP-OCRv5 and is faster on the processor; PP-OCRv5
+								reads Fraktur a little better. A model is downloaded the first time it reads.
+							</p>
+						{/if}
+					{/snippet}
+				</Packages>
 			</section>
 
 			<section id="gpu" class="blatt" aria-labelledby="h-gpu">
@@ -1669,7 +1675,6 @@ ws.onmessage = (e) => {
 					<p class="hinweis">GPU acceleration is only available with NVIDIA graphics cards (CUDA) on Windows and Linux.</p>
 				{:else}
 					{@const g = gpu.gpu}
-					{@const laedt = imGang(nvidia) ? nvidia : imGang(cuda) ? cuda : null}
 					<p class="karte">
 						<IconMaterialSymbolsMemoryOutlineRounded aria-hidden="true" />
 						<strong>{g.name}</strong>
@@ -1677,21 +1682,11 @@ ws.onmessage = (e) => {
 					</p>
 					{#if !g.supported}
 						<p class="hinweis">There is no suitable GPU runtime for this graphics card or system.</p>
-					{:else if laedt}
-						{@const was = laedt === nvidia ? /* @wc-include */ 'Downloading libraries from NVIDIA' : /* @wc-include */ 'Downloading the GPU runtime'}
-						{@const schon = laedt.done ? groesse(laedt.done) : '0 MB'}
-						<p>
-							{laedt.total
-								? /* @wc-include */ `${was} – ${schon} of ${groesse(laedt.total)}`
-								: /* @wc-include */ `${was}…`}
-						</p>
-						<div class="balken" role="progressbar" aria-label={was} aria-valuenow={prozent(laedt)} aria-valuemin="0" aria-valuemax="100">
-							<i style:width="{prozent(laedt)}%"></i>
-						</div>
-						{#if laedt === nvidia && imGang(cuda)}<p class="hinweis">The GPU runtime follows after that.</p>{/if}
+					{:else if karteLaedt}
+						<Packages ids={['gpu']} parts={stand?.components} label="Graphics card" />
 					{:else if !g.ready}
 						{@const toolkit = g.cudaMajor === 13 ? 'https://developer.nvidia.com/cuda-downloads' : 'https://developer.nvidia.com/cuda-toolkit-archive'}
-						<p class="warnung">The GPU is missing libraries from NVIDIA: {g.missing.join(', ')}.</p>
+						<p>Recognition runs on the processor. To compute on this card, libraries from NVIDIA are needed.</p>
 						{#if g.fetch}
 							<p class="hinweis">
 								The app can download them from NVIDIA itself, about {groesse(g.fetch)}{#if !gpu.installed}, plus the GPU runtime
@@ -1700,12 +1695,7 @@ ws.onmessage = (e) => {
 								<a href="https://docs.nvidia.com/deeplearning/cudnn/latest/reference/eula.html" target="_blank" rel="noreferrer">cuDNN</a>.
 							</p>
 							<div class="handeln">
-								<Button
-									type={hauptschritt === 'gpu' ? 'primary' : 'secondary'}
-									size="large"
-									loading={fordert.includes('nvidia')}
-									onclick={() => (gpu?.installed ? herunterladen('nvidia') : gpuLaden())}
-								>
+								<Button type="primary" size="large" loading={gpuFragt} onclick={gpuLaden}>
 									{#snippet iconLeft()}<IconMaterialSymbolsDownloadRounded />{/snippet}
 									{gpu.installed ? /* @wc-include */ 'Download libraries' : /* @wc-include */ 'Set up GPU'}
 								</Button>
@@ -1714,26 +1704,29 @@ ws.onmessage = (e) => {
 									Check again
 								</Button>
 							</div>
-							{#if fehler.nvidia || gpuFehler}
-								<p class="warnung">{fehler.nvidia || gpuFehler}</p>
-							{:else if nvidia?.state === 'error'}
+							{#if gpuFehler}
+								<p class="warnung">{gpuFehler}</p>
+							{:else if karte?.state === 'error'}
 								<div>
 									<p class="warnung">Download failed. Is the computer connected to the internet?</p>
 									<details>
 										<summary>Technical details</summary>
-										<p class="technik">{meldung(nvidia.errorMsg, nvidia.error)}</p>
+										<p class="technik">{meldung(karte.errorMsg, karte.error)}</p>
 									</details>
 								</div>
 							{/if}
-							<p class="hinweis">
-								Rather install them yourself? The
+							<details>
+								<summary>Details: installing them yourself</summary>
+								<p class="hinweis">
+								Missing are {g.missing.join(', ')}. The
 								<a href={toolkit} target="_blank" rel="noreferrer">CUDA Toolkit {g.cudaMajor}</a> and
 								<a href="https://developer.nvidia.com/cudnn-downloads" target="_blank" rel="noreferrer">cuDNN 9</a> are available from NVIDIA;
 								afterwards, choose “Check again” here.
-							</p>
+								</p>
+							</details>
 						{:else}
 							<p class="hinweis">
-								Install the
+								Missing are {g.missing.join(', ')}. Install the
 								<a href={toolkit} target="_blank" rel="noreferrer">CUDA Toolkit {g.cudaMajor}</a> and
 								<a href="https://developer.nvidia.com/cudnn-downloads" target="_blank" rel="noreferrer">cuDNN 9</a> from
 								NVIDIA, then check again here.
@@ -1751,13 +1744,22 @@ ws.onmessage = (e) => {
 							processor.
 						</p>
 						<div class="handeln">
-							<Button type={hauptschritt === 'gpu' ? 'primary' : 'secondary'} size="large" onclick={gpuLaden}>
+							<Button type="primary" size="large" loading={gpuFragt} onclick={gpuLaden}>
 								{#snippet iconLeft()}<IconMaterialSymbolsDownloadRounded />{/snippet}
 								Download the GPU runtime
 							</Button>
 						</div>
-						{#if cuda?.state === 'error'}<p class="warnung">{meldung(cuda.errorMsg, cuda.error)}</p>{/if}
-						{#if gpuFehler}<p class="warnung">{gpuFehler}</p>{/if}
+						{#if gpuFehler}
+							<p class="warnung">{gpuFehler}</p>
+						{:else if karte?.state === 'error'}
+							<div>
+								<p class="warnung">Download failed. Is the computer connected to the internet?</p>
+								<details>
+									<summary>Technical details</summary>
+									<p class="technik">{meldung(karte.errorMsg, karte.error)}</p>
+								</details>
+							</div>
+						{/if}
 					{:else}
 						<Toggle
 							checked={gpu.accel === 'cuda'}
@@ -1769,18 +1771,30 @@ ws.onmessage = (e) => {
 							Currently in use: <strong>{gpu.active === 'cuda' ? 'GPU' : /* @wc-include */ 'Processor (CPU)'}</strong>.
 							{#if gpu.restartNeeded}<span class="warnung">The change takes effect when you restart the app.</span>{/if}
 						</p>
+						<details>
+							<summary>Details</summary>
+							<Packages ids={['gpu']} parts={stand?.components} label="Graphics card" flat />
+						</details>
 					{/if}
 				{/if}
 			</section>
+			{/if}
+
+			{#if offen.id === 'system'}
+			<section id="sprache" class="blatt" aria-labelledby="h-sprache">
+				<h2 id="h-sprache">Language</h2>
+				<label class="feldname" for="oberflaechensprache">Language of the interface</label>
+				<Oberflaechensprache id="oberflaechensprache" />
+				<p class="hinweis">Until you choose one, Transcribe follows the language of Windows.</p>
+			</section>
 
 			<section id="speicher" class="blatt" aria-labelledby="h-speicher">
-				<h2 id="h-speicher">Storage and models</h2>
+				<h2 id="h-speicher">Data folder</h2>
 				<p class="hinweis">
 					Everything is in the data folder: recordings, results, models and settings. To back up, copying this folder is enough.
 					Where the EXE is doesn’t matter.
 				</p>
 				{#if ort}
-					<h3 class="teil">Location of the data folder</h3>
 					<p class="ortzeile">
 						<span class="pfad">{ort.dataDir}</span>
 						{#if amStandard}<span class="zustand da">Default</span>{/if}
@@ -1828,6 +1842,10 @@ ws.onmessage = (e) => {
 							</div>
 						{/if}
 						<div class="handeln">
+							<Button type="secondary" size="large" onclick={() => oeffnen('data')}>
+								{#snippet iconLeft()}<IconMaterialSymbolsFolderOpenOutlineRounded />{/snippet}
+								Open
+							</Button>
 							<Button
 								type="secondary"
 								size="large"
@@ -1849,100 +1867,34 @@ ws.onmessage = (e) => {
 					{#if umzug?.state === 'error'}<p class="warnung">{meldung(umzug.errorMsg, umzug.error)}</p>{/if}
 					{#if ortFehler}<p class="warnung">{ortFehler}</p>{/if}
 				{/if}
-				<h3 class="teil">Storage locations</h3>
-				{#if offline && !ortUnterwegs}
-					<p class="leer fehler">No connection to Transcribe. Is the app still running?</p>
-				{:else if !stand}
-					<p class="leer">Loading…</p>
-				{:else}
-					<ul class="liste" aria-label="Storage locations">
-						{#each stand.folders as f (f.key)}
-							{@const name = ORDNER[f.key] || f.key}
-							<li class="eintrag">
-								<div class="was">
-									<span class="name">{name}</span>
-									<span class="pfad">{f.path}</span>
-								</div>
-								<span class="groesse">{groesse(f.size)}</span>
-								<div class="tun">
-									<Button type="secondary" size="large" aria-label="Open {name}" onclick={() => oeffnen(f.key)}>
-										{#snippet iconLeft()}<IconMaterialSymbolsFolderOpenOutlineRounded />{/snippet}
-										Open
-									</Button>
-								</div>
-								{#if fehler[f.key]}<p class="fehler voll">{fehler[f.key]}</p>{/if}
-							</li>
-						{/each}
-					</ul>
-				{/if}
-
-				<h3 class="teil">Models and components</h3>
-				<p class="hinweis">
-					{#if erkennung?.recognition === 'api'}
-						Recognition runs through the API, so the app downloads no models, only ffmpeg for the waveform and export. Whatever
-						is already there stays.
+				<details>
+					<summary>Details: what is where</summary>
+					{#if offline && !ortUnterwegs}
+						<p class="leer fehler">No connection to Transcribe. Is the app still running?</p>
+					{:else if !stand}
+						<p class="leer">Loading…</p>
 					{:else}
-						The app downloads them on first start. Anything marked “on demand” is only added when it is needed, such as Whisper
-						turbo for other languages.
-					{/if}
-				</p>
-				{#if stand}
-					<ul class="liste" aria-label="Models and components">
-						{#each komponenten as c (c.name)}
-							{@const laedt = c.state === 'downloading'}
-							<li class="eintrag" id="teil-{c.name}">
-								<div class="was">
-									<span class="name">{komponente(c.name, c.label || c.name)}</span>
-									{#if c.device}<span class="geraet">runs on the graphics card: {c.device}</span>{/if}
-									<span class="pfad">{c.path}</span>
-								</div>
-								<span class="groesse">{laedt && c.total ? `${groesse(c.done)} / ${groesse(c.total)}` : groesse(c.size)}</span>
-								<div class="tun">
-									{#if laedt}
-										<span class="zustand laedt">downloading {c.total ? `${prozent(c)} %` : '…'}</span>
-									{:else if c.state === 'error'}
-										<span class="zustand fehlt">Error</span>
-									{:else if c.installed}
-										<span class="zustand da"><IconMaterialSymbolsCheckRounded aria-hidden="true" />installed</span>
-									{:else}
-										<span class="zustand" class:fehlt={!c.onDemand}>{c.onDemand ? /* @wc-include */ 'on demand' : /* @wc-include */ 'missing'}</span>
-									{/if}
-									{#if !c.installed && !laedt}
-										<Button
-											type="secondary"
-											size="large"
-											loading={fordert.includes(c.name)}
-											aria-label={c.state === 'error'
-												? /* @wc-include */ `Download ${komponente(c.name, c.label || c.name)} again`
-												: /* @wc-include */ `Download ${komponente(c.name, c.label || c.name)}`}
-											onclick={() => herunterladen(c.name)}
-										>
-											{#snippet iconLeft()}<IconMaterialSymbolsDownloadRounded />{/snippet}
-											{c.state === 'error' ? /* @wc-include */ 'Download again' : /* @wc-include */ 'Download'}
+						<ul class="liste" aria-label="Storage locations">
+							{#each stand.folders as f (f.key)}
+								{@const name = ORDNER[f.key] || f.key}
+								<li class="eintrag">
+									<div class="was">
+										<span class="name">{name}</span>
+										<span class="pfad">{f.path}</span>
+									</div>
+									<span class="groesse">{groesse(f.size)}</span>
+									<div class="tun">
+										<Button type="secondary" size="large" aria-label="Open {name}" onclick={() => oeffnen(f.key)}>
+											{#snippet iconLeft()}<IconMaterialSymbolsFolderOpenOutlineRounded />{/snippet}
+											Open
 										</Button>
-									{/if}
-								</div>
-								{#if laedt && c.total}
-									<div class="balken voll" role="progressbar" aria-label="Downloading {komponente(c.name, c.label || c.name)}" aria-valuenow={prozent(c)} aria-valuemin="0" aria-valuemax="100">
-										<i style:width="{prozent(c)}%"></i>
 									</div>
-								{/if}
-								{#if fehler[c.name]}
-									<p class="fehler voll">{fehler[c.name]}</p>
-								{:else if c.error}
-									<!-- die Meldung des Servers ist technisch (URL, Proxy); zuerst ein Satz, der weiterhilft -->
-									<div class="voll">
-										<p class="fehler">Download failed. Is the computer connected to the internet?</p>
-										<details>
-											<summary>Technical details</summary>
-											<p class="technik">{meldung(c.errorMsg, c.error)}</p>
-										</details>
-									</div>
-								{/if}
-							</li>
-						{/each}
-					</ul>
-				{/if}
+									{#if fehler[f.key]}<p class="fehler voll">{fehler[f.key]}</p>{/if}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</details>
 			</section>
 
 			<section id="programm" class="blatt" aria-labelledby="h-programm">
@@ -2024,16 +1976,19 @@ ws.onmessage = (e) => {
 					{#if updateFehler}<p class="warnung">{updateFehler}</p>{/if}
 				{/if}
 				{#if stand}
-					<dl class="angaben">
-						<dt>Program</dt>
-						<dd class="pfad">{stand.exe}</dd>
-						<dt>Log</dt>
-						<dd class="pfad">{stand.log}</dd>
-						<dt>System</dt>
-						<dd>{stand.os}</dd>
-						<dt>sherpa-onnx</dt>
-						<dd>{stand.sherpa}</dd>
-					</dl>
+					<details>
+						<summary>Details</summary>
+						<dl class="angaben">
+							<dt>Program</dt>
+							<dd class="pfad">{stand.exe}</dd>
+							<dt>Log</dt>
+							<dd class="pfad">{stand.log}</dd>
+							<dt>System</dt>
+							<dd>{stand.os}</dd>
+							<dt>sherpa-onnx</dt>
+							<dd>{stand.sherpa}</dd>
+						</dl>
+					</details>
 				{/if}
 				<a class="weiter" href="/lizenzen">
 					Licenses and third-party components <IconMaterialSymbolsArrowForwardRounded aria-hidden="true" />
@@ -2377,9 +2332,19 @@ ws.onmessage = (e) => {
 		grid-column: 1 / -1;
 	}
 	details summary {
-		min-height: 2rem;
-		font-size: 0.9375rem;
+		min-height: var(--hit);
+		font-weight: 600;
 		color: hsl(var(--color-text-secondary));
+	}
+	/* what is under „Details“ stands apart like the rest of the sheet */
+	.blatt > details > :global(* + *) {
+		margin-top: 1rem;
+	}
+	.blatt > details > summary + :global(*) {
+		margin-top: 0.5rem;
+	}
+	.zeile.frei {
+		justify-content: space-between;
 	}
 	.technik {
 		margin-top: 0.25rem;
@@ -2597,6 +2562,9 @@ ws.onmessage = (e) => {
 	}
 
 	/* Texterkennung: was installiert ist, dann ein Bild zum Ausprobieren */
+	.karte strong {
+		font-weight: 600;
+	}
 	.leser {
 		display: grid;
 		gap: 0.25rem;
@@ -2608,8 +2576,6 @@ ws.onmessage = (e) => {
 	.probe {
 		display: grid;
 		gap: 1rem;
-		padding-top: 1rem;
-		border-top: 1px solid hsl(var(--color-border-primary));
 	}
 	.bildwahl {
 		justify-self: start;

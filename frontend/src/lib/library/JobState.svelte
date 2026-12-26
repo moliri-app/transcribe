@@ -20,6 +20,7 @@
 		if (job.status === 'canceling') return /* @wc-include */ 'Cancelling…';
 		if (library.paused) return /* @wc-include */ 'Paused, like all transcriptions in the library.';
 		if (library.liveHolds) return /* @wc-include */ 'Waiting for the live recording';
+		if (library.settingUp) return /* @wc-include */ 'Waiting for the download';
 		if (job.status === 'queued')
 			return library.current?.id === job.id ? /* @wc-include */ 'Starting soon' : /* @wc-include */ 'Waiting for the recordings before it';
 		const step = schritt(job.step || 'Start');
@@ -44,7 +45,7 @@
 
 <div class="job" class:slim role="group" aria-label="In progress">
 	<p><span role="status">{text}</span>{#if pct && job.status !== 'queued'}<span class="pct">{pct} %</span>{/if}</p>
-	<div class="track" class:rests={library.paused || library.liveHolds} role="progressbar" aria-label={text} aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100">
+	<div class="track" class:rests={library.paused || library.liveHolds || library.settingUp} role="progressbar" aria-label={text} aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100">
 		<i style:width="{pct}%"></i>
 	</div>
 	<Button type={slim ? 'tertiary' : 'secondary'} size="large" disabled={job.status === 'canceling'} onclick={cancel}>Cancel</Button>

@@ -67,7 +67,9 @@ Die Namen und Rollen, über die die Tests gehen (alle Texte deutsch):
 | Export | `button` „Transkript exportieren“, dann `link` „Word (.docx)“, „Text (.txt)“, „Markdown (.md)“, „Untertitel (.srt)“, „Untertitel (.vtt)“, „HTML (.html)“ |
 | Library | section and filter in the address (`/`, `/?in=<folder>`, `/?in=tag:<tag>`, `/?in=trash`; `show=todo`, `images`, `active`); `list` „Aufnahmen und Bilder“ with a `listitem` per row in sight (`aria-setsize` says how many there are), in it a `link` with the name, `checkbox` „<name> auswählen“ and `button` „Mehr zu <name>“, which like the right mouse button opens a `menu` with `menuitem`s; `searchbox`, `navigation` „Filter“, `combobox` „Sortieren nach“, „Dateien hinzufügen“; `toolbar` „Auswahl“ while something is selected; `region` „Vorschau“ |
 | Options | `dialog` „Optionen ändern“ or „# Dateien transkribieren“ with `combobox` „Sprecher“, „Sprachen“, „Erkennung“, for images „Texterkennung“ |
-| Einstellungen | „Voreinstellung“, „Threads“, `switch` „Sofort mit diesen Vorgaben starten“, `status` „Gespeichert.“, Überschriften „Speicherorte“, „Modelle und Komponenten“, „Programm“ |
+| Einstellungen | „Voreinstellung“, „Threads“, `switch` „Sofort mit diesen Vorgaben starten“, `status` „Gespeichert.“, `region` „Datenordner“ und „Über Transcribe“, was man selten braucht unter „Details“ |
+| Modelle | `list` „Modelle“ mit einem `listitem` je Paket („Spracherkennung“, „Text in Bildern“, „Sprachmodell“): Zustand und Größe, `button` „<Paket> herunterladen“, „Download von <Paket> abbrechen“, „<Paket> entfernen“ (dann ein `dialog` mit „Behalten“ und „Entfernen“), „Details“ mit `list` „Teile von <Paket>“; ein gescheiterter Download als `link` „Download fehlgeschlagen: <Paket>“ in der Seitenleiste |
+| Erster Start | anstelle der Bibliothek „Willkommen bei Transcribe“, `checkbox`en „Spracherkennung …“, „Text in Bildern …“, „Grafikkarte …“, `button` „<Größe> herunterladen“ oder „Ohne Download weiter“ |
 
 Gespeichertes prüfen die Tests in den Dateien des Datenordners (`_annotations.json`, `_final.json`,
 `settings.json`); deren Format gehört zur unveränderten API.

@@ -119,6 +119,8 @@ func (s *Server) embedTexts(w http.ResponseWriter, r *http.Request) {
 	if !loaded && s.cfg.Embed.Installed() {
 		call.Status(msg.New("call.loadingModel", "Lädt das Modell …"))
 	}
+	s.embedding.Add(1)
+	defer s.embedding.Add(-1)
 	vectors, err := s.cfg.Embed.Embed(r.Context(), body.Texts, body.Kind)
 	switch {
 	case errors.Is(err, embed.ErrNotInstalled):

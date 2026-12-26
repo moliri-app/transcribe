@@ -142,7 +142,6 @@ msgstr "αντικαταστάθηκε:"
 msgid "Live"
 msgstr "Live"
 
-#: src/lib/Einrichtung.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/routes/settings/+page.svelte
 msgid "Settings"
@@ -195,6 +194,8 @@ msgstr "<0/>Εμφάνιση ξανά"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Options.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
 #: src/lib/library/TranscribeAgain.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
@@ -393,29 +394,20 @@ msgstr "Το περιεχόμενο του αρχείου (διάρκεια, μ�
 msgid "Close"
 msgstr "Κλείσιμο"
 
-#: src/lib/Einrichtung.svelte
-msgid "All set."
-msgstr "Όλα έτοιμα."
+#~ msgid "All set."
+#~ msgstr "Όλα έτοιμα."
 
-#. 0: komponente(fehler.name, fehler.label); 1: meldung(fehler.errorMsg, fehler.error)
-#: src/lib/Einrichtung.svelte
-msgid "Download failed ({0}): {1}"
-msgstr "Η λήψη απέτυχε ({0}): {1}"
+#~ msgid "Download failed ({0}): {1}"
+#~ msgstr "Η λήψη απέτυχε ({0}): {1}"
 
-#. 0: fertig; 1: n
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup ({0}/{1})…"
-msgstr "Αρχική ρύθμιση ({0}/{1})…"
+#~ msgid "First-time setup ({0}/{1})…"
+#~ msgstr "Αρχική ρύθμιση ({0}/{1})…"
 
-#. 0: fertig; 1: n; 2: name; 3: done; 4: total
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup ({0}/{1}): downloading {2} – {3} / {4}"
-msgstr "Αρχική ρύθμιση ({0}/{1}): λήψη {2} – {3} / {4}"
+#~ msgid "First-time setup ({0}/{1}): downloading {2} – {3} / {4}"
+#~ msgstr "Αρχική ρύθμιση ({0}/{1}): λήψη {2} – {3} / {4}"
 
-#. 0: fertig; 1: n; 2: name
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup ({0}/{1}): downloading {2}"
-msgstr "Αρχική ρύθμιση ({0}/{1}): λήψη {2}"
+#~ msgid "First-time setup ({0}/{1}): downloading {2}"
+#~ msgstr "Αρχική ρύθμιση ({0}/{1}): λήψη {2}"
 
 #: src/lib/Einrichtung.svelte
 msgid "Reading files…"
@@ -429,49 +421,35 @@ msgstr "Στη βιβλιοθήκη"
 msgid "Drop files or folders here"
 msgstr "Αποθέστε εδώ αρχεία ή φακέλους"
 
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup"
-msgstr "Αρχική ρύθμιση"
+#~ msgid "First-time setup"
+#~ msgstr "Αρχική ρύθμιση"
 
-#. 0: stand.text
-#: src/lib/Einrichtung.svelte
-msgid "{0} – Restart the app or download again in <0>Settings</0>."
-msgstr "{0} – Επανεκκινήστε την εφαρμογή ή κάντε ξανά λήψη στις <0>Ρυθμίσεις</0>."
+#~ msgid "{0} – Restart the app or download again in <0>Settings</0>."
+#~ msgstr "{0} – Επανεκκινήστε την εφαρμογή ή κάντε ξανά λήψη στις <0>Ρυθμίσεις</0>."
 
-#. 0: stand.text
-#: src/lib/Einrichtung.svelte
-msgid "{0}. You can already use the app; jobs start as soon as everything is ready."
-msgstr "{0}. Μπορείτε ήδη να χρησιμοποιείτε την εφαρμογή· οι εργασίες ξεκινούν μόλις όλα είναι έτοιμα."
+#~ msgid "{0}. You can already use the app; jobs start as soon as everything is ready."
+#~ msgstr "{0}. Μπορείτε ήδη να χρησιμοποιείτε την εφαρμογή· οι εργασίες ξεκινούν μόλις όλα είναι έτοιμα."
 
-#: src/lib/Einrichtung.svelte
-msgid "NVIDIA GPU detected"
-msgstr "Εντοπίστηκε GPU της NVIDIA"
+#~ msgid "NVIDIA GPU detected"
+#~ msgstr "Εντοπίστηκε GPU της NVIDIA"
 
-#. 0: gpu.gpu.cudaMajor; 1: Math.round(gpu.gpu.fetch / 1048576)
-#: src/lib/Einrichtung.svelte
-msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB) and the missing libraries from NVIDIA (about {1} MB)."
-msgstr "<0/> μπορεί να επιταχύνει την αναγνώριση. Γι’ αυτό, η εφαρμογή κατεβάζει μία φορά το περιβάλλον εκτέλεσης GPU (CUDA {0}, περίπου 500 MB) και τις βιβλιοθήκες που λείπουν από τη NVIDIA (περίπου {1} MB)."
+#~ msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB) and the missing libraries from NVIDIA (about {1} MB)."
+#~ msgstr "<0/> μπορεί να επιταχύνει την αναγνώριση. Γι’ αυτό, η εφαρμογή κατεβάζει μία φορά το περιβάλλον εκτέλεσης GPU (CUDA {0}, περίπου 500 MB) και τις βιβλιοθήκες που λείπουν από τη NVIDIA (περίπου {1} MB)."
 
-#. 0: gpu.gpu.cudaMajor
-#: src/lib/Einrichtung.svelte
-msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB)."
-msgstr "<0/> μπορεί να επιταχύνει την αναγνώριση. Γι’ αυτό, η εφαρμογή κατεβάζει μία φορά το περιβάλλον εκτέλεσης GPU (CUDA {0}, περίπου 500 MB)."
+#~ msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB)."
+#~ msgstr "<0/> μπορεί να επιταχύνει την αναγνώριση. Γι’ αυτό, η εφαρμογή κατεβάζει μία φορά το περιβάλλον εκτέλεσης GPU (CUDA {0}, περίπου 500 MB)."
 
-#: src/lib/Einrichtung.svelte
-msgid "By choosing “Download GPU runtime”, you accept NVIDIA’s license terms for the <0>CUDA Toolkit</0> and for <1>cuDNN</1>."
-msgstr "Επιλέγοντας «Λήψη περιβάλλοντος εκτέλεσης GPU», αποδέχεστε τους όρους άδειας χρήσης της NVIDIA για το <0>CUDA Toolkit</0> και για το <1>cuDNN</1>."
+#~ msgid "By choosing “Download GPU runtime”, you accept NVIDIA’s license terms for the <0>CUDA Toolkit</0> and for <1>cuDNN</1>."
+#~ msgstr "Επιλέγοντας «Λήψη περιβάλλοντος εκτέλεσης GPU», αποδέχεστε τους όρους άδειας χρήσης της NVIDIA για το <0>CUDA Toolkit</0> και για το <1>cuDNN</1>."
 
-#: src/lib/Einrichtung.svelte
-msgid "How much this helps depends on the model and the recording. Without a GPU, everything runs on the processor as before, and you can change this in the settings at any time."
-msgstr "Το πόσο βοηθά εξαρτάται από το μοντέλο και την ηχογράφηση. Χωρίς GPU, όλα εκτελούνται στον επεξεργαστή (CPU) όπως πριν, και μπορείτε να το αλλάξετε ανά πάσα στιγμή στις ρυθμίσεις."
+#~ msgid "How much this helps depends on the model and the recording. Without a GPU, everything runs on the processor as before, and you can change this in the settings at any time."
+#~ msgstr "Το πόσο βοηθά εξαρτάται από το μοντέλο και την ηχογράφηση. Χωρίς GPU, όλα εκτελούνται στον επεξεργαστή (CPU) όπως πριν, και μπορείτε να το αλλάξετε ανά πάσα στιγμή στις ρυθμίσεις."
 
-#: src/lib/Einrichtung.svelte
-msgid "Use processor only"
-msgstr "Μόνο με τον επεξεργαστή (CPU)"
+#~ msgid "Use processor only"
+#~ msgstr "Μόνο με τον επεξεργαστή (CPU)"
 
-#: src/lib/Einrichtung.svelte
-msgid "Download GPU runtime"
-msgstr "Λήψη περιβάλλοντος εκτέλεσης GPU"
+#~ msgid "Download GPU runtime"
+#~ msgstr "Λήψη περιβάλλοντος εκτέλεσης GPU"
 
 #. 0: a.names.length - 8
 #: src/lib/library/Options.svelte
@@ -495,7 +473,6 @@ msgstr "Απομαγνητοφώνηση"
 
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Liste.svelte
-#: src/routes/settings/+page.svelte
 msgid "Error"
 msgstr "Σφάλμα"
 
@@ -599,6 +576,7 @@ msgstr "Στον φάκελο «{0}» και στους υποφακέλους �
 msgid "Connect folder"
 msgstr "Σύνδεση φακέλου"
 
+#: src/lib/Einrichtung.svelte
 #: src/lib/Zugriff.svelte
 #: src/lib/library/Library.svelte
 msgid "No, thanks"
@@ -659,6 +637,8 @@ msgstr "Σε παύση μέχρι να συνεχίσετε, ακόμη και 
 msgid "unknown"
 msgstr "άγνωστο"
 
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Remove"
@@ -669,6 +649,7 @@ msgstr "Αφαίρεση"
 msgid "Progress of {0}"
 msgstr "Πρόοδος: {0}"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/image/+page.svelte
@@ -711,6 +692,7 @@ msgstr "Σύνδεση με το Moliri"
 msgid "Get to know Moliri"
 msgstr "Γνωρίστε το Moliri"
 
+#: src/lib/library/FirstStart.svelte
 #: src/lib/library/Library.svelte
 #: src/routes/+error.svelte
 msgid "Transcribe by Moliri"
@@ -804,8 +786,10 @@ msgid "Language"
 msgstr "Γλώσσα"
 
 #. 0: langName(c)
+#. 0: name
 #. 0: w
 #: src/lib/Sprachenwahl.svelte
+#: src/lib/library/Packages.svelte
 #: src/lib/live/MeineWoerter.svelte
 msgid "Remove {0}"
 msgstr "Αφαίρεση {0}"
@@ -814,9 +798,9 @@ msgstr "Αφαίρεση {0}"
 msgid "more…"
 msgstr "περισσότερες…"
 
+#: src/lib/Leseoptionen.svelte
 #: src/lib/Sprachenwahl.svelte
 #: src/lib/live/stand.svelte.js
-#: src/routes/settings/+page.svelte
 msgid "Automatic"
 msgstr "Αυτόματο"
 
@@ -953,7 +937,11 @@ msgstr "Αναπαραγωγή"
 msgid "Position in the recording"
 msgstr "Θέση στην ηχογράφηση"
 
+#. 0: groesse(p.done ?? 0); 1: groesse(p.total ?? 0)
+#. 0: groesse(download.done); 1: groesse(download.total)
 #. 0: dauer(zeit); 1: dauer(laenge)
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Sidebar.svelte
 #: src/lib/live/Abspielen.svelte
 msgid "{0} of {1}"
 msgstr "{0} από {1}"
@@ -1058,6 +1046,8 @@ msgid "Empty response."
 msgstr "Κενή απάντηση."
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Details"
 msgstr "Λεπτομέρειες"
 
@@ -1184,6 +1174,7 @@ msgstr "Ενεργό: Άλλες εφαρμογές όπως το Moliri μπο�
 msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
 msgstr "Ανενεργό: Άλλες εφαρμογές δεν μπορούν να ζητούν από το Transcribe να ηχογραφεί από το μικρόφωνο, και τίποτα δεν μένει φορτωμένο. Το Transcribe εξακολουθεί να επεξεργάζεται τον ήχο και τις εικόνες που στέλνει μια εφαρμογή. Η χειροκίνητη ηχογράφηση λειτουργεί επίσης, απλώς ξεκινά λίγο πιο αργά."
 
+#: src/lib/Einrichtung.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "Set up"
 msgstr "Ρύθμιση"
@@ -1550,8 +1541,6 @@ msgid "After 30 days"
 msgstr "Μετά από 30 ημέρες"
 
 #: src/lib/live/stand.svelte.js
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
 msgid "Text recognition"
 msgstr "Αναγνώριση κειμένου"
 
@@ -1560,6 +1549,10 @@ msgid "Filter in your own words"
 msgstr "Φίλτρο με δικά σας λόγια"
 
 #: src/lib/live/stand.svelte.js
+#: src/lib/meldungen.js
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Search by meaning"
 msgstr "Αναζήτηση κατά νόημα"
 
@@ -1936,6 +1929,8 @@ msgid "What the app downloads on first start (recognition library, models, FFmpe
 msgstr "Ό,τι κατεβάζει η εφαρμογή στην πρώτη εκκίνηση (βιβλιοθήκη αναγνώρισης, μοντέλα, FFmpeg) δεν αποτελεί μέρος της και αναφέρεται με άδεια και απόδοση στο αρχείο NOTICE."
 
 #: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Data folder"
 msgstr "Φάκελος δεδομένων"
 
@@ -1944,6 +1939,9 @@ msgid "Results"
 msgstr "Αποτελέσματα"
 
 #: src/lib/live/stand.svelte.js
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Models"
 msgstr "Μοντέλα"
@@ -2118,30 +2116,28 @@ msgstr "Διεύθυνση"
 msgid "Saved requests"
 msgstr "Αποθηκευμένα αιτήματα"
 
-#: src/routes/settings/+page.svelte
-msgid "Engines"
-msgstr "Μηχανές αναγνώρισης"
+#~ msgid "Engines"
+#~ msgstr "Μηχανές αναγνώρισης"
 
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "AI service"
 msgstr "Υπηρεσία ΤΝ"
 
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
-msgid "Try it"
-msgstr "Δοκιμή"
+#~ msgid "Try it"
+#~ msgstr "Δοκιμή"
 
 #: src/lib/live/stand.svelte.js
+#: src/lib/meldungen.js
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Graphics card"
 msgstr "Κάρτα γραφικών"
 
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
-msgid "Storage and models"
-msgstr "Αποθήκευση και μοντέλα"
+#~ msgid "Storage and models"
+#~ msgstr "Αποθήκευση και μοντέλα"
 
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -2198,7 +2194,6 @@ msgstr "Υπηρεσία <0/>"
 msgid "Address <0/>"
 msgstr "Διεύθυνση <0/>"
 
-#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Model <0/>"
@@ -2506,22 +2501,19 @@ msgstr "Λήψη στην πρώτη ανάγνωση: {0}."
 msgid "On Linux and macOS, the installed program <0/> does the reading; install it with its languages, then reload this page."
 msgstr "Σε Linux και macOS, την ανάγνωση κάνει το εγκατεστημένο πρόγραμμα <0/>· εγκαταστήστε το με τις γλώσσες του και μετά φορτώστε ξανά αυτή τη σελίδα."
 
-#: src/routes/settings/+page.svelte
-msgid "For Moliri and other apps <0/>"
-msgstr "Για το Moliri και άλλες εφαρμογές <0/>"
+#~ msgid "For Moliri and other apps <0/>"
+#~ msgstr "Για το Moliri και άλλες εφαρμογές <0/>"
 
 #. 0: vorgabe.name
 #: src/routes/settings/+page.svelte
 msgid "{0} can’t read yet; until then, Transcribe chooses automatically."
 msgstr "Το {0} δεν μπορεί ακόμη να διαβάσει· ως τότε, το Transcribe επιλέγει αυτόματα."
 
-#: src/routes/settings/+page.svelte
-msgid "Transcribe reads with this when an app names no engine, as Moliri does. Automatic takes the first one that can read, never the AI service."
-msgstr "Με αυτό διαβάζει το Transcribe όταν μια εφαρμογή δεν ορίζει μηχανή αναγνώρισης, όπως το Moliri. Το αυτόματο παίρνει την πρώτη που μπορεί να διαβάσει, ποτέ την υπηρεσία ΤΝ."
+#~ msgid "Transcribe reads with this when an app names no engine, as Moliri does. Automatic takes the first one that can read, never the AI service."
+#~ msgstr "Με αυτό διαβάζει το Transcribe όταν μια εφαρμογή δεν ορίζει μηχανή αναγνώρισης, όπως το Moliri. Το αυτόματο παίρνει την πρώτη που μπορεί να διαβάσει, ποτέ την υπηρεσία ΤΝ."
 
-#: src/routes/settings/+page.svelte
-msgid "Transcribe also reads text from images, such as index cards, labels or Fraktur print, for apps like Moliri. The image does not leave the computer unless you let an AI service read it."
-msgstr "Το Transcribe διαβάζει επίσης κείμενο από εικόνες, όπως καρτέλες ευρετηρίου, ετικέτες ή έντυπα σε Fraktur, για εφαρμογές όπως το Moliri. Η εικόνα δεν φεύγει από τον υπολογιστή, εκτός αν αφήσετε μια υπηρεσία ΤΝ να τη διαβάσει."
+#~ msgid "Transcribe also reads text from images, such as index cards, labels or Fraktur print, for apps like Moliri. The image does not leave the computer unless you let an AI service read it."
+#~ msgstr "Το Transcribe διαβάζει επίσης κείμενο από εικόνες, όπως καρτέλες ευρετηρίου, ετικέτες ή έντυπα σε Fraktur, για εφαρμογές όπως το Moliri. Η εικόνα δεν φεύγει από τον υπολογιστή, εκτός αν αφήσετε μια υπηρεσία ΤΝ να τη διαβάσει."
 
 #: src/routes/settings/+page.svelte
 msgid "Speaks the OpenAI-compatible interface, like OpenAI, Mistral or a server of your own (such as Ollama). The model must be able to read images, such as qwen2.5vl."
@@ -2601,9 +2593,8 @@ msgstr "Δεν βρέθηκε κείμενο."
 msgid "{0} in {1} s{2}"
 msgstr "{0} σε {1} δευτ.{2}"
 
-#: src/routes/settings/+page.svelte
-msgid "Read an image of your own, with the engine, language and kind of text you choose."
-msgstr "Διαβάστε μια δική σας εικόνα, με τη μηχανή αναγνώρισης, τη γλώσσα και το είδος κειμένου που επιλέγετε."
+#~ msgid "Read an image of your own, with the engine, language and kind of text you choose."
+#~ msgstr "Διαβάστε μια δική σας εικόνα, με τη μηχανή αναγνώρισης, τη γλώσσα και το είδος κειμένου που επιλέγετε."
 
 #: src/routes/settings/+page.svelte
 msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
@@ -2686,27 +2677,20 @@ msgstr "{0} GB · Πρόγραμμα οδήγησης {1}"
 msgid "There is no suitable GPU runtime for this graphics card or system."
 msgstr "Δεν υπάρχει κατάλληλο περιβάλλον εκτέλεσης GPU για αυτή την κάρτα γραφικών ή αυτό το σύστημα."
 
-#: src/routes/settings/+page.svelte
-msgid "Downloading libraries from NVIDIA"
-msgstr "Γίνεται λήψη βιβλιοθηκών από τη NVIDIA"
+#~ msgid "Downloading libraries from NVIDIA"
+#~ msgstr "Γίνεται λήψη βιβλιοθηκών από τη NVIDIA"
 
-#: src/routes/settings/+page.svelte
-msgid "Downloading the GPU runtime"
-msgstr "Γίνεται λήψη του περιβάλλοντος εκτέλεσης GPU"
+#~ msgid "Downloading the GPU runtime"
+#~ msgstr "Γίνεται λήψη του περιβάλλοντος εκτέλεσης GPU"
 
-#. 0: was; 1: schon; 2: groesse(laedt.total)
-#: src/routes/settings/+page.svelte
-msgid "{0} – {1} of {2}"
-msgstr "{0} – {1} από {2}"
+#~ msgid "{0} – {1} of {2}"
+#~ msgstr "{0} – {1} από {2}"
 
-#. 0: was
-#: src/routes/settings/+page.svelte
-msgid "{0}…"
-msgstr "{0}…"
+#~ msgid "{0}…"
+#~ msgstr "{0}…"
 
-#: src/routes/settings/+page.svelte
-msgid "The GPU runtime follows after that."
-msgstr "Έπειτα ακολουθεί το περιβάλλον εκτέλεσης GPU."
+#~ msgid "The GPU runtime follows after that."
+#~ msgstr "Έπειτα ακολουθεί το περιβάλλον εκτέλεσης GPU."
 
 #: src/routes/settings/+page.svelte
 msgid ", plus the GPU runtime of about 500 MB"
@@ -2728,11 +2712,13 @@ msgid "Check again"
 msgstr "Νέος έλεγχος"
 
 #: src/lib/library/Failure.svelte
+#: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Technical details"
 msgstr "Τεχνικές λεπτομέρειες"
 
+#: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Download failed. Is the computer connected to the internet?"
@@ -2743,20 +2729,14 @@ msgstr "Η λήψη απέτυχε. Είναι ο υπολογιστής συν�
 msgid "The app can download them from NVIDIA itself, about {0}<0/>. This happens once. By choosing “{1}”, you accept NVIDIA’s license terms for the <1>CUDA Toolkit</1> and for <2>cuDNN</2>."
 msgstr "Η εφαρμογή μπορεί να τις κατεβάσει η ίδια από τη NVIDIA, περίπου {0}<0/>. Αυτό γίνεται μία φορά. Επιλέγοντας «{1}», αποδέχεστε τους όρους άδειας χρήσης της NVIDIA για το <1>CUDA Toolkit</1> και για το <2>cuDNN</2>."
 
-#. 0.0: g.cudaMajor
-#: src/routes/settings/+page.svelte
-msgid "Rather install them yourself? The <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> are available from NVIDIA; afterwards, choose “Check again” here."
-msgstr "Προτιμάτε να τις εγκαταστήσετε μόνοι σας; Το <0>CUDA Toolkit {0}</0> και το <1>cuDNN 9</1> διατίθενται από τη NVIDIA· έπειτα επιλέξτε εδώ «Νέος έλεγχος»."
+#~ msgid "Rather install them yourself? The <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> are available from NVIDIA; afterwards, choose “Check again” here."
+#~ msgstr "Προτιμάτε να τις εγκαταστήσετε μόνοι σας; Το <0>CUDA Toolkit {0}</0> και το <1>cuDNN 9</1> διατίθενται από τη NVIDIA· έπειτα επιλέξτε εδώ «Νέος έλεγχος»."
 
-#. 0.0: g.cudaMajor
-#: src/routes/settings/+page.svelte
-msgid "Install the <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> from NVIDIA, then check again here."
-msgstr "Εγκαταστήστε το <0>CUDA Toolkit {0}</0> και το <1>cuDNN 9</1> από τη NVIDIA και μετά ελέγξτε ξανά εδώ."
+#~ msgid "Install the <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> from NVIDIA, then check again here."
+#~ msgstr "Εγκαταστήστε το <0>CUDA Toolkit {0}</0> και το <1>cuDNN 9</1> από τη NVIDIA και μετά ελέγξτε ξανά εδώ."
 
-#. 0: g.missing.join(', ')
-#: src/routes/settings/+page.svelte
-msgid "The GPU is missing libraries from NVIDIA: {0}."
-msgstr "Λείπουν βιβλιοθήκες της NVIDIA για τη GPU: {0}."
+#~ msgid "The GPU is missing libraries from NVIDIA: {0}."
+#~ msgstr "Λείπουν βιβλιοθήκες της NVIDIA για τη GPU: {0}."
 
 #: src/routes/settings/+page.svelte
 msgid "Download the GPU runtime"
@@ -2841,15 +2821,13 @@ msgstr "Επιλογή άλλης θέσης…"
 msgid "The data is now in <0/>."
 msgstr "Τα δεδομένα βρίσκονται τώρα στο <0/>."
 
-#: src/routes/settings/+page.svelte
-msgid "Location of the data folder"
-msgstr "Θέση του φακέλου δεδομένων"
+#~ msgid "Location of the data folder"
+#~ msgstr "Θέση του φακέλου δεδομένων"
 
 #: src/routes/settings/+page.svelte
 msgid "No connection to Transcribe. Is the app still running?"
 msgstr "Δεν υπάρχει σύνδεση με το Transcribe. Εκτελείται ακόμη η εφαρμογή;"
 
-#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Storage locations"
 msgstr "Θέσεις αποθήκευσης"
@@ -2861,64 +2839,64 @@ msgstr "Άνοιγμα {0}"
 
 #: src/lib/library/Actions.svelte
 #: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Open"
 msgstr "Άνοιγμα"
 
-#: src/routes/settings/+page.svelte
-msgid "Recognition runs through the API, so the app downloads no models, only ffmpeg for the waveform and export. Whatever is already there stays."
-msgstr "Η αναγνώριση γίνεται μέσω του API, γι’ αυτό η εφαρμογή δεν κατεβάζει μοντέλα, μόνο το ffmpeg για την κυματομορφή και την εξαγωγή. Ό,τι υπάρχει ήδη παραμένει."
+#~ msgid "Recognition runs through the API, so the app downloads no models, only ffmpeg for the waveform and export. Whatever is already there stays."
+#~ msgstr "Η αναγνώριση γίνεται μέσω του API, γι’ αυτό η εφαρμογή δεν κατεβάζει μοντέλα, μόνο το ffmpeg για την κυματομορφή και την εξαγωγή. Ό,τι υπάρχει ήδη παραμένει."
 
-#: src/routes/settings/+page.svelte
-msgid "The app downloads them on first start. Anything marked “on demand” is only added when it is needed, such as Whisper turbo for other languages."
-msgstr "Η εφαρμογή τα κατεβάζει στην πρώτη εκκίνηση. Ό,τι επισημαίνεται «κατά απαίτηση» προστίθεται μόνο όταν χρειαστεί, όπως το Whisper turbo για άλλες γλώσσες."
+#~ msgid "The app downloads them on first start. Anything marked “on demand” is only added when it is needed, such as Whisper turbo for other languages."
+#~ msgstr "Η εφαρμογή τα κατεβάζει στην πρώτη εκκίνηση. Ό,τι επισημαίνεται «κατά απαίτηση» προστίθεται μόνο όταν χρειαστεί, όπως το Whisper turbo για άλλες γλώσσες."
 
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
-msgid "Models and components"
-msgstr "Μοντέλα και στοιχεία"
+#~ msgid "Models and components"
+#~ msgstr "Μοντέλα και στοιχεία"
 
-#. 0: c.device
-#: src/routes/settings/+page.svelte
+#. 0: x.device
+#: src/lib/library/Packages.svelte
 msgid "runs on the graphics card: {0}"
 msgstr "εκτελείται στην κάρτα γραφικών: {0}"
 
-#. 0: c.total ? `${prozent(c)} %` \\: '…'
-#: src/routes/settings/+page.svelte
-msgid "downloading {0}"
-msgstr "λήψη {0}"
+#~ msgid "downloading {0}"
+#~ msgstr "λήψη {0}"
 
-#: src/routes/settings/+page.svelte
-msgid "<0/>installed"
-msgstr "<0/>εγκατεστημένο"
+#~ msgid "<0/>installed"
+#~ msgstr "<0/>εγκατεστημένο"
 
-#: src/routes/settings/+page.svelte
-msgid "on demand"
-msgstr "κατά απαίτηση"
+#~ msgid "on demand"
+#~ msgstr "κατά απαίτηση"
 
-#: src/routes/settings/+page.svelte
-msgid "missing"
-msgstr "λείπει"
+#~ msgid "missing"
+#~ msgstr "λείπει"
 
-#. 0: komponente(c.name, c.label || c.name)
-#: src/routes/settings/+page.svelte
-msgid "Download {0} again"
-msgstr "Νέα λήψη του {0}"
+#~ msgid "Download {0} again"
+#~ msgstr "Νέα λήψη του {0}"
 
-#. 0: komponente(c.name, c.label || c.name)
-#: src/routes/settings/+page.svelte
+#. 0: groesse(total)
+#. 0: part
+#. 0: name
+#: src/lib/library/FirstStart.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
 msgid "Download {0}"
 msgstr "Λήψη του {0}"
 
-#: src/routes/settings/+page.svelte
-msgid "Download again"
-msgstr "Νέα λήψη"
+#~ msgid "Download again"
+#~ msgstr "Νέα λήψη"
 
-#: src/routes/settings/+page.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/notice.svelte.js
 msgid "Download"
 msgstr "Λήψη"
 
-#. 0: komponente(c.name, c.label || c.name)
-#: src/routes/settings/+page.svelte
+#. 0: name
+#. 0: download.name
+#. 0: download.name
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Downloading {0}"
 msgstr "Γίνεται λήψη του {0}"
 
@@ -2957,6 +2935,7 @@ msgid "What’s new?"
 msgstr "Τι νέο υπάρχει;"
 
 #: src/lib/library/Actions.svelte
+#: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -4027,9 +4006,8 @@ msgstr "Γίνεται εγγραφή. Ο φάκελος δεδομένων μπ
 msgid "The app is downloading models. The data folder can be moved once the download is done."
 msgstr "Η εφαρμογή κατεβάζει μοντέλα. Ο φάκελος δεδομένων μπορεί να μετακινηθεί όταν ολοκληρωθεί η λήψη."
 
-#: src/lib/meldungen.js
-msgid "The app is downloading components. The data folder can be moved once the download is done."
-msgstr "Η εφαρμογή κατεβάζει στοιχεία. Ο φάκελος δεδομένων μπορεί να μετακινηθεί όταν ολοκληρωθεί η λήψη."
+#~ msgid "The app is downloading components. The data folder can be moved once the download is done."
+#~ msgstr "Η εφαρμογή κατεβάζει στοιχεία. Ο φάκελος δεδομένων μπορεί να μετακινηθεί όταν ολοκληρωθεί η λήψη."
 
 #: src/lib/meldungen.js
 msgid "The data folder was set at startup (--data or TRANSCRIBE_DATA) and cannot be changed here."
@@ -4159,17 +4137,14 @@ msgstr "Δεν έχει εγκατασταθεί γλώσσα για αναγν�
 msgid "Tesseract is downloaded the first time it reads"
 msgstr "Το Tesseract κατεβαίνει την πρώτη φορά που διαβάζει"
 
-#: src/lib/meldungen.js
-msgid "The address of the AI service is missing (Settings, Text recognition)"
-msgstr "Λείπει η διεύθυνση της υπηρεσίας ΤΝ (Ρυθμίσεις, Αναγνώριση κειμένου)"
+#~ msgid "The address of the AI service is missing (Settings, Text recognition)"
+#~ msgstr "Λείπει η διεύθυνση της υπηρεσίας ΤΝ (Ρυθμίσεις, Αναγνώριση κειμένου)"
 
-#: src/lib/meldungen.js
-msgid "The model of the AI service is missing (Settings, Text recognition)"
-msgstr "Λείπει το μοντέλο της υπηρεσίας ΤΝ (Ρυθμίσεις, Αναγνώριση κειμένου)"
+#~ msgid "The model of the AI service is missing (Settings, Text recognition)"
+#~ msgstr "Λείπει το μοντέλο της υπηρεσίας ΤΝ (Ρυθμίσεις, Αναγνώριση κειμένου)"
 
-#: src/lib/meldungen.js
-msgid "No key for the AI service has been entered yet (Settings, Text recognition)"
-msgstr "Δεν έχει καταχωριστεί ακόμη κλειδί για την υπηρεσία ΤΝ (Ρυθμίσεις, Αναγνώριση κειμένου)"
+#~ msgid "No key for the AI service has been entered yet (Settings, Text recognition)"
+#~ msgstr "Δεν έχει καταχωριστεί ακόμη κλειδί για την υπηρεσία ΤΝ (Ρυθμίσεις, Αναγνώριση κειμένου)"
 
 #. 0: a.service; 1: a.url
 #: src/lib/meldungen.js
@@ -5132,9 +5107,8 @@ msgstr "Μοιάζει με τη φωνή: <0/>"
 msgid "since {0} · {1}"
 msgstr "από {0} · {1}"
 
-#: src/lib/Einrichtung.svelte
-msgid "The GPU runtime is being downloaded."
-msgstr "Γίνεται λήψη του περιβάλλοντος GPU."
+#~ msgid "The GPU runtime is being downloaded."
+#~ msgstr "Γίνεται λήψη του περιβάλλοντος GPU."
 
 #: src/routes/+layout.svelte
 msgid "Skip to the page"
@@ -5196,6 +5170,7 @@ msgctxt "sidebar_search"
 msgid "Search"
 msgstr "Αναζήτηση"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "one more waiting"
 msgid_plural "# more waiting"
@@ -5820,3 +5795,399 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του «{0}»."
 #: src/lib/library/OpenedHead.svelte
 msgid "Tags of this recording"
 msgstr "Λέξεις-κλειδιά αυτής της εγγραφής"
+
+#: src/lib/meldungen.js
+msgid "This package does not exist here."
+msgstr "Αυτό το πακέτο δεν υπάρχει εδώ."
+
+#. 0: a.need; 1: a.free
+#: src/lib/meldungen.js
+msgid "There is not enough room on the disk: {0} MB are needed, {1} MB are free."
+msgstr "Δεν υπάρχει αρκετός χώρος στον δίσκο: χρειάζονται {0} MB, ελεύθερα είναι {1} MB."
+
+#: src/lib/meldungen.js
+msgid "This package is being downloaded. Cancel the download first."
+msgstr "Αυτό το πακέτο κατεβαίνει τώρα. Ακυρώστε πρώτα τη λήψη."
+
+#: src/lib/meldungen.js
+msgid "A job is running or waiting. The package can be removed once all jobs are done."
+msgstr "Μια εργασία εκτελείται ή περιμένει. Το πακέτο μπορεί να αφαιρεθεί όταν τελειώσουν όλες οι εργασίες."
+
+#: src/lib/meldungen.js
+msgid "A recording is running. The package can be removed once it has ended."
+msgstr "Γίνεται ηχογράφηση. Το πακέτο μπορεί να αφαιρεθεί όταν τελειώσει."
+
+#: src/lib/meldungen.js
+msgid "Another program, such as Moliri, is working with it right now. Try again in a moment."
+msgstr "Αυτή τη στιγμή το χρησιμοποιεί άλλο πρόγραμμα, όπως το Moliri. Δοκιμάστε ξανά σε λίγο."
+
+#: src/lib/meldungen.js
+msgid "The package “Speech” has not been downloaded (Settings, Models)."
+msgstr "Το πακέτο «Ομιλία» δεν έχει κατέβει (Ρυθμίσεις, Μοντέλα)."
+
+#: src/lib/meldungen.js
+msgid "The package “Text in images” has not been downloaded (Settings, Models)."
+msgstr "Το πακέτο «Κείμενο σε εικόνες» δεν έχει κατέβει (Ρυθμίσεις, Μοντέλα)."
+
+#: src/lib/meldungen.js
+msgid "The address of the AI service is missing (Settings, Text in images)"
+msgstr "Λείπει η διεύθυνση της υπηρεσίας ΤΝ (Ρυθμίσεις, Κείμενο σε εικόνες)"
+
+#: src/lib/meldungen.js
+msgid "The model of the AI service is missing (Settings, Text in images)"
+msgstr "Λείπει το μοντέλο της υπηρεσίας ΤΝ (Ρυθμίσεις, Κείμενο σε εικόνες)"
+
+#: src/lib/meldungen.js
+msgid "No key for the AI service has been entered yet (Settings, Text in images)"
+msgstr "Δεν έχει καταχωριστεί ακόμη κλειδί για την υπηρεσία ΤΝ (Ρυθμίσεις, Κείμενο σε εικόνες)"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Spanish"
+msgstr "Αναγνώριση κειμένου ισπανικά"
+
+#: src/lib/meldungen.js
+msgid "Text recognition French"
+msgstr "Αναγνώριση κειμένου γαλλικά"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Russian"
+msgstr "Αναγνώριση κειμένου ρωσικά"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Ukrainian"
+msgstr "Αναγνώριση κειμένου ουκρανικά"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Serbian"
+msgstr "Αναγνώριση κειμένου σερβικά"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Belarusian"
+msgstr "Αναγνώριση κειμένου λευκορωσικά"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Bulgarian"
+msgstr "Αναγνώριση κειμένου βουλγαρικά"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Macedonian"
+msgstr "Αναγνώριση κειμένου σλαβομακεδονικά"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Greek"
+msgstr "Αναγνώριση κειμένου ελληνικά"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Ancient Greek"
+msgstr "Αναγνώριση κειμένου αρχαία ελληνικά"
+
+#: src/lib/meldungen.js
+msgid "Speech"
+msgstr "Ομιλία"
+
+#: src/lib/meldungen.js
+#: src/routes/settings/+page.svelte
+msgid "Text in images"
+msgstr "Κείμενο σε εικόνες"
+
+#: src/lib/meldungen.js
+msgid "Language model"
+msgstr "Γλωσσικό μοντέλο"
+
+#. 0: name
+#: src/lib/Einrichtung.svelte
+msgid "Your {0} can make recognition faster."
+msgstr "Η {0} σας μπορεί να επιταχύνει την αναγνώριση."
+
+#: src/lib/Leseoptionen.svelte
+msgid "Spanish"
+msgstr "Ισπανικά"
+
+#: src/lib/Leseoptionen.svelte
+msgid "French"
+msgstr "Γαλλικά"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Welcome to Transcribe"
+msgstr "Καλώς ορίσατε στο Transcribe"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Transcribe turns speech and images into text, on this computer. For that it downloads its models once; after that it also works without the internet."
+msgstr "Το Transcribe μετατρέπει ομιλία και εικόνες σε κείμενο, σε αυτόν τον υπολογιστή. Γι’ αυτό κατεβάζει μία φορά τα μοντέλα του· μετά λειτουργεί και χωρίς ίντερνετ."
+
+#: src/lib/library/FirstStart.svelte
+msgid "A service recognizes your recordings. This is only what plays and exports them."
+msgstr "Μια υπηρεσία αναγνωρίζει τις ηχογραφήσεις σας. Αυτό μόνο τις αναπαράγει και τις εξάγει."
+
+#: src/lib/library/FirstStart.svelte
+msgid "For recordings, live transcription and dictation"
+msgstr "Για ηχογραφήσεις, ζωντανή μεταγραφή και υπαγόρευση"
+
+#: src/lib/library/FirstStart.svelte
+msgid "For photos and scans, such as index cards and letters"
+msgstr "Για φωτογραφίες και σαρώσεις, όπως καρτέλες και επιστολές"
+
+#. 0: card.name
+#: src/lib/library/FirstStart.svelte
+msgid "Makes recognition faster on your {0}"
+msgstr "Επιταχύνει την αναγνώριση στην {0} σας"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Looking for a graphics card…"
+msgstr "Αναζήτηση κάρτας γραφικών…"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Continue without a download"
+msgstr "Συνέχεια χωρίς λήψη"
+
+#: src/lib/library/FirstStart.svelte
+msgid "By downloading, you accept NVIDIA’s license terms for the <0>CUDA Toolkit</0> and for <1>cuDNN</1>."
+msgstr "Με τη λήψη αποδέχεστε τους όρους άδειας της NVIDIA για το <0>CUDA Toolkit</0> και για το <1>cuDNN</1>."
+
+#. 0: groesse(packages.free)
+#: src/lib/library/FirstStart.svelte
+msgid "{0} are free on this disk."
+msgstr "Σε αυτόν τον δίσκο είναι ελεύθερα {0}."
+
+#: src/lib/library/FirstStart.svelte
+msgid "What should Transcribe download?"
+msgstr "Τι να κατεβάσει το Transcribe;"
+
+#: src/lib/library/FirstStart.svelte
+msgid "You can add recordings while it downloads; they are transcribed as soon as it is done. Everything can be downloaded or removed later in the <0>settings</0>. <1/>"
+msgstr "Μπορείτε να προσθέσετε ηχογραφήσεις όσο κατεβάζει· μεταγράφονται μόλις τελειώσει. Όλα μπορούν να κατέβουν ή να αφαιρεθούν αργότερα στις <0>ρυθμίσεις</0>. <1/>"
+
+#. 0: title
+#: src/lib/library/intake.svelte.js
+msgid "“{0}” starts as soon as the download is done."
+msgstr "Το «{0}» ξεκινά μόλις ολοκληρωθεί η λήψη."
+
+#: src/lib/library/intake.svelte.js
+msgid "# file starts as soon as the download is done."
+msgid_plural "# files start as soon as the download is done."
+msgstr[0] "# αρχείο ξεκινά μόλις ολοκληρωθεί η λήψη."
+msgstr[1] "# αρχεία ξεκινούν μόλις ολοκληρωθεί η λήψη."
+
+#: src/lib/library/JobState.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Waiting for the download"
+msgstr "Περιμένει τη λήψη"
+
+#: src/lib/library/Library.svelte
+msgid "Transcribe is still downloading. What waits here starts by itself as soon as that is done."
+msgstr "Το Transcribe κατεβάζει ακόμη. Ό,τι περιμένει εδώ ξεκινά μόνο του μόλις ολοκληρωθεί."
+
+#. 0: paketName(id)
+#: src/lib/library/PackageOffer.svelte
+msgid "{0}: waiting for the download before it"
+msgstr "{0}: περιμένει την προηγούμενη λήψη"
+
+#. 0: paketName(id); 1: groesse(p.done ?? 0); 2: groesse(p.total ?? 0)
+#: src/lib/library/PackageOffer.svelte
+msgid "Downloading {0}: {1} of {2}"
+msgstr "Λήψη {0}: {1} από {2}"
+
+#. 0: paketName(id)
+#: src/lib/library/PackageOffer.svelte
+msgid "“{0}” is here now. You can try again."
+msgstr "Το «{0}» είναι πλέον εδώ. Μπορείτε να δοκιμάσετε ξανά."
+
+#. 0: paketName(id); 1: groesse(p.download)
+#: src/lib/library/PackageOffer.svelte
+msgid "Download {0} ({1})"
+msgstr "Λήψη {0} ({1})"
+
+#: src/lib/library/Packages.svelte
+msgid "Turns recordings into text and tells speakers apart. Live, dictation and apps such as Moliri use it too."
+msgstr "Μετατρέπει ηχογραφήσεις σε κείμενο και ξεχωρίζει τους ομιλητές. Το χρησιμοποιούν επίσης το Live, η υπαγόρευση και προγράμματα όπως το Moliri."
+
+#: src/lib/library/Packages.svelte
+msgid "Reads the text in photos and scans, such as index cards, letters and Fraktur print."
+msgstr "Διαβάζει το κείμενο σε φωτογραφίες και σαρώσεις, όπως καρτέλες, επιστολές και έντυπα Fraktur."
+
+#: src/lib/library/Packages.svelte
+msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
+msgstr "Απαντά στο Moliri σε αναζητήσεις με απλά λόγια, όπως «φωτογραφίες πριν από το 1950»."
+
+#: src/lib/library/Packages.svelte
+msgid "What recognition needs to run on your NVIDIA card."
+msgstr "Ό,τι χρειάζεται η αναγνώριση για να τρέχει στην κάρτα NVIDIA σας."
+
+#: src/lib/library/Packages.svelte
+msgid "Finds objects in Moliri by what is meant, not only by the exact word."
+msgstr "Βρίσκει αντικείμενα στο Moliri με βάση το νόημα, όχι μόνο την ακριβή λέξη."
+
+#: src/lib/library/Packages.svelte
+msgid "Recordings can then no longer be transcribed, and live transcription and dictation stop working, also for apps such as Moliri."
+msgstr "Τότε οι ηχογραφήσεις δεν θα μπορούν πλέον να μεταγραφούν και η ζωντανή μεταγραφή και η υπαγόρευση θα σταματήσουν να λειτουργούν, και για προγράμματα όπως το Moliri."
+
+#: src/lib/library/Packages.svelte
+msgid "Text in images can then no longer be read, also for apps such as Moliri, unless you have chosen Windows or an AI service to read it."
+msgstr "Τότε το κείμενο σε εικόνες δεν θα διαβάζεται πλέον, ούτε για προγράμματα όπως το Moliri, εκτός αν έχετε επιλέξει γι’ αυτό τα Windows ή μια υπηρεσία ΤΝ."
+
+#: src/lib/library/Packages.svelte
+msgid "Moliri can then no longer search in plain words."
+msgstr "Τότε το Moliri δεν θα μπορεί πλέον να αναζητά με απλά λόγια."
+
+#: src/lib/library/Packages.svelte
+msgid "Recognition then runs on the processor, which takes longer."
+msgstr "Η αναγνώριση θα γίνεται τότε στον επεξεργαστή και θα διαρκεί περισσότερο."
+
+#: src/lib/library/Packages.svelte
+msgid "Moliri can then no longer search by meaning."
+msgstr "Τότε το Moliri δεν θα μπορεί πλέον να αναζητά με βάση το νόημα."
+
+#. 0: paketName(p.id)
+#: src/lib/library/Packages.svelte
+msgid "Parts of {0}"
+msgstr "Μέρη: {0}"
+
+#: src/lib/library/Packages.svelte
+msgid "for languages the other models do not know; comes by itself when a recording needs it"
+msgstr "για γλώσσες που δεν γνωρίζουν τα άλλα μοντέλα· έρχεται μόνο του όταν το χρειαστεί μια ηχογράφηση"
+
+#. 0: groesse(x.weight)
+#: src/lib/library/Packages.svelte
+msgid "{0}, not downloaded"
+msgstr "{0}, δεν έχει κατέβει"
+
+#: src/lib/library/Packages.svelte
+msgid "not downloaded"
+msgstr "δεν έχει κατέβει"
+
+#: src/lib/library/Packages.svelte
+msgid "Waiting for the download before it <0/>"
+msgstr "Περιμένει την προηγούμενη λήψη <0/>"
+
+#: src/lib/library/Packages.svelte
+msgid "Not needed: a service recognizes your recordings<0/>"
+msgstr "Δεν χρειάζεται: μια υπηρεσία αναγνωρίζει τις ηχογραφήσεις σας<0/>"
+
+#: src/lib/library/Packages.svelte
+msgid "<0/>Ready"
+msgstr "<0/>Έτοιμο"
+
+#. 0: groesse(p.download)
+#: src/lib/library/Packages.svelte
+msgid "Partly downloaded, {0} missing"
+msgstr "Κατέβηκε εν μέρει, λείπουν {0}"
+
+#: src/lib/library/Packages.svelte
+msgid "Not downloaded yet, comes with the first image"
+msgstr "Δεν έχει κατέβει ακόμη, έρχεται με την πρώτη εικόνα"
+
+#: src/lib/library/Packages.svelte
+msgid "Not downloaded"
+msgstr "Δεν έχει κατέβει"
+
+#. 0: name
+#: src/lib/library/Packages.svelte
+msgid "Cancel the download of {0}"
+msgstr "Ακύρωση λήψης: {0}"
+
+#: src/lib/library/Packages.svelte
+msgid "Details<0/>"
+msgstr "Λεπτομέρειες<0/>"
+
+#. 0: paketName(p.id)
+#: src/lib/library/Packages.svelte
+msgid "Remove “{0}”?"
+msgstr "Αφαίρεση «{0}»;"
+
+#. 0: groesse(p.size)
+#: src/lib/library/Packages.svelte
+msgid "This frees {0}. Your recordings and texts stay, and you can download it again at any time."
+msgstr "Έτσι ελευθερώνονται {0}. Οι ηχογραφήσεις και τα κείμενά σας μένουν και μπορείτε να το κατεβάσετε ξανά οποτεδήποτε."
+
+#: src/lib/library/Packages.svelte
+msgid "Keep"
+msgstr "Διατήρηση"
+
+#. 0: paketName(failed.id)
+#: src/lib/library/Sidebar.svelte
+msgid "Download failed: {0}"
+msgstr "Η λήψη απέτυχε: {0}"
+
+#: src/routes/settings/+page.svelte
+msgid "Transcribe picks for each image what reads it best: PP-OCR for print, typewriting, handwriting and photos, Tesseract for Fraktur, Cyrillic and Greek. The AI service never reads unless you choose it."
+msgstr "Το Transcribe επιλέγει για κάθε εικόνα ό,τι τη διαβάζει καλύτερα: PP-OCR για έντυπα, δακτυλόγραφα, χειρόγραφα και φωτογραφίες, Tesseract για Fraktur, κυριλλικά και ελληνικά. Η υπηρεσία ΤΝ δεν διαβάζει ποτέ αν δεν την επιλέξετε."
+
+#: src/routes/settings/+page.svelte
+msgid "Reading"
+msgstr "Ανάγνωση"
+
+#: src/routes/settings/+page.svelte
+msgid "Packages"
+msgstr "Πακέτα"
+
+#: src/routes/settings/+page.svelte
+msgid "What speakers and languages do"
+msgstr "Τι κάνουν οι ομιλητές και οι γλώσσες"
+
+#: src/routes/settings/+page.svelte
+msgid "Moliri can search by meaning if Transcribe computes it. Whoever does not use Moliri does not need this."
+msgstr "Το Moliri μπορεί να αναζητά με βάση το νόημα αν το υπολογίζει το Transcribe. Όποιος δεν χρησιμοποιεί το Moliri δεν το χρειάζεται."
+
+#: src/routes/settings/+page.svelte
+msgid "Automatic (recommended)"
+msgstr "Αυτόματα (συνιστάται)"
+
+#: src/routes/settings/+page.svelte
+msgid "Read with <0/>"
+msgstr "Ανάγνωση με <0/>"
+
+#: src/routes/settings/+page.svelte
+msgid "Details: what each one reads"
+msgstr "Λεπτομέρειες: τι διαβάζει το καθένα"
+
+#: src/routes/settings/+page.svelte
+msgid "Try it with an image"
+msgstr "Δοκιμή με μια εικόνα"
+
+#: src/routes/settings/+page.svelte
+msgid "Reading text in images"
+msgstr "Ανάγνωση κειμένου σε εικόνες"
+
+#: src/routes/settings/+page.svelte
+msgid "For the images in your library and for apps such as Moliri. The image does not leave the computer unless you let an AI service read it."
+msgstr "Για τις εικόνες της βιβλιοθήκης σας και για προγράμματα όπως το Moliri. Η εικόνα δεν φεύγει από τον υπολογιστή, εκτός αν αφήσετε μια υπηρεσία ΤΝ να τη διαβάσει."
+
+#: src/routes/settings/+page.svelte
+msgid "Set up the service"
+msgstr "Ρύθμιση υπηρεσίας"
+
+#. 0: groesse(packages.free)
+#: src/routes/settings/+page.svelte
+msgid "{0} free on this disk"
+msgstr "{0} ελεύθερα σε αυτόν τον δίσκο"
+
+#: src/routes/settings/+page.svelte
+msgid "Model for print and photos <0/>"
+msgstr "Μοντέλο για έντυπα και φωτογραφίες <0/>"
+
+#: src/routes/settings/+page.svelte
+msgid "Transcribe works with these on your computer. Take off what you do not need; what is missing you can download again."
+msgstr "Με αυτά δουλεύει το Transcribe στον υπολογιστή σας. Αφαιρέστε ό,τι δεν χρειάζεστε· μπορείτε να το κατεβάσετε ξανά."
+
+#: src/routes/settings/+page.svelte
+msgid "Details: installing them yourself"
+msgstr "Λεπτομέρειες: εγκατάσταση από εσάς"
+
+#. 0: g.missing.join(', '); 0.0: g.cudaMajor
+#: src/routes/settings/+page.svelte
+msgid "Missing are {0}. The <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> are available from NVIDIA; afterwards, choose “Check again” here."
+msgstr "Λείπουν: {0}. Το <0>CUDA Toolkit {0}</0> και το <1>cuDNN 9</1> διατίθενται από τη NVIDIA· μετά επιλέξτε εδώ «Νέος έλεγχος»."
+
+#. 0: g.missing.join(', '); 0.0: g.cudaMajor
+#: src/routes/settings/+page.svelte
+msgid "Missing are {0}. Install the <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> from NVIDIA, then check again here."
+msgstr "Λείπουν: {0}. Εγκαταστήστε το <0>CUDA Toolkit {0}</0> και το <1>cuDNN 9</1> από τη NVIDIA και ελέγξτε ξανά εδώ."
+
+#: src/routes/settings/+page.svelte
+msgid "Recognition runs on the processor. To compute on this card, libraries from NVIDIA are needed."
+msgstr "Η αναγνώριση τρέχει στον επεξεργαστή. Για να τρέξει σε αυτή την κάρτα χρειάζονται βιβλιοθήκες της NVIDIA."
+
+#: src/routes/settings/+page.svelte
+msgid "Details: what is where"
+msgstr "Λεπτομέρειες: τι βρίσκεται πού"
+

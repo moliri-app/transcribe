@@ -62,11 +62,12 @@ export function verbindung() {
 
 /**
  * Der Fehler, mit dem der Server ablehnt, in der Sprache der Oberfläche: msg ist seine Meldung
- * (internal/msg), error derselbe Text auf Deutsch (meldungen.js).
+ * (internal/msg), error derselbe Text auf Deutsch (meldungen.js). Der Fehler trägt msg weiter, etwa
+ * damit der Hinweis zu einem fehlenden Paket führen kann (notice.svelte.js).
  * @param {{ error?: string, msg?: import('./meldungen.js').Meldung }} j @param {Response} r
  */
 export function serverFehler(j, r) {
-	return new Error(meldung(j.msg, j.error || r.statusText));
+	return Object.assign(new Error(meldung(j.msg, j.error || r.statusText)), { msg: j.msg });
 }
 
 /**
@@ -114,6 +115,13 @@ export const ANNEHMEN = 'audio/*,video/*,image/*,.tif,.tiff';
  * mit + verbunden, layout auto, lines, block oder sparse; leer heißt die Vorgabe.
  * @typedef {{ engine?: string, languages?: string, layout?: string }} Lesen
  */
+
+/**
+ * Die Sprache, in der Bilder gelesen werden, solange niemand eine wählt: die der Oberfläche
+ * (wie ocrLanguage in cmd/transcribe/ocr.go).
+ */
+export const lesesprache = () =>
+	({ de: 'deu', en: 'eng', es: 'spa', fr: 'fra', ja: 'jpn', uk: 'ukr', el: 'ell' })[/** @type {string} */ (getLocale())] ?? 'eng';
 
 /**
  * Reiht Bilder zum Lesen ihres Textes ein; ohne Optionen so, wie sie zuletzt gelesen wurden, sonst
@@ -198,8 +206,14 @@ export async function erneut(audio, o, ocr) {
 	return r.queued;
 }
 
+/** How images are read unless something else is chosen: by the engine that suits each, in the language
+ * of the interface.
+ * @returns {Lesen} */
+export const leseweise = () => ({ engine: '', languages: lesesprache(), layout: 'auto' });
+
 /** @param {string[]} audio @param {Optionen} o @param {Lesen} [ocr] */
 function auftrag(audio, o, ocr) {
+	ocr ??= audio.some((n) => BILD.test(n)) ? leseweise() : undefined;
 	const text = (/** @type {unknown} */ v) => (v === null || v === undefined ? '' : String(v));
 	return {
 		audio,

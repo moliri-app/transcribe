@@ -141,7 +141,6 @@ msgstr "置換："
 msgid "Live"
 msgstr "Live"
 
-#: src/lib/Einrichtung.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/routes/settings/+page.svelte
 msgid "Settings"
@@ -194,6 +193,8 @@ msgstr "<0/>再表示"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Options.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
 #: src/lib/library/TranscribeAgain.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
@@ -389,29 +390,20 @@ msgstr "ファイルの内容（長さ、形式）を現在読み取れません
 msgid "Close"
 msgstr "閉じる"
 
-#: src/lib/Einrichtung.svelte
-msgid "All set."
-msgstr "準備ができました。"
+#~ msgid "All set."
+#~ msgstr "準備ができました。"
 
-#. 0: komponente(fehler.name, fehler.label); 1: meldung(fehler.errorMsg, fehler.error)
-#: src/lib/Einrichtung.svelte
-msgid "Download failed ({0}): {1}"
-msgstr "ダウンロードに失敗しました（{0}）：{1}"
+#~ msgid "Download failed ({0}): {1}"
+#~ msgstr "ダウンロードに失敗しました（{0}）：{1}"
 
-#. 0: fertig; 1: n
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup ({0}/{1})…"
-msgstr "初期設定（{0}/{1}）…"
+#~ msgid "First-time setup ({0}/{1})…"
+#~ msgstr "初期設定（{0}/{1}）…"
 
-#. 0: fertig; 1: n; 2: name; 3: done; 4: total
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup ({0}/{1}): downloading {2} – {3} / {4}"
-msgstr "初期設定（{0}/{1}）：{2} をダウンロード中 – {3} / {4}"
+#~ msgid "First-time setup ({0}/{1}): downloading {2} – {3} / {4}"
+#~ msgstr "初期設定（{0}/{1}）：{2} をダウンロード中 – {3} / {4}"
 
-#. 0: fertig; 1: n; 2: name
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup ({0}/{1}): downloading {2}"
-msgstr "初期設定（{0}/{1}）：{2} をダウンロード中"
+#~ msgid "First-time setup ({0}/{1}): downloading {2}"
+#~ msgstr "初期設定（{0}/{1}）：{2} をダウンロード中"
 
 #: src/lib/Einrichtung.svelte
 msgid "Reading files…"
@@ -425,49 +417,35 @@ msgstr "ライブラリへ"
 msgid "Drop files or folders here"
 msgstr "ここにファイルやフォルダーをドロップ"
 
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup"
-msgstr "初期設定"
+#~ msgid "First-time setup"
+#~ msgstr "初期設定"
 
-#. 0: stand.text
-#: src/lib/Einrichtung.svelte
-msgid "{0} – Restart the app or download again in <0>Settings</0>."
-msgstr "{0} – アプリを再起動するか、<0>設定</0>でもう一度ダウンロードしてください。"
+#~ msgid "{0} – Restart the app or download again in <0>Settings</0>."
+#~ msgstr "{0} – アプリを再起動するか、<0>設定</0>でもう一度ダウンロードしてください。"
 
-#. 0: stand.text
-#: src/lib/Einrichtung.svelte
-msgid "{0}. You can already use the app; jobs start as soon as everything is ready."
-msgstr "{0}。アプリはすでに使えます。準備が整いしだいジョブが始まります。"
+#~ msgid "{0}. You can already use the app; jobs start as soon as everything is ready."
+#~ msgstr "{0}。アプリはすでに使えます。準備が整いしだいジョブが始まります。"
 
-#: src/lib/Einrichtung.svelte
-msgid "NVIDIA GPU detected"
-msgstr "NVIDIA GPU を検出しました"
+#~ msgid "NVIDIA GPU detected"
+#~ msgstr "NVIDIA GPU を検出しました"
 
-#. 0: gpu.gpu.cudaMajor; 1: Math.round(gpu.gpu.fetch / 1048576)
-#: src/lib/Einrichtung.svelte
-msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB) and the missing libraries from NVIDIA (about {1} MB)."
-msgstr "<0/> で認識を高速化できます。そのため、アプリは GPU ランタイム（CUDA {0}、約 500 MB）と、不足しているライブラリを NVIDIA から（約 {1} MB）一度だけダウンロードします。"
+#~ msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB) and the missing libraries from NVIDIA (about {1} MB)."
+#~ msgstr "<0/> で認識を高速化できます。そのため、アプリは GPU ランタイム（CUDA {0}、約 500 MB）と、不足しているライブラリを NVIDIA から（約 {1} MB）一度だけダウンロードします。"
 
-#. 0: gpu.gpu.cudaMajor
-#: src/lib/Einrichtung.svelte
-msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB)."
-msgstr "<0/> で認識を高速化できます。そのため、アプリは GPU ランタイム（CUDA {0}、約 500 MB）を一度だけダウンロードします。"
+#~ msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB)."
+#~ msgstr "<0/> で認識を高速化できます。そのため、アプリは GPU ランタイム（CUDA {0}、約 500 MB）を一度だけダウンロードします。"
 
-#: src/lib/Einrichtung.svelte
-msgid "By choosing “Download GPU runtime”, you accept NVIDIA’s license terms for the <0>CUDA Toolkit</0> and for <1>cuDNN</1>."
-msgstr "「GPU ランタイムをダウンロード」を選ぶと、<0>CUDA Toolkit</0> と <1>cuDNN</1> に関する NVIDIA のライセンス条項に同意したことになります。"
+#~ msgid "By choosing “Download GPU runtime”, you accept NVIDIA’s license terms for the <0>CUDA Toolkit</0> and for <1>cuDNN</1>."
+#~ msgstr "「GPU ランタイムをダウンロード」を選ぶと、<0>CUDA Toolkit</0> と <1>cuDNN</1> に関する NVIDIA のライセンス条項に同意したことになります。"
 
-#: src/lib/Einrichtung.svelte
-msgid "How much this helps depends on the model and the recording. Without a GPU, everything runs on the processor as before, and you can change this in the settings at any time."
-msgstr "どれだけ効果があるかは、モデルと録音によって異なります。GPU を使わない場合は、これまでどおりすべてプロセッサーで動作します。設定はいつでも変更できます。"
+#~ msgid "How much this helps depends on the model and the recording. Without a GPU, everything runs on the processor as before, and you can change this in the settings at any time."
+#~ msgstr "どれだけ効果があるかは、モデルと録音によって異なります。GPU を使わない場合は、これまでどおりすべてプロセッサーで動作します。設定はいつでも変更できます。"
 
-#: src/lib/Einrichtung.svelte
-msgid "Use processor only"
-msgstr "プロセッサーのみ使用"
+#~ msgid "Use processor only"
+#~ msgstr "プロセッサーのみ使用"
 
-#: src/lib/Einrichtung.svelte
-msgid "Download GPU runtime"
-msgstr "GPU ランタイムをダウンロード"
+#~ msgid "Download GPU runtime"
+#~ msgstr "GPU ランタイムをダウンロード"
 
 #. 0: a.names.length - 8
 #: src/lib/library/Options.svelte
@@ -491,7 +469,6 @@ msgstr "文字起こし"
 
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Liste.svelte
-#: src/routes/settings/+page.svelte
 msgid "Error"
 msgstr "エラー"
 
@@ -594,6 +571,7 @@ msgstr "フォルダー「{0}」とそのサブフォルダー内にあります
 msgid "Connect folder"
 msgstr "フォルダーを接続"
 
+#: src/lib/Einrichtung.svelte
 #: src/lib/Zugriff.svelte
 #: src/lib/library/Library.svelte
 msgid "No, thanks"
@@ -654,6 +632,8 @@ msgstr "再開するまで、再起動後も一時停止したままです。実
 msgid "unknown"
 msgstr "不明"
 
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Remove"
@@ -664,6 +644,7 @@ msgstr "削除"
 msgid "Progress of {0}"
 msgstr "{0} の進行状況"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/image/+page.svelte
@@ -706,6 +687,7 @@ msgstr "Moliri に接続"
 msgid "Get to know Moliri"
 msgstr "Moliri について知る"
 
+#: src/lib/library/FirstStart.svelte
 #: src/lib/library/Library.svelte
 #: src/routes/+error.svelte
 msgid "Transcribe by Moliri"
@@ -799,8 +781,10 @@ msgid "Language"
 msgstr "言語"
 
 #. 0: langName(c)
+#. 0: name
 #. 0: w
 #: src/lib/Sprachenwahl.svelte
+#: src/lib/library/Packages.svelte
 #: src/lib/live/MeineWoerter.svelte
 msgid "Remove {0}"
 msgstr "{0} を削除"
@@ -809,9 +793,9 @@ msgstr "{0} を削除"
 msgid "more…"
 msgstr "その他…"
 
+#: src/lib/Leseoptionen.svelte
 #: src/lib/Sprachenwahl.svelte
 #: src/lib/live/stand.svelte.js
-#: src/routes/settings/+page.svelte
 msgid "Automatic"
 msgstr "自動"
 
@@ -947,7 +931,11 @@ msgstr "再生"
 msgid "Position in the recording"
 msgstr "録音内の位置"
 
+#. 0: groesse(p.done ?? 0); 1: groesse(p.total ?? 0)
+#. 0: groesse(download.done); 1: groesse(download.total)
 #. 0: dauer(zeit); 1: dauer(laenge)
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Sidebar.svelte
 #: src/lib/live/Abspielen.svelte
 msgid "{0} of {1}"
 msgstr "{0} / {1}"
@@ -1052,6 +1040,8 @@ msgid "Empty response."
 msgstr "空の応答。"
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Details"
 msgstr "詳細"
 
@@ -1177,6 +1167,7 @@ msgstr "オン：Moliri などのほかのアプリが Transcribe を通じて�
 msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
 msgstr "オフ：ほかのアプリは Transcribe を通じてマイクで録音できず、何も読み込まれたままになりません。アプリから送られた音声や画像は、引き続き Transcribe が処理します。手動での録音もできますが、開始が少し遅くなります。"
 
+#: src/lib/Einrichtung.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "Set up"
 msgstr "セットアップ"
@@ -1538,8 +1529,6 @@ msgid "After 30 days"
 msgstr "30 日後"
 
 #: src/lib/live/stand.svelte.js
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
 msgid "Text recognition"
 msgstr "文字認識"
 
@@ -1548,6 +1537,10 @@ msgid "Filter in your own words"
 msgstr "自分の言葉でフィルター"
 
 #: src/lib/live/stand.svelte.js
+#: src/lib/meldungen.js
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Search by meaning"
 msgstr "意味で検索"
 
@@ -1924,6 +1917,8 @@ msgid "What the app downloads on first start (recognition library, models, FFmpe
 msgstr "アプリが初回起動時にダウンロードするもの（認識ライブラリ、モデル、FFmpeg）はアプリには含まれず、ライセンスと帰属表示とともに NOTICE ファイルに記載されています。"
 
 #: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Data folder"
 msgstr "データフォルダー"
 
@@ -1932,6 +1927,9 @@ msgid "Results"
 msgstr "結果"
 
 #: src/lib/live/stand.svelte.js
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Models"
 msgstr "モデル"
@@ -2106,30 +2104,28 @@ msgstr "アドレス"
 msgid "Saved requests"
 msgstr "保存したリクエスト"
 
-#: src/routes/settings/+page.svelte
-msgid "Engines"
-msgstr "認識エンジン"
+#~ msgid "Engines"
+#~ msgstr "認識エンジン"
 
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "AI service"
 msgstr "AI サービス"
 
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
-msgid "Try it"
-msgstr "試してみる"
+#~ msgid "Try it"
+#~ msgstr "試してみる"
 
 #: src/lib/live/stand.svelte.js
+#: src/lib/meldungen.js
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Graphics card"
 msgstr "グラフィックカード"
 
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
-msgid "Storage and models"
-msgstr "ストレージとモデル"
+#~ msgid "Storage and models"
+#~ msgstr "ストレージとモデル"
 
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -2186,7 +2182,6 @@ msgstr "サービス <0/>"
 msgid "Address <0/>"
 msgstr "アドレス <0/>"
 
-#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Model <0/>"
@@ -2494,22 +2489,19 @@ msgstr "初回読み取り時にダウンロード：{0}。"
 msgid "On Linux and macOS, the installed program <0/> does the reading; install it with its languages, then reload this page."
 msgstr "Linux と macOS では、インストール済みのプログラム <0/> が読み取りを行います。言語とともにインストールしてから、このページを再読み込みしてください。"
 
-#: src/routes/settings/+page.svelte
-msgid "For Moliri and other apps <0/>"
-msgstr "Moliri と他のアプリ向け <0/>"
+#~ msgid "For Moliri and other apps <0/>"
+#~ msgstr "Moliri と他のアプリ向け <0/>"
 
 #. 0: vorgabe.name
 #: src/routes/settings/+page.svelte
 msgid "{0} can’t read yet; until then, Transcribe chooses automatically."
 msgstr "{0} はまだ読み取りできません。それまでは Transcribe が自動で選択します。"
 
-#: src/routes/settings/+page.svelte
-msgid "Transcribe reads with this when an app names no engine, as Moliri does. Automatic takes the first one that can read, never the AI service."
-msgstr "アプリがエンジンを指定しない場合（Moliri など）、Transcribe はこれで読み取ります。自動では、読み取り可能な最初のエンジンを使い、AI サービスは使いません。"
+#~ msgid "Transcribe reads with this when an app names no engine, as Moliri does. Automatic takes the first one that can read, never the AI service."
+#~ msgstr "アプリがエンジンを指定しない場合（Moliri など）、Transcribe はこれで読み取ります。自動では、読み取り可能な最初のエンジンを使い、AI サービスは使いません。"
 
-#: src/routes/settings/+page.svelte
-msgid "Transcribe also reads text from images, such as index cards, labels or Fraktur print, for apps like Moliri. The image does not leave the computer unless you let an AI service read it."
-msgstr "Transcribe は Moliri などのアプリのために、インデックスカード、ラベル、フラクトゥールの印刷物など、画像から文字も読み取ります。AI サービスに読み取らせない限り、画像がこのコンピューターの外に出ることはありません。"
+#~ msgid "Transcribe also reads text from images, such as index cards, labels or Fraktur print, for apps like Moliri. The image does not leave the computer unless you let an AI service read it."
+#~ msgstr "Transcribe は Moliri などのアプリのために、インデックスカード、ラベル、フラクトゥールの印刷物など、画像から文字も読み取ります。AI サービスに読み取らせない限り、画像がこのコンピューターの外に出ることはありません。"
 
 #: src/routes/settings/+page.svelte
 msgid "Speaks the OpenAI-compatible interface, like OpenAI, Mistral or a server of your own (such as Ollama). The model must be able to read images, such as qwen2.5vl."
@@ -2588,9 +2580,8 @@ msgstr "テキストが見つかりませんでした。"
 msgid "{0} in {1} s{2}"
 msgstr "{0}（{1} 秒{2}）"
 
-#: src/routes/settings/+page.svelte
-msgid "Read an image of your own, with the engine, language and kind of text you choose."
-msgstr "エンジン、言語、テキストの種類を選んで、自分の画像を読み取ってみましょう。"
+#~ msgid "Read an image of your own, with the engine, language and kind of text you choose."
+#~ msgstr "エンジン、言語、テキストの種類を選んで、自分の画像を読み取ってみましょう。"
 
 #: src/routes/settings/+page.svelte
 msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
@@ -2673,27 +2664,20 @@ msgstr "{0} GB · ドライバー {1}"
 msgid "There is no suitable GPU runtime for this graphics card or system."
 msgstr "このグラフィックカードまたはシステムに適した GPU ランタイムがありません。"
 
-#: src/routes/settings/+page.svelte
-msgid "Downloading libraries from NVIDIA"
-msgstr "NVIDIA からライブラリをダウンロードしています"
+#~ msgid "Downloading libraries from NVIDIA"
+#~ msgstr "NVIDIA からライブラリをダウンロードしています"
 
-#: src/routes/settings/+page.svelte
-msgid "Downloading the GPU runtime"
-msgstr "GPU ランタイムをダウンロードしています"
+#~ msgid "Downloading the GPU runtime"
+#~ msgstr "GPU ランタイムをダウンロードしています"
 
-#. 0: was; 1: schon; 2: groesse(laedt.total)
-#: src/routes/settings/+page.svelte
-msgid "{0} – {1} of {2}"
-msgstr "{0} – {1} / {2}"
+#~ msgid "{0} – {1} of {2}"
+#~ msgstr "{0} – {1} / {2}"
 
-#. 0: was
-#: src/routes/settings/+page.svelte
-msgid "{0}…"
-msgstr "{0}…"
+#~ msgid "{0}…"
+#~ msgstr "{0}…"
 
-#: src/routes/settings/+page.svelte
-msgid "The GPU runtime follows after that."
-msgstr "続いて GPU ランタイムをダウンロードします。"
+#~ msgid "The GPU runtime follows after that."
+#~ msgstr "続いて GPU ランタイムをダウンロードします。"
 
 #: src/routes/settings/+page.svelte
 msgid ", plus the GPU runtime of about 500 MB"
@@ -2715,11 +2699,13 @@ msgid "Check again"
 msgstr "再確認"
 
 #: src/lib/library/Failure.svelte
+#: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Technical details"
 msgstr "詳細情報"
 
+#: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Download failed. Is the computer connected to the internet?"
@@ -2730,20 +2716,14 @@ msgstr "ダウンロードに失敗しました。コンピューターはイン
 msgid "The app can download them from NVIDIA itself, about {0}<0/>. This happens once. By choosing “{1}”, you accept NVIDIA’s license terms for the <1>CUDA Toolkit</1> and for <2>cuDNN</2>."
 msgstr "アプリが NVIDIA から直接ダウンロードできます（約 {0}<0/>）。ダウンロードは 1 回だけです。「{1}」を選ぶと、<1>CUDA Toolkit</1> と <2>cuDNN</2> に関する NVIDIA のライセンス条項に同意したことになります。"
 
-#. 0.0: g.cudaMajor
-#: src/routes/settings/+page.svelte
-msgid "Rather install them yourself? The <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> are available from NVIDIA; afterwards, choose “Check again” here."
-msgstr "自分でインストールしますか？<0>CUDA Toolkit {0}</0> と <1>cuDNN 9</1> は NVIDIA から入手できます。インストール後、ここで「再確認」を選んでください。"
+#~ msgid "Rather install them yourself? The <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> are available from NVIDIA; afterwards, choose “Check again” here."
+#~ msgstr "自分でインストールしますか？<0>CUDA Toolkit {0}</0> と <1>cuDNN 9</1> は NVIDIA から入手できます。インストール後、ここで「再確認」を選んでください。"
 
-#. 0.0: g.cudaMajor
-#: src/routes/settings/+page.svelte
-msgid "Install the <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> from NVIDIA, then check again here."
-msgstr "NVIDIA から <0>CUDA Toolkit {0}</0> と <1>cuDNN 9</1> をインストールしてから、ここで再確認してください。"
+#~ msgid "Install the <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> from NVIDIA, then check again here."
+#~ msgstr "NVIDIA から <0>CUDA Toolkit {0}</0> と <1>cuDNN 9</1> をインストールしてから、ここで再確認してください。"
 
-#. 0: g.missing.join(', ')
-#: src/routes/settings/+page.svelte
-msgid "The GPU is missing libraries from NVIDIA: {0}."
-msgstr "GPU に必要な NVIDIA のライブラリが不足しています：{0}。"
+#~ msgid "The GPU is missing libraries from NVIDIA: {0}."
+#~ msgstr "GPU に必要な NVIDIA のライブラリが不足しています：{0}。"
 
 #: src/routes/settings/+page.svelte
 msgid "Download the GPU runtime"
@@ -2828,15 +2808,13 @@ msgstr "別の場所を選択…"
 msgid "The data is now in <0/>."
 msgstr "データは現在 <0/> にあります。"
 
-#: src/routes/settings/+page.svelte
-msgid "Location of the data folder"
-msgstr "データフォルダーの場所"
+#~ msgid "Location of the data folder"
+#~ msgstr "データフォルダーの場所"
 
 #: src/routes/settings/+page.svelte
 msgid "No connection to Transcribe. Is the app still running?"
 msgstr "Transcribe に接続できません。アプリはまだ動いていますか？"
 
-#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Storage locations"
 msgstr "保存場所"
@@ -2848,64 +2826,64 @@ msgstr "{0} を開く"
 
 #: src/lib/library/Actions.svelte
 #: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Open"
 msgstr "開く"
 
-#: src/routes/settings/+page.svelte
-msgid "Recognition runs through the API, so the app downloads no models, only ffmpeg for the waveform and export. Whatever is already there stays."
-msgstr "認識は API 経由で行われるため、アプリはモデルをダウンロードせず、波形とエクスポート用の ffmpeg だけをダウンロードします。すでにあるものはそのまま残ります。"
+#~ msgid "Recognition runs through the API, so the app downloads no models, only ffmpeg for the waveform and export. Whatever is already there stays."
+#~ msgstr "認識は API 経由で行われるため、アプリはモデルをダウンロードせず、波形とエクスポート用の ffmpeg だけをダウンロードします。すでにあるものはそのまま残ります。"
 
-#: src/routes/settings/+page.svelte
-msgid "The app downloads them on first start. Anything marked “on demand” is only added when it is needed, such as Whisper turbo for other languages."
-msgstr "アプリは初回起動時にこれらをダウンロードします。「必要時」と表示されたものは、必要になったときに追加されます（他言語用の Whisper turbo など）。"
+#~ msgid "The app downloads them on first start. Anything marked “on demand” is only added when it is needed, such as Whisper turbo for other languages."
+#~ msgstr "アプリは初回起動時にこれらをダウンロードします。「必要時」と表示されたものは、必要になったときに追加されます（他言語用の Whisper turbo など）。"
 
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
-msgid "Models and components"
-msgstr "モデルとコンポーネント"
+#~ msgid "Models and components"
+#~ msgstr "モデルとコンポーネント"
 
-#. 0: c.device
-#: src/routes/settings/+page.svelte
+#. 0: x.device
+#: src/lib/library/Packages.svelte
 msgid "runs on the graphics card: {0}"
 msgstr "グラフィックカードで実行：{0}"
 
-#. 0: c.total ? `${prozent(c)} %` \\: '…'
-#: src/routes/settings/+page.svelte
-msgid "downloading {0}"
-msgstr "ダウンロード中 {0}"
+#~ msgid "downloading {0}"
+#~ msgstr "ダウンロード中 {0}"
 
-#: src/routes/settings/+page.svelte
-msgid "<0/>installed"
-msgstr "<0/>インストール済み"
+#~ msgid "<0/>installed"
+#~ msgstr "<0/>インストール済み"
 
-#: src/routes/settings/+page.svelte
-msgid "on demand"
-msgstr "必要時"
+#~ msgid "on demand"
+#~ msgstr "必要時"
 
-#: src/routes/settings/+page.svelte
-msgid "missing"
-msgstr "なし"
+#~ msgid "missing"
+#~ msgstr "なし"
 
-#. 0: komponente(c.name, c.label || c.name)
-#: src/routes/settings/+page.svelte
-msgid "Download {0} again"
-msgstr "{0} を再ダウンロード"
+#~ msgid "Download {0} again"
+#~ msgstr "{0} を再ダウンロード"
 
-#. 0: komponente(c.name, c.label || c.name)
-#: src/routes/settings/+page.svelte
+#. 0: groesse(total)
+#. 0: part
+#. 0: name
+#: src/lib/library/FirstStart.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
 msgid "Download {0}"
 msgstr "{0} をダウンロード"
 
-#: src/routes/settings/+page.svelte
-msgid "Download again"
-msgstr "再ダウンロード"
+#~ msgid "Download again"
+#~ msgstr "再ダウンロード"
 
-#: src/routes/settings/+page.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/notice.svelte.js
 msgid "Download"
 msgstr "ダウンロード"
 
-#. 0: komponente(c.name, c.label || c.name)
-#: src/routes/settings/+page.svelte
+#. 0: name
+#. 0: download.name
+#. 0: download.name
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Downloading {0}"
 msgstr "{0} をダウンロード中"
 
@@ -2944,6 +2922,7 @@ msgid "What’s new?"
 msgstr "新機能"
 
 #: src/lib/library/Actions.svelte
+#: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -4014,9 +3993,8 @@ msgstr "録音中です。録音が終わるとデータフォルダーを移動
 msgid "The app is downloading models. The data folder can be moved once the download is done."
 msgstr "アプリがモデルをダウンロード中です。ダウンロードが終わるとデータフォルダーを移動できます。"
 
-#: src/lib/meldungen.js
-msgid "The app is downloading components. The data folder can be moved once the download is done."
-msgstr "アプリがコンポーネントをダウンロード中です。ダウンロードが終わるとデータフォルダーを移動できます。"
+#~ msgid "The app is downloading components. The data folder can be moved once the download is done."
+#~ msgstr "アプリがコンポーネントをダウンロード中です。ダウンロードが終わるとデータフォルダーを移動できます。"
 
 #: src/lib/meldungen.js
 msgid "The data folder was set at startup (--data or TRANSCRIBE_DATA) and cannot be changed here."
@@ -4146,17 +4124,14 @@ msgstr "Windows に文字認識用の言語がインストールされていま�
 msgid "Tesseract is downloaded the first time it reads"
 msgstr "Tesseract は最初に読み取るときにダウンロードされます"
 
-#: src/lib/meldungen.js
-msgid "The address of the AI service is missing (Settings, Text recognition)"
-msgstr "AI サービスのアドレスがありません（設定 › 文字認識）"
+#~ msgid "The address of the AI service is missing (Settings, Text recognition)"
+#~ msgstr "AI サービスのアドレスがありません（設定 › 文字認識）"
 
-#: src/lib/meldungen.js
-msgid "The model of the AI service is missing (Settings, Text recognition)"
-msgstr "AI サービスのモデルがありません（設定 › 文字認識）"
+#~ msgid "The model of the AI service is missing (Settings, Text recognition)"
+#~ msgstr "AI サービスのモデルがありません（設定 › 文字認識）"
 
-#: src/lib/meldungen.js
-msgid "No key for the AI service has been entered yet (Settings, Text recognition)"
-msgstr "AI サービスのキーがまだ入力されていません（設定 › 文字認識）"
+#~ msgid "No key for the AI service has been entered yet (Settings, Text recognition)"
+#~ msgstr "AI サービスのキーがまだ入力されていません（設定 › 文字認識）"
 
 #. 0: a.service; 1: a.url
 #: src/lib/meldungen.js
@@ -5115,9 +5090,8 @@ msgstr "<0/>の声に似ています"
 msgid "since {0} · {1}"
 msgstr "{0}から · {1}"
 
-#: src/lib/Einrichtung.svelte
-msgid "The GPU runtime is being downloaded."
-msgstr "GPUランタイムをダウンロードしています。"
+#~ msgid "The GPU runtime is being downloaded."
+#~ msgstr "GPUランタイムをダウンロードしています。"
 
 #: src/routes/+layout.svelte
 msgid "Skip to the page"
@@ -5179,6 +5153,7 @@ msgctxt "sidebar_search"
 msgid "Search"
 msgstr "検索"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "one more waiting"
 msgid_plural "# more waiting"
@@ -5783,3 +5758,398 @@ msgstr "「{0}」を読み込めませんでした。"
 #: src/lib/library/OpenedHead.svelte
 msgid "Tags of this recording"
 msgstr "この録音のタグ"
+
+#: src/lib/meldungen.js
+msgid "This package does not exist here."
+msgstr "このパッケージはここにはありません。"
+
+#. 0: a.need; 1: a.free
+#: src/lib/meldungen.js
+msgid "There is not enough room on the disk: {0} MB are needed, {1} MB are free."
+msgstr "ディスクの空き容量が足りません。必要: {0} MB、空き: {1} MB。"
+
+#: src/lib/meldungen.js
+msgid "This package is being downloaded. Cancel the download first."
+msgstr "このパッケージはダウンロード中です。先にダウンロードを中止してください。"
+
+#: src/lib/meldungen.js
+msgid "A job is running or waiting. The package can be removed once all jobs are done."
+msgstr "ジョブが実行中または待機中です。すべてのジョブが終わると、パッケージを削除できます。"
+
+#: src/lib/meldungen.js
+msgid "A recording is running. The package can be removed once it has ended."
+msgstr "録音中です。録音が終わると、パッケージを削除できます。"
+
+#: src/lib/meldungen.js
+msgid "Another program, such as Moliri, is working with it right now. Try again in a moment."
+msgstr "いま Moliri などの別のプログラムが使っています。少し待ってからもう一度お試しください。"
+
+#: src/lib/meldungen.js
+msgid "The package “Speech” has not been downloaded (Settings, Models)."
+msgstr "パッケージ「音声」がダウンロードされていません（設定 › モデル）。"
+
+#: src/lib/meldungen.js
+msgid "The package “Text in images” has not been downloaded (Settings, Models)."
+msgstr "パッケージ「画像の文字」がダウンロードされていません（設定 › モデル）。"
+
+#: src/lib/meldungen.js
+msgid "The address of the AI service is missing (Settings, Text in images)"
+msgstr "AI サービスのアドレスがありません（設定 › 画像の文字）"
+
+#: src/lib/meldungen.js
+msgid "The model of the AI service is missing (Settings, Text in images)"
+msgstr "AI サービスのモデルがありません（設定 › 画像の文字）"
+
+#: src/lib/meldungen.js
+msgid "No key for the AI service has been entered yet (Settings, Text in images)"
+msgstr "AI サービスのキーがまだ入力されていません（設定 › 画像の文字）"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Spanish"
+msgstr "文字認識 スペイン語"
+
+#: src/lib/meldungen.js
+msgid "Text recognition French"
+msgstr "文字認識 フランス語"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Russian"
+msgstr "文字認識 ロシア語"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Ukrainian"
+msgstr "文字認識 ウクライナ語"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Serbian"
+msgstr "文字認識 セルビア語"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Belarusian"
+msgstr "文字認識 ベラルーシ語"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Bulgarian"
+msgstr "文字認識 ブルガリア語"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Macedonian"
+msgstr "文字認識 マケドニア語"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Greek"
+msgstr "文字認識 ギリシャ語"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Ancient Greek"
+msgstr "文字認識 古代ギリシャ語"
+
+#: src/lib/meldungen.js
+msgid "Speech"
+msgstr "音声"
+
+#: src/lib/meldungen.js
+#: src/routes/settings/+page.svelte
+msgid "Text in images"
+msgstr "画像の文字"
+
+#: src/lib/meldungen.js
+msgid "Language model"
+msgstr "言語モデル"
+
+#. 0: name
+#: src/lib/Einrichtung.svelte
+msgid "Your {0} can make recognition faster."
+msgstr "{0} を使うと認識が速くなります。"
+
+#: src/lib/Leseoptionen.svelte
+msgid "Spanish"
+msgstr "スペイン語"
+
+#: src/lib/Leseoptionen.svelte
+msgid "French"
+msgstr "フランス語"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Welcome to Transcribe"
+msgstr "Transcribe へようこそ"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Transcribe turns speech and images into text, on this computer. For that it downloads its models once; after that it also works without the internet."
+msgstr "Transcribe は、このコンピューター上で音声と画像をテキストにします。そのためのモデルを一度だけダウンロードし、その後はインターネットなしでも動きます。"
+
+#: src/lib/library/FirstStart.svelte
+msgid "A service recognizes your recordings. This is only what plays and exports them."
+msgstr "録音の認識はサービスが行います。これは再生と書き出しに使うものだけです。"
+
+#: src/lib/library/FirstStart.svelte
+msgid "For recordings, live transcription and dictation"
+msgstr "録音、ライブ文字起こし、音声入力のため"
+
+#: src/lib/library/FirstStart.svelte
+msgid "For photos and scans, such as index cards and letters"
+msgstr "写真やスキャン（カードや手紙など）のため"
+
+#. 0: card.name
+#: src/lib/library/FirstStart.svelte
+msgid "Makes recognition faster on your {0}"
+msgstr "{0} で認識を速くします"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Looking for a graphics card…"
+msgstr "グラフィックカードを探しています…"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Continue without a download"
+msgstr "ダウンロードせずに続ける"
+
+#: src/lib/library/FirstStart.svelte
+msgid "By downloading, you accept NVIDIA’s license terms for the <0>CUDA Toolkit</0> and for <1>cuDNN</1>."
+msgstr "ダウンロードすると、<0>CUDA Toolkit</0> と <1>cuDNN</1> についての NVIDIA のライセンス条件に同意したことになります。"
+
+#. 0: groesse(packages.free)
+#: src/lib/library/FirstStart.svelte
+msgid "{0} are free on this disk."
+msgstr "このディスクの空きは {0} です。"
+
+#: src/lib/library/FirstStart.svelte
+msgid "What should Transcribe download?"
+msgstr "何をダウンロードしますか？"
+
+#: src/lib/library/FirstStart.svelte
+msgid "You can add recordings while it downloads; they are transcribed as soon as it is done. Everything can be downloaded or removed later in the <0>settings</0>. <1/>"
+msgstr "ダウンロード中でも録音を追加できます。終わりしだい文字起こしされます。どれも後から<0>設定</0>でダウンロードや削除ができます。<1/>"
+
+#. 0: title
+#: src/lib/library/intake.svelte.js
+msgid "“{0}” starts as soon as the download is done."
+msgstr "「{0}」はダウンロードが終わりしだい始まります。"
+
+#: src/lib/library/intake.svelte.js
+msgid "# file starts as soon as the download is done."
+msgid_plural "# files start as soon as the download is done."
+msgstr[0] "# 個のファイルはダウンロードが終わりしだい始まります。"
+
+#: src/lib/library/JobState.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Waiting for the download"
+msgstr "ダウンロードを待っています"
+
+#: src/lib/library/Library.svelte
+msgid "Transcribe is still downloading. What waits here starts by itself as soon as that is done."
+msgstr "Transcribe はまだダウンロード中です。ここで待っているものは、終わりしだい自動で始まります。"
+
+#. 0: paketName(id)
+#: src/lib/library/PackageOffer.svelte
+msgid "{0}: waiting for the download before it"
+msgstr "{0}: 前のダウンロードを待っています"
+
+#. 0: paketName(id); 1: groesse(p.done ?? 0); 2: groesse(p.total ?? 0)
+#: src/lib/library/PackageOffer.svelte
+msgid "Downloading {0}: {1} of {2}"
+msgstr "{0} をダウンロード中: {1} / {2}"
+
+#. 0: paketName(id)
+#: src/lib/library/PackageOffer.svelte
+msgid "“{0}” is here now. You can try again."
+msgstr "「{0}」の準備ができました。もう一度お試しください。"
+
+#. 0: paketName(id); 1: groesse(p.download)
+#: src/lib/library/PackageOffer.svelte
+msgid "Download {0} ({1})"
+msgstr "{0} をダウンロード ({1})"
+
+#: src/lib/library/Packages.svelte
+msgid "Turns recordings into text and tells speakers apart. Live, dictation and apps such as Moliri use it too."
+msgstr "録音をテキストにし、話者を区別します。Live、音声入力、Moliri などのアプリも使います。"
+
+#: src/lib/library/Packages.svelte
+msgid "Reads the text in photos and scans, such as index cards, letters and Fraktur print."
+msgstr "写真やスキャンの文字を読みます。カード、手紙、フラクトゥールの印刷物など。"
+
+#: src/lib/library/Packages.svelte
+msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
+msgstr "Moliri で「1950年より前の写真」のような普段の言葉での検索に答えます。"
+
+#: src/lib/library/Packages.svelte
+msgid "What recognition needs to run on your NVIDIA card."
+msgstr "NVIDIA のカードで認識を動かすために必要なものです。"
+
+#: src/lib/library/Packages.svelte
+msgid "Finds objects in Moliri by what is meant, not only by the exact word."
+msgstr "Moliri で、正確な語だけでなく意味から対象を探します。"
+
+#: src/lib/library/Packages.svelte
+msgid "Recordings can then no longer be transcribed, and live transcription and dictation stop working, also for apps such as Moliri."
+msgstr "録音の文字起こしができなくなり、ライブ文字起こしと音声入力も使えなくなります。Moliri などのアプリでも同じです。"
+
+#: src/lib/library/Packages.svelte
+msgid "Text in images can then no longer be read, also for apps such as Moliri, unless you have chosen Windows or an AI service to read it."
+msgstr "画像の文字を読めなくなります。Moliri などのアプリでも同じです。ただし、Windows または AI サービスを選んでいる場合は除きます。"
+
+#: src/lib/library/Packages.svelte
+msgid "Moliri can then no longer search in plain words."
+msgstr "Moliri で普段の言葉による検索ができなくなります。"
+
+#: src/lib/library/Packages.svelte
+msgid "Recognition then runs on the processor, which takes longer."
+msgstr "認識はプロセッサーで行われ、時間が長くかかります。"
+
+#: src/lib/library/Packages.svelte
+msgid "Moliri can then no longer search by meaning."
+msgstr "Moliri で意味による検索ができなくなります。"
+
+#. 0: paketName(p.id)
+#: src/lib/library/Packages.svelte
+msgid "Parts of {0}"
+msgstr "{0} の構成要素"
+
+#: src/lib/library/Packages.svelte
+msgid "for languages the other models do not know; comes by itself when a recording needs it"
+msgstr "ほかのモデルが対応していない言語用。録音に必要になると自動でダウンロードされます"
+
+#. 0: groesse(x.weight)
+#: src/lib/library/Packages.svelte
+msgid "{0}, not downloaded"
+msgstr "{0}、未ダウンロード"
+
+#: src/lib/library/Packages.svelte
+msgid "not downloaded"
+msgstr "未ダウンロード"
+
+#: src/lib/library/Packages.svelte
+msgid "Waiting for the download before it <0/>"
+msgstr "前のダウンロードを待っています <0/>"
+
+#: src/lib/library/Packages.svelte
+msgid "Not needed: a service recognizes your recordings<0/>"
+msgstr "不要: 録音の認識はサービスが行います<0/>"
+
+#: src/lib/library/Packages.svelte
+msgid "<0/>Ready"
+msgstr "<0/>準備完了"
+
+#. 0: groesse(p.download)
+#: src/lib/library/Packages.svelte
+msgid "Partly downloaded, {0} missing"
+msgstr "一部ダウンロード済み、残り {0}"
+
+#: src/lib/library/Packages.svelte
+msgid "Not downloaded yet, comes with the first image"
+msgstr "未ダウンロード。最初の画像と一緒にダウンロードされます"
+
+#: src/lib/library/Packages.svelte
+msgid "Not downloaded"
+msgstr "未ダウンロード"
+
+#. 0: name
+#: src/lib/library/Packages.svelte
+msgid "Cancel the download of {0}"
+msgstr "{0} のダウンロードを中止"
+
+#: src/lib/library/Packages.svelte
+msgid "Details<0/>"
+msgstr "詳細<0/>"
+
+#. 0: paketName(p.id)
+#: src/lib/library/Packages.svelte
+msgid "Remove “{0}”?"
+msgstr "「{0}」を削除しますか？"
+
+#. 0: groesse(p.size)
+#: src/lib/library/Packages.svelte
+msgid "This frees {0}. Your recordings and texts stay, and you can download it again at any time."
+msgstr "{0} の空きができます。録音とテキストは残り、いつでも再びダウンロードできます。"
+
+#: src/lib/library/Packages.svelte
+msgid "Keep"
+msgstr "残す"
+
+#. 0: paketName(failed.id)
+#: src/lib/library/Sidebar.svelte
+msgid "Download failed: {0}"
+msgstr "ダウンロードに失敗: {0}"
+
+#: src/routes/settings/+page.svelte
+msgid "Transcribe picks for each image what reads it best: PP-OCR for print, typewriting, handwriting and photos, Tesseract for Fraktur, Cyrillic and Greek. The AI service never reads unless you choose it."
+msgstr "画像ごとに最もよく読めるものを選びます。印刷、タイプ文字、手書き、写真は PP-OCR、フラクトゥール、キリル文字、ギリシャ文字は Tesseract です。AI サービスは、選ばないかぎり使われません。"
+
+#: src/routes/settings/+page.svelte
+msgid "Reading"
+msgstr "読み取り"
+
+#: src/routes/settings/+page.svelte
+msgid "Packages"
+msgstr "パッケージ"
+
+#: src/routes/settings/+page.svelte
+msgid "What speakers and languages do"
+msgstr "話者と言語の設定について"
+
+#: src/routes/settings/+page.svelte
+msgid "Moliri can search by meaning if Transcribe computes it. Whoever does not use Moliri does not need this."
+msgstr "Transcribe が計算すると、Moliri で意味による検索ができます。Moliri を使わない場合は不要です。"
+
+#: src/routes/settings/+page.svelte
+msgid "Automatic (recommended)"
+msgstr "自動（推奨）"
+
+#: src/routes/settings/+page.svelte
+msgid "Read with <0/>"
+msgstr "読み取りに使うもの <0/>"
+
+#: src/routes/settings/+page.svelte
+msgid "Details: what each one reads"
+msgstr "詳細: それぞれが読めるもの"
+
+#: src/routes/settings/+page.svelte
+msgid "Try it with an image"
+msgstr "画像で試す"
+
+#: src/routes/settings/+page.svelte
+msgid "Reading text in images"
+msgstr "画像の文字を読む"
+
+#: src/routes/settings/+page.svelte
+msgid "For the images in your library and for apps such as Moliri. The image does not leave the computer unless you let an AI service read it."
+msgstr "ライブラリの画像と、Moliri などのアプリのためのものです。AI サービスに読ませないかぎり、画像がコンピューターの外に出ることはありません。"
+
+#: src/routes/settings/+page.svelte
+msgid "Set up the service"
+msgstr "サービスを設定"
+
+#. 0: groesse(packages.free)
+#: src/routes/settings/+page.svelte
+msgid "{0} free on this disk"
+msgstr "このディスクの空き {0}"
+
+#: src/routes/settings/+page.svelte
+msgid "Model for print and photos <0/>"
+msgstr "印刷と写真用のモデル <0/>"
+
+#: src/routes/settings/+page.svelte
+msgid "Transcribe works with these on your computer. Take off what you do not need; what is missing you can download again."
+msgstr "Transcribe はこれらを使ってコンピューター上で動きます。不要なものは削除でき、後からまたダウンロードできます。"
+
+#: src/routes/settings/+page.svelte
+msgid "Details: installing them yourself"
+msgstr "詳細: 自分でインストールする"
+
+#. 0: g.missing.join(', '); 0.0: g.cudaMajor
+#: src/routes/settings/+page.svelte
+msgid "Missing are {0}. The <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> are available from NVIDIA; afterwards, choose “Check again” here."
+msgstr "不足: {0}。<0>CUDA Toolkit {0}</0> と <1>cuDNN 9</1> は NVIDIA から入手できます。その後、ここで「再確認」を選んでください。"
+
+#. 0: g.missing.join(', '); 0.0: g.cudaMajor
+#: src/routes/settings/+page.svelte
+msgid "Missing are {0}. Install the <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> from NVIDIA, then check again here."
+msgstr "不足: {0}。NVIDIA の <0>CUDA Toolkit {0}</0> と <1>cuDNN 9</1> をインストールしてから、ここで再確認してください。"
+
+#: src/routes/settings/+page.svelte
+msgid "Recognition runs on the processor. To compute on this card, libraries from NVIDIA are needed."
+msgstr "認識はプロセッサーで動いています。このカードで計算するには NVIDIA のライブラリが必要です。"
+
+#: src/routes/settings/+page.svelte
+msgid "Details: what is where"
+msgstr "詳細: 保存場所"
+

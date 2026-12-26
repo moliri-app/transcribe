@@ -74,9 +74,13 @@ var (
 type Registry struct {
 	Place string // "desktop" or "server": the first part of Result.Engine
 	// Default names the engine a request without one reads with (the app's setting, read at every
-	// request); "", an unknown or an unusable engine: the first usable one that is not ByChoice.
+	// request); "", an unknown or an unusable engine: the automatic choice (automatic.go).
 	Default func() string
-	engines []engineEntry
+	// Languages are what a request naming none is read in (the app: the language of its interface,
+	// read at every request); nil, "" or languages the engine has no model for: the engine's own
+	// default.
+	Languages func() string
+	engines   []engineEntry
 }
 
 type engineEntry struct {
@@ -114,6 +118,18 @@ func (r *Registry) defaultID() string {
 	return strings.ToLower(strings.TrimSpace(r.Default()))
 }
 
+// Automatic reports whether a request without an engine gets the automatic choice: no usable engine
+// is chosen in the settings.
+func (r *Registry) Automatic() bool {
+	def := r.defaultID()
+	for _, x := range r.engines {
+		if x.id == def {
+			return !x.e.Info().Usable
+		}
+	}
+	return true
+}
+
 // DefaultEngine is the id of the engine a request without one reads with, "" if none can read.
 func (r *Registry) DefaultEngine() string {
 	e, err := r.Get("")
@@ -124,8 +140,13 @@ func (r *Registry) DefaultEngine() string {
 }
 
 // Get finds an engine by its id; "" is the default: the one chosen in the settings when it is
-// usable, else the first usable one that is not ByChoice.
+// usable, else the one the automatic choice reads an ordinary page with. What it picks for given
+// options, Prepare says.
 func (r *Registry) Get(id string) (Engine, error) {
+	return r.get(id, Options{})
+}
+
+func (r *Registry) get(id string, o Options) (Engine, error) {
 	id = strings.ToLower(strings.TrimSpace(id))
 	if id == "" {
 		if def := r.defaultID(); def != "" {
@@ -135,10 +156,8 @@ func (r *Registry) Get(id string) (Engine, error) {
 				}
 			}
 		}
-		for _, x := range r.engines {
-			if !byChoice(x.e) && x.e.Info().Usable {
-				return x.e, nil
-			}
+		if e := r.automatic(o); e != nil {
+			return e, nil
 		}
 		return nil, fmt.Errorf("%w: no engine installed", ErrUnavailable)
 	}
@@ -157,7 +176,16 @@ func (r *Registry) Get(id string) (Engine, error) {
 // Prepare picks the engine and checks the options, so a caller can refuse a request before it
 // queues it.
 func (r *Registry) Prepare(id string, o Options) (Engine, Options, error) {
-	e, err := r.Get(id)
+	if strings.TrimSpace(o.Languages) == "" && r.Languages != nil {
+		own := o
+		own.Languages = r.Languages()
+		if e, err := r.get(id, own); err == nil {
+			if _, err := e.Clean(Options{Languages: own.Languages}); err == nil {
+				o = own
+			}
+		}
+	}
+	e, err := r.get(id, o)
 	if err != nil {
 		return nil, o, err
 	}

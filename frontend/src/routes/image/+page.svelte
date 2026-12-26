@@ -19,7 +19,8 @@
 	import { OcrEditorState } from '$lib/moliri/components/ocrEditor/ocrEditorState.svelte.js';
 	import { correctLine, ocrBlocks, ocrLines, ocrPages, ocrPlainText } from '$lib/moliri/components/files/ocr/ocrModel.js';
 	import Leseoptionen from '$lib/Leseoptionen.svelte';
-	import { getJSON, lesen as einreihen, post, serverFehler } from '$lib/api.js';
+	import PackageOffer from '$lib/library/PackageOffer.svelte';
+	import { getJSON, lesen as einreihen, lesesprache, post, serverFehler } from '$lib/api.js';
 	import { meldung as serverText, schritt, leserName } from '$lib/meldungen.js';
 
 	/** @typedef {{ ok: boolean, name: string, stem: string, file: string, title: string, view: string, ocr: boolean,
@@ -42,7 +43,7 @@
 	let reiht = $state(false);
 	let neuOffen = $state(false);
 	/** @type {import('$lib/api.js').Lesen} */
-	let lesen = $state({ engine: '', languages: 'deu', layout: 'auto' });
+	let lesen = $state({ engine: '', languages: lesesprache(), layout: 'auto' });
 	let meldung = $state('');
 	/** Korrekturen vor jeder Änderung, zum Zurücknehmen; und die zurückgenommenen, zum Wiederholen */
 	/** @type {any[]} */
@@ -84,7 +85,7 @@
 			const b = j;
 			bild = b;
 			stand = b.corrections ?? null;
-			if (b.options) lesen = { engine: b.options.engine || lesen.engine, languages: b.options.languages || 'deu', layout: b.options.layout || 'auto' };
+			if (b.options) lesen = { engine: b.options.engine || lesen.engine, languages: b.options.languages || lesesprache(), layout: b.options.layout || 'auto' };
 			phase = 'bereit';
 		} catch (e) {
 			phase = 'fehler';
@@ -319,6 +320,7 @@
 				{serverText(auftrag.errorMsg, auftrag.error ?? '')}
 			</span>
 		</p>
+		<div class="angebot"><PackageOffer msg={auftrag.errorMsg} /></div>
 	{/if}
 	{#if !liest && (!gelesen || neuOffen)}
 		<div class="erkennen" class:leer-erkennen={!gelesen}>
@@ -407,6 +409,12 @@
 	}
 	.fehlschlag {
 		color: hsl(var(--color-red-200));
+	}
+	.fehlschlag :global(svg) {
+		flex: none;
+	}
+	.angebot {
+		margin: 0 0.75rem;
 	}
 
 	.erkennen {

@@ -15,6 +15,7 @@
 	import Notice from '$lib/library/Notice.svelte';
 	import Sidebar from '$lib/library/Sidebar.svelte';
 	import { frame } from '$lib/library/frame.svelte.js';
+	import { packages } from '$lib/library/packages.svelte.js';
 	import { library } from '$lib/library/store.svelte.js';
 	import { beobachteUpdate } from '$lib/update.svelte.js';
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
@@ -46,6 +47,7 @@
 	});
 
 	onMount(() => library.start());
+	onMount(() => packages.start());
 	onMount(beobachteUpdate);
 
 	// A heartbeat to the EXE as the old pages send it (web/setup.js): without it, the EXE ends once

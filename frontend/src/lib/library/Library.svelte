@@ -507,12 +507,14 @@
 				{#if library.active.length}If it was closed, the transcription has stopped too: after a restart you can start it again with “Try
 					again”.{/if}
 			</p>
-		{:else if library.active.length && (library.paused || library.liveHolds)}
+		{:else if library.active.length && (library.paused || library.liveHolds || library.settingUp)}
 			<div class="strip" role="status">
 				<IconMaterialSymbolsPauseCircleOutlineRounded aria-hidden="true" />
 				<p>
 					{#if library.paused}
 						Paused until you resume, even across a restart. The running transcription stays where it is.
+					{:else if library.settingUp}
+						Transcribe is still downloading. What waits here starts by itself as soon as that is done.
 					{:else}
 						Paused while a live recording is running. Afterwards it continues on its own from the same point.
 					{/if}

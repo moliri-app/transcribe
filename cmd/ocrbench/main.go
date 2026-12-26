@@ -25,7 +25,9 @@
 // measure requests naming several scripts; the settings are then named "onnx+rus". PP-OCR's
 // missing files are
 // downloaded into ppocr/ as the app would. Nothing else is downloaded: a language whose model is
-// missing shows as "–". -tessdata reads Tesseract's models from another folder (one with rus, ell, jpn …
+// missing shows as "–". auto is the app's automatic choice (ocr.Registry without a default): the
+// engine the language asks for, and pages that turn out to be Fraktur read again; the Fraktur models
+// of the set are left out of the request, so that it has to notice. -tessdata reads Tesseract's models from another folder (one with rus, ell, jpn …
 // besides the app's). onnx-gpu runs in a child process: a process holds only one onnxruntime.
 // -results writes every result as <DIR>/<setting>/<sample>.json, the input of Moliri's baseline of
 // the import heuristics (src/lib/components/ImExport/OcrImport/bench), with the seconds per sample in
@@ -64,7 +66,7 @@ var also string
 
 func main() {
 	data := flag.String("data", datadir.Default(), "the app's data folder")
-	engines := flag.String("engines", "tesseract,onnx,onnx-gpu", "settings to read with: tesseract, onnx, onnx-gpu")
+	engines := flag.String("engines", "tesseract,onnx,onnx-gpu", "settings to read with: tesseract, onnx, onnx-gpu, auto")
 	only := flag.String("only", "", "only these kinds or samples, comma-separated")
 	tessdata := flag.String("tessdata", "", "Tesseract's models from this folder instead of the app's")
 	threads := flag.Int("threads", 4, "threads per reading")
@@ -119,13 +121,15 @@ func main() {
 		if also != "" && base != "tesseract" {
 			label += "+" + also
 		}
+		dir := setup.TesseractDataDir(*data)
+		if *tessdata != "" {
+			dir = *tessdata
+		}
+		tess := &ocr.Tesseract{TessData: dir, Lib: tesslib.New(*data)}
 		switch base {
+		case "auto":
+			rows = append(rows, ppocr(ctx, *data, false, model, straighten, structure, label, samples, *threads, keep(*results, label), tess)...)
 		case "tesseract":
-			dir := setup.TesseractDataDir(*data)
-			if *tessdata != "" {
-				dir = *tessdata
-			}
-			tess := &ocr.Tesseract{TessData: dir, Lib: tesslib.New(*data)}
 			reg := ocr.NewRegistry("bench", tess)
 			rows = append(rows, ocrtest.Bench(ctx, reg, ocrtest.Setting{Name: "tesseract", Engine: "tesseract", Device: "cpu", Repeat: repeat},
 				samples, *threads, keep(*results, name))...)
@@ -176,8 +180,8 @@ func main() {
 
 // ppocr reads the samples with a PP-OCR model ("" = the default) on the app's onnxruntime, on the CPU
 // or the graphics card, with the corrections of photographed pages straighten; name is the setting's
-// name in the rows.
-func ppocr(ctx context.Context, data string, gpu bool, model string, straighten ocr.Straighten, structure *structureSetting, name string, samples []ocrtest.Sample, threads int, keep func(ocrtest.Sample, *ocr.Result)) []ocrtest.Row {
+// name in the rows. With another engine beside it, the registry's automatic choice reads.
+func ppocr(ctx context.Context, data string, gpu bool, model string, straighten ocr.Straighten, structure *structureSetting, name string, samples []ocrtest.Sample, threads int, keep func(ocrtest.Sample, *ocr.Result), beside ...ocr.Engine) []ocrtest.Row {
 	lib, device := filepath.Join(data, "lib"), "cpu"
 	if gpu {
 		g := setup.DetectGPU(data)
@@ -197,8 +201,11 @@ func ppocr(ctx context.Context, data string, gpu bool, model string, straighten 
 	if structure != nil {
 		p.RegionMin, p.TableMin = structure.regionMin, structure.tableMin
 	}
-	reg := ocr.NewRegistry("bench", p)
-	set := ocrtest.Setting{Name: name, Engine: "onnx", Device: device, Repeat: repeat, Options: func(s ocrtest.Sample) ocr.Options {
+	reg, engine := ocr.NewRegistry("bench", append(beside, p)...), "onnx"
+	if len(beside) > 0 {
+		engine = ""
+	}
+	set := ocrtest.Setting{Name: name, Engine: engine, Device: device, Repeat: repeat, Options: func(s ocrtest.Sample) ocr.Options {
 		// PP-OCR has no model of its own for Fraktur: it reads such pages with its Latin one
 		var langs []string
 		for _, l := range strings.Split(s.Languages, "+") {

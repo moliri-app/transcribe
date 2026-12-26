@@ -23,10 +23,6 @@
 	const job = $derived(r ? library.jobOf.get(r.name) : undefined);
 	const running = $derived(!!job && ACTIVE.includes(job.status));
 
-	// why it failed, in words of the interface; what only a program says goes under "Technical details"
-	const reason = $derived(job?.errorMsg ? meldung(job.errorMsg, '') : '');
-	const technical = $derived([...(reason || !job?.error ? [] : [job.error]), ...(job?.log ?? [])].join('\n'));
-
 	/** @type {import('$lib/api.js').Optionen} */
 	let options = $state({ speakers: '', language: 'auto' });
 	let recognition = $state('local');

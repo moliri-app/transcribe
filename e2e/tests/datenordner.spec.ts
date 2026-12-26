@@ -20,7 +20,7 @@ test('der Datenordner zieht in einen anderen Ordner um', async ({ page }) => {
   const app = await startApp({ home: true, env: { TRANSCRIBE_PICK_FOLDER: target } });
   try {
     await page.goto(app.url + '/settings#speicher');
-    await expect(page.getByRole('heading', { name: 'Ort des Datenordners' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Datenordner', exact: true })).toBeVisible();
     await expect(page.getByText(app.dataDir, { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Standard', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Zurück an den Standardort' })).toHaveCount(0);

@@ -46,13 +46,26 @@ var TesseractLibFiles = []string{"leptonica-1.82.0.dll", "tesseract50.dll"}
 type tessModel struct{ url, sum string }
 
 // tessModels are the models the server's image has too (server/transcribe in Moliri): tessdata_fast
-// 4.1.0 as Debian packages it, and UB Mannheim's frak2021 (tessdata_best, CC0).
+// 4.1.0 as Debian packages it, and UB Mannheim's frak2021 (tessdata_best, CC0), and more below.
 var tessModels = map[string]tessModel{
 	"deu":      {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/deu.traineddata", "19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d"},
 	"eng":      {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/eng.traineddata", "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"},
 	"frk":      {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/frk.traineddata", "7cd1b541e9d3884b9546a7d292c4f349cdb45ff646b4b43166dfc5099a8ad1a1"},
 	"Fraktur":  {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/script/Fraktur.traineddata", "ac985c3020e42986f8a19e07f1c1b501d47ed7d8e96de69f685bb907aa8db55c"},
 	"frak2021": {"https://zenodo.org/records/10125246/files/frak2021-0.905.traineddata?download=1", "1da2384254fa8462c776faf3b43307fe19ce51be0931c623b2fdd560f96e299a"},
+
+	// for pages in the interface's other languages, and in Cyrillic and Greek script, which Tesseract
+	// reads better than PP-OCR (ocr.Registry's automatic choice); only the app has these
+	"spa": {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/spa.traineddata", "6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464"},
+	"fra": {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/fra.traineddata", "ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca"},
+	"rus": {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/rus.traineddata", "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"},
+	"ukr": {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/ukr.traineddata", "d59e53e2bded32f4445f124b4b00240fcac7e8044c003ab822ccb94f0b3db59b"},
+	"srp": {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/srp.traineddata", "aa41ae3d9cc705e60d398ab38a5c3cc8b772c0d420c7d4f0859beb13d0e321b6"},
+	"bel": {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/bel.traineddata", "9c6668a0b202f3dcfe074b64620d108e1902ca7498a40b5a11b4a3da6112d58f"},
+	"bul": {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/bul.traineddata", "aebc9b0fcc8cfaf8a9f38a02bb7b85052bd850744696a2c11cf0081820e5b21e"},
+	"mkd": {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/mkd.traineddata", "58622bf154830fa62103359938564aeb8112b929759e22a48224f3ecfaac34c6"},
+	"ell": {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/ell.traineddata", "4fba8a0b461038d51f1c20d043d4f2ac38c4e778f1b90830847f7bd8fa3ba726"},
+	"grc": {"https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/grc.traineddata", "57b735557eeb67503803cf9f99786dd0b62417931352601952a0b1a23b6c4759"},
 }
 
 // TesseractModels are the models the app can download, sorted.

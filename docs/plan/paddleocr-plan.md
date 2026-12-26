@@ -853,6 +853,38 @@ under the 10 s of §5.6's budget on average on this laptop, but at four times Te
 with tables just over it; if the host is slower, the import may ask for structure only where it
 helps (tables, several columns) or only off the live path.
 
+### 5.10 The automatic choice (2026-12-25)
+
+Which engine reads an image when nobody names one (`ocr/automatic.go`). Measured with `cmd/ocrbench`
+on the 32 samples of the test set, Windows, 4 threads on the processor: character errors in percent
+/ words found in percent.
+
+| Samples | Tesseract | PP-OCRv6 small | automatic |
+| --- | --- | --- | --- |
+| Index card | 8.0 / 80 | 0.1 / 98 | 0.1 / 98 |
+| Label | 32.6 / 100 | 38.1 / 100 | 38.1 / 100 |
+| Form | 23.3 / 96 | 23.6 / 92 | 23.6 / 92 |
+| Table | 6.3 / 78 | 7.2 / 83 | 7.2 / 83 |
+| List | 25.0 / 53 | 23.8 / 55 | 23.8 / 55 |
+| Photograph | 67.7 / 25 | 20.5 / 97 | 20.5 / 97 |
+| Typescript | 2.6 / 96 | 1.3 / 97 | 1.3 / 97 |
+| Fraktur | 3.8 / 91 | 25.2 / 73 | 3.8 / 91 |
+| Handwriting | 79.8 / 2 | 21.3 / 43 | 21.3 / 43 |
+| Kurrent | 82.5 / 2 | 56.9 / 3 | 56.9 / 3 |
+| Cyrillic | 4.5 / 81 | 5.8 / 71 | 4.5 / 81 |
+| Greek | 10.8 / 69 | 12.9 / 30 | 10.8 / 69 |
+| Japanese | 47.6 / 62 | 16.3 / 85 | 16.3 / 85 |
+
+- PP-OCR reads everything in Latin script but Fraktur about as well or far better; Tesseract keeps
+  Fraktur, Cyrillic and Greek. The script follows from the languages asked for.
+- Fraktur is found in the text, as nobody says so of a German page: PP-OCR takes the long s for an f,
+  so words such as "ift", "fich" and "diefe" appear. The three Fraktur pages have 12, 5 and 9 of
+  them; of the other samples one Kurrent page has one, all others none. Such a page is read again by
+  Tesseract with `deu+frak2021`. PP-OCR's confidence does not tell: 0.942 to 0.973 on Fraktur, 0.970
+  on the typed card.
+- A Fraktur page costs both readings: 16.1 s and 6.7 s on this processor (typescript: 8.1 s with
+  PP-OCR, 1.5 s with Tesseract).
+
 ## 6. Effort (rough)
 
 | Package | Effort | Repositories |

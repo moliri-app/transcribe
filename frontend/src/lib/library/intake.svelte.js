@@ -9,7 +9,7 @@
 
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { BILD, einreihen, erneut, upload, vorgaben } from '$lib/api.js';
+import { BILD, einreihen, erneut, leseweise, upload, vorgaben } from '$lib/api.js';
 import plural from '../../locales/plural.js';
 import { ACTIVE, library } from './store.svelte.js';
 import { notice } from './notice.svelte.js';
@@ -20,8 +20,6 @@ import { notice } from './notice.svelte.js';
  * first: nothing has started yet; else the files start again with what is chosen. engines: where speech is
  * recognised (settings).
  * @typedef {{ names: string[], first: boolean, options: Options | null, reading: Reading | null, engines: string }} Asking */
-
-const READING = { engine: '', languages: 'deu', layout: 'auto' };
 
 const onLibrary = () => ['/', '/queue'].includes(page.url.pathname);
 /** the way to the library beside the notice, unless one is there already */
@@ -79,8 +77,11 @@ class Intake {
 		const sound = names.filter((n) => !BILD.test(n)).length;
 		const images = names.length - sound;
 		const title = titleOf(names[0]);
-		const text =
-			names.length === 1
+		const text = library.settingUp
+			? names.length === 1
+				? /* @wc-include */ `“${title}” starts as soon as the download is done.`
+				: plural(names.length, ['# file starts as soon as the download is done.', '# files start as soon as the download is done.'])
+			: names.length === 1
 				? sound
 					? /* @wc-include */ `“${title}” is being transcribed.`
 					: /* @wc-include */ `The text of “${title}” is being read.`
@@ -140,13 +141,13 @@ class Intake {
 		}
 	}
 
-	/** @param {string[]} names @param {boolean} first @param {Options} options @param {string} engines @param {Reading} [reading] */
-	#ask(names, first, options, engines, reading) {
+	/** @param {string[]} names @param {boolean} first @param {Options} options @param {string} engines @param {Reading} [had] how they were read before */
+	#ask(names, first, options, engines, had) {
 		this.asking = {
 			names,
 			first,
 			options: names.some((n) => !BILD.test(n)) ? options : null,
-			reading: names.some((n) => BILD.test(n)) ? { ...READING, ...reading } : null,
+			reading: names.some((n) => BILD.test(n)) ? { ...leseweise(), ...had } : null,
 			engines
 		};
 	}

@@ -38,6 +38,7 @@ declare global {
   const IconMaterialSymbolsFolderOffOutlineRounded: typeof import('~icons/material-symbols/folder-off-outline-rounded').default
   const IconMaterialSymbolsFolderOpenOutlineRounded: typeof import('~icons/material-symbols/folder-open-outline-rounded').default
   const IconMaterialSymbolsFolderOutlineRounded: typeof import('~icons/material-symbols/folder-outline-rounded').default
+  const IconMaterialSymbolsForumOutlineRounded: typeof import('~icons/material-symbols/forum-outline-rounded').default
   const IconMaterialSymbolsForward5Rounded: typeof import('~icons/material-symbols/forward5-rounded').default
   const IconMaterialSymbolsGraphicEqRounded: typeof import('~icons/material-symbols/graphic-eq-rounded').default
   const IconMaterialSymbolsHelpOutlineRounded: typeof import('~icons/material-symbols/help-outline-rounded').default

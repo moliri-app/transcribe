@@ -1,8 +1,10 @@
 <!-- This Source Code Form is subject to the terms of the Mozilla Public
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-<!-- Why a transcription failed: in plain words, and what the program said for those who look for it. -->
+<!-- Why a transcription failed: in plain words, the download of a package that is missing for it, and
+     what the program said for those who look for it. -->
 <script>
+	import PackageOffer from './PackageOffer.svelte';
 	import { reason } from './store.svelte.js';
 
 	/** @type {{ job: import('./store.svelte.js').Job }} */
@@ -11,6 +13,7 @@
 </script>
 
 <p>{reason(job)}</p>
+<PackageOffer msg={job.errorMsg} />
 {#if said}
 	<details>
 		<summary>Technical details</summary>

@@ -1,117 +1,44 @@
 <!-- This Source Code Form is subject to the terms of the Mozilla Public
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-<!-- Was auf jeder Seite mitläuft (Port von web/setup.js):
-     - die Leiste der Ersteinrichtung, solange Laufzeit, FFmpeg und Modelle noch laden, und die
-       Meldung, wenn ein Download scheitert;
-     - einmalig die Frage, ob eine erkannte NVIDIA-GPU genutzt werden soll;
+<!-- Was auf jeder Seite mitläuft:
+     - einmalig der Hinweis, dass eine erkannte NVIDIA-Karte genutzt werden kann (wer neu anfängt,
+       wird auf der Seite des ersten Starts danach gefragt, library/FirstStart.svelte);
      - Dateien und Ordner, die ins Fenster gezogen werden; was mit ihnen geschieht, macht
        library/intake.svelte.js. -->
-<script module>
-	/** Startet das Beobachten der Einrichtung neu, etwa nachdem die GPU-Laufzeit angefordert wurde. */
-	export const einrichtung = $state({ neu: 0 });
-</script>
-
 <script>
 	import { onMount } from 'svelte';
-	import Modal from '$lib/moliri/components/ui/Modal.svelte';
-	import Button from '$lib/moliri/components/ui/Button.svelte';
+	import { goto } from '$app/navigation';
 	import { intake } from '$lib/library/intake.svelte.js';
 	import { notice } from '$lib/library/notice.svelte.js';
 	import { inBibliothek, getJSON, post } from '$lib/api.js';
-	import { komponente, meldung } from '$lib/meldungen.js';
-
-	/** @typedef {{ name: string, label: string, state: string, done: number, total: number, error?: string, errorMsg?: import('$lib/meldungen.js').Meldung }} Teil */
-
-	// ---- Ersteinrichtung ----
-	/** null: nichts zu zeigen; teil: was nicht geladen werden konnte
-	 * @type {{ text: string, pct: number, fehler: boolean, fertig: boolean, teil?: string } | null} */
-	let stand = $state(null);
-	let beobachtet = false;
-
-	const mb = (/** @type {number} */ n) => (n / 1048576).toFixed(0) + ' MB';
-
-	async function beobachten() {
-		beobachtet = true;
-		/** @type {{ ready: boolean, items?: Teil[] }} */
-		let d;
-		try {
-			d = await getJSON('/api/setup');
-		} catch {
-			setTimeout(beobachten, 2000);
-			return;
-		}
-		const items = d.items || [];
-		const fertig = items.filter((i) => i.state === 'done').length;
-		const fehler = items.find((i) => i.state === 'error');
-		const laedt = items.find((i) => i.state === 'downloading');
-		if (d.ready) {
-			beobachtet = false;
-			if (stand) {
-				stand = { text: /* @wc-include */ 'All set.', pct: 100, fehler: false, fertig: true };
-				setTimeout(() => (stand = null), 1500);
-			}
-			return;
-		}
-		if (fehler) {
-			beobachtet = false;
-			stand = {
-				text: /* @wc-include */ `Download failed (${komponente(fehler.name, fehler.label)}): ${meldung(fehler.errorMsg, fehler.error)}`,
-				pct: 0,
-				fehler: true,
-				fertig: false,
-				teil: fehler.name
-			};
-			return;
-		}
-		const n = items.length;
-		let text = /* @wc-include */ `First-time setup (${fertig}/${n})…`;
-		let pct = n ? (fertig / n) * 100 : 0;
-		if (laedt) {
-			const name = komponente(laedt.name, laedt.label);
-			if (laedt.total > 0) {
-				const done = mb(laedt.done);
-				const total = mb(laedt.total);
-				text = /* @wc-include */ `First-time setup (${fertig}/${n}): downloading ${name} – ${done} / ${total}`;
-				pct += (laedt.done / laedt.total) * (100 / n);
-			} else {
-				text = /* @wc-include */ `First-time setup (${fertig}/${n}): downloading ${name}`;
-			}
-		}
-		stand = { text, pct: Math.min(100, pct), fehler: false, fertig: false };
-		setTimeout(beobachten, 800);
-	}
-
-	$effect(() => {
-		if (einrichtung.neu && !beobachtet) setTimeout(beobachten, 600);
-	});
 
 	// ---- GPU ----
-	/** @type {{ gpu: { name: string, cudaMajor: number, ready: boolean, fetch?: number } } | null} */
-	let gpu = $state(null);
-
 	async function gpuAnbieten() {
 		try {
-			const g = await getJSON('/api/gpu');
-			if (g.offer) gpu = g;
+			const [g, p] = await Promise.all([getJSON('/api/gpu'), getJSON('/api/packages')]);
+			// beim ersten Start fragt dessen Seite; ein Hinweis, der schon da steht, geht vor
+			if (!g.offer || p.first || notice.current) return;
+			const beantwortet = () => post('/api/gpu/dismiss').catch((e) => notice.fail(e));
+			const name = g.gpu.name;
+			notice.say(/* @wc-include */ `Your ${name} can make recognition faster.`, {
+				stay: true,
+				actions: [
+					{
+						label: /* @wc-include */ 'Set up',
+						run: async () => {
+							await beantwortet();
+							goto('/settings#gpu');
+						}
+					},
+					{
+						label: /* @wc-include */ 'No, thanks',
+						run: beantwortet
+					}
+				]
+			});
 		} catch {
 			// ohne Antwort fragen wir beim nächsten Start
-		}
-	}
-
-	/** @param {boolean} ja */
-	async function gpuWahl(ja) {
-		gpu = null;
-		try {
-			await post(ja ? '/api/gpu/enable' : '/api/gpu/dismiss');
-			if (ja) {
-				notice.say(/* @wc-include */ 'The GPU runtime is being downloaded.', {
-					actions: [{ label: /* @wc-include */ 'Settings', href: '/settings#gpu' }]
-				});
-				einrichtung.neu++;
-			}
-		} catch (e) {
-			notice.fail(e);
 		}
 	}
 
@@ -195,7 +122,6 @@
 	}
 
 	onMount(() => {
-		beobachten();
 		const t = setTimeout(gpuAnbieten, 1500);
 		return () => clearTimeout(t);
 	});
@@ -211,59 +137,6 @@
 			<span>Audio, video or images; they start right away</span>
 		</div>
 	</div>
-{/if}
-
-{#if stand}
-	<div class="einrichtung" class:fehler={stand.fehler} data-bottom-bar role="region" aria-label="First-time setup" aria-live="polite">
-		<div class="inhalt">
-			{#if stand.fehler}
-				<IconMaterialSymbolsErrorOutlineRounded class="symbol" aria-hidden="true" />
-				<p>
-					{stand.text} – Restart the app or download again in
-					<a href="/settings#teil-{stand.teil}">Settings</a>.
-				</p>
-			{:else}
-				<IconMaterialSymbolsDownloadRounded class="symbol" aria-hidden="true" />
-				<p>
-					{#if stand.fertig}{stand.text}{:else}{stand.text}. You can already use the app; jobs start as soon as everything is ready.{/if}
-				</p>
-			{/if}
-		</div>
-		{#if !stand.fehler}
-			<div class="spur"><i style:width="{stand.pct}%"></i></div>
-		{/if}
-	</div>
-{/if}
-
-{#if gpu}
-	<Modal title="NVIDIA GPU detected" size="medium" onClose={() => (gpu = null)}>
-		<div class="dialog">
-			<p>
-				{#if !gpu.gpu.ready && gpu.gpu.fetch}
-					<strong>{gpu.gpu.name}</strong> can speed up recognition. For this, the app downloads the GPU runtime once
-					(CUDA {gpu.gpu.cudaMajor}, about 500 MB) and the missing libraries from NVIDIA (about {Math.round(gpu.gpu.fetch / 1048576)} MB).
-				{:else}
-					<strong>{gpu.gpu.name}</strong> can speed up recognition. For this, the app downloads the GPU runtime once
-					(CUDA {gpu.gpu.cudaMajor}, about 500 MB).
-				{/if}
-			</p>
-			<p>
-				How much this helps depends on the model and the recording. Without a GPU, everything runs on the processor as
-				before, and you can change this in the settings at any time.
-			</p>
-			{#if !gpu.gpu.ready && gpu.gpu.fetch}
-				<p class="lizenz">
-					By choosing “Download GPU runtime”, you accept NVIDIA’s license terms for the
-					<a href="https://docs.nvidia.com/cuda/eula/" target="_blank" rel="noreferrer">CUDA Toolkit</a> and for
-					<a href="https://docs.nvidia.com/deeplearning/cudnn/latest/reference/eula.html" target="_blank" rel="noreferrer">cuDNN</a>.
-				</p>
-			{/if}
-		</div>
-		{#snippet actions()}
-			<Button type="secondary" size="large" onclick={() => gpuWahl(false)}>Use processor only</Button>
-			<Button type="primary" size="large" onclick={() => gpuWahl(true)}>Download GPU runtime</Button>
-		{/snippet}
-	</Modal>
 {/if}
 
 <style>
@@ -294,69 +167,5 @@
 		width: 3rem;
 		height: 3rem;
 		color: hsl(var(--color-green-100));
-	}
-
-	.einrichtung a {
-		font-weight: 700;
-		text-decoration: underline;
-		text-decoration-color: hsl(var(--color-green-100));
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.2em;
-	}
-
-	.einrichtung {
-		position: fixed;
-		left: var(--frame-left); /* beside the sidebar */
-		right: 0;
-		bottom: 0;
-		z-index: 45;
-		padding: 0.85rem 1.5rem 1rem;
-		background: hsl(var(--color-bg-inverse));
-		color: hsl(var(--color-text-inverse));
-		box-shadow: 0 -8px 24px -12px hsl(var(--color-neutral-100) / 0.5);
-		display: grid;
-		gap: 0.6rem;
-	}
-	.einrichtung.fehler {
-		background: hsl(var(--color-red-200));
-	}
-	.inhalt {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.75rem;
-		max-width: 72rem;
-	}
-	.inhalt :global(.symbol) {
-		flex: none;
-		width: 1.5rem;
-		height: 1.5rem;
-		margin-top: 0.05rem;
-	}
-	.spur {
-		height: 0.4rem;
-		border-radius: 999px;
-		background: hsl(var(--color-neutral-0) / 0.2);
-		overflow: hidden;
-	}
-	.spur i {
-		display: block;
-		height: 100%;
-		border-radius: inherit;
-		background: hsl(var(--color-green-100));
-		transition: width 0.3s ease-out;
-	}
-
-	.dialog {
-		display: grid;
-		gap: 1rem;
-	}
-	.lizenz {
-		margin: 0;
-		font-size: 0.875rem;
-		color: hsl(var(--color-text-secondary));
-	}
-	.lizenz a {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
 	}
 </style>

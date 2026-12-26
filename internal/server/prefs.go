@@ -5,10 +5,10 @@
 package server
 
 import (
-	"context"
 	"encoding/json"
 	"log"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -255,13 +255,11 @@ func (s *Server) prefsAPI(w http.ResponseWriter, r *http.Request) {
 	if s.Live != nil {
 		s.Live.Warm() // live transcription may recognise elsewhere now
 	}
-	if p.UsesModels() && !before.UsesModels() {
-		// the models may be used again: fetch what is missing, as on the first start
-		go func() {
-			if err := setup.EnsureAll(context.Background(), s.cfg.DataDir, true); err != nil {
-				log.Println("setup:", err)
-			}
-		}()
+	if p.UsesModels() && !before.UsesModels() && !p.FirstStart && !slices.Contains(p.PackagesOff, setup.Speech) {
+		// the models may be used again: fetch what is missing, as at every start
+		if err := s.Packages.Start(setup.Speech); err != nil {
+			log.Println("setup:", err)
+		}
 	}
 	writeJSON(w, 200, viewPrefs(p))
 }
@@ -280,6 +278,20 @@ func cachedGPU(dataDir string, fresh bool) setup.GPU {
 		gpuCache, gpuAt = setup.DetectGPU(dataDir), time.Now()
 	}
 	return gpuCache
+}
+
+// knownGPU is the GPU as last detected, for the list of packages, which is asked for every second
+// while something loads: nvidia-smi can take seconds.
+func (s *Server) knownGPU(fresh bool) setup.GPU {
+	if !fresh {
+		gpuMu.Lock()
+		g, known := gpuCache, !gpuAt.IsZero()
+		gpuMu.Unlock()
+		if known {
+			return g
+		}
+	}
+	return cachedGPU(s.cfg.DataDir, fresh)
 }
 
 // gpuAPI reports the GPU state: what was found, what is installed and what the runtime currently uses.
@@ -307,7 +319,7 @@ func (s *Server) gpuAPI(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// gpuChoice handles "enable" (choose CUDA and download its runtime, after the NVIDIA libraries it lacks)
+// gpuChoice handles "enable" (download the runtime for CUDA, after the NVIDIA libraries it lacks, and then use it)
 // and "dismiss" (stay on CPU).
 func (s *Server) gpuChoice(enable bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -325,20 +337,15 @@ func (s *Server) gpuChoice(enable bool) http.HandlerFunc {
 			fail(w, 400, msg.New("gpu.none", "Keine unterstützte NVIDIA-GPU gefunden."))
 			return
 		}
-		_, _ = prefs.Update(s.cfg.DataDir, func(p *prefs.Prefs) { p.GpuAsked = true })
 		if !g.Ready && g.Fetch == 0 {
 			fail(w, 400, msg.New("gpu.missingLibs", "Es fehlen NVIDIA-Bibliotheken, die die App nicht selbst laden kann: {libs}", "libs", strings.Join(g.Missing, ", ")))
 			return
 		}
-		go func() {
-			err := setup.SetUpGPU(context.Background(), s.cfg.DataDir, !g.Ready)
-			if !g.Ready {
-				cachedGPU(s.cfg.DataDir, true)
-			}
-			if err == nil {
-				_, _ = prefs.Update(s.cfg.DataDir, func(p *prefs.Prefs) { p.Accel = "cuda" })
-			}
-		}()
+		if err := s.Packages.Start(setup.GPUParts); err != nil {
+			fail(w, http.StatusConflict, err)
+			return
+		}
+		_, _ = prefs.Update(s.cfg.DataDir, func(p *prefs.Prefs) { p.GpuAsked = true })
 		writeJSON(w, 202, map[string]any{"ok": true})
 	}
 }

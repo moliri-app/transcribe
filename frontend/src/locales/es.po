@@ -143,7 +143,6 @@ msgstr "sustituido:"
 msgid "Live"
 msgstr "Live"
 
-#: src/lib/Einrichtung.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/routes/settings/+page.svelte
 msgid "Settings"
@@ -196,6 +195,8 @@ msgstr "<0/>Volver a mostrar"
 #: src/lib/library/Actions.svelte
 #: src/lib/library/JobState.svelte
 #: src/lib/library/Options.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
 #: src/lib/library/TranscribeAgain.svelte
 #: src/routes/bausteine/+page.svelte
 #: src/routes/bausteine/+page.svelte
@@ -397,29 +398,20 @@ msgstr "Ahora mismo no se puede leer qué contiene el archivo (duración, format
 msgid "Close"
 msgstr "Cerrar"
 
-#: src/lib/Einrichtung.svelte
-msgid "All set."
-msgstr "Todo listo."
+#~ msgid "All set."
+#~ msgstr "Todo listo."
 
-#. 0: komponente(fehler.name, fehler.label); 1: meldung(fehler.errorMsg, fehler.error)
-#: src/lib/Einrichtung.svelte
-msgid "Download failed ({0}): {1}"
-msgstr "Error en la descarga ({0}): {1}"
+#~ msgid "Download failed ({0}): {1}"
+#~ msgstr "Error en la descarga ({0}): {1}"
 
-#. 0: fertig; 1: n
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup ({0}/{1})…"
-msgstr "Configuración inicial ({0}/{1})…"
+#~ msgid "First-time setup ({0}/{1})…"
+#~ msgstr "Configuración inicial ({0}/{1})…"
 
-#. 0: fertig; 1: n; 2: name; 3: done; 4: total
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup ({0}/{1}): downloading {2} – {3} / {4}"
-msgstr "Configuración inicial ({0}/{1}): descargando {2} – {3} / {4}"
+#~ msgid "First-time setup ({0}/{1}): downloading {2} – {3} / {4}"
+#~ msgstr "Configuración inicial ({0}/{1}): descargando {2} – {3} / {4}"
 
-#. 0: fertig; 1: n; 2: name
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup ({0}/{1}): downloading {2}"
-msgstr "Configuración inicial ({0}/{1}): descargando {2}"
+#~ msgid "First-time setup ({0}/{1}): downloading {2}"
+#~ msgstr "Configuración inicial ({0}/{1}): descargando {2}"
 
 #: src/lib/Einrichtung.svelte
 msgid "Reading files…"
@@ -433,49 +425,35 @@ msgstr "Ir a la biblioteca"
 msgid "Drop files or folders here"
 msgstr "Suelta aquí archivos o carpetas"
 
-#: src/lib/Einrichtung.svelte
-msgid "First-time setup"
-msgstr "Configuración inicial"
+#~ msgid "First-time setup"
+#~ msgstr "Configuración inicial"
 
-#. 0: stand.text
-#: src/lib/Einrichtung.svelte
-msgid "{0} – Restart the app or download again in <0>Settings</0>."
-msgstr "{0} – Reinicia la aplicación o vuelve a descargar en <0>Configuración</0>."
+#~ msgid "{0} – Restart the app or download again in <0>Settings</0>."
+#~ msgstr "{0} – Reinicia la aplicación o vuelve a descargar en <0>Configuración</0>."
 
-#. 0: stand.text
-#: src/lib/Einrichtung.svelte
-msgid "{0}. You can already use the app; jobs start as soon as everything is ready."
-msgstr "{0}. Ya puedes usar la aplicación; los trabajos empiezan en cuanto todo esté listo."
+#~ msgid "{0}. You can already use the app; jobs start as soon as everything is ready."
+#~ msgstr "{0}. Ya puedes usar la aplicación; los trabajos empiezan en cuanto todo esté listo."
 
-#: src/lib/Einrichtung.svelte
-msgid "NVIDIA GPU detected"
-msgstr "GPU NVIDIA detectada"
+#~ msgid "NVIDIA GPU detected"
+#~ msgstr "GPU NVIDIA detectada"
 
-#. 0: gpu.gpu.cudaMajor; 1: Math.round(gpu.gpu.fetch / 1048576)
-#: src/lib/Einrichtung.svelte
-msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB) and the missing libraries from NVIDIA (about {1} MB)."
-msgstr "<0/> puede acelerar el reconocimiento. Para ello, la aplicación descarga una sola vez el entorno de GPU (CUDA {0}, unos 500 MB) y las bibliotecas de NVIDIA que faltan (unos {1} MB)."
+#~ msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB) and the missing libraries from NVIDIA (about {1} MB)."
+#~ msgstr "<0/> puede acelerar el reconocimiento. Para ello, la aplicación descarga una sola vez el entorno de GPU (CUDA {0}, unos 500 MB) y las bibliotecas de NVIDIA que faltan (unos {1} MB)."
 
-#. 0: gpu.gpu.cudaMajor
-#: src/lib/Einrichtung.svelte
-msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB)."
-msgstr "<0/> puede acelerar el reconocimiento. Para ello, la aplicación descarga una sola vez el entorno de GPU (CUDA {0}, unos 500 MB)."
+#~ msgid "<0/> can speed up recognition. For this, the app downloads the GPU runtime once (CUDA {0}, about 500 MB)."
+#~ msgstr "<0/> puede acelerar el reconocimiento. Para ello, la aplicación descarga una sola vez el entorno de GPU (CUDA {0}, unos 500 MB)."
 
-#: src/lib/Einrichtung.svelte
-msgid "By choosing “Download GPU runtime”, you accept NVIDIA’s license terms for the <0>CUDA Toolkit</0> and for <1>cuDNN</1>."
-msgstr "Al elegir «Descargar entorno de GPU», aceptas las condiciones de licencia de NVIDIA para el <0>CUDA Toolkit</0> y para <1>cuDNN</1>."
+#~ msgid "By choosing “Download GPU runtime”, you accept NVIDIA’s license terms for the <0>CUDA Toolkit</0> and for <1>cuDNN</1>."
+#~ msgstr "Al elegir «Descargar entorno de GPU», aceptas las condiciones de licencia de NVIDIA para el <0>CUDA Toolkit</0> y para <1>cuDNN</1>."
 
-#: src/lib/Einrichtung.svelte
-msgid "How much this helps depends on the model and the recording. Without a GPU, everything runs on the processor as before, and you can change this in the settings at any time."
-msgstr "Cuánto ayuda depende del modelo y de la grabación. Sin GPU, todo se ejecuta en el procesador como hasta ahora, y puedes cambiarlo en cualquier momento en la configuración."
+#~ msgid "How much this helps depends on the model and the recording. Without a GPU, everything runs on the processor as before, and you can change this in the settings at any time."
+#~ msgstr "Cuánto ayuda depende del modelo y de la grabación. Sin GPU, todo se ejecuta en el procesador como hasta ahora, y puedes cambiarlo en cualquier momento en la configuración."
 
-#: src/lib/Einrichtung.svelte
-msgid "Use processor only"
-msgstr "Usar solo el procesador"
+#~ msgid "Use processor only"
+#~ msgstr "Usar solo el procesador"
 
-#: src/lib/Einrichtung.svelte
-msgid "Download GPU runtime"
-msgstr "Descargar entorno de GPU"
+#~ msgid "Download GPU runtime"
+#~ msgstr "Descargar entorno de GPU"
 
 #. 0: a.names.length - 8
 #: src/lib/library/Options.svelte
@@ -499,7 +477,6 @@ msgstr "Transcribir"
 
 #: src/lib/live/Anfrage.svelte
 #: src/lib/live/Liste.svelte
-#: src/routes/settings/+page.svelte
 msgid "Error"
 msgstr "Error"
 
@@ -604,6 +581,7 @@ msgstr "En la carpeta «{0}» y sus subcarpetas. Una vez conectada, todo aparece
 msgid "Connect folder"
 msgstr "Conectar carpeta"
 
+#: src/lib/Einrichtung.svelte
 #: src/lib/Zugriff.svelte
 #: src/lib/library/Library.svelte
 msgid "No, thanks"
@@ -664,6 +642,8 @@ msgstr "En pausa hasta que reanudes, incluso tras un reinicio. La transcripción
 msgid "unknown"
 msgstr "desconocido"
 
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Remove"
@@ -674,6 +654,7 @@ msgstr "Quitar"
 msgid "Progress of {0}"
 msgstr "Progreso de {0}"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 #: src/routes/image/+page.svelte
@@ -716,6 +697,7 @@ msgstr "Conectar con Moliri"
 msgid "Get to know Moliri"
 msgstr "Conocer Moliri"
 
+#: src/lib/library/FirstStart.svelte
 #: src/lib/library/Library.svelte
 #: src/routes/+error.svelte
 msgid "Transcribe by Moliri"
@@ -809,8 +791,10 @@ msgid "Language"
 msgstr "Idioma"
 
 #. 0: langName(c)
+#. 0: name
 #. 0: w
 #: src/lib/Sprachenwahl.svelte
+#: src/lib/library/Packages.svelte
 #: src/lib/live/MeineWoerter.svelte
 msgid "Remove {0}"
 msgstr "Quitar {0}"
@@ -819,9 +803,9 @@ msgstr "Quitar {0}"
 msgid "more…"
 msgstr "más…"
 
+#: src/lib/Leseoptionen.svelte
 #: src/lib/Sprachenwahl.svelte
 #: src/lib/live/stand.svelte.js
-#: src/routes/settings/+page.svelte
 msgid "Automatic"
 msgstr "Automático"
 
@@ -959,7 +943,11 @@ msgstr "Reproducir"
 msgid "Position in the recording"
 msgstr "Posición en la grabación"
 
+#. 0: groesse(p.done ?? 0); 1: groesse(p.total ?? 0)
+#. 0: groesse(download.done); 1: groesse(download.total)
 #. 0: dauer(zeit); 1: dauer(laenge)
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Sidebar.svelte
 #: src/lib/live/Abspielen.svelte
 msgid "{0} of {1}"
 msgstr "{0} de {1}"
@@ -1064,6 +1052,8 @@ msgid "Empty response."
 msgstr "Respuesta vacía."
 
 #: src/lib/live/Anfrage.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Details"
 msgstr "Detalles"
 
@@ -1191,6 +1181,7 @@ msgstr "Activado: otras aplicaciones como Moliri pueden hacer que Transcribe gra
 msgid "Off: Other apps may not have Transcribe record from the microphone, and nothing stays loaded. Transcribe still processes audio and images that an app sends. Recording by hand works too, it just starts a little more slowly."
 msgstr "Desactivado: otras aplicaciones no pueden hacer que Transcribe grabe desde el micrófono, y no se queda nada cargado. Transcribe sigue procesando el audio y las imágenes que envía una aplicación. Grabar a mano también funciona, solo que tarda un poco más en empezar."
 
+#: src/lib/Einrichtung.svelte
 #: src/lib/live/Aufnahmeleiste.svelte
 msgid "Set up"
 msgstr "Configurar"
@@ -1562,8 +1553,6 @@ msgid "After 30 days"
 msgstr "Al cabo de 30 días"
 
 #: src/lib/live/stand.svelte.js
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
 msgid "Text recognition"
 msgstr "Reconocimiento de texto"
 
@@ -1572,6 +1561,10 @@ msgid "Filter in your own words"
 msgstr "Filtro con tus propias palabras"
 
 #: src/lib/live/stand.svelte.js
+#: src/lib/meldungen.js
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Search by meaning"
 msgstr "Búsqueda por significado"
 
@@ -1948,6 +1941,8 @@ msgid "What the app downloads on first start (recognition library, models, FFmpe
 msgstr "Lo que la aplicación descarga en el primer inicio (biblioteca de reconocimiento, modelos, FFmpeg) no forma parte de ella y figura con su licencia y atribución en el archivo NOTICE."
 
 #: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Data folder"
 msgstr "Carpeta de datos"
 
@@ -1956,6 +1951,9 @@ msgid "Results"
 msgstr "Resultados"
 
 #: src/lib/live/stand.svelte.js
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Models"
 msgstr "Modelos"
@@ -2130,30 +2128,28 @@ msgstr "Dirección"
 msgid "Saved requests"
 msgstr "Solicitudes guardadas"
 
-#: src/routes/settings/+page.svelte
-msgid "Engines"
-msgstr "Motores"
+#~ msgid "Engines"
+#~ msgstr "Motores"
 
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "AI service"
 msgstr "Servicio de IA"
 
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
-msgid "Try it"
-msgstr "Probar"
+#~ msgid "Try it"
+#~ msgstr "Probar"
 
 #: src/lib/live/stand.svelte.js
+#: src/lib/meldungen.js
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Graphics card"
 msgstr "Tarjeta gráfica"
 
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
-msgid "Storage and models"
-msgstr "Almacenamiento y modelos"
+#~ msgid "Storage and models"
+#~ msgstr "Almacenamiento y modelos"
 
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -2210,7 +2206,6 @@ msgstr "Servicio <0/>"
 msgid "Address <0/>"
 msgstr "Dirección <0/>"
 
-#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Model <0/>"
@@ -2518,22 +2513,19 @@ msgstr "Se descargan en la primera lectura: {0}."
 msgid "On Linux and macOS, the installed program <0/> does the reading; install it with its languages, then reload this page."
 msgstr "En Linux y macOS lee el programa instalado <0/>; instálalo con sus idiomas y luego recarga esta página."
 
-#: src/routes/settings/+page.svelte
-msgid "For Moliri and other apps <0/>"
-msgstr "Para Moliri y otras aplicaciones <0/>"
+#~ msgid "For Moliri and other apps <0/>"
+#~ msgstr "Para Moliri y otras aplicaciones <0/>"
 
 #. 0: vorgabe.name
 #: src/routes/settings/+page.svelte
 msgid "{0} can’t read yet; until then, Transcribe chooses automatically."
 msgstr "{0} todavía no puede leer; hasta entonces, Transcribe elige automáticamente."
 
-#: src/routes/settings/+page.svelte
-msgid "Transcribe reads with this when an app names no engine, as Moliri does. Automatic takes the first one that can read, never the AI service."
-msgstr "Transcribe lee con este motor cuando una aplicación no indica ninguno, como hace Moliri. «Automático» toma el primero que pueda leer, nunca el servicio de IA."
+#~ msgid "Transcribe reads with this when an app names no engine, as Moliri does. Automatic takes the first one that can read, never the AI service."
+#~ msgstr "Transcribe lee con este motor cuando una aplicación no indica ninguno, como hace Moliri. «Automático» toma el primero que pueda leer, nunca el servicio de IA."
 
-#: src/routes/settings/+page.svelte
-msgid "Transcribe also reads text from images, such as index cards, labels or Fraktur print, for apps like Moliri. The image does not leave the computer unless you let an AI service read it."
-msgstr "Transcribe también lee texto de imágenes, como fichas, etiquetas o impresos en Fraktur, para aplicaciones como Moliri. La imagen no sale del ordenador, salvo que dejes leer a un servicio de IA."
+#~ msgid "Transcribe also reads text from images, such as index cards, labels or Fraktur print, for apps like Moliri. The image does not leave the computer unless you let an AI service read it."
+#~ msgstr "Transcribe también lee texto de imágenes, como fichas, etiquetas o impresos en Fraktur, para aplicaciones como Moliri. La imagen no sale del ordenador, salvo que dejes leer a un servicio de IA."
 
 #: src/routes/settings/+page.svelte
 msgid "Speaks the OpenAI-compatible interface, like OpenAI, Mistral or a server of your own (such as Ollama). The model must be able to read images, such as qwen2.5vl."
@@ -2614,9 +2606,8 @@ msgstr "No se encontró texto."
 msgid "{0} in {1} s{2}"
 msgstr "{0} en {1} s{2}"
 
-#: src/routes/settings/+page.svelte
-msgid "Read an image of your own, with the engine, language and kind of text you choose."
-msgstr "Lee una imagen propia, con el motor, el idioma y el tipo de texto que elijas."
+#~ msgid "Read an image of your own, with the engine, language and kind of text you choose."
+#~ msgstr "Lee una imagen propia, con el motor, el idioma y el tipo de texto que elijas."
 
 #: src/routes/settings/+page.svelte
 msgid "This is how Transcribe records on the <0>Live</0> page, when dictating and for apps that let it listen in. You can also reach source, microphone and languages there under “Set up”."
@@ -2699,27 +2690,20 @@ msgstr "{0} GB · Controlador {1}"
 msgid "There is no suitable GPU runtime for this graphics card or system."
 msgstr "No hay ningún entorno de GPU adecuado para esta tarjeta gráfica o este sistema."
 
-#: src/routes/settings/+page.svelte
-msgid "Downloading libraries from NVIDIA"
-msgstr "Descargando bibliotecas de NVIDIA"
+#~ msgid "Downloading libraries from NVIDIA"
+#~ msgstr "Descargando bibliotecas de NVIDIA"
 
-#: src/routes/settings/+page.svelte
-msgid "Downloading the GPU runtime"
-msgstr "Descargando el entorno de GPU"
+#~ msgid "Downloading the GPU runtime"
+#~ msgstr "Descargando el entorno de GPU"
 
-#. 0: was; 1: schon; 2: groesse(laedt.total)
-#: src/routes/settings/+page.svelte
-msgid "{0} – {1} of {2}"
-msgstr "{0} – {1} de {2}"
+#~ msgid "{0} – {1} of {2}"
+#~ msgstr "{0} – {1} de {2}"
 
-#. 0: was
-#: src/routes/settings/+page.svelte
-msgid "{0}…"
-msgstr "{0}…"
+#~ msgid "{0}…"
+#~ msgstr "{0}…"
 
-#: src/routes/settings/+page.svelte
-msgid "The GPU runtime follows after that."
-msgstr "Después sigue el entorno de GPU."
+#~ msgid "The GPU runtime follows after that."
+#~ msgstr "Después sigue el entorno de GPU."
 
 #: src/routes/settings/+page.svelte
 msgid ", plus the GPU runtime of about 500 MB"
@@ -2741,11 +2725,13 @@ msgid "Check again"
 msgstr "Volver a comprobar"
 
 #: src/lib/library/Failure.svelte
+#: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Technical details"
 msgstr "Detalles técnicos"
 
+#: src/lib/library/Packages.svelte
 #: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Download failed. Is the computer connected to the internet?"
@@ -2756,20 +2742,14 @@ msgstr "La descarga ha fallado. ¿Está el ordenador conectado a internet?"
 msgid "The app can download them from NVIDIA itself, about {0}<0/>. This happens once. By choosing “{1}”, you accept NVIDIA’s license terms for the <1>CUDA Toolkit</1> and for <2>cuDNN</2>."
 msgstr "La aplicación puede descargarlas ella misma de NVIDIA, unos {0}<0/>. Solo ocurre una vez. Al elegir «{1}», aceptas las condiciones de licencia de NVIDIA para el <1>CUDA Toolkit</1> y para <2>cuDNN</2>."
 
-#. 0.0: g.cudaMajor
-#: src/routes/settings/+page.svelte
-msgid "Rather install them yourself? The <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> are available from NVIDIA; afterwards, choose “Check again” here."
-msgstr "¿Prefieres instalarlas tú? El <0>CUDA Toolkit {0}</0> y <1>cuDNN 9</1> están disponibles en NVIDIA; después, elige aquí «Volver a comprobar»."
+#~ msgid "Rather install them yourself? The <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> are available from NVIDIA; afterwards, choose “Check again” here."
+#~ msgstr "¿Prefieres instalarlas tú? El <0>CUDA Toolkit {0}</0> y <1>cuDNN 9</1> están disponibles en NVIDIA; después, elige aquí «Volver a comprobar»."
 
-#. 0.0: g.cudaMajor
-#: src/routes/settings/+page.svelte
-msgid "Install the <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> from NVIDIA, then check again here."
-msgstr "Instala el <0>CUDA Toolkit {0}</0> y <1>cuDNN 9</1> de NVIDIA y luego vuelve a comprobar aquí."
+#~ msgid "Install the <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> from NVIDIA, then check again here."
+#~ msgstr "Instala el <0>CUDA Toolkit {0}</0> y <1>cuDNN 9</1> de NVIDIA y luego vuelve a comprobar aquí."
 
-#. 0: g.missing.join(', ')
-#: src/routes/settings/+page.svelte
-msgid "The GPU is missing libraries from NVIDIA: {0}."
-msgstr "A la GPU le faltan bibliotecas de NVIDIA: {0}."
+#~ msgid "The GPU is missing libraries from NVIDIA: {0}."
+#~ msgstr "A la GPU le faltan bibliotecas de NVIDIA: {0}."
 
 #: src/routes/settings/+page.svelte
 msgid "Download the GPU runtime"
@@ -2854,15 +2834,13 @@ msgstr "Elegir otra ubicación…"
 msgid "The data is now in <0/>."
 msgstr "Los datos están ahora en <0/>."
 
-#: src/routes/settings/+page.svelte
-msgid "Location of the data folder"
-msgstr "Ubicación de la carpeta de datos"
+#~ msgid "Location of the data folder"
+#~ msgstr "Ubicación de la carpeta de datos"
 
 #: src/routes/settings/+page.svelte
 msgid "No connection to Transcribe. Is the app still running?"
 msgstr "Sin conexión con Transcribe. ¿Sigue en marcha la aplicación?"
 
-#: src/routes/settings/+page.svelte
 #: src/routes/settings/+page.svelte
 msgid "Storage locations"
 msgstr "Ubicaciones de almacenamiento"
@@ -2874,64 +2852,64 @@ msgstr "Abrir {0}"
 
 #: src/lib/library/Actions.svelte
 #: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
 msgid "Open"
 msgstr "Abrir"
 
-#: src/routes/settings/+page.svelte
-msgid "Recognition runs through the API, so the app downloads no models, only ffmpeg for the waveform and export. Whatever is already there stays."
-msgstr "El reconocimiento se hace a través de la API, así que la aplicación no descarga modelos, solo ffmpeg para la forma de onda y la exportación. Lo que ya está se queda."
+#~ msgid "Recognition runs through the API, so the app downloads no models, only ffmpeg for the waveform and export. Whatever is already there stays."
+#~ msgstr "El reconocimiento se hace a través de la API, así que la aplicación no descarga modelos, solo ffmpeg para la forma de onda y la exportación. Lo que ya está se queda."
 
-#: src/routes/settings/+page.svelte
-msgid "The app downloads them on first start. Anything marked “on demand” is only added when it is needed, such as Whisper turbo for other languages."
-msgstr "La aplicación los descarga en el primer inicio. Lo marcado como «bajo demanda» solo se añade cuando hace falta, como Whisper turbo para otros idiomas."
+#~ msgid "The app downloads them on first start. Anything marked “on demand” is only added when it is needed, such as Whisper turbo for other languages."
+#~ msgstr "La aplicación los descarga en el primer inicio. Lo marcado como «bajo demanda» solo se añade cuando hace falta, como Whisper turbo para otros idiomas."
 
-#: src/routes/settings/+page.svelte
-#: src/routes/settings/+page.svelte
-msgid "Models and components"
-msgstr "Modelos y componentes"
+#~ msgid "Models and components"
+#~ msgstr "Modelos y componentes"
 
-#. 0: c.device
-#: src/routes/settings/+page.svelte
+#. 0: x.device
+#: src/lib/library/Packages.svelte
 msgid "runs on the graphics card: {0}"
 msgstr "se ejecuta en la tarjeta gráfica: {0}"
 
-#. 0: c.total ? `${prozent(c)} %` \\: '…'
-#: src/routes/settings/+page.svelte
-msgid "downloading {0}"
-msgstr "descargando {0}"
+#~ msgid "downloading {0}"
+#~ msgstr "descargando {0}"
 
-#: src/routes/settings/+page.svelte
-msgid "<0/>installed"
-msgstr "<0/>instalado"
+#~ msgid "<0/>installed"
+#~ msgstr "<0/>instalado"
 
-#: src/routes/settings/+page.svelte
-msgid "on demand"
-msgstr "bajo demanda"
+#~ msgid "on demand"
+#~ msgstr "bajo demanda"
 
-#: src/routes/settings/+page.svelte
-msgid "missing"
-msgstr "falta"
+#~ msgid "missing"
+#~ msgstr "falta"
 
-#. 0: komponente(c.name, c.label || c.name)
-#: src/routes/settings/+page.svelte
-msgid "Download {0} again"
-msgstr "Volver a descargar {0}"
+#~ msgid "Download {0} again"
+#~ msgstr "Volver a descargar {0}"
 
-#. 0: komponente(c.name, c.label || c.name)
-#: src/routes/settings/+page.svelte
+#. 0: groesse(total)
+#. 0: part
+#. 0: name
+#: src/lib/library/FirstStart.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
 msgid "Download {0}"
 msgstr "Descargar {0}"
 
-#: src/routes/settings/+page.svelte
-msgid "Download again"
-msgstr "Volver a descargar"
+#~ msgid "Download again"
+#~ msgstr "Volver a descargar"
 
-#: src/routes/settings/+page.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/notice.svelte.js
 msgid "Download"
 msgstr "Descargar"
 
-#. 0: komponente(c.name, c.label || c.name)
-#: src/routes/settings/+page.svelte
+#. 0: name
+#. 0: download.name
+#. 0: download.name
+#: src/lib/library/Packages.svelte
+#: src/lib/library/Sidebar.svelte
+#: src/lib/library/Sidebar.svelte
 msgid "Downloading {0}"
 msgstr "Descargando {0}"
 
@@ -2970,6 +2948,7 @@ msgid "What’s new?"
 msgstr "¿Qué hay de nuevo?"
 
 #: src/lib/library/Actions.svelte
+#: src/lib/library/Packages.svelte
 #: src/lib/library/Preview.svelte
 #: src/routes/recording/+page.svelte
 #: src/routes/settings/+page.svelte
@@ -4040,9 +4019,8 @@ msgstr "Hay una grabación en curso. La carpeta de datos se puede mover cuando t
 msgid "The app is downloading models. The data folder can be moved once the download is done."
 msgstr "La aplicación está descargando modelos. La carpeta de datos se puede mover cuando termine la descarga."
 
-#: src/lib/meldungen.js
-msgid "The app is downloading components. The data folder can be moved once the download is done."
-msgstr "La aplicación está descargando componentes. La carpeta de datos se puede mover cuando termine la descarga."
+#~ msgid "The app is downloading components. The data folder can be moved once the download is done."
+#~ msgstr "La aplicación está descargando componentes. La carpeta de datos se puede mover cuando termine la descarga."
 
 #: src/lib/meldungen.js
 msgid "The data folder was set at startup (--data or TRANSCRIBE_DATA) and cannot be changed here."
@@ -4172,17 +4150,14 @@ msgstr "Windows no tiene instalado ningún idioma para el reconocimiento de text
 msgid "Tesseract is downloaded the first time it reads"
 msgstr "Tesseract se descarga la primera vez que lee"
 
-#: src/lib/meldungen.js
-msgid "The address of the AI service is missing (Settings, Text recognition)"
-msgstr "Falta la dirección del servicio de IA (Configuración, Reconocimiento de texto)"
+#~ msgid "The address of the AI service is missing (Settings, Text recognition)"
+#~ msgstr "Falta la dirección del servicio de IA (Configuración, Reconocimiento de texto)"
 
-#: src/lib/meldungen.js
-msgid "The model of the AI service is missing (Settings, Text recognition)"
-msgstr "Falta el modelo del servicio de IA (Configuración, Reconocimiento de texto)"
+#~ msgid "The model of the AI service is missing (Settings, Text recognition)"
+#~ msgstr "Falta el modelo del servicio de IA (Configuración, Reconocimiento de texto)"
 
-#: src/lib/meldungen.js
-msgid "No key for the AI service has been entered yet (Settings, Text recognition)"
-msgstr "Todavía no se ha introducido ninguna clave para el servicio de IA (Configuración, Reconocimiento de texto)"
+#~ msgid "No key for the AI service has been entered yet (Settings, Text recognition)"
+#~ msgstr "Todavía no se ha introducido ninguna clave para el servicio de IA (Configuración, Reconocimiento de texto)"
 
 #. 0: a.service; 1: a.url
 #: src/lib/meldungen.js
@@ -5149,9 +5124,8 @@ msgstr "Suena como <0/>"
 msgid "since {0} · {1}"
 msgstr "desde el {0} · {1}"
 
-#: src/lib/Einrichtung.svelte
-msgid "The GPU runtime is being downloaded."
-msgstr "Se está descargando el entorno de la GPU."
+#~ msgid "The GPU runtime is being downloaded."
+#~ msgstr "Se está descargando el entorno de la GPU."
 
 #: src/routes/+layout.svelte
 msgid "Skip to the page"
@@ -5213,6 +5187,7 @@ msgctxt "sidebar_search"
 msgid "Search"
 msgstr "Buscar"
 
+#: src/lib/library/Sidebar.svelte
 #: src/lib/library/Sidebar.svelte
 msgid "one more waiting"
 msgid_plural "# more waiting"
@@ -5857,3 +5832,400 @@ msgstr "No se pudo cargar «{0}»."
 #: src/lib/library/OpenedHead.svelte
 msgid "Tags of this recording"
 msgstr "Etiquetas de esta grabación"
+
+#: src/lib/meldungen.js
+msgid "This package does not exist here."
+msgstr "Este paquete no existe aquí."
+
+#. 0: a.need; 1: a.free
+#: src/lib/meldungen.js
+msgid "There is not enough room on the disk: {0} MB are needed, {1} MB are free."
+msgstr "No hay suficiente espacio en el disco: se necesitan {0} MB y hay {1} MB libres."
+
+#: src/lib/meldungen.js
+msgid "This package is being downloaded. Cancel the download first."
+msgstr "Este paquete se está descargando. Cancela primero la descarga."
+
+#: src/lib/meldungen.js
+msgid "A job is running or waiting. The package can be removed once all jobs are done."
+msgstr "Hay una tarea en curso o en espera. El paquete se podrá quitar cuando todas hayan terminado."
+
+#: src/lib/meldungen.js
+msgid "A recording is running. The package can be removed once it has ended."
+msgstr "Hay una grabación en curso. El paquete se podrá quitar cuando termine."
+
+#: src/lib/meldungen.js
+msgid "Another program, such as Moliri, is working with it right now. Try again in a moment."
+msgstr "Otro programa, como Moliri, lo está usando ahora. Inténtalo de nuevo en un momento."
+
+#: src/lib/meldungen.js
+msgid "The package “Speech” has not been downloaded (Settings, Models)."
+msgstr "El paquete «Voz» no está descargado (Configuración, Modelos)."
+
+#: src/lib/meldungen.js
+msgid "The package “Text in images” has not been downloaded (Settings, Models)."
+msgstr "El paquete «Texto en imágenes» no está descargado (Configuración, Modelos)."
+
+#: src/lib/meldungen.js
+msgid "The address of the AI service is missing (Settings, Text in images)"
+msgstr "Falta la dirección del servicio de IA (Configuración, Texto en imágenes)"
+
+#: src/lib/meldungen.js
+msgid "The model of the AI service is missing (Settings, Text in images)"
+msgstr "Falta el modelo del servicio de IA (Configuración, Texto en imágenes)"
+
+#: src/lib/meldungen.js
+msgid "No key for the AI service has been entered yet (Settings, Text in images)"
+msgstr "Todavía no se ha introducido ninguna clave para el servicio de IA (Configuración, Texto en imágenes)"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Spanish"
+msgstr "Reconocimiento de texto en español"
+
+#: src/lib/meldungen.js
+msgid "Text recognition French"
+msgstr "Reconocimiento de texto en francés"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Russian"
+msgstr "Reconocimiento de texto en ruso"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Ukrainian"
+msgstr "Reconocimiento de texto en ucraniano"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Serbian"
+msgstr "Reconocimiento de texto en serbio"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Belarusian"
+msgstr "Reconocimiento de texto en bielorruso"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Bulgarian"
+msgstr "Reconocimiento de texto en búlgaro"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Macedonian"
+msgstr "Reconocimiento de texto en macedonio"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Greek"
+msgstr "Reconocimiento de texto en griego"
+
+#: src/lib/meldungen.js
+msgid "Text recognition Ancient Greek"
+msgstr "Reconocimiento de texto en griego antiguo"
+
+#: src/lib/meldungen.js
+msgid "Speech"
+msgstr "Voz"
+
+#: src/lib/meldungen.js
+#: src/routes/settings/+page.svelte
+msgid "Text in images"
+msgstr "Texto en imágenes"
+
+#: src/lib/meldungen.js
+msgid "Language model"
+msgstr "Modelo de lenguaje"
+
+#. 0: name
+#: src/lib/Einrichtung.svelte
+msgid "Your {0} can make recognition faster."
+msgstr "Tu {0} puede acelerar el reconocimiento."
+
+#: src/lib/Leseoptionen.svelte
+msgid "Spanish"
+msgstr "Español"
+
+#: src/lib/Leseoptionen.svelte
+msgid "French"
+msgstr "Francés"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Welcome to Transcribe"
+msgstr "Te damos la bienvenida a Transcribe"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Transcribe turns speech and images into text, on this computer. For that it downloads its models once; after that it also works without the internet."
+msgstr "Transcribe convierte voz e imágenes en texto, en este ordenador. Para ello descarga sus modelos una vez; después funciona también sin internet."
+
+#: src/lib/library/FirstStart.svelte
+msgid "A service recognizes your recordings. This is only what plays and exports them."
+msgstr "Un servicio reconoce tus grabaciones. Esto es solo lo que las reproduce y exporta."
+
+#: src/lib/library/FirstStart.svelte
+msgid "For recordings, live transcription and dictation"
+msgstr "Para grabaciones, transcripción en directo y dictado"
+
+#: src/lib/library/FirstStart.svelte
+msgid "For photos and scans, such as index cards and letters"
+msgstr "Para fotos y escaneos, como fichas y cartas"
+
+#. 0: card.name
+#: src/lib/library/FirstStart.svelte
+msgid "Makes recognition faster on your {0}"
+msgstr "Acelera el reconocimiento con tu {0}"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Looking for a graphics card…"
+msgstr "Buscando una tarjeta gráfica…"
+
+#: src/lib/library/FirstStart.svelte
+msgid "Continue without a download"
+msgstr "Continuar sin descargar"
+
+#: src/lib/library/FirstStart.svelte
+msgid "By downloading, you accept NVIDIA’s license terms for the <0>CUDA Toolkit</0> and for <1>cuDNN</1>."
+msgstr "Al descargar, aceptas los términos de licencia de NVIDIA para el <0>CUDA Toolkit</0> y para <1>cuDNN</1>."
+
+#. 0: groesse(packages.free)
+#: src/lib/library/FirstStart.svelte
+msgid "{0} are free on this disk."
+msgstr "En este disco hay {0} libres."
+
+#: src/lib/library/FirstStart.svelte
+msgid "What should Transcribe download?"
+msgstr "¿Qué debe descargar Transcribe?"
+
+#: src/lib/library/FirstStart.svelte
+msgid "You can add recordings while it downloads; they are transcribed as soon as it is done. Everything can be downloaded or removed later in the <0>settings</0>. <1/>"
+msgstr "Puedes añadir grabaciones mientras descarga; se transcriben en cuanto termine. Todo se puede descargar o quitar más tarde en la <0>configuración</0>. <1/>"
+
+#. 0: title
+#: src/lib/library/intake.svelte.js
+msgid "“{0}” starts as soon as the download is done."
+msgstr "«{0}» empieza en cuanto termine la descarga."
+
+#: src/lib/library/intake.svelte.js
+msgid "# file starts as soon as the download is done."
+msgid_plural "# files start as soon as the download is done."
+msgstr[0] "# archivo empieza en cuanto termine la descarga."
+msgstr[1] "# archivos empiezan en cuanto termine la descarga."
+msgstr[2] "# archivos empiezan en cuanto termine la descarga."
+
+#: src/lib/library/JobState.svelte
+#: src/lib/library/Sidebar.svelte
+msgid "Waiting for the download"
+msgstr "Esperando la descarga"
+
+#: src/lib/library/Library.svelte
+msgid "Transcribe is still downloading. What waits here starts by itself as soon as that is done."
+msgstr "Transcribe todavía está descargando. Lo que espera aquí empieza solo en cuanto termine."
+
+#. 0: paketName(id)
+#: src/lib/library/PackageOffer.svelte
+msgid "{0}: waiting for the download before it"
+msgstr "{0}: esperando a la descarga anterior"
+
+#. 0: paketName(id); 1: groesse(p.done ?? 0); 2: groesse(p.total ?? 0)
+#: src/lib/library/PackageOffer.svelte
+msgid "Downloading {0}: {1} of {2}"
+msgstr "Descargando {0}: {1} de {2}"
+
+#. 0: paketName(id)
+#: src/lib/library/PackageOffer.svelte
+msgid "“{0}” is here now. You can try again."
+msgstr "«{0}» ya está aquí. Puedes intentarlo de nuevo."
+
+#. 0: paketName(id); 1: groesse(p.download)
+#: src/lib/library/PackageOffer.svelte
+msgid "Download {0} ({1})"
+msgstr "Descargar {0} ({1})"
+
+#: src/lib/library/Packages.svelte
+msgid "Turns recordings into text and tells speakers apart. Live, dictation and apps such as Moliri use it too."
+msgstr "Convierte grabaciones en texto y distingue a los hablantes. También lo usan Live, el dictado y aplicaciones como Moliri."
+
+#: src/lib/library/Packages.svelte
+msgid "Reads the text in photos and scans, such as index cards, letters and Fraktur print."
+msgstr "Lee el texto de fotos y escaneos, como fichas, cartas e impresos en Fraktur."
+
+#: src/lib/library/Packages.svelte
+msgid "Answers searches in plain words in Moliri, such as “photos from before 1950”."
+msgstr "Responde en Moliri a búsquedas en palabras sencillas, como «fotos anteriores a 1950»."
+
+#: src/lib/library/Packages.svelte
+msgid "What recognition needs to run on your NVIDIA card."
+msgstr "Lo que el reconocimiento necesita para funcionar en tu tarjeta NVIDIA."
+
+#: src/lib/library/Packages.svelte
+msgid "Finds objects in Moliri by what is meant, not only by the exact word."
+msgstr "Encuentra objetos en Moliri por lo que se quiere decir, no solo por la palabra exacta."
+
+#: src/lib/library/Packages.svelte
+msgid "Recordings can then no longer be transcribed, and live transcription and dictation stop working, also for apps such as Moliri."
+msgstr "Entonces ya no se podrán transcribir grabaciones, y la transcripción en directo y el dictado dejarán de funcionar, también para aplicaciones como Moliri."
+
+#: src/lib/library/Packages.svelte
+msgid "Text in images can then no longer be read, also for apps such as Moliri, unless you have chosen Windows or an AI service to read it."
+msgstr "Entonces ya no se podrá leer texto en imágenes, tampoco para aplicaciones como Moliri, salvo que hayas elegido Windows o un servicio de IA para ello."
+
+#: src/lib/library/Packages.svelte
+msgid "Moliri can then no longer search in plain words."
+msgstr "Entonces Moliri ya no podrá buscar en palabras sencillas."
+
+#: src/lib/library/Packages.svelte
+msgid "Recognition then runs on the processor, which takes longer."
+msgstr "El reconocimiento se hará entonces en el procesador, lo que tarda más."
+
+#: src/lib/library/Packages.svelte
+msgid "Moliri can then no longer search by meaning."
+msgstr "Entonces Moliri ya no podrá buscar por significado."
+
+#. 0: paketName(p.id)
+#: src/lib/library/Packages.svelte
+msgid "Parts of {0}"
+msgstr "Partes de {0}"
+
+#: src/lib/library/Packages.svelte
+msgid "for languages the other models do not know; comes by itself when a recording needs it"
+msgstr "para idiomas que los otros modelos no conocen; llega solo cuando una grabación lo necesita"
+
+#. 0: groesse(x.weight)
+#: src/lib/library/Packages.svelte
+msgid "{0}, not downloaded"
+msgstr "{0}, sin descargar"
+
+#: src/lib/library/Packages.svelte
+msgid "not downloaded"
+msgstr "sin descargar"
+
+#: src/lib/library/Packages.svelte
+msgid "Waiting for the download before it <0/>"
+msgstr "Esperando a la descarga anterior <0/>"
+
+#: src/lib/library/Packages.svelte
+msgid "Not needed: a service recognizes your recordings<0/>"
+msgstr "No hace falta: un servicio reconoce tus grabaciones<0/>"
+
+#: src/lib/library/Packages.svelte
+msgid "<0/>Ready"
+msgstr "<0/>Listo"
+
+#. 0: groesse(p.download)
+#: src/lib/library/Packages.svelte
+msgid "Partly downloaded, {0} missing"
+msgstr "Descargado en parte, faltan {0}"
+
+#: src/lib/library/Packages.svelte
+msgid "Not downloaded yet, comes with the first image"
+msgstr "Aún sin descargar, llega con la primera imagen"
+
+#: src/lib/library/Packages.svelte
+msgid "Not downloaded"
+msgstr "Sin descargar"
+
+#. 0: name
+#: src/lib/library/Packages.svelte
+msgid "Cancel the download of {0}"
+msgstr "Cancelar la descarga de {0}"
+
+#: src/lib/library/Packages.svelte
+msgid "Details<0/>"
+msgstr "Detalles<0/>"
+
+#. 0: paketName(p.id)
+#: src/lib/library/Packages.svelte
+msgid "Remove “{0}”?"
+msgstr "¿Quitar «{0}»?"
+
+#. 0: groesse(p.size)
+#: src/lib/library/Packages.svelte
+msgid "This frees {0}. Your recordings and texts stay, and you can download it again at any time."
+msgstr "Esto libera {0}. Tus grabaciones y textos se conservan, y puedes volver a descargarlo cuando quieras."
+
+#: src/lib/library/Packages.svelte
+msgid "Keep"
+msgstr "Conservar"
+
+#. 0: paketName(failed.id)
+#: src/lib/library/Sidebar.svelte
+msgid "Download failed: {0}"
+msgstr "Error en la descarga: {0}"
+
+#: src/routes/settings/+page.svelte
+msgid "Transcribe picks for each image what reads it best: PP-OCR for print, typewriting, handwriting and photos, Tesseract for Fraktur, Cyrillic and Greek. The AI service never reads unless you choose it."
+msgstr "Transcribe elige para cada imagen lo que mejor la lee: PP-OCR para impresos, mecanografía, manuscritos y fotos; Tesseract para Fraktur, cirílico y griego. El servicio de IA nunca lee si no lo eliges."
+
+#: src/routes/settings/+page.svelte
+msgid "Reading"
+msgstr "Lectura"
+
+#: src/routes/settings/+page.svelte
+msgid "Packages"
+msgstr "Paquetes"
+
+#: src/routes/settings/+page.svelte
+msgid "What speakers and languages do"
+msgstr "Qué hacen hablantes e idiomas"
+
+#: src/routes/settings/+page.svelte
+msgid "Moliri can search by meaning if Transcribe computes it. Whoever does not use Moliri does not need this."
+msgstr "Moliri puede buscar por significado si Transcribe hace el cálculo. Quien no usa Moliri no lo necesita."
+
+#: src/routes/settings/+page.svelte
+msgid "Automatic (recommended)"
+msgstr "Automático (recomendado)"
+
+#: src/routes/settings/+page.svelte
+msgid "Read with <0/>"
+msgstr "Leer con <0/>"
+
+#: src/routes/settings/+page.svelte
+msgid "Details: what each one reads"
+msgstr "Detalles: qué lee cada uno"
+
+#: src/routes/settings/+page.svelte
+msgid "Try it with an image"
+msgstr "Probar con una imagen"
+
+#: src/routes/settings/+page.svelte
+msgid "Reading text in images"
+msgstr "Leer texto en imágenes"
+
+#: src/routes/settings/+page.svelte
+msgid "For the images in your library and for apps such as Moliri. The image does not leave the computer unless you let an AI service read it."
+msgstr "Para las imágenes de tu biblioteca y para aplicaciones como Moliri. La imagen no sale del ordenador, salvo que dejes que la lea un servicio de IA."
+
+#: src/routes/settings/+page.svelte
+msgid "Set up the service"
+msgstr "Configurar el servicio"
+
+#. 0: groesse(packages.free)
+#: src/routes/settings/+page.svelte
+msgid "{0} free on this disk"
+msgstr "{0} libres en este disco"
+
+#: src/routes/settings/+page.svelte
+msgid "Model for print and photos <0/>"
+msgstr "Modelo para impresos y fotos <0/>"
+
+#: src/routes/settings/+page.svelte
+msgid "Transcribe works with these on your computer. Take off what you do not need; what is missing you can download again."
+msgstr "Con esto trabaja Transcribe en tu ordenador. Quita lo que no necesites; siempre puedes volver a descargarlo."
+
+#: src/routes/settings/+page.svelte
+msgid "Details: installing them yourself"
+msgstr "Detalles: instalarlas por tu cuenta"
+
+#. 0: g.missing.join(', '); 0.0: g.cudaMajor
+#: src/routes/settings/+page.svelte
+msgid "Missing are {0}. The <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> are available from NVIDIA; afterwards, choose “Check again” here."
+msgstr "Faltan {0}. El <0>CUDA Toolkit {0}</0> y <1>cuDNN 9</1> se consiguen en NVIDIA; después, elige aquí «Volver a comprobar»."
+
+#. 0: g.missing.join(', '); 0.0: g.cudaMajor
+#: src/routes/settings/+page.svelte
+msgid "Missing are {0}. Install the <0>CUDA Toolkit {0}</0> and <1>cuDNN 9</1> from NVIDIA, then check again here."
+msgstr "Faltan {0}. Instala el <0>CUDA Toolkit {0}</0> y <1>cuDNN 9</1> de NVIDIA y comprueba aquí de nuevo."
+
+#: src/routes/settings/+page.svelte
+msgid "Recognition runs on the processor. To compute on this card, libraries from NVIDIA are needed."
+msgstr "El reconocimiento funciona en el procesador. Para usar esta tarjeta hacen falta bibliotecas de NVIDIA."
+
+#: src/routes/settings/+page.svelte
+msgid "Details: what is where"
+msgstr "Detalles: dónde está cada cosa"
+

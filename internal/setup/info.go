@@ -5,7 +5,6 @@
 package setup
 
 import (
-	"context"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -30,6 +29,8 @@ type Component struct {
 	ErrorMsg  *msg.M `json:"errorMsg,omitempty"` // Error for the interface to translate (internal/msg)
 	OnDemand  bool   `json:"onDemand"`           // not fetched at startup
 	Device    string `json:"device,omitempty"`   // the graphics card it runs on
+	Package   string `json:"package"`            // the package it belongs to (Packages)
+	Weight    int64  `json:"weight,omitempty"`   // about what its download weighs, where known
 }
 
 // DirSize sums the size of all files below dir.
@@ -57,6 +58,21 @@ func sizeOf(path string) int64 {
 	return st.Size()
 }
 
+// packageOf is the package a component is listed under.
+func packageOf(name string) string {
+	switch name {
+	case "ppocr", "tesseract":
+		return Images
+	case "llm":
+		return Summaries
+	case "embed":
+		return Embed
+	case "runtime-cuda", "nvidia":
+		return GPUParts
+	}
+	return Speech
+}
+
 var modelOrder = []string{"parakeet", "german", "kroko", "whisper-base", "whisper-turbo", "ced", "segmentation", "campplus", "silero"}
 
 // Info lists runtime, ffmpeg and all models with their locations, sizes and download state.
@@ -69,7 +85,15 @@ func Info(dataDir, ffmpegPath string) []Component {
 	}
 	var out []Component
 	add := func(c Component) {
-		c.Label = models.Label(c.Name)
+		c.Label, c.Package, c.Weight = models.Label(c.Name), packageOf(c.Name), partSizes[c.Name][0]
+		switch c.Name {
+		case "ppocr":
+			for _, f := range PPOCRModels(dataDir) {
+				c.Weight += ppocrSizes[f]
+			}
+		case "llm":
+			c.Weight = LLMSizeMB << 20
+		}
 		if st, ok := status[c.Name]; ok {
 			c.State, c.Done, c.Total, c.Error, c.ErrorMsg = st.State, st.Done, st.Total, st.Error, msg.Of(st.Err())
 		}
@@ -131,64 +155,4 @@ func exeDir() string {
 		return ""
 	}
 	return filepath.Dir(exe)
-}
-
-// Download fetches one component that is missing (used by the settings page).
-func Download(ctx context.Context, dataDir, name string) error {
-	switch name {
-	case "runtime":
-		return models.EnsureLib(ctx, filepath.Join(dataDir, "lib"), nil)
-	case "runtime-cuda":
-		major := DetectGPU(dataDir).CudaMajor
-		if major == 0 {
-			major = 12
-		}
-		models.Track("runtime-cuda", "downloading", 0, 0, nil)
-		err := EnsureCudaLib(ctx, dataDir, major)
-		if err != nil {
-			models.Track("runtime-cuda", "error", 0, 0, err)
-		} else {
-			models.Track("runtime-cuda", "done", 0, 0, nil)
-		}
-		return err
-	case "nvidia":
-		err := FetchNvidiaLibs(ctx, dataDir)
-		if err != nil {
-			models.Track("nvidia", "error", 0, 0, err)
-		} else {
-			models.Track("nvidia", "done", 0, 0, nil)
-		}
-		return err
-	case "ffmpeg":
-		return EnsureFFmpeg(ctx, filepath.Join(dataDir, "bin"), nil)
-	case "tesseract":
-		if err := EnsureTesseractLib(ctx, dataDir); err != nil {
-			return err
-		}
-		return FetchTesseractModel(ctx, dataDir, "deu")
-	case "ppocr":
-		for _, f := range PPOCRModels(dataDir) {
-			if err := FetchPPOCRModel(ctx, dataDir, f); err != nil {
-				return err
-			}
-		}
-		return nil
-	case "embed":
-		return FetchEmbedModel(ctx, dataDir)
-	case "llm":
-		return FetchLLM(ctx, dataDir)
-	}
-	return models.Set{Dir: filepath.Join(dataDir, "models")}.Ensure(ctx, nil, name)
-}
-
-// SetUpGPU fetches the NVIDIA libraries the GPU still lacks (fetchLibs), then the CUDA build of the runtime.
-func SetUpGPU(ctx context.Context, dataDir string, fetchLibs bool) error {
-	if fetchLibs {
-		models.Track("runtime-cuda", "pending", 0, 0, nil) // so the page shows both steps as under way
-		if err := Download(ctx, dataDir, "nvidia"); err != nil {
-			models.Track("runtime-cuda", "", 0, 0, nil)
-			return err
-		}
-	}
-	return Download(ctx, dataDir, "runtime-cuda")
 }

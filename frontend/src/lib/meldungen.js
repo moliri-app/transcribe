@@ -79,8 +79,6 @@ function text(m) {
 			return /* @wc-include */ 'A recording is running. The data folder can be moved once it has ended.';
 		case 'dataDir.busyModels':
 			return /* @wc-include */ 'The app is downloading models. The data folder can be moved once the download is done.';
-		case 'dataDir.busyComponents':
-			return /* @wc-include */ 'The app is downloading components. The data folder can be moved once the download is done.';
 		case 'dataDir.fixed':
 			return /* @wc-include */ 'The data folder was set at startup (--data or TRANSCRIBE_DATA) and cannot be changed here.';
 		case 'dataDir.moving':
@@ -89,6 +87,24 @@ function text(m) {
 			return /* @wc-include */ `Moving did not work; the data is still in its old place. (${a.error})`;
 		case 'pick.open':
 			return /* @wc-include */ 'The folder dialog is already open.';
+
+		// what the app downloads (settings, Models)
+		case 'package.unknown':
+			return /* @wc-include */ 'This package does not exist here.';
+		case 'package.noSpace':
+			return /* @wc-include */ `There is not enough room on the disk: ${a.need} MB are needed, ${a.free} MB are free.`;
+		case 'package.busyLoading':
+			return /* @wc-include */ 'This package is being downloaded. Cancel the download first.';
+		case 'package.busyJob':
+			return /* @wc-include */ 'A job is running or waiting. The package can be removed once all jobs are done.';
+		case 'package.busyRecording':
+			return /* @wc-include */ 'A recording is running. The package can be removed once it has ended.';
+		case 'package.busyProgram':
+			return /* @wc-include */ 'Another program, such as Moliri, is working with it right now. Try again in a moment.';
+		case 'package.missing.speech':
+			return /* @wc-include */ 'The package “Speech” has not been downloaded (Settings, Models).';
+		case 'package.missing.images':
+			return /* @wc-include */ 'The package “Text in images” has not been downloaded (Settings, Models).';
 
 		// connected folders, the library
 		case 'folders.relative':
@@ -168,11 +184,11 @@ function text(m) {
 		case 'image.unreadable':
 			return /* @wc-include */ 'The image cannot be read.';
 		case 'ocrApi.noURL':
-			return /* @wc-include */ 'The address of the AI service is missing (Settings, Text recognition)';
+			return /* @wc-include */ 'The address of the AI service is missing (Settings, Text in images)';
 		case 'ocrApi.noModel':
-			return /* @wc-include */ 'The model of the AI service is missing (Settings, Text recognition)';
+			return /* @wc-include */ 'The model of the AI service is missing (Settings, Text in images)';
 		case 'ocrApi.noKey':
-			return /* @wc-include */ 'No key for the AI service has been entered yet (Settings, Text recognition)';
+			return /* @wc-include */ 'No key for the AI service has been entered yet (Settings, Text in images)';
 		case 'ocrApi.unreachable':
 			return mit(/* @wc-include */ `${a.service} cannot be reached (${a.url}).`);
 		case 'ocrApi.timeout':
@@ -335,6 +351,26 @@ export function komponente(name, sonst = name) {
 			return /* @wc-include */ 'Text recognition German';
 		case 'tesseract-eng':
 			return /* @wc-include */ 'Text recognition English';
+		case 'tesseract-spa':
+			return /* @wc-include */ 'Text recognition Spanish';
+		case 'tesseract-fra':
+			return /* @wc-include */ 'Text recognition French';
+		case 'tesseract-rus':
+			return /* @wc-include */ 'Text recognition Russian';
+		case 'tesseract-ukr':
+			return /* @wc-include */ 'Text recognition Ukrainian';
+		case 'tesseract-srp':
+			return /* @wc-include */ 'Text recognition Serbian';
+		case 'tesseract-bel':
+			return /* @wc-include */ 'Text recognition Belarusian';
+		case 'tesseract-bul':
+			return /* @wc-include */ 'Text recognition Bulgarian';
+		case 'tesseract-mkd':
+			return /* @wc-include */ 'Text recognition Macedonian';
+		case 'tesseract-ell':
+			return /* @wc-include */ 'Text recognition Greek';
+		case 'tesseract-grc':
+			return /* @wc-include */ 'Text recognition Ancient Greek';
 		case 'tesseract-frk':
 			return /* @wc-include */ 'Text recognition Fraktur (frk)';
 		case 'tesseract-Fraktur':
@@ -350,6 +386,35 @@ export function komponente(name, sonst = name) {
 	}
 	return sonst;
 }
+
+/**
+ * The name of a package of what the app downloads (internal/setup/packages.go), as Settings ›
+ * Models, the sidebar and the first start show it.
+ * @param {string} id
+ * @returns {string}
+ */
+export function paketName(id) {
+	switch (id) {
+		case 'speech':
+			return /* @wc-include */ 'Speech';
+		case 'images':
+			return /* @wc-include */ 'Text in images';
+		case 'summaries':
+			return /* @wc-include */ 'Language model';
+		case 'gpu':
+			return /* @wc-include */ 'Graphics card';
+		case 'embed':
+			return /* @wc-include */ 'Search by meaning';
+	}
+	return komponente(id);
+}
+
+/**
+ * The package a message says is missing ('speech', 'images'), so that a page can offer its download.
+ * @param {Meldung | null | undefined} m
+ * @returns {string}
+ */
+export const fehlendesPaket = (m) => /^package\.missing\.(.+)$/.exec(m?.key ?? '')?.[1] ?? '';
 
 /**
  * The step a transcription is at (jobs.Progress: "analyze events" …), for the library.

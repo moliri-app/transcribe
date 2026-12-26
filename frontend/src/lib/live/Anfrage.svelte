@@ -6,6 +6,7 @@
      Löschen; darunter die Anfrage, die Antwort und was beim Nachsehen hilft (Zeiten, Größen, Tokens). -->
 <script>
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
+	import PackageOffer from '$lib/library/PackageOffer.svelte';
 	import { anfrage, anfrageText, antwortText, art, DIENSTE, fakt, fehler, laenge, live, modell, sekunden, tag, uhrzeit, wer, zwischenstand } from './stand.svelte.js';
 
 	/** @typedef {import('./stand.svelte.js').Notiz} Notiz */
@@ -101,6 +102,7 @@
 		<div class="blatt">
 			{#if n.error}
 				<p class="fehler" role="alert"><IconMaterialSymbolsErrorOutlineRounded aria-hidden="true" />{fehler(n)}</p>
+				<PackageOffer msg={n.errorMsg} />
 			{/if}
 
 			<section aria-labelledby="h-anfrage-{n.id}">

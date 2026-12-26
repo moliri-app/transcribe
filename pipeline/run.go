@@ -215,6 +215,9 @@ func (r *Runner) Run(ctx context.Context, audioPath string, o jobs.Options, ann 
 			engineUsed += "+fill6"
 		}
 		segs, err = eng.Transcribe(ctx, pcm, TextOptions{Speakers: spk, Fill: quality == "best" && n != 1, Lang: "de"})
+		if eng.unfilled {
+			engineUsed = strings.TrimSuffix(engineUsed, "+fill6")
+		}
 	}
 	if err != nil {
 		return nil, err

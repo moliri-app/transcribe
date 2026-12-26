@@ -2,20 +2,22 @@
      License, v. 2.0. If a copy of the MPL was not distributed with this
      file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <!-- The sidebar, on every page: Record, Search, the sections of the library (all recordings, the
-     connected folders, the tags) and Live; at its foot what is at work with "Pause", an update that
-     waits, the trash and the settings. In a narrow window it opens over the page from a bar at
+     connected folders, the tags) and Live; at its foot what is downloaded, what is at work with
+     "Pause", an update that waits, the trash and the settings. In a narrow window it opens over the page from a bar at
      the top (frame.svelte.js). It stays while one moves from page to page. -->
 <script>
 	import { tick } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { BILD, dauer } from '$lib/api.js';
+	import { BILD, dauer, groesse } from '$lib/api.js';
 	import { live } from '$lib/live/stand.svelte.js';
+	import { komponente, paketName } from '$lib/meldungen.js';
 	import { MOLIRI } from '$lib/moliri-links.js';
 	import MoliriLogo from '$lib/MoliriLogo.svelte';
 	import { update, versionText } from '$lib/update.svelte.js';
 	import plural from '../../locales/plural.js';
 	import { frame } from './frame.svelte.js';
+	import { packages } from './packages.svelte.js';
 	import { library, sectionOf, sectionUrl } from './store.svelte.js';
 
 	const path = $derived(page.url.pathname.replace(/\/+$/, '') || '/');
@@ -31,11 +33,13 @@
 			? /* @wc-include */ 'Paused'
 			: library.liveHolds
 				? /* @wc-include */ 'Waiting for the live recording'
-				: job?.status === 'queued'
-					? /* @wc-include */ 'Starting soon'
-					: BILD.test(job?.audio ?? '')
-						? /* @wc-include */ 'Reading text'
-						: /* @wc-include */ 'Transcribing'
+				: library.settingUp
+					? /* @wc-include */ 'Waiting for the download'
+					: job?.status === 'queued'
+						? /* @wc-include */ 'Starting soon'
+						: BILD.test(job?.audio ?? '')
+							? /* @wc-include */ 'Reading text'
+							: /* @wc-include */ 'Transcribing'
 	);
 	let switching = $state(false);
 	async function pause() {
@@ -43,6 +47,17 @@
 		await library.pause();
 		switching = false;
 	}
+
+	// ---- what is downloaded: the packages, then what a job fetches by itself ----
+	const download = $derived.by(() => {
+		if (library.offline) return null;
+		const p = packages.underWay[0];
+		if (p) return { name: paketName(p.id), done: p.done ?? 0, total: p.total ?? 0, more: packages.underWay.length - 1, href: `/settings#paket-${p.id}` };
+		const o = packages.others[0];
+		return o ? { name: komponente(o.name, o.label), done: o.done, total: o.total, more: packages.others.length - 1, href: '/settings#modelle' } : null;
+	});
+	const loaded = $derived(download?.total ? Math.min(100, Math.round((download.done * 100) / download.total)) : 0);
+	const failed = $derived(library.offline ? undefined : packages.failed[0]);
 
 	/** a newer version waits for the click that installs it (settings, About Transcribe) */
 	const newer = $derived(['available', 'failed'].includes(update.stand?.state ?? '') ? update.stand?.latest : '');
@@ -153,7 +168,7 @@
 	<div class="bar" inert={frame.open}>
 		<button bind:this={menu} class="round" type="button" title="Menu" aria-label="Menu" aria-expanded={frame.open} aria-controls="sidebar" onclick={open}>
 			<IconMaterialSymbolsMenuRounded aria-hidden="true" />
-			{#if job || newer}<span class="mark" aria-hidden="true"></span>{/if}
+			{#if job || newer || download || failed}<span class="mark" aria-hidden="true"></span>{/if}
 		</button>
 		<a class="home" href="/" aria-label="Transcribe, home page">
 			{@render logo()}
@@ -237,6 +252,25 @@
 	</div>
 
 	<div class="foot">
+		{#if download}
+			<div class="work" role="group" aria-label="Download">
+				<div class="line">
+					<a href={download.href}>
+						<span class="state">Downloading {download.name}</span>
+						<span class="more">
+							{#if download.total}{groesse(download.done)} of {groesse(download.total)}{:else}starting…{/if}{#if download.more > 0}, {plural(download.more, ['one more waiting', '# more waiting'])}{/if}
+						</span>
+					</a>
+				</div>
+				<div class="track" role="progressbar" aria-label="Downloading {download.name}" aria-valuenow={loaded} aria-valuemin="0" aria-valuemax="100">
+					<i style:width="{loaded}%"></i>
+				</div>
+			</div>
+		{:else if failed}
+			<a class="entry failed" href="/settings#paket-{failed.id}">
+				<IconMaterialSymbolsErrorOutlineRounded aria-hidden="true" /><span class="name">Download failed: {paketName(failed.id)}</span>
+			</a>
+		{/if}
 		{#if job}
 			<div class="work" role="group" aria-label="In progress">
 				<div class="line">
@@ -255,7 +289,7 @@
 						{#if library.paused}<IconMaterialSymbolsPlayArrowRounded aria-hidden="true" />{:else}<IconMaterialSymbolsPauseRounded aria-hidden="true" />{/if}
 					</button>
 				</div>
-				<div class="track" class:rests={library.paused || library.liveHolds} role="progressbar" aria-label={doing} aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100">
+				<div class="track" class:rests={library.paused || library.liveHolds || library.settingUp} role="progressbar" aria-label={doing} aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100">
 					<i style:width="{pct}%"></i>
 				</div>
 			</div>
@@ -525,6 +559,15 @@
 	.more {
 		color: hsl(var(--color-text-secondary));
 		font-variant-numeric: tabular-nums;
+	}
+	.failed,
+	.failed :global(svg) {
+		color: hsl(var(--color-text-error));
+	}
+	.entry.failed .name {
+		padding: 0.375rem 0;
+		line-height: 1.3;
+		white-space: normal;
 	}
 	.track {
 		height: 0.375rem;

@@ -55,8 +55,8 @@ Content-Type: image/jpeg
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `image` | – | the image (JPEG, PNG, TIFF, WebP, BMP, GIF), at most 64 MB |
-| `engine` | the default | an `id` of `/api/ocr/engines`: `tesseract`, `onnx` (PP-OCR), on Windows also `os`, and `api` (an AI service). Without one: the engine chosen in the settings („Für Moliri und andere Programme“) when it is usable, else the first usable one other than `api` |
-| `languages` | `deu` | models joined by `+`, as `/api/ocr/engines` names them; case does not matter. `onnx` names scripts (`latin`, `cyrillic`, `greek`, `japanese`) and takes Tesseract's names of the languages written in them too (`deu`, `eng+fra`, `rus`, `ukr`, `srp`, `ell`, `jpn`, `jpn_vert`, …) |
+| `engine` | the default | an `id` of `/api/ocr/engines`: `tesseract`, `onnx` (PP-OCR), on Windows also `os`, and `api` (an AI service). Without one: the engine chosen in the settings (Einstellungen › Text in Bildern) when it is usable, else the automatic choice (below), which never takes `api` |
+| `languages` | the language of the app's interface, German where it has no model for it | models joined by `+`, as `/api/ocr/engines` names them; case does not matter. `onnx` names scripts (`latin`, `cyrillic`, `greek`, `japanese`) and takes Tesseract's names of the languages written in them too (`deu`, `eng+fra`, `rus`, `ukr`, `srp`, `ell`, `jpn`, `jpn_vert`, …) |
 | `layout` | `auto` | `auto` (pages, columns), `lines` (forms, index cards), `block` (a label), `sparse` (writing on objects) |
 | `structure` | `0` | `1` (or `true`): also find the page's regions and tables (`regions`, `tables` in the result), from an engine that can (`structure: true` in `/api/ocr/engines`, today `onnx`); the others read without and leave them out |
 
@@ -79,7 +79,7 @@ yet). Errors are
 | `413` | image larger than 64 MB |
 | `422` | not an image the engine can read, or a damaged one |
 | `502` | the AI service (`api`) refused or failed: key, model, credit, rate limit, timeout; `error` says which, in German |
-| `503` | the engine is not installed and cannot be downloaded (Linux, macOS: install tesseract); `api` without a key |
+| `503` | the engine is not installed and cannot be downloaded (Linux, macOS: install tesseract); `api` without a key; the user removed the package „Text in Bildern“ (Einstellungen › Modelle), or has not answered the first start's page yet: nothing is downloaded then until they ask for it |
 
 ## Result, format 1
 
@@ -142,7 +142,7 @@ served at `/api/ocr/schema`. Readers refuse a `format` they do not know.
 
 ```json
 GET /api/ocr/engines
-{ "ok": true, "format": 1, "place": "desktop", "accel": "cpu", "default": "tesseract",
+{ "ok": true, "format": 1, "place": "desktop", "accel": "cpu", "default": "onnx", "automatic": true,
   "engines": [ { "id": "tesseract", "name": "Tesseract", "version": "5.0.0",
                  "ready": true, "usable": true,
                  "languages": ["deu", "frak2021"], "download": ["Fraktur", "eng", "frk"],
@@ -153,8 +153,19 @@ GET /api/ocr/engines
                  "layouts": ["auto"], "boxes": "words", "gpu": true, "structure": true } ] }
 ```
 
-- `default`: the engine a request without `engine` reads with; the list names it first, then the
-  others in the app's order. "" when none can read.
+- `default`: the engine a request without `engine` reads with; "" when none can read. With the
+  automatic choice it is the one for an ordinary page.
+- `automatic`: no engine is chosen in the settings, so Transcribe picks one for every image:
+
+| Image | Read with |
+| --- | --- |
+| print, typescript, handwriting, photographs in Latin script; Japanese | PP-OCR (`onnx`) |
+| `languages` names a Fraktur model, or Cyrillic or Greek | Tesseract; with `structure` PP-OCR reads Cyrillic and Greek too, as only it finds regions and tables |
+| Latin script whose text shows Fraktur (the long s read as f: „ift“, „fich“, „diefe“) | first PP-OCR, then again by Tesseract with `deu+frak2021` |
+| the engine for it cannot run here | the next usable one |
+
+  `engine` in the result says which one it was. The measurements behind it are in
+  [plan/paddleocr-plan.md](plan/paddleocr-plan.md) §5.10.
 - `ready`: reads now; `usable`: reads, perhaps after downloading what it lacks. A connection test
   shows an engine that is usable.
 - `languages` are installed, `download` are fetched on first use.
@@ -196,7 +207,7 @@ On Windows the app also reads with `Windows.Media.Ocr`, the text recognition of 
 With a key of the user's own, an AI model reads the image: through the OpenAI-compatible interface
 (OpenAI, Mistral, or a server of one's own such as Ollama, which needs no key), Anthropic's Messages
 API or Google's Gemini API. The service, its address, the model and the key are set in the app
-(Settings › Texterkennung › „KI-Dienst“), apart from the speech recognition service, and kept in
+(Einstellungen › Text in Bildern › „KI-Dienst“), apart from the speech recognition service, and kept in
 `settings.json` in the data folder; they never go to Moliri or any caller. The settings are read at
 every request, so a new key counts at once.
 

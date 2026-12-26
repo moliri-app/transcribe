@@ -6,6 +6,8 @@
 // actions such as "Undo". A new one takes the place of the one before, and it stays while one moves
 // from page to page.
 
+import { missingIn, packages } from './packages.svelte.js';
+
 /** An action runs something or leads to a page.
  * @typedef {{ label: string, run?: () => void, href?: string }} Action */
 /** stay: until the next one or until it is closed; error: likewise, as an error
@@ -21,9 +23,14 @@ class Notice {
 		this.current = { text, actions: actions.slice(0, 2), stay: stay || error, error };
 	}
 
-	/** @param {unknown} e */
+	/** Where a package is missing (internal/setup), its download stands beside the message.
+	 * @param {unknown} e */
 	fail(e) {
-		this.say(/** @type {Error} */ (e).message, { error: true });
+		const id = missingIn(e);
+		this.say(/** @type {Error} */ (e).message, {
+			error: true,
+			actions: id ? [{ label: /* @wc-include */ 'Download', run: () => packages.download(id).catch((x) => this.fail(x)) }] : []
+		});
 	}
 
 	hush() {
