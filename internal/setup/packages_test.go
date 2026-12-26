@@ -177,6 +177,43 @@ func TestCancelAndFail(t *testing.T) {
 	}
 }
 
+// What failed goes on by itself once another download has succeeded, but only once for each: a
+// package whose download fails again stays failed, with the current error.
+func TestFailedPackagesGoOnAfterASuccess(t *testing.T) {
+	p, gate := shelf(t)
+	idle := make(chan bool, 9)
+	p.Idle = func() { idle <- true }
+	if err := p.Start(Speech, Images); err != nil {
+		t.Fatal(err)
+	}
+	gate <- errors.New("no network")
+	gate <- errors.New("no network")
+	<-idle
+	for _, id := range []string{Speech, Images} {
+		if v := p.one(t, id); v.State != "error" || v.Part != "runtime" {
+			t.Fatalf("%s failed: %+v", id, v)
+		}
+	}
+
+	if err := p.Start(Images); err != nil {
+		t.Fatal(err)
+	}
+	gate <- nil // runtime
+	gate <- nil // ppocr
+	select {
+	case gate <- errors.New("server busy"): // silero, the next part speech recognition lacks
+	case <-idle:
+		t.Fatal("speech recognition did not go on")
+	}
+	<-idle
+	if v := p.one(t, Speech); v.State != "error" || v.Error != "server busy" || v.Part != "silero" {
+		t.Errorf("speech failed again: %+v", v)
+	}
+	if v := p.one(t, Images); v.State != "ready" {
+		t.Errorf("images: %+v", v)
+	}
+}
+
 func TestRemoveKeepsTheRuntime(t *testing.T) {
 	p, gate := shelf(t)
 	go func() {

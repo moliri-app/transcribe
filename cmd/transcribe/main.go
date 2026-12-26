@@ -123,6 +123,7 @@ func main() {
 	setupLog(*data)
 	useLocaleOf(*data)
 	log.Println("Transcribe", version)
+	useDownloadServer()
 
 	// an update puts the new EXE in place and ends the app; the new one starts once this one is done
 	exe, _ := os.Executable()

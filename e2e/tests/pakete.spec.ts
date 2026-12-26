@@ -2,14 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { existsSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import type { Page } from '@playwright/test';
+import { startApp } from '../app.mjs';
+import { startDownloads } from '../downloads.mjs';
 import { choose, expect, notice, row as recording, sidebar, test } from './fixtures';
 
 // What the app downloads: the first start, which asks for it, and the packages of Einstellungen ›
-// Modelle. The app is offline here, so every download fails at once; that a download arrives is
-// tested in Go (internal/setup, TestPackages…).
+// Modelle. The app is offline here, so every download fails at once, except where a stand-in for the
+// download servers answers (downloads.mjs).
 
 /** the row of a package in the settings */
 const row = (page: Page, name: string) => page.getByRole('list', { name: 'Modelle' }).getByRole('listitem', { name, exact: true });
@@ -163,6 +165,68 @@ test.describe('Einstellungen › Modelle', () => {
     await expect(page.getByRole('heading', { name: 'Grafikkarte' })).toBeInViewport();
     expect(dismissed).toBe(1);
   });
+});
+
+/** all files of „Text in Bildern“ but the runtime, which it shares with „Spracherkennung“ */
+const IMAGE_FILES = [
+  ...['PP-OCRv6_small_det.onnx', 'PP-OCRv6_small_rec.onnx', 'PP-OCRv6_small_rec.yml', 'PP-LCNet_x1_0_doc_ori.onnx', 'UVDoc.onnx'].map(f => join('ppocr', f)),
+  ...['leptonica-1.82.0.dll', 'tesseract50.dll'].map(f => join('tesseract', 'lib', f)),
+  ...['deu', 'eng', 'frak2021'].map(m => join('tesseract', 'tessdata', `${m}.traineddata`)),
+];
+
+const CAMPPLUS = '3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx';
+
+test('nach einem gescheiterten Download lädt ein neuer Versuch auch alles Übrige', async ({ browser }) => {
+  test.slow(); // four downloads one after the other
+  const net = await startDownloads();
+  net.refuse(503);
+  const app = await startApp({ missing: ['runtime', 'silero', 'campplus'], env: { TRANSCRIBE_DOWNLOAD_URL: net.url } });
+  const page = await browser.newPage({ baseURL: app.url, locale: 'de-DE' });
+  try {
+    for (const f of IMAGE_FILES) {
+      mkdirSync(dirname(join(app.dataDir, f)), { recursive: true });
+      writeFileSync(join(app.dataDir, f), 'x');
+    }
+    await page.goto('/settings#modelle');
+    const speech = row(page, 'Spracherkennung');
+    const images = row(page, 'Text in Bildern');
+    const failed = sidebar(page).getByRole('link', { name: /^Download fehlgeschlagen/ });
+    const loading = sidebar(page).getByRole('group', { name: 'Herunterladen' });
+
+    // the missing parts of an installation come by themselves, here in vain; then the other package fails too
+    await expect(failed).toHaveAccessibleName('Download fehlgeschlagen: Spracherkennung', { timeout: 15_000 });
+    await images.getByRole('button', { name: 'Text in Bildern herunterladen' }).click();
+    await expect(images).toContainText('Download fehlgeschlagen');
+
+    // a retry that fails shows the error of now, not the first one
+    await expect(speech).toContainText('503');
+    net.refuse(429);
+    await speech.getByRole('button', { name: 'Spracherkennung herunterladen' }).click();
+    await expect(speech).toContainText('429', { timeout: 15_000 });
+    await expect(speech).not.toContainText('503');
+    await expect(failed).toBeVisible();
+
+    // now one package comes, and the other goes on without another click, part after part
+    net.refuse(0);
+    const campplus = net.hold(CAMPPLUS);
+    const silero = net.hold('silero_vad.onnx');
+    await images.getByRole('button', { name: 'Text in Bildern herunterladen' }).click();
+    await expect(images).toContainText('Bereit', { timeout: 15_000 });
+    await expect(loading).toContainText('Spracherkennung');
+    await expect(failed).toHaveCount(0);
+    await expect(speech.getByRole('progressbar')).toBeVisible();
+    campplus();
+    await expect.poll(() => existsSync(join(app.dataDir, 'models', CAMPPLUS))).toBe(true);
+    await expect(loading).toBeVisible();
+    silero();
+    await expect(speech).toContainText('Bereit', { timeout: 15_000 });
+    await expect(loading).toHaveCount(0);
+    await expect(failed).toHaveCount(0);
+  } finally {
+    await page.close();
+    await app.stop();
+    net.stop();
+  }
 });
 
 test.describe('Bilder ohne eigene Wahl', () => {
