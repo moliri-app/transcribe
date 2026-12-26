@@ -11,7 +11,7 @@ import { goto } from '$app/navigation';
 import { BILD, einzeln, erneut, getJSON, post, verbindung } from '$lib/api.js';
 import { meldung } from '$lib/meldungen.js';
 import { getLocale } from '$lib/moliri/i18n/locale.js';
-import plural from '../../locales/plural.js';
+import plural from '$lib/i18n/plural.js';
 import { notice } from './notice.svelte.js';
 
 /** @typedef {{ id: number, name: string }} Speaker */

@@ -30,13 +30,14 @@ The frontend speaks Moliri's languages (en, de, es, fr, ja, uk, el) with wuchale
 Moliri (`frontend/wuchale.config.js`). Interface texts are written in **English** in the code;
 text nodes and text attributes (`title`, `aria-label`, `placeholder`, `label` …) are picked up on
 their own, every string in script or inside `{…}` only with `/* @wc-include */` in front of it, and
-counts with `plural(n, ['# file', '# files'])` (`src/locales/plural.js`). In plain `.js` modules
-only texts inside functions are translated. Dates and numbers are formatted with `getLocale()` from
-`$lib/moliri/i18n/locale.js`, never a hard-wired `'de-DE'`. A new or changed text needs its
-translation in every `frontend/src/locales/<locale>.po` (run `pnpm i18n:extract` in `frontend/`,
-then fill the empty `msgstr`); a missing one shows English. The mirrored Moliri components get
-their translations from Moliri through `pnpm sync:moliri`. The language is chosen in the settings
-(System › Language) and otherwise follows the browser's, i.e. Windows', language.
+counts with `plural(n, ['# file', '# files'])` (`$lib/i18n/plural.js`; wuchale rewrites its own
+`src/locales/plural.js`). In plain `.js` modules only texts inside functions are translated. Dates
+and numbers are formatted with `getLocale()` from `$lib/moliri/i18n/locale.js`, never a hard-wired
+`'de-DE'`. A new or changed text needs its translation in every `frontend/src/locales/<locale>.po`
+(run `pnpm i18n:extract` in `frontend/`, then fill the empty `msgstr`); a missing one shows English.
+The mirrored Moliri components get their translations from Moliri through `pnpm sync:moliri`. The
+language is chosen in the settings (System › Language) and otherwise follows the browser's, i.e.
+Windows', language.
 
 Texts the Go side makes for the interface (error messages, what a call on the Live page is doing,
 its facts) are messages of `internal/msg`: a stable key with arguments, sent beside the German text

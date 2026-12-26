@@ -5,7 +5,7 @@
 // Zugriff auf die HTTP-API der EXE (internal/server) und was mehrere Seiten daran brauchen.
 
 import { getLocale } from '$lib/moliri/i18n/locale.js';
-import plural from '../locales/plural.js';
+import plural from '$lib/i18n/plural.js';
 import { meldung } from './meldungen.js';
 
 /** @param {string} url @param {RequestInit} [init] */

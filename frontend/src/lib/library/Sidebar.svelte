@@ -15,7 +15,7 @@
 	import { MOLIRI } from '$lib/moliri-links.js';
 	import MoliriLogo from '$lib/MoliriLogo.svelte';
 	import { update, versionText } from '$lib/update.svelte.js';
-	import plural from '../../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 	import { frame } from './frame.svelte.js';
 	import { packages } from './packages.svelte.js';
 	import { recorder } from './recorder.svelte.js';

@@ -10,7 +10,7 @@ import { getLocale } from '$lib/moliri/i18n/locale.js';
 import { notice } from '$lib/library/notice.svelte.js';
 import { missingIn } from '$lib/library/packages.svelte.js';
 import { argumente, leserName, meldung } from '$lib/meldungen.js';
-import plural from '../../locales/plural.js';
+import plural from '$lib/i18n/plural.js';
 
 /** source: woher der Satz kam, wenn die Aufnahme Mikrofon und Systemaudio mischt
  * @typedef {{ text: string, start: number, end: number, source?: 'mic' | 'system' }} Zeile */

@@ -10,7 +10,7 @@
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { BILD, einreihen, erneut, leseweise, upload, vorgaben } from '$lib/api.js';
-import plural from '../../locales/plural.js';
+import plural from '$lib/i18n/plural.js';
 import { ACTIVE, hasFile, library, liveUrl } from './store.svelte.js';
 import { notice } from './notice.svelte.js';
 

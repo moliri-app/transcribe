@@ -13,7 +13,7 @@
 	import { getLocale } from '$lib/moliri/i18n/locale.js';
 	import Failure from '$lib/library/Failure.svelte';
 	import { library, recordingUrl } from '$lib/library/store.svelte.js';
-	import plural from '../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 
 	/** @typedef {{ format: string, duration: number, bitrate: number, recorded: string, title: string, artist: string,
 	 *   codec: string, sampleRate: number, channels: number, video?: { codec: string, width: number, height: number, fps: number } }} Medium */

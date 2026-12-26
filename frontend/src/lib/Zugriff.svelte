@@ -11,7 +11,7 @@
 	import { onMount } from 'svelte';
 	import Button from '$lib/moliri/components/ui/Button.svelte';
 	import { post } from '$lib/api.js';
-	import plural from '../locales/plural.js';
+	import plural from '$lib/i18n/plural.js';
 
 	/** @typedef {{ origin: string, client?: string, at: string }} Frage */
 	/** unnamed: the program gave no name (program is then the server's German word for one)
