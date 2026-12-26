@@ -78,6 +78,11 @@ type Prefs struct {
 	// default). PP-OCRv5 stays selectable until PP-OCRv6 has proven itself in the app.
 	OCRModel string `json:"ocrModel,omitempty"`
 
+	// Summaries are written by the language model on this computer, or with SummaryServer by the
+	// user's own server SummaryAPI (address, model, key; its Provider stays empty).
+	SummaryServer bool    `json:"summaryServer,omitempty"`
+	SummaryAPI    Service `json:"summaryApi,omitzero"`
+
 	// UILocale is the interface language the pages last reported (one of UILocales), for what the
 	// EXE shows itself: the tray menu, notifications, the dictation window. "" until a page reported.
 	UILocale string `json:"uiLocale,omitempty"`

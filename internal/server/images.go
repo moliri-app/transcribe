@@ -108,26 +108,26 @@ func imageError(err error) error {
 
 // imageSummary is what the library shows of an image whose text was read, kept like the summary of
 // a transcript until _ocr.json or _ocr_annotations.json changes.
-func imageSummary(kept *memo.Store, dataDir, stem string) (summary, bool) {
+func imageSummary(kept *memo.Store, dataDir, stem string) (glimpse, bool) {
 	rdir := filepath.Join(media.ResultsDir(dataDir), stem)
 	mst, err := os.Stat(filepath.Join(rdir, imagetext.MachineFile))
 	if err != nil {
-		return summary{}, false
+		return glimpse{}, false
 	}
 	stamp := memo.Stamp(mst)
 	if cst, err := os.Stat(filepath.Join(rdir, imagetext.CorrectionsFile)); err == nil {
 		stamp += " " + memo.Stamp(cst)
 	}
 	key := "image:" + stem
-	var ks summary
+	var ks glimpse
 	if kept.Get(key, stamp, &ks) {
 		return ks, true
 	}
 	f, _, err := imagetext.Load(dataDir, stem)
 	if err != nil || f == nil {
-		return summary{}, false
+		return glimpse{}, false
 	}
-	s := summary{Speakers: []speaker{}, Preview: cut(strings.Join(strings.Fields(f.Text()), " "), previewLen),
+	s := glimpse{Speakers: []speaker{}, Preview: cut(strings.Join(strings.Fields(f.Text()), " "), previewLen),
 		Edits: f.Edited(), Done: mst.ModTime().Unix()}
 	for _, p := range f.Pages {
 		for _, l := range p.Lines {

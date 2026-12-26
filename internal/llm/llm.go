@@ -482,6 +482,9 @@ func (s *Server) complete(ctx context.Context, base string, req Request, progres
 		"id_slot":         0,
 		"temperature":     0,
 		"max_tokens":      maxTokens,
+		// Newer models think at length before they answer; these questions need none of it, and
+		// on a processor it would take minutes. A model that knows no such switch ignores it.
+		"chat_template_kwargs": map[string]any{"enable_thinking": false},
 	}
 	if req.JSON {
 		body["response_format"] = map[string]string{"type": "json_object"}

@@ -33,8 +33,8 @@ import (
 // so the summary is kept until _final.json or _annotations.json changes, in <data>/cache for the
 // next start too (internal/memo).
 
-// summary is what the library shows of a transcribed recording.
-type summary struct {
+// glimpse is what the library shows of a transcribed recording.
+type glimpse struct {
 	Duration float64   `json:"duration"`
 	Speakers []speaker `json:"speakers"` // in the order they first speak; the preview begins with the first
 	Preview  string    `json:"preview"`  // the first words
@@ -54,25 +54,25 @@ const previewLen = 240
 
 // summarize reads the summary of the recording whose results are in rdir, or takes the one kept
 // in kept; ok is false if it has no transcript.
-func summarize(kept *memo.Store, rdir string) (summary, bool) {
+func summarize(kept *memo.Store, rdir string) (glimpse, bool) {
 	fst, err := os.Stat(filepath.Join(rdir, "_final.json"))
 	if err != nil {
-		return summary{}, false
+		return glimpse{}, false
 	}
 	stamp := memo.Stamp(fst)
 	if ast, err := os.Stat(filepath.Join(rdir, "_annotations.json")); err == nil {
 		stamp += " " + memo.Stamp(ast)
 	}
 	key := "summary:" + filepath.Base(rdir)
-	var ks summary
+	var ks glimpse
 	if kept.Get(key, stamp, &ks) {
 		return ks, true
 	}
 	var fin model.Final
 	if fileutil.ReadJSON(filepath.Join(rdir, "_final.json"), &fin) != nil {
-		return summary{}, false
+		return glimpse{}, false
 	}
-	s := summary{Duration: fin.Duration, Speakers: []speaker{}, Done: fst.ModTime().Unix()}
+	s := glimpse{Duration: fin.Duration, Speakers: []speaker{}, Done: fst.ModTime().Unix()}
 	// what people said about the speakers wins over _final.json, which the editor may not have
 	// rewritten yet: their names, and who was merged into whom
 	var ann model.Annotations
@@ -235,6 +235,7 @@ func (s *Server) removeRecordings(names []string) error {
 		return failed
 	}
 	for _, stem := range stems {
+		s.summaries.drop(stem)
 		s.kept().Delete("summary:" + stem)
 		s.kept().Delete("image:" + stem)
 		if err := os.RemoveAll(filepath.Join(s.resultsDir(), stem)); err != nil {

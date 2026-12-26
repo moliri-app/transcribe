@@ -146,7 +146,7 @@ func TestIndexSummary(t *testing.T) {
 	var items []struct {
 		Name    string
 		Added   int64
-		Summary *summary
+		Summary *glimpse
 	}
 	if err := json.Unmarshal(do(s, "GET", "/api/index", "", nil).Body.Bytes(), &items); err != nil {
 		t.Fatal(err)
@@ -155,7 +155,7 @@ func TestIndexSummary(t *testing.T) {
 	if talk.Name != "talk.mp3" || talk.Summary == nil || talk.Added == 0 {
 		t.Fatalf("talk: %+v", talk)
 	}
-	want := summary{Duration: 61.5, Speakers: []speaker{{1, "Anna"}, {0, "Ben"}}, Preview: "Guten Tag. Hallo. Wie geht es?", Edits: 1, Clips: 2,
+	want := glimpse{Duration: 61.5, Speakers: []speaker{{1, "Anna"}, {0, "Ben"}}, Preview: "Guten Tag. Hallo. Wie geht es?", Edits: 1, Clips: 2,
 		Done: talk.Summary.Done}
 	if !reflect.DeepEqual(*talk.Summary, want) {
 		t.Errorf("summary %+v, want %+v", *talk.Summary, want)

@@ -18,6 +18,7 @@ import (
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/internal/setup"
 	"github.com/moliri-app/transcribe/internal/sttapi"
+	"github.com/moliri-app/transcribe/internal/summary"
 	"github.com/moliri-app/transcribe/jobs"
 	"github.com/moliri-app/transcribe/models"
 	"github.com/moliri-app/transcribe/ocr"
@@ -34,6 +35,8 @@ type prefsView struct {
 	OCRAPI       apiView           `json:"ocrApi"`
 	OCRProviders []ocrapi.Provider `json:"ocrApiProviders"`
 	OCRModels    []ocrModel        `json:"ocrModels"`
+	SummaryAPI   apiView           `json:"summaryApi"`
+	SummaryURL   string            `json:"summaryUrl"` // the address the page suggests
 }
 
 // ocrModel is a model of the engine "onnx" one can choose, with its download in bytes.
@@ -77,10 +80,13 @@ func viewPrefs(p prefs.Prefs) prefsView {
 	c := apiConfig(p)
 	o := ocrAPIConfig(p)
 	v := prefsView{Prefs: p, Providers: sttapi.Providers, OCRProviders: ocrapi.Providers, OCRModels: ocrModels(),
-		API:    apiView{Provider: c.Provider, URL: c.URL, Model: c.Model, KeySet: c.Key != "", KeyHint: keyHint(c.Key)},
-		OCRAPI: apiView{Provider: o.Provider, URL: o.URL, Model: o.Model, KeySet: o.Key != "", KeyHint: keyHint(o.Key)}}
+		API:        apiView{Provider: c.Provider, URL: c.URL, Model: c.Model, KeySet: c.Key != "", KeyHint: keyHint(c.Key)},
+		OCRAPI:     apiView{Provider: o.Provider, URL: o.URL, Model: o.Model, KeySet: o.Key != "", KeyHint: keyHint(o.Key)},
+		SummaryAPI: apiView{URL: p.SummaryAPI.URL, Model: p.SummaryAPI.Model, KeySet: p.SummaryAPI.Key != "", KeyHint: keyHint(p.SummaryAPI.Key)},
+		SummaryURL: summary.DefaultURL}
 	v.Prefs.API = prefs.Service{}
 	v.Prefs.OCRAPI = prefs.Service{}
+	v.Prefs.SummaryAPI = prefs.Service{}
 	return v
 }
 
@@ -172,6 +178,9 @@ func (s *Server) prefsAPI(w http.ResponseWriter, r *http.Request) {
 		OCREngine *string       `json:"ocrEngine"`
 		OCRAPI    *serviceInput `json:"ocrApi"`
 		OCRModel  *string       `json:"ocrModel"`
+
+		SummaryServer *bool         `json:"summaryServer"`
+		SummaryAPI    *serviceInput `json:"summaryApi"`
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&in) != nil {
 		http.Error(w, "bad request", 400)
@@ -227,6 +236,13 @@ func (s *Server) prefsAPI(w http.ResponseWriter, r *http.Request) {
 		}
 		if in.OCRModel != nil {
 			p.OCRModel = *in.OCRModel
+		}
+		if in.SummaryServer != nil {
+			p.SummaryServer = *in.SummaryServer
+		}
+		if a := in.SummaryAPI; a != nil {
+			a.Provider = nil
+			a.apply(&p.SummaryAPI, "")
 		}
 		if in.Preset != nil {
 			p.Preset = *in.Preset
