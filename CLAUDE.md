@@ -4,6 +4,11 @@
 
 As soon as a piece of work has landed on main, update the main checkout at `C:\GIT\anderes\transcribe-go` to the current main and rebuild `transcribe.exe` there with `.\build.ps1`, so the owner can try every finished step right away. If the app is running, the EXE cannot be overwritten: then tell the owner instead.
 
+## Looking at the app: `node e2e/look.mjs`
+
+To look at the app, use `node e2e/look.mjs [path] [--dev] [--click "<name>"]`, never a start script of
+your own (`openApp()` from the same file for longer ones); roles and names are in `e2e/README.md`.
+
 ## Plans: `docs/plan/<topic>-plan.md`
 
 A plan for work across several packages goes into `docs/plan/` as `<topic>-plan.md`, directly there,
