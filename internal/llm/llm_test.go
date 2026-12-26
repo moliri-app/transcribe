@@ -8,11 +8,10 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
-	"strings"
 	"testing"
 	"time"
 )
@@ -35,16 +34,6 @@ func TestMain(m *testing.M) {
 	}
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {})
 	http.HandleFunc("/v1/chat/completions", func(w http.ResponseWriter, r *http.Request) {
-		// --fake-fall <file> <n>: ends during a question until the file has n lines.
-		for i, a := range os.Args {
-			if a == "--fake-fall" {
-				fallen, _ := os.ReadFile(os.Args[i+1])
-				if n, _ := strconv.Atoi(os.Args[i+2]); strings.Count(string(fallen), "\n") < n {
-					os.WriteFile(os.Args[i+1], append(fallen, '\n'), 0o644)
-					os.Exit(3)
-				}
-			}
-		}
 		fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\ndata: [DONE]\n\n")
 	})
 	http.ListenAndServe("127.0.0.1:"+port, nil)
@@ -90,33 +79,23 @@ func TestFallBack(t *testing.T) {
 	}
 }
 
-// TestAskedAgain: a server that ends during a question is started again and asked once more; the
-// second time in a row the next build takes over.
-func TestAskedAgain(t *testing.T) {
-	exe, err := os.Executable()
-	if err != nil {
-		t.Fatal(err)
+// TestFreshConnections: every question goes over a connection of its own, since the server may be
+// closing the last one.
+func TestFreshConnections(t *testing.T) {
+	seen := map[string]int{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen[r.RemoteAddr]++
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\ndata: [DONE]\n\n")
+	}))
+	defer srv.Close()
+	s := &Server{}
+	for range 5 {
+		if ans, err := s.complete(context.Background(), srv.URL, Request{}, func(Progress) {}); err != nil || ans.Content != "ok" {
+			t.Fatalf("answer %q, %v", ans.Content, err)
+		}
 	}
-	model := filepath.Join(t.TempDir(), "model.gguf")
-	os.WriteFile(model, nil, 0o644)
-	t.Setenv("LLM_FAKE_SERVER", "1")
-	for falls, want := range map[string]string{"1": "cuda13", "2": "cpu"} {
-		t.Run(falls, func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "falls")
-			s := &Server{Program: exe, Model: model, Builds: func(context.Context) ([]Build, error) {
-				return []Build{
-					{Name: "cuda13", Program: exe, Args: []string{"--fake-fall", file, falls}},
-					{Name: "cpu", Program: exe, Args: cpuArgs},
-				}, nil
-			}}
-			defer s.Stop()
-			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-			defer cancel()
-			ans, err := s.Chat(ctx, Request{Messages: []Message{{Role: "user", Content: "?"}}}, nil)
-			if err != nil || ans.Content != "ok" || s.Device() != want {
-				t.Errorf("answer %q on %q, %v; want ok on %q", ans.Content, s.Device(), err, want)
-			}
-		})
+	if len(seen) != 5 {
+		t.Errorf("5 questions over %d connections", len(seen))
 	}
 }
 

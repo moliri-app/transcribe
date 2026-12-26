@@ -123,6 +123,7 @@ func send(ctx context.Context, s prefs.Service, body map[string]any, out any) (s
 	if err != nil {
 		return 0, "", err
 	}
+	req.Close = true // minutes pass between two questions, and the server may be closing the connection by then
 	req.Header.Set("Content-Type", "application/json")
 	if s.Key != "" {
 		req.Header.Set("Authorization", "Bearer "+s.Key)

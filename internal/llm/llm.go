@@ -74,7 +74,6 @@ type Server struct {
 	inRAM   map[string]bool // keys asked since the start: llama.cpp keeps their prompts in memory
 	build   string          // the build running now
 	broken  map[string]bool // builds that failed since the app started
-	falls   map[string]int  // how often in a row a build ended during a question
 }
 
 // Build is one of llama.cpp's builds: its server program and the arguments that put the model
@@ -310,7 +309,6 @@ func (s *Server) launch(ctx context.Context, b Build) (string, error) {
 	s.cmd, s.exited, s.log, s.slotKey, s.inRAM, s.build = cmd, exited, lines, "", map[string]bool{}, b.Name
 	go func() {
 		cmd.Wait()
-		fmt.Fprintf(lines, "\nended with %v\n", cmd.ProcessState)
 		close(exited)
 		s.mu.Lock()
 		if s.cmd == cmd {
@@ -348,39 +346,21 @@ func (s *Server) launch(ctx context.Context, b Build) (string, error) {
 	return base, nil
 }
 
-// maxFalls is how often in a row a build may end during a question before the next one takes over: on an
-// NVIDIA card a server ends now and then for no reason of its own (llama.cpp issue 33871) and
-// answers the same question when asked again. The processor would take minutes for it.
-const maxFalls = 2
-
-// ended reports whether the server process ended, and passes its build over from then on if it
-// was not the first time.
+// ended reports whether the server process ended, and then passes its build over from now on.
 func (s *Server) ended() bool {
 	s.mu.Lock()
-	exited, name, base := s.exited, s.build, s.base
+	exited, name := s.exited, s.build
 	s.mu.Unlock()
 	if exited == nil {
 		return false
 	}
-	// One that falls over on a graphics card takes seconds to be gone, but no longer answers.
-	for i := 0; ; i++ {
-		select {
-		case <-exited:
-		case <-time.After(500 * time.Millisecond):
-			if i < 20 && (base == "" || !healthy(context.Background(), base)) {
-				continue
-			}
-			return false
-		}
-		break
+	select {
+	case <-exited:
+	case <-time.After(time.Second):
+		return false
 	}
 	s.mu.Lock()
-	if s.falls == nil {
-		s.falls = map[string]int{}
-	}
-	if s.falls[name]++; s.falls[name] >= maxFalls {
-		s.broken[name] = true
-	}
+	s.broken[name] = true
 	s.mu.Unlock()
 	return true
 }
@@ -436,11 +416,16 @@ func (s *Server) Stop() {
 	}
 }
 
+// client opens a connection of its own for every request. The server closes a connection some time
+// after an answer without saying so, and a question sent on it just then was lost, about one in
+// forty (TestFreshConnections).
+var client = &http.Client{Transport: &http.Transport{DisableKeepAlives: true}}
+
 func healthy(ctx context.Context, base string) bool {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
 	req, _ := http.NewRequestWithContext(ctx, "GET", base+"/health", nil)
-	res, err := http.DefaultClient.Do(req)
+	res, err := client.Do(req)
 	if err != nil {
 		return false
 	}
@@ -475,9 +460,9 @@ func (s *Server) Chat(ctx context.Context, req Request, progress func(Progress))
 	}
 	s.restore(ctx, base, req.CacheKey)
 	ans, err := s.complete(ctx, base, req, progress)
-	for try := 1; try <= maxFalls && err != nil && ctx.Err() == nil && !errors.Is(err, ErrTooLong) && s.ended(); try++ {
+	if err != nil && ctx.Err() == nil && !errors.Is(err, ErrTooLong) && s.ended() {
 		// The server fell over during the question (a graphics card out of memory or lost):
-		// it is asked again, the second time in the next build.
+		// the next build answers it.
 		log.Printf("llm: the server ended during a question, asking again: %v (%s)", err, s.lastWords())
 		progress(Progress{Stage: "loading"})
 		if base, err = s.start(ctx); err != nil {
@@ -491,7 +476,6 @@ func (s *Server) Chat(ctx context.Context, req Request, progress func(Progress))
 	}
 	s.save(ctx, base, req.CacheKey)
 	s.mu.Lock()
-	delete(s.falls, s.build)
 	if s.timer != nil {
 		s.timer.Reset(s.idle())
 	}
@@ -523,7 +507,7 @@ func (s *Server) complete(ctx context.Context, base string, req Request, progres
 	data, _ := json.Marshal(body)
 	hreq, _ := http.NewRequestWithContext(ctx, "POST", base+"/v1/chat/completions", bytes.NewReader(data))
 	hreq.Header.Set("Content-Type", "application/json")
-	res, err := http.DefaultClient.Do(hreq)
+	res, err := client.Do(hreq)
 	if err != nil {
 		if ctx.Err() != nil {
 			return Answer{}, ctx.Err()
@@ -655,7 +639,7 @@ func measureOnce(ctx context.Context, base, prompt string, n int) (Speed, error)
 		"cache_prompt": false, "ignore_eos": true})
 	req, _ := http.NewRequestWithContext(ctx, "POST", base+"/completion", bytes.NewReader(data))
 	req.Header.Set("Content-Type", "application/json")
-	res, err := http.DefaultClient.Do(req)
+	res, err := client.Do(req)
 	if err != nil {
 		return Speed{}, fmt.Errorf("llm: %w", err)
 	}
@@ -747,7 +731,7 @@ func slotAction(ctx context.Context, base, action, filename string) error {
 	data, _ := json.Marshal(map[string]string{"filename": filename})
 	req, _ := http.NewRequestWithContext(ctx, "POST", base+"/slots/0?action="+action, bytes.NewReader(data))
 	req.Header.Set("Content-Type", "application/json")
-	res, err := http.DefaultClient.Do(req)
+	res, err := client.Do(req)
 	if err != nil {
 		return err
 	}
