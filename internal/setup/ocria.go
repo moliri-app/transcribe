@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/internal/msg"
 	"github.com/moliri-app/transcribe/internal/ocria"
 	"github.com/moliri-app/transcribe/internal/prefs"
@@ -72,7 +73,7 @@ func FetchOCRia(ctx context.Context, dataDir string, f ocria.File) error {
 	if err := download(ctx, OCRia, f.URL(), f.Sum, tmp); err != nil {
 		return err
 	}
-	return os.Rename(tmp, path)
+	return fileutil.Rename(tmp, path)
 }
 
 func ocriaThere(dataDir string, f ocria.File) bool {

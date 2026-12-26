@@ -39,6 +39,51 @@ func (h *Hub) save(n *Note) {
 	}
 	if err := saveNote(h.dataDir, n); err != nil {
 		log.Println("live: saving note:", err)
+		if !h.again {
+			h.again = true
+			time.AfterFunc(saveAgain, func() { h.saveUnsaved(2 * saveAgain) })
+		}
+		h.unsaved[n.ID] = n
+		return
+	}
+	delete(h.unsaved, n.ID)
+}
+
+// saveAgain is how long after a note could not be saved it is tried again; the pause doubles up to
+// saveAgainMax while that fails.
+var saveAgain = 2 * time.Second
+
+const saveAgainMax = 5 * time.Minute
+
+// saveUnsaved saves the notes whose last state did not reach their files, as nothing may
+// change them, and so save them, any more; when that fails, it is tried again after next.
+func (h *Hub) saveUnsaved(next time.Duration) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for id, n := range h.unsaved {
+		if saveNote(h.dataDir, n) != nil {
+			// the others wait too: each try may take a moment, and h.mu is held
+			time.AfterFunc(next, func() { h.saveUnsaved(min(2*next, saveAgainMax)) })
+			return
+		}
+		delete(h.unsaved, id)
+	}
+	h.again = false
+}
+
+// Flush tries once more to save what could not be saved, before the app ends.
+func (h *Hub) Flush() {
+	if h == nil {
+		return
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for id, n := range h.unsaved {
+		if err := saveNote(h.dataDir, n); err != nil {
+			log.Println("live: saving note:", err)
+			continue
+		}
+		delete(h.unsaved, id)
 	}
 }
 
@@ -58,6 +103,7 @@ func (h *Hub) forgetLater(n *Note) {
 
 // drop takes the note with this id off the pages, its file aside; with h.mu held.
 func (h *Hub) drop(id string) {
+	delete(h.unsaved, id)
 	if h.entries[id] != nil {
 		delete(h.entries, id)
 		h.changes++

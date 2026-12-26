@@ -76,7 +76,7 @@ func Thumbs(dataDir, stem string) (*ThumbMeta, error) {
 		os.Remove(tmp)
 		return nil, err
 	}
-	if err := os.Rename(tmp, sprite); err != nil {
+	if err := fileutil.Rename(tmp, sprite); err != nil {
 		return nil, err
 	}
 	meta := ThumbMeta{Step: step, W: thumbW, H: thumbH, Cols: thumbCols, Rows: rows, Count: count,

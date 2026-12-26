@@ -11,6 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+
+	"github.com/moliri-app/transcribe/fileutil"
 )
 
 // Photographed pages: before detection the engine turns a page whose text does not stand upright
@@ -117,7 +119,7 @@ func (p *PPOCR) uvdocGrid() (string, error) {
 	}
 	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, m, 0o644); err == nil {
-		if err := os.Rename(tmp, path); err == nil {
+		if err := fileutil.Rename(tmp, path); err == nil {
 			return path, nil
 		}
 		os.Remove(tmp)

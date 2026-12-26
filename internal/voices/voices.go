@@ -26,6 +26,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/pipeline"
 )
 
@@ -106,7 +107,7 @@ func save(dataDir string, f *file) error {
 	if err := os.WriteFile(tmp, b, 0o600); err != nil {
 		return err
 	}
-	if err := os.Rename(tmp, path(dataDir)); err != nil {
+	if err := fileutil.Rename(tmp, path(dataDir)); err != nil {
 		os.Remove(tmp)
 		return err
 	}

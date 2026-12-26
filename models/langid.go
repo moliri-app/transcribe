@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/moliri-app/transcribe/fileutil"
 )
 
 // LangIDEncoder returns a copy of the Whisper base encoder whose language identification only chooses
@@ -43,7 +45,7 @@ func (s Set) LangIDEncoder(langs []string) (string, error) {
 	if err := os.WriteFile(tmp, out, 0o644); err != nil {
 		return "", err
 	}
-	return dst, os.Rename(tmp, dst)
+	return dst, fileutil.Rename(tmp, dst)
 }
 
 // restrictLanguages rewrites the metadata of an ONNX model (a protobuf ModelProto) so that
