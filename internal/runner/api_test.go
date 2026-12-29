@@ -123,6 +123,9 @@ func TestRunOpenAI(t *testing.T) {
 
 // What the user set as their own words holds for a service's live text too.
 func TestServiceWritesOwnWords(t *testing.T) {
+	if _, err := exec.LookPath("ffmpeg"); err != nil {
+		t.Skip("ffmpeg is not on the PATH")
+	}
 	dir, _ := apiData(t, prefs.Service{Provider: "custom", URL: "FAKE/v1"})
 	if _, err := prefs.Update(dir, func(p *prefs.Prefs) {
 		p.LiveWords, p.LiveHeard = []string{"Frau Borger"}, map[string][]string{"Frau Borger": {"Herr Berger"}}
