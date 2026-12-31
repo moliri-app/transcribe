@@ -334,11 +334,12 @@ func (e *Engine) transcribe(ctx context.Context, pcm []float32, o TextOptions, t
 			fmt.Fprintf(os.Stderr, "seg %.1f-%.1f: %q\n", sg.Start, sg.End, sg.Text)
 		}
 	}
-	segs, err = e.deFallback(ctx, segs, pcm, o.Lang)
-	if err != nil {
+	// TinyASR first: it is much better than the German model, which gets what is still doubtful then
+	if segs, err = e.secondOpinion(ctx, segs, pcm); err != nil {
 		return nil, err
 	}
-	if segs, err = e.secondOpinion(ctx, segs, pcm); err != nil {
+	segs, err = e.deFallback(ctx, segs, pcm, o.Lang)
+	if err != nil {
 		return nil, err
 	}
 	if o.Fill {

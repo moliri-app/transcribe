@@ -29,6 +29,7 @@ func TestSettle(t *testing.T) {
 		{"Forum Bitz und Bäume.", "Forum Bits und Bäume.", "Forum Bitz und Bäume.", "Parakeet was sure"},
 		{"bei „Freidlich~ digitalen“, sagt er", "bei freiheitlich-digitalen sagt er", "bei „freiheitlich-digitalen“,~ sagt er", "two words for one, the punctuation stays"},
 		{"Ja. Mach~ es", "ja, macht es", "Ja. Macht~ es", "the first word of a sentence"},
+		{"από σ'~ ένα", "από σε ένα", "από σε~ ένα", "an apostrophe of the word replaced"},
 		{"wir haben 2000~ Leute", "wir haben zweitausend Leute", "wir haben 2000~ Leute", "numbers stay"},
 		{"die Obeja~ kommt", "die Oper kommt", "die Obeja~ kommt", "one of the user's words"},
 		{"im Kommen~ später", "sozusagen später", "im Kommen~ später", "nothing alike"},

@@ -410,6 +410,9 @@ It costs about a tenth of Parakeet's computing (0.1 s of processor time per seco
   recording, counted without `toDigits`); asking the German model as a third voice kept most
   errors. The threshold matters little between 0.5 and 0.7. Hearing the line alone was as good as
   hearing it in the whole recording.
+- It comes before the German check (`deFallback`), whose model makes four times its errors: TinyLID knows
+  short lines as German that Whisper base did not, so that check took over a line („Herr Werbe“ became
+  „Perdeve“) where TinyASR confirms or corrects the words now, and the line is no longer suspicious.
 - Numbers and the user's own words stay as Parakeet wrote them.
 - The rule was found on the German conversation; the other languages were measured afterwards.
 - Whole recordings with TinyASR alone would be much better than today in Japanese (7.9 instead of 24.1 %, 6

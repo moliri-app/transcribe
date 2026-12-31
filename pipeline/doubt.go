@@ -37,7 +37,7 @@ const (
 func (e *Engine) secondOpinion(ctx context.Context, segs []tseg, pcm []float32) ([]tseg, error) {
 	var lines []int
 	for i, sg := range segs {
-		if !sg.fallback && slices.ContainsFunc(sg.Words, unsure) {
+		if slices.ContainsFunc(sg.Words, unsure) {
 			lines = append(lines, i)
 		}
 	}
@@ -233,7 +233,8 @@ func instead(ws []model.Word, from, to int, heard []model.Word) []model.Word {
 	}
 	*w = first.W[:len(first.W)-len(strings.TrimLeftFunc(first.W, mark))] + *w
 	w = &out[len(out)-1].W
-	*w = strings.TrimRightFunc(*w, mark) + last.W[len(strings.TrimRightFunc(last.W, mark)):]
+	after := last.W[len(strings.TrimRightFunc(last.W, mark)):]
+	*w = strings.TrimRightFunc(*w, mark) + strings.TrimLeft(after, "'’") // an apostrophe belonged to the word
 	return out
 }
 
