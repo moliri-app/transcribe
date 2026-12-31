@@ -6,8 +6,8 @@ package pipeline
 
 import (
 	"bufio"
+	"cmp"
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -17,44 +17,39 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ebitengine/purego"
-
 	"github.com/moliri-app/transcribe/audio"
+	"github.com/moliri-app/transcribe/models"
+	"github.com/moliri-app/transcribe/sherpa"
 	"github.com/moliri-app/transcribe/stream"
+	"github.com/moliri-app/transcribe/tinyasr"
 )
 
-// TestTinyASR measures TinyASR (https://github.com/dkaraush/tinyasr) against what Live uses, on
+// TestTinyASR measures what Live runs on, TinyASR (livetiny.go), against the stream on Parakeet, on
 // the recordings of TestLiveBench and on read speech in other languages. Opt-in: besides that
 // test's variables it needs
 //
-//	TINYASR_LIB     tinyasr.dll: cargo rustc --release --features c-api --crate-type cdylib
-//	TINYASR_MODELS  the unpacked .tzf models and silero_vad.onnx of its repository
+//	TINYASR_MODELS  a folder with TinyASR's files in tinyasr/, as in the app's models
 //	TINYASR_FLEURS  folders de_de, en_us, … of FLEURS, each with dev.tsv and wavs (optional)
 //
-// TINYASR_LANGS (de_de ja_jp …) picks languages, TINYASR_N the utterances per language (40),
+// TINYASR_LANGS (de_de ja_jp …) picks languages, TINYASR_N the utterances per language (40), TINYASR_KINDS
+// clean or headset,
 // TRANSCRIBE_LIVE_TEXT=1 logs the texts, TINYASR_PREVIEW=1 lets Parakeet decode its preview too (more
 // than three times the length of the audio; the errors stay the same). go test -run 'TinyASR/' -v ./pipeline
 // Findings: docs/live-models.md.
 func TestTinyASR(t *testing.T) {
 	m, excerpts := loadBench(t)
 	tiny := loadTiny(t)
-	parakeet := benchRecognizer(t, m, "parakeet")
-	kroko, err := newKroko(m)
-	if err != nil {
-		t.Skip(err)
+	var parakeet *sherpa.Recognizer
+	engines := []string{"parakeet", "tinyasr"}
+	if e := os.Getenv("TINYASR_ENGINES"); e != "" {
+		engines = strings.Split(e, ",")
 	}
-	defer kroko.Close()
-
-	open := func(engine, lang string) stream.Stream {
-		if tinyBeam, ok := map[string]uint32{"tinyasr": 0, "tinyasr greedy": 1}[engine]; ok {
-			return tiny.session(t, lang, tinyBeam)
+	open := func(engine string, langs ...string) stream.Stream {
+		if engine == "tinyasr" {
+			return tiny.stream(t, m, langs...)
 		}
-		if engine == "live now" && lang == "de" {
-			s, err := newKrokoStream(kroko, parakeet, "", "", m.SileroVAD(), liveTune, voice{})
-			if err != nil {
-				t.Fatal(err)
-			}
-			return s
+		if parakeet == nil {
+			parakeet = benchRecognizer(t, m, "parakeet")
 		}
 		s, err := newLiveStream(parakeet, nil, "", m.SileroVAD(), liveTune, voice{})
 		if err != nil {
@@ -64,21 +59,14 @@ func TestTinyASR(t *testing.T) {
 	}
 
 	t.Run("conversation", func(t *testing.T) {
-		for _, engine := range []string{"live now", "tinyasr", "tinyasr greedy"} {
-			for _, kind := range []string{"clean", "headset"} {
+		for _, engine := range engines {
+			for _, kind := range strings.Fields(cmp.Or(os.Getenv("TINYASR_KINDS"), "clean headset")) {
 				var sum tinyRun
 				for _, e := range excerpts {
 					sum.add(playBench(t, open(engine, "de"), e.pcm[kind], e.ref, benchWords))
 				}
 				t.Logf("%-14s %-8s %s", engine, kind, sum)
 			}
-		}
-		for _, kind := range []string{"clean", "headset"} {
-			var sum tinyRun
-			for _, e := range excerpts {
-				sum.add(tiny.file(t, "de", e.pcm[kind], e.ref))
-			}
-			t.Logf("%-14s %-8s %s", "tinyasr file", kind, sum)
 		}
 	})
 
@@ -94,7 +82,7 @@ func TestTinyASR(t *testing.T) {
 			if lang == "ja" { // written without spaces: errors per character
 				words = func(s string) []string { return strings.Split(strings.Join(benchWords(s), ""), "") }
 			}
-			for _, engine := range []string{"live now", "tinyasr"} {
+			for _, engine := range engines {
 				var sum tinyRun
 				for _, u := range list {
 					sum.add(playBench(t, open(engine, lang), u.pcm["clean"], words(u.name), words))
@@ -103,6 +91,27 @@ func TestTinyASR(t *testing.T) {
 			}
 		})
 	}
+
+	// a sentence of each language after the other, a second between them
+	t.Run("changing", func(t *testing.T) {
+		var pcm []float32
+		var ref []string
+		lists := map[string][]benchExcerpt{}
+		for _, dir := range langs {
+			lists[dir] = loadFleurs(t, dir)
+		}
+		for i := range 4 {
+			for _, dir := range langs {
+				if u := lists[dir]; i < len(u) && dir != "ja_jp" {
+					pcm = append(append(pcm, u[i].pcm["clean"]...), make([]float32, stream.SR)...)
+					ref = append(ref, benchWords(u[i].name)...)
+				}
+			}
+		}
+		for _, engine := range engines {
+			t.Logf("%-8s %s", engine, playBench(t, open(engine, tinyLangs("auto")...), pcm, ref, benchWords))
+		}
+	})
 }
 
 type tinyRun struct {
@@ -178,14 +187,6 @@ func playBench(t *testing.T, s stream.Stream, pcm []float32, ref []string, words
 	return r
 }
 
-func (s *krokoStream) wordStarts() []float64 {
-	var out []float64
-	for _, w := range s.heardWords() {
-		out = append(out, w.Start)
-	}
-	return out
-}
-
 // cpuTime is the processor time this process has used, in seconds: on a busy machine it says more
 // than the clock.
 func cpuTime() float64 {
@@ -227,174 +228,182 @@ func loadFleurs(t *testing.T, lang string) []benchExcerpt {
 	return out
 }
 
-type tinyLib struct {
-	dir    string
-	models map[string]uintptr // by file
-
-	loadFile   func(asr, vad string, err *byte, n uintptr) uintptr
-	threads    func(m uintptr, n uint32)
-	langCount  func(m uintptr) uint32
-	lang       func(m uintptr, i uint32) string
-	sessionNew func(m uintptr, lang string, clock uintptr, beam uint32, lowCPU int32, err *byte, n uintptr) uintptr
-	push       func(s uintptr, pcm *float32, n uintptr) string
-	finish     func(s uintptr) string
-	free       func(s uintptr)
-	fileNew    func(m uintptr, lang string, beam uint32, err *byte, n uintptr) uintptr
-	filePush   func(f uintptr, pcm *float32, n uintptr)
-	fileFinish func(f uintptr)
-	fileNext   func(f uintptr) string
-	fileFree   func(f uintptr)
+// tinyBench has the models of TINYASR_MODELS, each loaded once.
+type tinyBench struct {
+	dir    models.Set
+	loaded map[string]*tinyasr.Model
+	lid    *tinyasr.LangID
 }
 
-func loadTiny(t *testing.T) *tinyLib {
-	path := os.Getenv("TINYASR_LIB")
-	l := &tinyLib{dir: os.Getenv("TINYASR_MODELS"), models: map[string]uintptr{}}
-	if path == "" || l.dir == "" {
-		t.Skip("set TINYASR_LIB, TINYASR_MODELS")
+func loadTiny(t *testing.T) *tinyBench {
+	dir := os.Getenv("TINYASR_MODELS")
+	if dir == "" {
+		t.Skip("set TINYASR_MODELS")
 	}
-	h, err := syscall.LoadLibrary(path)
+	return &tinyBench{dir: models.Set{Dir: dir, Offline: true}, loaded: map[string]*tinyasr.Model{}}
+}
+
+func (b *tinyBench) model(lang string) (*tinyasr.Model, error) {
+	key := tinyKey(lang)
+	if b.loaded[key] == nil {
+		if err := b.dir.Ensure(context.Background(), nil, key); err != nil {
+			return nil, err
+		}
+		m, err := newTiny(b.dir, key)
+		if err != nil {
+			return nil, err
+		}
+		b.loaded[key] = m.(*tinyasr.Model)
+	}
+	return b.loaded[key], nil
+}
+
+// stream is live transcription among langs, beginning in the first.
+func (b *tinyBench) stream(t *testing.T, m models.Set, langs ...string) *tinyStream {
+	first, err := b.model(langs[0])
 	if err != nil {
+		t.Skip(err)
+	}
+	s := &tinyStream{langs: langs, lang: langs[0], loaded: map[string]*tinyasr.Model{langs[0]: first}, load: b.model}
+	if len(langs) > 1 {
+		if b.lid == nil {
+			l, err := newTiny(b.dir, models.TinyLID)
+			if err != nil {
+				t.Skip(err)
+			}
+			b.lid = l.(*tinyasr.LangID)
+		}
+		s.lid = b.lid
+	}
+	if err := s.start(m.SileroVAD(), voice{}); err != nil {
 		t.Fatal(err)
 	}
-	for name, f := range map[string]any{
-		"tinyasr_load_file": &l.loadFile, "tinyasr_set_threads": &l.threads,
-		"tinyasr_lang_count": &l.langCount, "tinyasr_lang": &l.lang,
-		"tinyasr_session_new": &l.sessionNew, "tinyasr_session_push": &l.push,
-		"tinyasr_session_finish": &l.finish, "tinyasr_session_free": &l.free,
-		"tinyasr_file_new": &l.fileNew, "tinyasr_file_push": &l.filePush,
-		"tinyasr_file_finish": &l.fileFinish, "tinyasr_file_next": &l.fileNext, "tinyasr_file_free": &l.fileFree,
-	} {
-		purego.RegisterLibFunc(f, uintptr(h), name)
-	}
-	return l
-}
-
-// model loads the model that has lang; it stays loaded for the test.
-func (l *tinyLib) model(t *testing.T, lang string) uintptr {
-	files, _ := filepath.Glob(filepath.Join(l.dir, "*.tzf"))
-	if en := filepath.Join(l.dir, "en-ru-uk.tzf"); lang == "en" { // several have English; its benchmarks use this one
-		files = []string{en}
-	}
-	for _, f := range files {
-		if !slices.Contains(strings.Split(strings.TrimSuffix(filepath.Base(f), ".tzf"), "-"), lang) {
-			continue
-		}
-		if l.models[f] == 0 {
-			msg := make([]byte, 512)
-			t0 := time.Now()
-			m := l.loadFile(f, filepath.Join(l.dir, "silero_vad.onnx"), &msg[0], uintptr(len(msg)))
-			if m == 0 {
-				t.Fatalf("%s: %s", f, msg)
-			}
-			l.threads(m, 2) // as Kroko
-			var langs []string
-			for i := range l.langCount(m) {
-				langs = append(langs, l.lang(m, i))
-			}
-			t.Logf("%s: loaded in %.2f s, languages %s", filepath.Base(f), time.Since(t0).Seconds(), strings.Join(langs, " "))
-			l.models[f] = m
-		}
-		return l.models[f]
-	}
-	t.Skip("no TinyASR model for " + lang)
-	return 0
-}
-
-type tinyWord struct {
-	Text       string
-	Start, End float64
-}
-
-type tinyEvent struct {
-	Type              string
-	Words, Open, Tail []tinyWord
-}
-
-// tinyStream is a live session of TinyASR as a stream.Stream.
-type tinyStream struct {
-	l       *tinyLib
-	s       uintptr
-	partial []tinyWord
-	changed bool
-}
-
-func (l *tinyLib) session(t *testing.T, lang string, beam uint32) *tinyStream {
-	msg := make([]byte, 512)
-	s := l.sessionNew(l.model(t, lang), lang, 0, beam, 0, &msg[0], uintptr(len(msg)))
-	if s == 0 {
-		t.Fatalf("tinyasr %s: %s", lang, msg)
-	}
-	return &tinyStream{l: l, s: s}
-}
-
-func (s *tinyStream) events(js string) []stream.Event {
-	var evs []tinyEvent
-	json.Unmarshal([]byte(js), &evs)
-	var out []stream.Event
-	for _, e := range evs {
-		switch e.Type {
-		case "commit":
-			if len(e.Words) > 0 {
-				out = append(out, stream.Event{Final: true, Text: tinyText(e.Words), Start: e.Words[0].Start, End: e.Words[len(e.Words)-1].End})
-			}
-		case "partial":
-			s.partial, s.changed = append(e.Open, e.Tail...), true
-		}
-	}
-	return out
-}
-
-func tinyText(ws []tinyWord) string {
-	var out []string
-	for _, w := range ws {
-		out = append(out, w.Text)
-	}
-	return strings.Join(out, " ")
-}
-
-func (s *tinyStream) Accept(pcm []float32) []stream.Event {
-	return s.events(s.l.push(s.s, &pcm[0], uintptr(len(pcm))))
-}
-
-func (s *tinyStream) Preview() (stream.Event, bool) {
-	c := s.changed
-	s.changed = false
-	return stream.Event{Text: tinyText(s.partial)}, c
+	return s
 }
 
 func (s *tinyStream) wordStarts() []float64 {
 	var out []float64
-	for _, w := range s.partial {
+	for _, w := range s.open {
 		out = append(out, w.Start)
 	}
 	return out
 }
 
-func (s *tinyStream) Flush() []stream.Event { return s.events(s.l.finish(s.s)) }
-func (s *tinyStream) Close()                { s.l.free(s.s) }
+// TestSecondOpinion measures the text of whole recordings with Parakeet alone and with TinyASR's
+// second opinion on its doubtful words (doubt.go), on what TestTinyASR uses; the language is found,
+// not given. It also counts the words marked as doubtful and how many of them are right.
+func TestSecondOpinion(t *testing.T) {
+	m, excerpts := loadBench(t)
+	tiny := loadTiny(t)
+	ctx := context.Background()
+	eng := NewEngine(m, 3, nil)
+	defer eng.Close()
+	l, err := newTiny(tiny.dir, models.TinyLID)
+	if err != nil {
+		t.Skip(err)
+	}
+	eng.tiny, eng.packs = l.(*tinyasr.LangID), map[string]*tinyasr.Model{}
+	measure := func(name string, list []benchExcerpt, kind string, langs ...string) {
+		var before, after tinyRun
+		var marks, right [2]int
+		for _, e := range list {
+			for _, l := range langs {
+				if eng.packs[tinyKey(l)], err = tiny.model(l); err != nil {
+					t.Skip(err)
+				}
+			}
+			ref := e.ref
+			if ref == nil {
+				ref = benchWords(e.name)
+			}
+			pcm := e.pcm[kind]
+			c := cpuTime()
+			rec, err := eng.recognizer(ctx, "parakeet")
+			if err != nil {
+				t.Fatal(err)
+			}
+			lines, err := decodeStream(ctx, rec, nil, m.SileroVAD(), fileTune, voice{}, pcm, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			score := func(k int, r *tinyRun, cpu float64) {
+				var text []string
+				for _, sg := range lines {
+					text = append(text, sg.Text)
+					for _, w := range sg.Words {
+						if unsure(w) && lettersOf(w.W) != "" {
+							marks[k]++
+							if hasWord(ref, w.W) {
+								right[k]++
+							}
+						}
+					}
+				}
+				if os.Getenv("TRANSCRIBE_LIVE_TEXT") != "" {
+					t.Logf("  %s", strings.Join(text, " "))
+				}
+				r.add(tinyRun{w: wordErrors(ref, benchWords(strings.Join(text, " "))), cpu: cpu, secs: float64(len(pcm)) / audio.SR})
+			}
+			score(0, &before, cpuTime()-c)
+			c = cpuTime()
+			if lines, err = eng.secondOpinion(ctx, lines, pcm); err != nil {
+				t.Fatal(err)
+			}
+			score(1, &after, cpuTime()-c)
+		}
+		t.Logf("%-13s Parakeet %s, %d words marked, %d of them right", name, before, marks[0], right[0])
+		t.Logf("%-13s + TinyASR %s, %d words marked, %d of them right", name, after, marks[1], right[1])
+	}
+	for _, kind := range strings.Fields(os.Getenv("TINYASR_KINDS")) {
+		measure("de "+kind, excerpts, kind, "de")
+	}
+	for _, dir := range strings.Fields(os.Getenv("TINYASR_LANGS")) {
+		lang, _, _ := strings.Cut(dir, "_")
+		measure(dir, loadFleurs(t, dir), "clean", lang)
+	}
+}
 
-// file is TinyASR's pass over a whole recording.
-func (l *tinyLib) file(t *testing.T, lang string, pcm []float32, ref []string) tinyRun {
-	msg := make([]byte, 512)
-	cpu, t0 := cpuTime(), time.Now()
-	f := l.fileNew(l.model(t, lang), lang, 0, &msg[0], uintptr(len(msg)))
-	if f == 0 {
-		t.Fatalf("tinyasr %s: %s", lang, msg)
+// hasWord: w is said somewhere in ref.
+func hasWord(ref []string, w string) bool {
+	for _, x := range benchWords(w) {
+		if !slices.Contains(ref, x) {
+			return false
+		}
 	}
-	defer l.fileFree(f)
-	l.filePush(f, &pcm[0], uintptr(len(pcm)))
-	l.fileFinish(f)
-	var words []tinyWord
-	for js := l.fileNext(f); js != ""; js = l.fileNext(f) {
-		var ws []tinyWord
-		json.Unmarshal([]byte(js), &ws)
-		words = append(words, ws...)
+	return true
+}
+
+// TestForeign: a recording in Japanese is told from those in the languages Parakeet knows.
+func TestForeign(t *testing.T) {
+	_, excerpts := loadBench(t)
+	l, err := newTiny(loadTiny(t).dir, models.TinyLID)
+	if err != nil {
+		t.Skip(err)
 	}
-	r := tinyRun{wall: time.Since(t0).Seconds(), cpu: cpuTime() - cpu, secs: float64(len(pcm)) / stream.SR}
-	text := tinyText(words)
-	r.w = wordErrors(ref, benchWords(text))
-	if os.Getenv("TRANSCRIBE_LIVE_TEXT") != "" {
-		t.Logf("  %s", text)
+	eng := &Engine{tiny: l.(*tinyasr.LangID)}
+	defer eng.Close()
+	check := func(name, want string, pcm []float32) {
+		if got := eng.foreign(context.Background(), pcm); got != want {
+			t.Errorf("%s: %q, not %q", name, got, want)
+		}
 	}
-	return r
+	for _, e := range excerpts {
+		check("the German conversation", "", e.pcm["clean"])
+		check("the German conversation through a headset", "", e.pcm["headset"])
+	}
+	check("silence", "", make([]float32, 40*audio.SR))
+	for _, dir := range []string{"de_de", "en_us", "es_419", "fr_fr", "uk_ua", "el_gr", "ja_jp"} {
+		want := ""
+		if dir == "ja_jp" {
+			want = "ja"
+		}
+		t.Run(dir, func(t *testing.T) {
+			var all []float32
+			for _, u := range loadFleurs(t, dir) {
+				check(dir+" "+u.name, want, u.pcm["clean"])
+				all = append(all, u.pcm["clean"]...)
+			}
+			check(dir, want, all)
+		})
+	}
 }

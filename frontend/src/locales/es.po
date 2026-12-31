@@ -1596,21 +1596,18 @@ msgstr "Se aplica a partir de la próxima grabación."
 #~ msgid "Already being transcribed."
 #~ msgstr "Ya se está transcribiendo."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
-msgstr "Mientras hablas, el rápido modelo alemán Kroko muestra el texto; después, el más preciso Parakeet escribe cada frase."
+#~ msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
+#~ msgstr "Mientras hablas, el rápido modelo alemán Kroko muestra el texto; después, el más preciso Parakeet escribe cada frase."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Live text detects the language by itself."
 msgstr "El texto en directo detecta el idioma por sí solo."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Live text detects the language by itself. When fully transcribed, each section gets one of these languages."
-msgstr "El texto en directo detecta el idioma por sí solo. Al transcribir por completo, cada sección recibe uno de estos idiomas."
+#~ msgid "Live text detects the language by itself. When fully transcribed, each section gets one of these languages."
+#~ msgstr "El texto en directo detecta el idioma por sí solo. Al transcribir por completo, cada sección recibe uno de estos idiomas."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Live text detects the language by itself; the choice applies to full transcription."
-msgstr "El texto en directo detecta el idioma por sí solo; la elección se aplica a la transcripción completa."
+#~ msgid "Live text detects the language by itself; the choice applies to full transcription."
+#~ msgstr "El texto en directo detecta el idioma por sí solo; la elección se aplica a la transcripción completa."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Dictate punctuation"
@@ -4372,9 +4369,8 @@ msgstr "Reconocimiento de voz (Parakeet v3)"
 msgid "German model (FastConformer)"
 msgstr "Modelo de alemán (FastConformer)"
 
-#: src/lib/meldungen.js
-msgid "German live (Kroko)"
-msgstr "Alemán en directo (Kroko)"
+#~ msgid "German live (Kroko)"
+#~ msgstr "Alemán en directo (Kroko)"
 
 #: src/lib/meldungen.js
 msgid "Speech recognition (Whisper base)"
@@ -6883,3 +6879,15 @@ msgstr "Qué se dice y cómo se escribe: en el texto en directo, al dictar y en 
 #: src/lib/meldungen.js
 msgid "The file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Nothing was changed, try again in a moment."
 msgstr "El archivo con los nombres y las etiquetas (library.json) no se puede leer en este momento, probablemente porque lo está usando otro programa. No se ha cambiado nada, inténtalo de nuevo en un momento."
+
+#: src/lib/meldungen.js
+msgid "Live text and languages (TinyASR)"
+msgstr "Texto en directo e idiomas (TinyASR)"
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Live text and the full transcription detect which of these languages is being spoken."
+msgstr "El texto en directo y la transcripción completa detectan cuál de estos idiomas se habla."
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Live text and the full transcription expect this language."
+msgstr "El texto en directo y la transcripción completa esperan este idioma."

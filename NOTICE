@@ -24,6 +24,12 @@ purego (github.com/ebitengine/purego)
   https://github.com/ebitengine/purego
   https://www.apache.org/licenses/LICENSE-2.0
 
+TinyASR (github.com/dkaraush/tinyasr), the speech recognition library
+  Apache License 2.0 (tinyasr/LICENSE). Copyright the TinyASR authors.
+  https://github.com/dkaraush/tinyasr
+  Changes: none; built for each system by tinyasr/build.sh from the commit
+  named there, and carried in the program in compressed form (tinyasr/lib).
+
 websocket (github.com/coder/websocket)
   ISC License. Copyright (c) 2025 Coder.
   https://github.com/coder/websocket
@@ -184,16 +190,13 @@ NVIDIA STT De FastConformer Hybrid Transducer-CTC Large P&C (German speech recog
   Changes: converted to ONNX and quantized to int8 by sherpa-onnx.
   License: https://creativecommons.org/licenses/by/4.0/
 
-Kroko ASR, German streaming Zipformer (live transcription of German)
-  Creative Commons Attribution-ShareAlike (CC BY-SA), as Banafo's community
-  models are licensed; Banafo names no version (the current one is 4.0):
-  the model card says "CC-BY-SA", its metadata says "license: other", and
-  the LICENSE file it links is empty. Copyright Banafo (Kroko ASR).
-  Source: https://huggingface.co/Banafo/Kroko-ASR
-  Used as: sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06
-  Changes: none by this app; it downloads the model in the ONNX form sherpa-onnx
-  publishes, on demand, and does not ship it.
-  License: https://creativecommons.org/licenses/by-sa/4.0/
+TinyASR models and TinyLID (live transcription, telling languages apart)
+  Apache License 2.0. Copyright the TinyASR authors.
+  Source: https://huggingface.co/TelegramMessenger/TinyASR
+  Used as: tinyasr/*.tzf, tinyasr/tinylid.bin
+  Trained primarily on YODAS v3 (ESPnet, CC BY 3.0), Creative Commons-licensed
+  YouTube audio: https://huggingface.co/datasets/espnet/yodas3
+  Changes: none; the app downloads them on demand and does not ship them.
 
 OpenAI Whisper base and large-v3-turbo (speech recognition, other languages)
   MIT License. Copyright (c) 2022 OpenAI.

@@ -172,7 +172,7 @@ test.describe('Rahmen: Seitenleiste und Hinweis', () => {
 });
 
 test.describe('wenn ein Modell fehlt', () => {
-  test.use({ appOptions: { missing: ['whisper-base'] } });
+  test.use({ appOptions: { missing: ['german'] } });
 
   test('ein gescheiterter Download steht in der Seitenleiste und kann in den Einstellungen wiederholt werden', async ({ page }) => {
     await page.goto('/');
@@ -185,7 +185,7 @@ test.describe('wenn ein Modell fehlt', () => {
     const row = page.getByRole('listitem', { name: 'Spracherkennung', exact: true });
     await expect(row).toContainText('Download fehlgeschlagen. Ist der Rechner mit dem Internet verbunden?');
     await row.getByText('Einzelheiten').click();
-    await expect(row.getByText(/^Spracherkennung \(Whisper base\): /)).toBeVisible();
+    await expect(row.getByText(/^Deutsch-Modell \(FastConformer\): /)).toBeVisible();
 
     // also from another category of the settings, which is where the navigation leads
     await page.getByRole('navigation', { name: 'Kategorien der Einstellungen' }).getByRole('link', { name: 'Transkribieren' }).click();

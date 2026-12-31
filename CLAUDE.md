@@ -20,7 +20,7 @@ and other notes stay in `docs/`. Current plans: [OCR with PaddleOCR](docs/plan/p
 
 ## The engine is a module of its own
 
-The top-level packages (`pipeline`, `annotate`, `export`, `model`, `models`, `sherpa`, `audio`,
+The top-level packages (`pipeline`, `annotate`, `export`, `model`, `models`, `sherpa`, `tinyasr`, `audio`,
 `ocr`, `ort`, `embed`, `jobs`, `stream`, `fileutil`, `proc`) are the engine that Moliri's
 `server/transcribe` imports at a tagged version. They must not import anything from `internal/` and
 must build with `CGO_ENABLED=0` for Linux (`TestEngineStandsOnItsOwn` in `pipeline` checks both).

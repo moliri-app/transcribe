@@ -7,6 +7,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 
 #. 0: r.status
 #. 0: r.status
@@ -1578,21 +1584,18 @@ msgstr "Applies from the next recording on."
 #~ msgid "Already being transcribed."
 #~ msgstr "Already being transcribed."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
-msgstr "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
+#~ msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
+#~ msgstr "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Live text detects the language by itself."
 msgstr "Live text detects the language by itself."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Live text detects the language by itself. When fully transcribed, each section gets one of these languages."
-msgstr "Live text detects the language by itself. When fully transcribed, each section gets one of these languages."
+#~ msgid "Live text detects the language by itself. When fully transcribed, each section gets one of these languages."
+#~ msgstr "Live text detects the language by itself. When fully transcribed, each section gets one of these languages."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Live text detects the language by itself; the choice applies to full transcription."
-msgstr "Live text detects the language by itself; the choice applies to full transcription."
+#~ msgid "Live text detects the language by itself; the choice applies to full transcription."
+#~ msgstr "Live text detects the language by itself; the choice applies to full transcription."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Dictate punctuation"
@@ -4353,9 +4356,8 @@ msgstr "Speech recognition (Parakeet v3)"
 msgid "German model (FastConformer)"
 msgstr "German model (FastConformer)"
 
-#: src/lib/meldungen.js
-msgid "German live (Kroko)"
-msgstr "German live (Kroko)"
+#~ msgid "German live (Kroko)"
+#~ msgstr "German live (Kroko)"
 
 #: src/lib/meldungen.js
 msgid "Speech recognition (Whisper base)"
@@ -6837,3 +6839,15 @@ msgstr "What is spoken and how it is written: in live text, when dictating and i
 #: src/lib/meldungen.js
 msgid "The file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Nothing was changed, try again in a moment."
 msgstr "The file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Nothing was changed, try again in a moment."
+
+#: src/lib/meldungen.js
+msgid "Live text and languages (TinyASR)"
+msgstr "Live text and languages (TinyASR)"
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Live text and the full transcription detect which of these languages is being spoken."
+msgstr "Live text and the full transcription detect which of these languages is being spoken."
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Live text and the full transcription expect this language."
+msgstr "Live text and the full transcription expect this language."

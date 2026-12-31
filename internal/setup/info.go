@@ -12,7 +12,9 @@ import (
 	"strings"
 
 	"github.com/moliri-app/transcribe/internal/msg"
+	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/models"
+	"github.com/moliri-app/transcribe/tinyasr"
 )
 
 // Component is one thing the app needs on disk, as shown on the settings page.
@@ -73,7 +75,7 @@ func packageOf(name string) string {
 	return Speech
 }
 
-var modelOrder = []string{"parakeet", "german", "kroko", "whisper-base", "whisper-turbo", "ced", "segmentation", "campplus", "silero"}
+var modelOrder = []string{"parakeet", "german", models.TinyLID, "whisper-base", "whisper-turbo", "ced", "segmentation", "campplus", "silero"}
 
 // Info lists runtime, ffmpeg and all models with their locations, sizes and download state.
 // ffmpegPath is whatever media.Tool("ffmpeg") resolved to.
@@ -90,6 +92,11 @@ func Info(dataDir, ffmpegPath string) []Component {
 		case "ppocr":
 			for _, f := range PPOCRModels(dataDir) {
 				c.Weight += ppocrSizes[f]
+			}
+		case TinyASR:
+			c.Weight = partSizes[models.TinyVAD][0] + partSizes[models.TinyLID][0]
+			for _, x := range livePacks(prefs.Load(dataDir)) {
+				c.Weight += x.Size
 			}
 		case "llm":
 			c.Weight = LLMSizeMB << 20
@@ -135,7 +142,14 @@ func Info(dataDir, ffmpegPath string) []Component {
 	for _, n := range modelOrder {
 		check, root, _ := s.Locate(n)
 		_, err := os.Stat(check)
-		add(Component{Name: n, Path: root, Installed: err == nil, Size: sizeOf(root), OnDemand: n == "whisper-turbo" || n == "kroko"})
+		onDemand := n == "whisper-turbo" || n == "whisper-base" && tinyasr.Supported()
+		if n == models.TinyLID { // all of TinyASR's files are shown as one, in one folder
+			n = TinyASR
+			if !tinyasr.Supported() {
+				continue
+			}
+		}
+		add(Component{Name: n, Path: root, Installed: err == nil, Size: sizeOf(root), OnDemand: onDemand})
 	}
 	return out
 }

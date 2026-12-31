@@ -10,6 +10,7 @@ import (
 	"log"
 	"math"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -19,6 +20,7 @@ import (
 	"github.com/moliri-app/transcribe/model"
 	"github.com/moliri-app/transcribe/models"
 	"github.com/moliri-app/transcribe/sherpa"
+	"github.com/moliri-app/transcribe/tinyasr"
 )
 
 var (
@@ -77,16 +79,22 @@ type Engine struct {
 	// Langs, when two or more, are the languages spoken in the recording: language identification
 	// chooses only among them, so a passage is not taken for a third language.
 	Langs []string
+	// Spoken are the languages chosen for the recording, one or more; none: whatever is spoken.
+	Spoken []string
 	// Words are the user's own words, which Parakeet favours (hotwords in voice.go).
 	Words []string
 
 	mu      sync.Mutex
 	rec     map[string]*sherpa.Recognizer
+	tiny    *tinyasr.LangID           // tells the language of passages
+	noTiny  bool                      // it cannot here: lid does
+	packs   map[string]*tinyasr.Model // TinyASR's models (secondOpinion); nil for one that cannot be had
 	lid     *sherpa.LangID
 	missing map[string]bool
 
 	// unfilled: gaps were left open, as Whisper turbo is not there and could not be downloaded
 	unfilled bool
+	helped   bool // TinyASR heard doubtful lines too (secondOpinion)
 }
 
 func NewEngine(m models.Set, threads int, status func(string)) *Engine {
@@ -96,6 +104,14 @@ func NewEngine(m models.Set, threads int, status func(string)) *Engine {
 func (e *Engine) Close() {
 	for _, r := range e.rec {
 		r.Close()
+	}
+	if e.tiny != nil {
+		e.tiny.Close()
+	}
+	for _, m := range e.packs {
+		if m != nil {
+			m.Close()
+		}
 	}
 	if e.lid != nil {
 		e.lid.Close()
@@ -153,6 +169,33 @@ func (e *Engine) recognizer(ctx context.Context, key string) (*sherpa.Recognizer
 	return r, nil
 }
 
+// tinyLID is TinyLID, which tells the language of a recording's passages; nil where it cannot: there
+// is no library for this system, or it does not know one of the languages given (Langs).
+func (e *Engine) tinyLID(ctx context.Context) (*tinyasr.LangID, error) {
+	if e.tiny != nil || e.noTiny {
+		return e.tiny, nil
+	}
+	e.noTiny = true
+	if !tinyasr.Supported() {
+		return nil, nil
+	}
+	if err := e.M.Ensure(ctx, e.say, models.TinyLID, models.TinyVAD); err != nil {
+		return nil, err
+	}
+	l, err := newTiny(e.M, models.TinyLID)
+	if err != nil {
+		return nil, err
+	}
+	lid := l.(*tinyasr.LangID)
+	if slices.ContainsFunc(e.Langs, func(lang string) bool { return !lid.Knows(lang) }) {
+		lid.Close()
+		return nil, nil
+	}
+	e.tiny, e.noTiny = lid, false
+	return lid, nil
+}
+
+// langID is Whisper's identification, for the languages TinyLID does not know.
 func (e *Engine) langID(ctx context.Context) (*sherpa.LangID, error) {
 	if e.lid != nil {
 		return e.lid, nil
@@ -178,11 +221,23 @@ func (e *Engine) langID(ctx context.Context) (*sherpa.LangID, error) {
 	return l, nil
 }
 
-// spokenLanguage detects the language of pcm[a-pad : b+pad]; "?" if too short.
+// spokenLanguage detects the language of pcm[a-pad : b+pad]; "?" if that is too short, or nobody
+// speaks in it.
 func (e *Engine) spokenLanguage(ctx context.Context, pcm []float32, a, b, pad float64) string {
 	x := audio.Slice(pcm, math.Max(0, a-pad), b+pad)
 	if len(x) < audio.SR/2 {
 		return "?"
+	}
+	if tiny, err := e.tinyLID(ctx); err == nil && tiny != nil {
+		var codes []string
+		for _, l := range e.Langs {
+			codes = append(codes, tinyasr.Code(l))
+		}
+		code, _, ok := tiny.Detect(x, codes...)
+		if !ok {
+			return "?"
+		}
+		return tinyasr.Lang(code)
 	}
 	l, err := e.langID(ctx)
 	if err != nil {
@@ -192,6 +247,40 @@ func (e *Engine) spokenLanguage(ctx context.Context, pcm []float32, a, b, pad fl
 		return lang
 	}
 	return "?"
+}
+
+// parakeetLangs are the languages Parakeet recognises.
+const parakeetLangs = "bg hr cs da nl en et fi fr de el hu it lv lt mt pl pt ro sk sl es sv ru uk"
+
+// foreign is the language of a recording that Parakeet does not know, which it would turn into words
+// nobody said; "" where it knows it, or where it is not certain: every one of up to three passages
+// spread over the recording must be in that language beyond doubt.
+func (e *Engine) foreign(ctx context.Context, pcm []float32) string {
+	tiny, err := e.tinyLID(ctx)
+	if err != nil || tiny == nil {
+		return ""
+	}
+	const window = 30 * audio.SR
+	found := ""
+	for _, at := range []float64{0.1, 0.45, 0.8} {
+		a := int(at * float64(len(pcm)))
+		if len(pcm) <= window {
+			a = 0
+		}
+		code, p, ok := tiny.Detect(pcm[a:min(len(pcm), a+window)])
+		if !ok {
+			continue // nobody speaks there
+		}
+		l := tinyasr.Lang(code)
+		if p < tinySure || found != "" && l != found || slices.Contains(strings.Fields(parakeetLangs), l) {
+			return ""
+		}
+		found = l
+		if len(pcm) <= window {
+			break
+		}
+	}
+	return found
 }
 
 // TextOptions mirrors the engine option set used by the Python pipeline (defbr5 [+ fill6]).
@@ -247,6 +336,9 @@ func (e *Engine) transcribe(ctx context.Context, pcm []float32, o TextOptions, t
 	}
 	segs, err = e.deFallback(ctx, segs, pcm, o.Lang)
 	if err != nil {
+		return nil, err
+	}
+	if segs, err = e.secondOpinion(ctx, segs, pcm); err != nil {
 		return nil, err
 	}
 	if o.Fill {
@@ -306,7 +398,7 @@ func (e *Engine) deFallback(ctx context.Context, segs []tseg, pcm []float32, lan
 		conf, _ := meanP(sg.Words)
 		suspicious := (n >= 3 && (englishRatio(sg.Text) > 0.15 || conf < 0.7)) || (n < 3 && conf < 0.4)
 		if suspicious {
-			if l := e.spokenLanguage(ctx, pcm, sg.Start, sg.End, 1.0); l != lang {
+			if l := e.spokenLanguage(ctx, pcm, sg.Start, sg.End, 1.0); l != lang && l != "?" {
 				suspicious = false
 				sg.Lid = []byte(fmt.Sprintf(`[%q,0,0]`, l))
 			}

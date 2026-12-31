@@ -53,6 +53,7 @@ func New(dataDir string) *Runner {
 		Models:  models.Set{Dir: filepath.Join(dataDir, "models")},
 		Runtime: runtime{r},
 		Voice:   func() pipeline.Voice { return voiceOf(prefs.Load(dataDir)) },
+		Home:    func() string { return prefs.Load(dataDir).UILocale },
 	}
 	return r
 }

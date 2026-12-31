@@ -37,7 +37,7 @@ var labels = map[string]string{
 	"ced":           "Geräuscherkennung (CED)",
 	"parakeet":      "Spracherkennung (Parakeet v3)",
 	"german":        "Deutsch-Modell (FastConformer)",
-	"kroko":         "Deutsch live (Kroko)",
+	"tinyasr":       "Live-Text und Sprachen (TinyASR)",
 	"whisper-base":  "Spracherkennung (Whisper base)",
 	"whisper-turbo": "Fremdsprachen (Whisper turbo)",
 }

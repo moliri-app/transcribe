@@ -220,7 +220,7 @@ Measured with the made-up library of 5,000 files, on the owner's laptop. Targets
 
 | Package | Parts (`internal/setup`) |
 |---|---|
-| **Speech** | `runtime`, `ffmpeg`, `parakeet`, `german`, `kroko`, `whisper-base`, `whisper-turbo` (when needed), `ced`, `segmentation`, `campplus`, `silero` |
+| **Speech** | `runtime`, `ffmpeg`, `parakeet`, `german`, `tinyasr` (a model per language when needed), `whisper-base` (only for languages TinyASR cannot tell apart), `whisper-turbo` (when needed), `ced`, `segmentation`, `campplus`, `silero` |
 | **Text in images** | `ppocr`, `tesseract`; OCRia nano as an extra (W9) |
 | **Summaries** | `llm` |
 
