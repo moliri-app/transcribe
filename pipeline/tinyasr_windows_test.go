@@ -407,3 +407,51 @@ func TestForeign(t *testing.T) {
 		})
 	}
 }
+
+// TestTinySlowLoad: the language changes twice, and the model for the first change comes only when
+// the sentence after it is being spoken, has been spoken, or the recording is over.
+func TestTinySlowLoad(t *testing.T) {
+	m, _ := loadBench(t)
+	tiny := loadTiny(t)
+	de, es := loadFleurs(t, "de_de"), loadFleurs(t, "es_419")
+	var pcm []float32
+	var ref []string
+	var begins []int
+	for _, u := range []benchExcerpt{de[0], es[0], de[1]} {
+		begins = append(begins, len(pcm))
+		pcm = append(append(pcm, u.pcm["clean"]...), make([]float32, 3*stream.SR/2)...)
+		ref = append(ref, benchWords(u.name)...)
+	}
+	for name, at := range map[string]int{"at once": 0, "while the next speaks": begins[2] + 4*stream.SR, "after it": len(pcm) - stream.SR/4, "at the end": len(pcm) + stream.SR} {
+		t.Run(name, func(t *testing.T) {
+			s := tiny.stream(t, m, strings.Split(tinyAuto, ",")...)
+			defer func() { s.sess.Close(); s.vad.Close() }()
+			come := make(chan struct{})
+			s.load = func(lang string) (*tinyasr.Model, error) { <-come; return tiny.model(lang) }
+			var text []string
+			hear := func(evs []stream.Event) {
+				for _, ev := range evs {
+					text = append(text, ev.Text)
+				}
+			}
+			for i := 0; i < len(pcm); i += stream.SR / 10 {
+				if i <= at && at < i+stream.SR/10 {
+					close(come)
+				}
+				hear(s.Accept(pcm[i:min(len(pcm), i+stream.SR/10)]))
+				for i >= at && s.loading != nil && len(s.loading) == 0 { // it does not take time then
+					time.Sleep(time.Millisecond)
+				}
+			}
+			if at >= len(pcm) {
+				close(come)
+			}
+			hear(s.Flush())
+			errs := wordErrors(ref, benchWords(strings.Join(text, " ")))
+			t.Logf("%.1f %% errors: %s", 100*errs.rate(), strings.Join(text, " | "))
+			if errs.rate() > 0.25 {
+				t.Error("a sentence was written in another language")
+			}
+		})
+	}
+}

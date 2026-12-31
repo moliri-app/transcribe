@@ -360,6 +360,8 @@ depend on it. The longest call took 3 to 4 s on this overloaded machine.
   stream begins in the one heard last, else in that of the interface. TinyLID checks each utterance after
   1.5 s and every 1.5 s more until it is sure (0.8); up to then its sentences are only shown as preview. If
   it was another language, the utterance is heard again in that one; its model is downloaded on first use.
+  What is said while that model is loaded is checked on its own afterwards: before that, on a computer
+  at full load, the next sentence was written in the language just loaded (`TestTinySlowLoad`).
   Seven languages in turn, a sentence each (514 words): 7.2 %, the language right each time.
 - **Own words** are favoured at 3, twice the library's default, at which English names went wrong.
 

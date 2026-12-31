@@ -240,7 +240,6 @@ func (s *tinyStream) Accept(pcm []float32) []stream.Event {
 	pcm = s.gain.apply(pcm, s.vad.Speaking())
 	s.hist = append(s.hist, pcm...)
 	s.rest = append(s.rest, pcm...)
-	ended := false
 	for len(s.rest) >= liveWin {
 		s.vad.Accept(s.rest[:liveWin])
 		s.rest = s.rest[liveWin:]
@@ -255,13 +254,17 @@ func (s *tinyStream) Accept(pcm []float32) []stream.Event {
 			}
 		case !on && s.spoke >= 0:
 			s.speech[len(s.speech)-1][1] = pos
-			s.spoke, ended = -1, true
+			s.spoke = -1
 		}
 	}
 	s.rest = append([]float32(nil), s.rest...)
 	out := s.heard(s.sess.Push(pcm))
-	if s.unsure {
-		out = append(out, s.check(ended)...)
+	for s.unsure {
+		from := s.from
+		out = append(out, s.check(false)...)
+		if s.from == from { // else that one is settled, and the next has begun already
+			break
+		}
 	}
 	if s.spoke >= 0 && len(s.open) == 0 && s.end()-max(s.last, s.spoke) > tinyLost {
 		if err := s.begin(s.end()); err != nil {
@@ -343,8 +346,18 @@ func tinyWords(ws []tinyasr.Word) []model.Word {
 	return out
 }
 
-// check has TinyLID tell the language of the unsure utterance, which goes on or has just ended.
-func (s *tinyStream) check(ended bool) []stream.Event {
+// utterance is where the unsure one ends, or the audio so far, and whether it has ended.
+func (s *tinyStream) utterance() (end int, ended bool) {
+	for _, sp := range s.speech {
+		if sp[0] == s.from && sp[1] >= 0 {
+			return sp[1], true
+		}
+	}
+	return s.end(), false
+}
+
+// check has TinyLID tell the language of the unsure utterance; flush: nothing comes after it.
+func (s *tinyStream) check(flush bool) []stream.Event {
 	if s.loading != nil {
 		select {
 		case got := <-s.loading:
@@ -356,7 +369,9 @@ func (s *tinyStream) check(ended bool) []stream.Event {
 			return s.arrived(tinyLoaded{err: context.DeadlineExceeded})
 		}
 	}
-	n := s.end() - s.from
+	end, ended := s.utterance()
+	ended = ended || flush
+	n := end - s.from
 	if n < tinyCheck && ended {
 		return s.sure()
 	}
@@ -371,7 +386,7 @@ func (s *tinyStream) check(ended bool) []stream.Event {
 			codes = append(codes, tinyasr.Code(l))
 		}
 	}
-	code, p, ok := s.lid.Detect(s.hist[max(0, s.from-s.histStart):], codes...)
+	code, p, ok := s.lid.Detect(s.hist[max(0, s.from-s.histStart):end-s.histStart], codes...)
 	lang := tinyasr.Lang(code)
 	switch {
 	case ok && lang != s.lang && (p >= tinySure || last && p >= tinyLikely && n >= tinyEnough):
@@ -419,7 +434,9 @@ func (s *tinyStream) abandon() {
 	s.loading = nil
 }
 
-// sure lets the sentences held go: their language is the one spoken, as far as can be told.
+// sure lets the sentences held go: their language is the one spoken, as far as can be told. When
+// somebody has spoken again since (while a model was loaded, say), that utterance is unsure now:
+// it may be in yet another language.
 func (s *tinyStream) sure() []stream.Event {
 	s.unsure = false
 	if s.lid != nil {
@@ -427,17 +444,27 @@ func (s *tinyStream) sure() []stream.Event {
 		tinyHeard = s.lang
 		tinyHeardMu.Unlock()
 	}
-	var out []stream.Event
-	for _, ws := range s.held {
-		out = append(out, s.final(ws)...)
+	if s.lid != nil {
+		if i := slices.IndexFunc(s.speech, func(sp [2]int) bool { return sp[0] > s.from }); i >= 0 {
+			s.unsure, s.from, s.checked = true, s.speech[i][0], 0
+		}
 	}
+	held := s.held
 	s.held = nil
+	var out []stream.Event
+	for _, ws := range held {
+		if s.unsure && sample(ws[len(ws)-1].End) > s.from {
+			s.held = append(s.held, ws)
+		} else {
+			out = append(out, s.final(ws)...)
+		}
+	}
 	return out
 }
 
-// change hears the unsure utterance again, in lang.
+// change hears the unsure utterance again, in lang, and what came after it.
 func (s *tinyStream) change(lang string) []stream.Event {
-	was, open := s.lang, s.open
+	was, before := s.lang, s.before()
 	at := max(s.histStart, s.from-liveLead)
 	s.lang = lang
 	if err := s.begin(at); err != nil {
@@ -446,16 +473,32 @@ func (s *tinyStream) change(lang string) []stream.Event {
 		return s.sure()
 	}
 	var out []stream.Event
-	// what was still open from before it stays as it was heard
-	if i := slices.IndexFunc(open, func(w tinyasr.Word) bool { return sample(w.End) > s.from }); i != 0 && len(open) > 0 {
-		if i < 0 {
-			i = len(open)
-		}
-		out = s.final(open[:i])
+	if len(before) > 0 {
+		out = s.final(before)
 	}
 	s.held = nil
 	out = append(out, s.sure()...)
 	return append(out, s.heard(s.sess.Push(s.hist[at-s.histStart:]))...)
+}
+
+// before are the words not given out yet that belong to the speech before the unsure utterance:
+// they stay as they were heard.
+func (s *tinyStream) before() []tinyasr.Word {
+	end := 0
+	for _, sp := range s.speech {
+		if sp[0] < s.from {
+			end = sp[1]
+		}
+	}
+	var out []tinyasr.Word
+	for _, ws := range append(slices.Clone(s.held), s.open) {
+		for _, w := range ws {
+			if sample(w.Start) < end {
+				out = append(out, w)
+			}
+		}
+	}
+	return out
 }
 
 // Preview is what was heard that is not final yet.
@@ -519,17 +562,16 @@ func (s *tinyStream) trim() {
 // Flush ends what is open and starts afresh.
 func (s *tinyStream) Flush() []stream.Event {
 	var out []stream.Event
-	if s.loading != nil {
+	for s.unsure {
+		if s.loading == nil {
+			out = append(out, s.check(true)...) // settles it, or loads the model of another language
+			continue
+		}
 		select {
 		case got := <-s.loading:
-			out = s.arrived(got)
+			out = append(out, s.arrived(got)...)
 		case <-time.After(20 * time.Second):
-			out = s.arrived(tinyLoaded{err: context.DeadlineExceeded})
-		}
-	} else if s.unsure {
-		out = s.check(true)
-		if s.loading != nil { // the check found another language just now
-			return append(out, s.Flush()...)
+			out = append(out, s.arrived(tinyLoaded{err: context.DeadlineExceeded})...)
 		}
 	}
 	h := s.sess.Finish()

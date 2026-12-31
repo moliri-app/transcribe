@@ -75,3 +75,28 @@ func TestTinySpoken(t *testing.T) {
 		t.Errorf("kept %v", got)
 	}
 }
+
+// What is said while the model of another language is loaded may be in yet another one: once the
+// utterance before it is settled, it is unsure itself, and its sentences wait.
+func TestTinyNextUnsure(t *testing.T) {
+	const sr = stream.SR
+	word := func(w string, start, end float64) []tinyasr.Word {
+		return []tinyasr.Word{{Text: w, Start: start, End: end}}
+	}
+	s := &tinyStream{lid: &tinyasr.LangID{}, lang: "es", unsure: true, from: 1 * sr, checked: 3 * sr,
+		hist: make([]float32, 12*sr), speech: [][2]int{{1 * sr, 5 * sr}, {7 * sr, 10 * sr}, {11 * sr, -1}},
+		held: [][]tinyasr.Word{word("uno", 1, 4), word("zwei", 7, 9), word("drei", 11, 12)}}
+	for _, want := range []struct {
+		text   string
+		unsure bool
+		from   int
+	}{{"uno", true, 7}, {"zwei", true, 11}, {"drei", false, 11}} {
+		if b := s.before(); len(b) > 0 {
+			t.Errorf("before %s: %v", want.text, b)
+		}
+		evs := s.sure()
+		if len(evs) != 1 || evs[0].Text != want.text || s.unsure != want.unsure || s.from != want.from*sr || s.checked != 0 && s.unsure {
+			t.Errorf("gave %v, unsure %v from %d; want %+v", evs, s.unsure, s.from/sr, want)
+		}
+	}
+}
