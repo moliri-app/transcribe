@@ -190,7 +190,7 @@ NVIDIA STT De FastConformer Hybrid Transducer-CTC Large P&C (German speech recog
   Changes: converted to ONNX and quantized to int8 by sherpa-onnx.
   License: https://creativecommons.org/licenses/by/4.0/
 
-TinyASR models and TinyLID (live transcription, telling languages apart)
+TinyASR models and TinyLID (live transcription, recordings in other languages, telling languages apart)
   Apache License 2.0. Copyright the TinyASR authors.
   Source: https://huggingface.co/TelegramMessenger/TinyASR
   Used as: tinyasr/*.tzf, tinyasr/tinylid.bin

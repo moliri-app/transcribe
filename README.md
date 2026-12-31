@@ -362,7 +362,7 @@ andere Programme importieren können. Moliris Server-Dienst nimmt sie so, fest a
 | `model` | die JSON-Formen (`_machine.json`, `_final.json`, `model.Result`) |
 | `models` | Modelle und Laufzeit finden und laden; `Set.Offline` lädt nie nach |
 | `sherpa` | sherpa-onnx über purego |
-| `tinyasr` | TinyASR über purego: Live-Text und welche Sprache gesprochen wird; die Bibliothek dafür liegt fertig gebaut in `tinyasr/lib` (`tinyasr/build.sh`) |
+| `tinyasr` | TinyASR über purego: Live-Text, Aufnahmen in Sprachen, die Parakeet nicht kann, und welche Sprache gesprochen wird; die Bibliothek dafür liegt fertig gebaut in `tinyasr/lib` (`tinyasr/build.sh`) |
 | `audio` | Dekodieren mit ffmpeg |
 | `ocr`, `ort` | Texterkennung im Format 1: Tesseract als Programm, PP-OCRv6 und PP-OCRv5 über onnxruntime; Testsatz in `ocr/ocrtest` |
 | `embed` | Vektoren für die Suche nach Bedeutung: EmbeddingGemma über onnxruntime, mit Gemmas Tokenizer in Go |

@@ -88,13 +88,14 @@ type Engine struct {
 	rec     map[string]*sherpa.Recognizer
 	tiny    *tinyasr.LangID           // tells the language of passages
 	noTiny  bool                      // it cannot here: lid does
-	packs   map[string]*tinyasr.Model // TinyASR's models (secondOpinion); nil for one that cannot be had
+	packs   map[string]*tinyasr.Model // TinyASR's models; nil for one that cannot be had
 	lid     *sherpa.LangID
 	missing map[string]bool
 
 	// unfilled: gaps were left open, as Whisper turbo is not there and could not be downloaded
 	unfilled bool
-	helped   bool // TinyASR heard doubtful lines too (secondOpinion)
+	helped   bool // TinyASR heard the recording (TranscribeTiny) or its doubtful lines (secondOpinion)
+	turboed  bool // Whisper turbo heard what TinyASR had no words for (TranscribeTiny)
 }
 
 func NewEngine(m models.Set, threads int, status func(string)) *Engine {
@@ -252,9 +253,13 @@ func (e *Engine) spokenLanguage(ctx context.Context, pcm []float32, a, b, pad fl
 // parakeetLangs are the languages Parakeet recognises.
 const parakeetLangs = "bg hr cs da nl en et fi fr de el hu it lv lt mt pl pt ro sk sl es sv ru uk"
 
+// parakeetPoor is the one of them it cannot write: its vocabulary has no final ς, and it makes
+// several times TinyASR's errors in the other words too.
+const parakeetPoor = "el"
+
 // foreign is the language of a recording that Parakeet does not know, which it would turn into words
-// nobody said; "" where it knows it, or where it is not certain: every one of up to three passages
-// spread over the recording must be in that language beyond doubt.
+// nobody said, or cannot write (parakeetPoor); "" where it can, or where it is not certain: every one of
+// up to three passages spread over the recording must be in that language beyond doubt.
 func (e *Engine) foreign(ctx context.Context, pcm []float32) string {
 	tiny, err := e.tinyLID(ctx)
 	if err != nil || tiny == nil {
@@ -272,7 +277,7 @@ func (e *Engine) foreign(ctx context.Context, pcm []float32) string {
 			continue // nobody speaks there
 		}
 		l := tinyasr.Lang(code)
-		if p < tinySure || found != "" && l != found || slices.Contains(strings.Fields(parakeetLangs), l) {
+		if p < tinySure || found != "" && l != found || l != parakeetPoor && slices.Contains(strings.Fields(parakeetLangs), l) {
 			return ""
 		}
 		found = l

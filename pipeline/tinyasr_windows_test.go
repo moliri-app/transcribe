@@ -373,7 +373,8 @@ func hasWord(ref []string, w string) bool {
 	return true
 }
 
-// TestForeign: a recording in Japanese is told from those in the languages Parakeet knows.
+// TestForeign: a recording in Japanese or Greek is told from those in the languages Parakeet writes well.
+// Greek may stay uncertain: Parakeet's Greek lines are written anew (greekLines).
 func TestForeign(t *testing.T) {
 	_, excerpts := loadBench(t)
 	l, err := newTiny(loadTiny(t).dir, models.TinyLID)
@@ -383,7 +384,7 @@ func TestForeign(t *testing.T) {
 	eng := &Engine{tiny: l.(*tinyasr.LangID)}
 	defer eng.Close()
 	check := func(name, want string, pcm []float32) {
-		if got := eng.foreign(context.Background(), pcm); got != want {
+		if got := eng.foreign(context.Background(), pcm); got != want && (want != "el" || got != "") {
 			t.Errorf("%s: %q, not %q", name, got, want)
 		}
 	}
@@ -394,8 +395,8 @@ func TestForeign(t *testing.T) {
 	check("silence", "", make([]float32, 40*audio.SR))
 	for _, dir := range []string{"de_de", "en_us", "es_419", "fr_fr", "uk_ua", "el_gr", "ja_jp"} {
 		want := ""
-		if dir == "ja_jp" {
-			want = "ja"
+		if dir == "ja_jp" || dir == "el_gr" {
+			want = dir[:2]
 		}
 		t.Run(dir, func(t *testing.T) {
 			var all []float32

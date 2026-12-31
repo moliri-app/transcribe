@@ -139,8 +139,8 @@ func (r *Runner) Run(ctx context.Context, audioPath string, o jobs.Options, ann 
 	if lang == "" {
 		lang = "auto"
 	}
-	// several languages: language identification chooses among them; without German, Whisper turbo
-	// recognises each piece in the language found for it
+	// several languages: language identification chooses among them; without German, TinyASR (Whisper
+	// turbo for what it does not know) recognises each piece in the language found for it
 	langs := jobs.Languages(lang)
 	otherLang := len(langs) > 0 && !slices.Contains(langs, "de")
 	threads := o.Threads
@@ -210,9 +210,13 @@ func (r *Runner) Run(ctx context.Context, audioPath string, o jobs.Options, ann 
 	}
 	defer eng.Close()
 	if len(langs) == 0 {
-		// a language Parakeet does not know goes to Whisper as if it had been chosen, unless its
-		// model cannot be had
-		if l := eng.foreign(ctx, pcm); l != "" && annotate.Recognizable(l) {
+		// a language Parakeet does not know is recognised as if it had been chosen, unless the model
+		// for it cannot be had
+		if l := eng.foreign(ctx, pcm); tinyKnows([]string{l}) && eng.pack(ctx, l) != nil {
+			langs, otherLang = []string{l}, true
+		} else if ctx.Err() != nil {
+			return nil, ctx.Err()
+		} else if l != "" && !slices.Contains(strings.Fields(parakeetLangs), l) && annotate.Recognizable(l) {
 			if err := m.Ensure(ctx, say, "whisper-turbo"); err == nil {
 				langs, otherLang = []string{l}, true
 			} else if ctx.Err() != nil {
@@ -226,8 +230,14 @@ func (r *Runner) Run(ctx context.Context, audioPath string, o jobs.Options, ann 
 	engineUsed := "parakeet-v3@live+cutahc2cs+defbr5"
 	switch {
 	case otherLang:
+		segs, err = eng.TranscribeTiny(ctx, pcm, langs)
 		engineUsed = "sherpa-whisper-turbo~" + strings.Join(langs, ",")
-		segs, err = eng.TranscribeWhisper(ctx, pcm, langs)
+		if eng.helped {
+			engineUsed = "tinyasr@pauses~" + strings.Join(langs, ",")
+			if eng.turboed {
+				engineUsed += "+turbo"
+			}
+		}
 	default:
 		if n == 1 {
 			engineUsed = "parakeet-v3@live+defbr5"
@@ -248,6 +258,9 @@ func (r *Runner) Run(ctx context.Context, audioPath string, o jobs.Options, ann 
 
 	out := make([]model.Segment, 0, len(segs))
 	for _, sg := range segs {
+		if lang == "auto" && len(langs) == 1 { // the language found
+			sg.Lid = []byte(fmt.Sprintf(`[%q,0,0]`, langs[0]))
+		}
 		// before the speakers, so that a word written for several has one speaker
 		own.WriteSegment(&sg.Segment)
 		for i := range sg.Words {
