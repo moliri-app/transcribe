@@ -11,7 +11,7 @@ import (
 
 // Time anchors are the word starts a person can grab: the first word, a word after a pause of at least
 // AnchorGap seconds, a word after a sentence end, and every word a person placed an anchor on ("pin").
-// A word a person took an anchor away from carries "nopin". The editor (frontend/src/lib/editor/model.js, isAnchor) has the same rule.
+// A word a person took an anchor away from carries "nopin". The editor (frontend/src/lib/moliri/components/files/transcript/editor/model.js, isAnchor) has the same rule.
 const AnchorGap = 0.35
 
 // IsAnchor reports whether word i of the start-sorted words carries a time anchor.

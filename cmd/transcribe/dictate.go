@@ -15,6 +15,7 @@ import (
 	"github.com/moliri-app/transcribe/internal/live"
 	appmsg "github.com/moliri-app/transcribe/internal/msg"
 	"github.com/moliri-app/transcribe/internal/prefs"
+	"github.com/moliri-app/transcribe/model"
 )
 
 // Dictating anywhere: a global shortcut records the microphone until it is pressed again (Esc
@@ -283,7 +284,7 @@ func join(utterances []string) string {
 			continue
 		}
 		if b.Len() > 0 && !strings.HasSuffix(b.String(), "\n") {
-			b.WriteByte(' ')
+			b.WriteString(model.Space(b.String(), u))
 		}
 		prev := strings.TrimRight(b.String(), " ")
 		if prev == "" || strings.ContainsAny(prev[len(prev)-1:], ".?!\n") {

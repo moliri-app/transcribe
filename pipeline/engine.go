@@ -634,12 +634,13 @@ func contains(l []string, s string) bool {
 	return false
 }
 
+// JoinWords is the text of ws, with spaces between them where their script has some.
 func JoinWords(ws []model.Word) string {
 	p := make([]string, len(ws))
 	for i, w := range ws {
 		p[i] = w.W
 	}
-	return strings.Join(p, " ")
+	return model.Join(p)
 }
 
 // isRepeatNoise is fill6 "loose": one repeated word, >= 4 words with one over half, or subtitle credits.

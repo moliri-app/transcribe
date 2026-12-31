@@ -88,7 +88,7 @@ func (s *pieceStream) recognise(p piece) (live.Event, bool) {
 			words = append(words, w.Text)
 		}
 	}
-	text := strings.TrimSpace(strings.Join(words, " "))
+	text := strings.TrimSpace(live.JoinWords(words))
 	if text == "" {
 		return live.Event{}, false
 	}

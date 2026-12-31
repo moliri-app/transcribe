@@ -16,7 +16,7 @@
      nur (kein Tippen, keine Anker). Treffer der Suche (ed.hits) sind markiert, der gezeigte umrandet. -->
 <script>
 	import { tick, untrack } from 'svelte';
-	import { anchorBounds, cueName, fmt, fmtT, gapRange, itemAt, langName, textEdits, wordLang, QUIET_EVENTS } from './model.js';
+	import { anchorBounds, cueName, fmt, fmtT, gapRange, itemAt, langName, spaceBetween, textEdits, wordLang, QUIET_EVENTS } from './model.js';
 	import { spkColor } from './editor.svelte.js';
 	import plural from '$lib/moliri/i18n/plural.js';
 
@@ -61,6 +61,8 @@
 		if (!it.fill) return it.w;
 		return (ed.items[i - 1]?.fill ? '' : '(') + it.w + (ed.items[i + 1]?.fill ? '' : ')');
 	}
+	/** What stands between an entry of a paragraph and the next one; nothing between Japanese phrases */
+	const gapText = (/** @type {number} */ i, /** @type {number | undefined} */ next) => (next === undefined ? ' ' : spaceBetween(wordText(i), wordText(next)));
 	/** Sprache eines Worts, wenn sie nicht die eigene des Transkripts ist */
 	function foreignLang(/** @type {import('./model.js').Eintrag} */ it) {
 		const lang = it.kind === 'w' ? wordLang(it, ed.ann, ed.ownLang).lang : '';
@@ -192,6 +194,8 @@
 	function tokensOf(/** @type {HTMLElement} */ p) {
 		const c = /** @type {HTMLElement} */ (p.cloneNode(true));
 		c.querySelectorAll('.ev, .anker, .clipmarke').forEach((n) => n.remove());
+		// between two Japanese phrases no space tells where one ends
+		c.querySelectorAll('.gap[data-tight]').forEach((n) => n.append(' '));
 		return (c.textContent || '').split(/\s+/).filter(Boolean);
 	}
 	function commitText(p = editP) {
@@ -243,8 +247,9 @@
 	function autoCommit() {
 		const p = editP;
 		if (!p?.isConnected || document.activeElement !== p) return;
-		// mitten in einem Wort (Buchstaben links und rechts der Marke) wird noch nicht übernommen: sonst
-		// würde ein halb getipptes Wort mit seinem Nachbarn verschmolzen
+		// Inside of a word (letters on both sides of the caret) nothing is applied yet: a half typed word
+		// would melt into its neighbour. In Japanese and Chinese letters stand on both sides nearly
+		// everywhere; there the input method tells when a word is done (composing).
 		if (composing || midWord(p)) return void (pauseTimer = setTimeout(autoCommit, PAUSE));
 		const at = caretInText(p);
 		commitText(p);
@@ -267,7 +272,7 @@
 			k = sl.anchorOffset;
 		const before = k > 0 ? s[k - 1] : (nodes[i - 1]?.textContent ?? '').slice(-1);
 		const after = k < s.length ? s[k] : (nodes[i + 1]?.textContent ?? '').slice(0, 1);
-		return !!before && !!after && /\S/.test(before) && /\S/.test(after);
+		return !!before && !!after && /\S/.test(before) && /\S/.test(after) && spaceBetween(before, after) !== '';
 	}
 	function caretInText(/** @type {HTMLElement} */ p) {
 		const sl = getSelection();
@@ -788,7 +793,7 @@
 								data-i={i}
 								lang={foreignLang(it) || undefined}
 								title={wordTitle(i)}>{wordText(i)}</span
-							><span class="gap" class:imclip={inClip.has(i) && inClip.has(b.idx[k + 1])} data-after={i}>{' '}</span>
+							><span class="gap" class:imclip={inClip.has(i) && inClip.has(b.idx[k + 1])} data-after={i} data-tight={gapText(i, b.idx[k + 1]) ? undefined : ''}>{gapText(i, b.idx[k + 1])}</span>
 						{/each}
 					</p>
 				</div>

@@ -141,3 +141,15 @@ func TestInText(t *testing.T) {
 		}
 	}
 }
+
+// Phrases stand without spaces in a passage, as in the editor, and are found across the gap.
+func TestJapanesePhrases(t *testing.T) {
+	x := &Text{}
+	for i, w := range []string{"お母と二人で、", "暮らしました。", "これは", "iPhone", "です。"} {
+		x.Add(w, int32(i), "")
+	}
+	got, n := x.Ready().Find([]string{Fold("二人で、暮らし")}, 3)
+	if n != 1 || got[0].At != 0 || got[0].Hit != "二人で、暮らし" || marked(got[0].Parts) != "お母と[二人で、暮らし]ました。これは iPhone です。" {
+		t.Errorf("%d: %+v", n, got)
+	}
+}

@@ -8,17 +8,16 @@ package annotate
 import (
 	"bytes"
 	"encoding/json"
-	"regexp"
 	"strconv"
+
+	"github.com/moliri-app/transcribe/model"
 )
 
 // Word is a transcript word as a free-form object, so fields this code does not know survive a rewrite.
 type Word = map[string]any
 
-var sentEnd = regexp.MustCompile(`[.!?…]["»«“”)]?$`)
-
 // SentenceEnd reports whether a word text ends a sentence.
-func SentenceEnd(w string) bool { return sentEnd.MatchString(w) }
+func SentenceEnd(w string) bool { return model.SentenceEnd(w) }
 
 func Num(w Word, key string) float64 {
 	v, _ := w[key].(float64)

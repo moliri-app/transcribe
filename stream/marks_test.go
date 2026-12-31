@@ -21,6 +21,9 @@ func TestAttach(t *testing.T) {
 			t.Errorf("Attach(%q, %q) = %q, %q; want %q, %q", c.prev, c.text, p, r, c.wantPrev, c.wantRest)
 		}
 	}
+	if got := JoinWords([]string{"はい。", "そう", "です。\n", "OK", "です"}); got != "はい。そうです。\nOK です" {
+		t.Errorf("JoinWords: %q", got)
+	}
 	if got := JoinWords([]string{"Hallo.\n\n", "Anna", "und", "Ben"}); got != "Hallo.\n\nAnna und Ben" {
 		t.Errorf("JoinWords: %q", got)
 	}

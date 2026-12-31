@@ -9,12 +9,14 @@ import (
 	"sort"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/moliri-app/transcribe/model"
 )
 
 // Text is all that is said or written in one recording, made with Add and then Ready. As JSON it is
 // kept for the next start (internal/memo).
 type Text struct {
-	Words string  `json:"t"`           // one space apart
+	Words string  `json:"t"`           // one space apart, also Japanese ones: a passage is shown without (model.Tidy)
 	At    []int32 `json:"a"`           // where each word stands, whatever the number means to who added it
 	Turns []Turn  `json:"w,omitempty"` // who speaks, from which word on
 	// Lines: words of the same place are one line, and a hit is only what stands in its first one
@@ -143,7 +145,7 @@ func (t *Text) Begins(name string) (Passage, bool) {
 		if u.Name == name {
 			i := int(u.From)
 			end := t.reach(i, showBefore+showAfter)
-			return Passage{Parts: []Part{{t.Words[t.wordAt[i]:t.endOf(end)] + t.more(end), false}}, At: t.At[i], Who: name}, true
+			return Passage{Parts: []Part{{model.Tidy(t.Words[t.wordAt[i]:t.endOf(end)]) + t.more(end), false}}, At: t.At[i], Who: name}, true
 		}
 	}
 	return Passage{}, false
@@ -212,7 +214,7 @@ func (t *Text) around(i int, h [2]int, terms []string) (Passage, int) {
 		after, cutEnd = string(r[:showAfter]), true
 	}
 	hit := t.Words[from:to]
-	p.Parts = Mark(before+hit+after, terms...)
+	p.Parts = Mark(model.Tidy(before+hit+after), terms...)
 	if cutFront {
 		p.Parts = append([]Part{{"… ", false}}, p.Parts...)
 	}
@@ -221,14 +223,14 @@ func (t *Text) around(i int, h [2]int, terms []string) (Passage, int) {
 	} else if m := t.more(last); m != "" {
 		p.Parts = append(p.Parts, Part{m, false})
 	}
-	p.Hit = hit
+	p.Hit = model.Tidy(hit)
 	if t.Lines {
 		k := i
 		for k < j && t.At[k+1] == t.At[i] {
 			k++
 		}
 		if k < j {
-			p.Hit = t.Words[from:t.endOf(k)]
+			p.Hit = model.Tidy(t.Words[from:t.endOf(k)])
 		}
 	}
 	return p, last

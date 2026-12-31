@@ -61,7 +61,7 @@ func summarize(kept *memo.Store, rdir string) (glimpse, bool) {
 	if err != nil {
 		return glimpse{}, false
 	}
-	stamp := memo.Stamp(fst)
+	stamp := "2 " + memo.Stamp(fst) // 2: previews without spaces between Japanese phrases
 	if ast, err := os.Stat(filepath.Join(rdir, "_annotations.json")); err == nil {
 		stamp += " " + memo.Stamp(ast)
 	}
@@ -112,7 +112,7 @@ func summarize(kept *memo.Store, rdir string) (glimpse, bool) {
 			}
 		}
 	}
-	s.Preview = cut(text.String(), previewLen)
+	s.Preview = cut(model.Tidy(text.String()), previewLen)
 	kept.Put(key, stamp, s)
 	return s, true
 }
