@@ -4,7 +4,11 @@
 
 package stream
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/moliri-app/transcribe/model"
+)
 
 // Spoken punctuation: who says „Komma“, „Punkt“ or „neuer Absatz“ gets the mark or the break
 // instead of the word (pipeline/voice.go). Said at the start of an utterance, it belongs
@@ -50,12 +54,13 @@ func StartsWithMark(text string) bool {
 	return rest != "" && strings.ContainsRune(".,:?!\n", rune(rest[0]))
 }
 
-// JoinWords puts words together with spaces, but none after a line break.
+// JoinWords puts words together with spaces where their script has some (model.Space), but none
+// after a line break.
 func JoinWords(words []string) string {
 	var b strings.Builder
 	for i, w := range words {
 		if i > 0 && !strings.HasSuffix(words[i-1], "\n") {
-			b.WriteByte(' ')
+			b.WriteString(model.Space(words[i-1], w))
 		}
 		b.WriteString(w)
 	}

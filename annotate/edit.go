@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/moliri-app/transcribe/model"
 )
 
 // ResolveMerges follows merge chains: {"3": merge into 1, "1": merge into 0} -> {3: 0, 1: 0}.
@@ -211,7 +213,7 @@ func ToSegments(words []Word) []Word {
 			texts[i] = Text(w)
 			allFill = allFill && Fill(w)
 		}
-		s["text"] = strings.Join(texts, " ")
+		s["text"] = model.Join(texts)
 		if allFill {
 			s["fill"] = true
 		}

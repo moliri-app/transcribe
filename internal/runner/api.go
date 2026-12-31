@@ -199,7 +199,7 @@ func apiTranscript(res *sttapi.Result, oneSpeaker bool, lang string) ([]model.Se
 		spk := speakerOf(w.Speaker)
 		if cur != nil {
 			last := cur.Words[len(cur.Words)-1]
-			sentence := strings.ContainsAny(last.W[len(last.W)-1:], ".!?")
+			sentence := model.SentenceEnd(last.W)
 			pause := w.Start - last.End
 			if *last.Speaker != spk || pause >= 0.8 || sentence && (pause >= 0.3 || w.Start-cur.Start > 15) || w.Start-cur.Start > 25 {
 				end()

@@ -15,7 +15,7 @@
      Portiert aus web/editor.html. -->
 <script>
 	import { untrack } from 'svelte';
-	import { anchorBounds, cueName, fmt, langName, langRuns, runs, wordLang } from './model.js';
+	import { anchorBounds, cueName, fmt, joinWords, langName, langRuns, runs, spaceBetween, wordLang } from './model.js';
 
 	/** @type {{ ed: import('./editor.svelte.js').Editor }} */
 	let { ed } = $props();
@@ -336,18 +336,19 @@
 				room = x1 - 4 - left;
 			if (x1 - x0 < 26 || room < 12) continue;
 			const seg = words.slice(i0, i1),
-				txt = seg.map((w) => w.w).join(' ');
+				txt = joinWords(seg.map((w) => w.w));
 			c2.save();
 			c2.beginPath();
 			c2.rect(left, 0, room, h);
 			c2.clip();
 			let tx = x0 + 6;
 			const sp = c2.measureText(' ').width;
-			for (const w of seg) {
+			for (const [n, w] of seg.entries()) {
 				if (tx > left + room) break;
+				if (n && spaceBetween(seg[n - 1].w, w.w)) tx += sp;
 				c2.fillStyle = w.edited ? red : w.start <= now ? ink : ink2;
 				c2.fillText(w.w, tx, h / 2 + 1);
-				tx += c2.measureText(w.w).width + sp;
+				tx += c2.measureText(w.w).width;
 			}
 			c2.restore();
 			if (x0 + 6 + c2.measureText(txt).width > left + room) {
@@ -596,7 +597,7 @@
 			x: Math.max(8, Math.min(e.clientX - 220, innerWidth - 448)),
 			y: e.clientY + 20,
 			head: `${fmt(t)}${w0?.speaker != null ? ' · ' + ed.spkName(w0.speaker) : ''}${L && L !== ed.ownLang ? ' · ' + langName(L) : ''}${ev ? ' · ' + cueName(ev.label) : ''}`,
-			words: seg.map((w) => ({ w: w.fill ? `(${w.w})` : w.w, c: w.speaker != null ? `var(--spk${w.speaker % 8})` : undefined, red: !!w.edited })),
+			words: seg.map((w, i) => ({ tight: i > 0 && !spaceBetween(seg[i - 1].w, w.w), w: w.fill ? `(${w.w})` : w.w, c: w.speaker != null ? `var(--spk${w.speaker % 8})` : undefined, red: !!w.edited })),
 			k: t >= w.start ? k : -1,
 			off: t >= w.start ? off : 0
 		};
@@ -683,7 +684,7 @@
 		<div class="head">{tip.head}</div>
 		<div class="win" bind:this={win}>
 			<div class="strip" bind:this={strip}>
-				{#each tip.words as w, k (k)}<span class:on={k === tip.k} class:red={w.red} style:border-bottom-color={w.c}>{w.w}</span>{/each}
+				{#each tip.words as w, k (k)}<span class:on={k === tip.k} class:red={w.red} class:tight={w.tight} style:border-bottom-color={w.c}>{w.w}</span>{/each}
 			</div>
 			<div class="mid"></div>
 		</div>
@@ -786,6 +787,13 @@
 	.strip span {
 		padding: 0 3px;
 		border-bottom: 2px solid transparent;
+	}
+	/* no space before a Japanese phrase: the padding of both words goes */
+	.strip span.tight {
+		padding-left: 0;
+	}
+	.strip span:has(+ .tight) {
+		padding-right: 0;
 	}
 	.strip span.red {
 		color: var(--red-on-ink);

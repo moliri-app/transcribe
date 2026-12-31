@@ -49,6 +49,17 @@ test.describe('Text ersetzen und einfügen', () => {
     expect(edit.end).toBeLessThanOrEqual(3.462);
   });
 
+  test('vor einem Wort ohne Leerzeichen getippt wird es ein Wort mit ihm', async ({ page, app }) => {
+    await openEditor(page);
+    await selectWord(page, 'gearbeitet.');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.type('durch');
+    await page.keyboard.press('Enter');
+    await expect(word(page, 'durchgearbeitet.')).toBeVisible();
+    await expect(saveState(page)).toHaveText(/^gespeichert/);
+    expect(annotationsOf(app, INTERVIEW).edits).toMatchObject([{ text: 'durchgearbeitet.' }]);
+  });
+
   test('eine Tipppause übernimmt und speichert ohne Enter; weitertippen geht an derselben Stelle', async ({ page, app }) => {
     await openEditor(page);
     await selectWord(page, 'angefangen?');

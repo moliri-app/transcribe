@@ -35,3 +35,9 @@ func TestJoinTakesSpokenMarks(t *testing.T) {
 		t.Errorf("join: %q, want %q", got, want)
 	}
 }
+
+func TestJoinJapanese(t *testing.T) {
+	if got := join([]string{"お母と二人で。", "そうです。", "OK."}); got != "お母と二人で。そうです。OK." {
+		t.Errorf("join: %q", got)
+	}
+}

@@ -498,5 +498,5 @@ words alone 31.1 %). The other languages Parakeet knows stay with it. TinyASR re
 (Ukrainian 7.4 against 12.0 %, English 8.3 against 19.7 %, part of it the spelling of numbers), but in the only conversation
 there is, a German one, Parakeet is the better one.
 
-Not measured: conversations in these languages, only read speech. Chinese and Japanese text is joined with spaces
-between phrases, as with Whisper before.
+Not measured: conversations in these languages, only read speech. Phrases of Chinese and Japanese stand
+without spaces between them, told by the characters beside the gap (`model/text.go`), so in older transcripts too.

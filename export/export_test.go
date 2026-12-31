@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"io"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -197,5 +198,70 @@ func TestEmptyTranscript(t *testing.T) {
 		if b, _, err := Render(name, &Final{}, nil, ""); err != nil || name != "srt" && len(b) == 0 {
 			t.Errorf("%s: %d bytes, %v", name, len(b), err)
 		}
+	}
+}
+
+// Japanese and Chinese stand without spaces between their phrases in every format, a Latin word
+// within keeps its own, and the ends of their sentences cut paragraphs and subtitles.
+func TestScriptsWithoutSpaces(t *testing.T) {
+	ann := &annotate.Annotations{Speakers: map[string]annotate.SpeakerAnn{}}
+	for _, c := range []struct {
+		words      []string
+		one, two   string // the paragraphs: a pause of three seconds stands between them
+		first, sub string // sentences in HTML; the first subtitle
+	}{
+		{[]string{"お母と二人で、", "暮らしました。", "これは", "iPhone", "です。", "そう。"},
+			"お母と二人で、暮らしました。これは iPhone です。", "そう。", ">これは iPhone です。</a>", "お母と二人で、暮らしました。これは iPhone です。"},
+		{[]string{"我和妈妈，", "住在一起。", "你好吗？", "我们", "走吧！", "好。"},
+			"我和妈妈，住在一起。你好吗？我们走吧！", "好。", ">你好吗？</a>", "我和妈妈，住在一起。你好吗？我们走吧！"},
+	} {
+		f := &Final{Audio: "x.mp3"}
+		f.Segments = append(f.Segments, struct {
+			Words []annotate.Word `json:"words"`
+		}{})
+		for i, w := range c.words {
+			at := float64(i)
+			if i == len(c.words)-1 {
+				at += 3
+			}
+			f.Segments[0].Words = append(f.Segments[0].Words, annotate.Word{"w": w, "start": at, "end": at + 1, "speaker": 0.0})
+		}
+		for format := range Formats {
+			b, _, err := Render(format, f, ann, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			text := string(b)
+			switch format {
+			case "docx":
+				text = docxFiles(t, b)["word/document.xml"]
+			case "html":
+				if !strings.Contains(text, c.first) {
+					t.Errorf("html: %q not in %s", c.first, text)
+				}
+				text = regexp.MustCompile("<[^>]*>").ReplaceAllString(text, "")
+			}
+			if !strings.Contains(text, c.one) || !strings.Contains(text, c.two) || strings.Contains(text, c.one+c.two) || strings.Contains(text, c.one+" "+c.two) {
+				t.Errorf("%s: %s", format, text)
+			}
+		}
+		if s := subtitles(f, ann); len(s) != 2 || s[0].text != c.sub {
+			t.Errorf("subtitles: %+v", s)
+		}
+	}
+}
+
+// A paragraph of phrases ends after about as much text as one of words.
+func TestLongParagraphOfPhrases(t *testing.T) {
+	f := &Final{}
+	f.Segments = append(f.Segments, struct {
+		Words []annotate.Word `json:"words"`
+	}{})
+	for i := range 60 {
+		f.Segments[0].Words = append(f.Segments[0].Words, annotate.Word{"w": "お母と二人で。", "start": float64(i), "end": float64(i) + 1})
+	}
+	bs := blocks(f, &annotate.Annotations{})
+	if len(bs) != 3 || len(bs[0].sentences) != 27 { // three words each
+		t.Errorf("%d paragraphs, the first of %d sentences", len(bs), len(bs[0].sentences))
 	}
 }

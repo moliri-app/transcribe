@@ -10,13 +10,13 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/moliri-app/transcribe/annotate"
+	"github.com/moliri-app/transcribe/model"
 )
 
 const (
@@ -24,10 +24,7 @@ const (
 	cueMaxS, cueMaxChar = 8.0, 120 // subtitle cues stay readable
 )
 
-var (
-	sentEnd    = regexp.MustCompile(`[.!?…]["»«“”)]?$`)
-	skipEvents = map[string]bool{"Ruf": true, "Schrei": true} // shown in the editor only as marks on the timeline
-)
+var skipEvents = map[string]bool{"Ruf": true, "Schrei": true} // shown in the editor only as marks on the timeline
 
 // Final is the part of _final.json an export needs.
 type Final struct {
@@ -166,9 +163,9 @@ func sentences(words []annotate.Word) []sentence {
 	var cur []string
 	for i, w := range words {
 		cur = append(cur, wordText(words, i))
-		if sentEnd.MatchString(annotate.Text(w)) || i+1 == len(words) {
+		if annotate.SentenceEnd(annotate.Text(w)) || i+1 == len(words) {
 			first := i + 1 - len(cur)
-			out = append(out, sentence{annotate.Num(words[first], "start"), annotate.Num(w, "end"), strings.Join(cur, " ")})
+			out = append(out, sentence{annotate.Num(words[first], "start"), annotate.Num(w, "end"), model.Join(cur)})
 			cur = nil
 		}
 	}
@@ -224,6 +221,7 @@ func blocksIn(f *Final, ann *annotate.Annotations, a, b float64) []block {
 
 	var paras []block
 	var groups [][]annotate.Word
+	count := 0 // words in the last group
 	for _, w := range words {
 		spk := annotate.Speaker(w)
 		isNew := len(groups) == 0
@@ -231,11 +229,13 @@ func blocksIn(f *Final, ann *annotate.Annotations, a, b float64) []block {
 			cur := groups[len(groups)-1]
 			prev := cur[len(cur)-1]
 			isNew = spk != annotate.Speaker(cur[0]) ||
-				sentEnd.MatchString(annotate.Text(prev)) && (annotate.Num(w, "start")-annotate.Num(prev, "end") > paraGap || len(cur) >= paraWords)
+				annotate.SentenceEnd(annotate.Text(prev)) && (annotate.Num(w, "start")-annotate.Num(prev, "end") > paraGap || count >= paraWords)
 		}
 		if isNew {
 			groups = append(groups, nil)
+			count = 0
 		}
+		count += model.WordCount(annotate.Text(w))
 		groups[len(groups)-1] = append(groups[len(groups)-1], w)
 	}
 	for _, ws := range groups {
@@ -377,7 +377,7 @@ func joined(sents []sentence) string {
 	for i, s := range sents {
 		t[i] = s.text
 	}
-	return strings.Join(t, " ")
+	return model.Join(t)
 }
 
 func ToVTT(f *Final, ann *annotate.Annotations) string {
@@ -498,7 +498,7 @@ func ToHTML(f *Final, ann *annotate.Annotations, media string) string {
 				}
 				text = label + `<span style="color: #78909C">[` + hms(b.start) + `]</span> ` + text
 			} else {
-				text = " " + text
+				text = model.Space(b.sentences[i-1].text, s.text) + text
 			}
 			fmt.Fprintf(&sb, `<a name="ts_%d_%d_%s">%s</a>`, ms(s.start), ms(s.end), codes[b.speaker], text)
 		}

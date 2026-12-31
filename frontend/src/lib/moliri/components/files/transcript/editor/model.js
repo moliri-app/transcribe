@@ -38,11 +38,47 @@ export function parseT(/** @type {string} */ s) {
 }
 /** Dauer: unter einer Minute in Sekunden, sonst als Zeit */
 export const fmtDur = (/** @type {number} */ s) => (s < 60 ? `${Math.round(s)} s` : fmt(s));
-/** Titel eines Clips ohne eigenen: die ersten sechs Wörter */
-export function defaultTitle(/** @type {string} */ text) {
-	const ws = text.split(/\s+/).filter(Boolean);
-	return ws.length ? ws.slice(0, 6).join(' ').replace(/[.,;:!?…]+$/, '') + (ws.length > 6 ? ' …' : '') : /* @wc-include */ 'Clip';
+
+// ---- How words become text ----
+// Japanese and Chinese are written without spaces, and a "word" there is a phrase between two pauses.
+// What stands between two words is told by the characters beside the gap, so older transcripts read
+// right too. The same rules as in the engine module (model/text.go: Space, SentenceEnd, WordCount).
+
+/** Chinese and Japanese characters and marks, as inside of a character class */
+const WIDE = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Bopomofo}\\u3000-\\u30ff\\ufe30-\\ufe4f\\uff01-\\uff9f';
+const isWide = new RegExp(`[${WIDE}]`, 'u');
+const wideLetters = new RegExp(`(?=[\\p{L}\\p{N}])[${WIDE}]`, 'gu');
+/** What a character says about a space beside it; '' for nothing (a bracket, a full stop as in English) */
+function sideOf(/** @type {string} */ c) {
+	if (/\p{M}/u.test(c)) return '';
+	if (/\p{Script=Hangul}/u.test(c)) return 'hangul'; // written with spaces, also beside full-width marks
+	const letter = /[\p{L}\p{N}]/u.test(c);
+	if (isWide.test(c)) return letter ? 'unspaced' : 'mark'; // a full-width mark has its space inside it: 。、「」
+	return letter ? 'spaced' : '';
 }
+/** What stands between two words: nothing between Chinese or Japanese ones and beside their full-width marks, else a space */
+export function spaceBetween(/** @type {string} */ prev, /** @type {string} */ next) {
+	if (!isWide.test(prev) && !isWide.test(next)) return ' ';
+	const a = [...prev].reverse().map(sideOf).find(Boolean) ?? '',
+		b = [...next].map(sideOf).find(Boolean) ?? '';
+	const tight = (/** @type {string} */ s) => s === 'unspaced' || s === 'mark';
+	return (tight(a) && tight(b)) || (a === 'mark' && b !== 'hangul') || (b === 'mark' && a !== 'hangul') ? '' : ' ';
+}
+/** Words as a text */
+export const joinWords = (/** @type {string[]} */ ws) => ws.map((w, i) => (i ? spaceBetween(ws[i - 1], w) : '') + w).join('');
+const splitWords = (/** @type {string} */ text) => text.split(/\s+/).filter(Boolean);
+/** How many words a word of the transcript counts for in the length of a paragraph: a Chinese or Japanese phrase one per two characters */
+export const wordCount = (/** @type {string} */ w) => Math.max(1, Math.ceil((w.match(wideLetters)?.length ?? 0) / 2));
+
+/** Titel eines Clips ohne eigenen: die ersten sechs Wörter, ohne Leerzeichen geschrieben die ersten 20 Zeichen */
+export function defaultTitle(/** @type {string} */ text) {
+	const ws = splitWords(text);
+	if (!ws.length) return /* @wc-include */ 'Clip';
+	const first = joinWords(ws.slice(0, 6)),
+		head = first.match(CLIP_TITLE)?.[0] ?? first;
+	return head.replace(/[.,;:!?…。、！？，．；：]+$/, '') + (ws.length > 6 || head !== first ? ' …' : '');
+}
+const CLIP_TITLE = new RegExp(`^(?:[^${WIDE}]*[${WIDE}]){20}`, 'u');
 /** Dezimalzeichen der Oberfläche */
 const decimal = () => {
 	try {
@@ -133,7 +169,7 @@ export function applyEdit(ws, /** @type {number} */ a, /** @type {number} */ b, 
 // einem Satzende, Wörter, auf die ein Mensch einen Anker gesetzt hat (pin); ein Wort, dem ein Mensch
 // den Anker genommen hat, trägt nopin.
 const ANCHOR_GAP = 0.35;
-export const SENT_END = /[.!?…]["»«“”)]?$/;
+export const SENT_END = /[.!?…。！？．｡؟]["»«“”)」』）】》〉]?$/;
 /** @param {Wort[]} ws */
 export function isAnchor(ws, /** @type {number} */ i) {
 	const w = ws[i];
@@ -398,7 +434,7 @@ export function buildBlocks(/** @type {Eintrag[]} */ items, /** @type {Set<numbe
 		if (it.kind === 'w') {
 			lastSpk = spk;
 			prevW = it;
-			n++;
+			n += wordCount(it.w);
 		}
 		/** @type {Absatz} */ (/** @type {unknown} */ (block)).idx.push(i);
 	});
@@ -550,10 +586,7 @@ function fitInsert(/** @type {number} */ a, /** @type {number} */ b, /** @type {
 
 /** Wörter, deren Mitte im Bereich liegt, als Zitat */
 export function rangeText(/** @type {Wort[]} */ words, /** @type {number} */ a, /** @type {number} */ b) {
-	return words
-		.filter((w) => a <= mid(w) && mid(w) <= b)
-		.map((w) => w.w)
-		.join(' ');
+	return joinWords(words.filter((w) => a <= mid(w) && mid(w) <= b).map((w) => w.w));
 }
 
 /**
@@ -576,7 +609,7 @@ export function describeEdit(/** @type {Edit} */ e) {
 			? { t: e.end, what: /* @wc-include */ 'Time anchor moved in the text', em: '', after: fmtT(e.end) }
 			: { t: e.end, what: /* @wc-include */ `Time anchor ${fmtT(e.start)} →`, em: fmtT(e.end), after: '' };
 	if (!e.text) return { t: e.start, what: '', em: /* @wc-include */ 'deleted', after: '' };
-	return { t: e.start, what: e.mode === 'insert' ? /* @wc-include */ 'inserted:' : /* @wc-include */ 'replaced:', em: e.text, after: '' };
+	return { t: e.start, what: e.mode === 'insert' ? /* @wc-include */ 'inserted:' : /* @wc-include */ 'replaced:', em: joinWords(splitWords(e.text)), after: '' };
 }
 
 // ---------------- Suche ----------------
@@ -591,24 +624,26 @@ export function foldText(/** @type {string} */ text) {
 
 /**
  * Search hits in the text: each hit is the range of items [from, to] it covers. A query of
- * several words finds them in a row, across punctuation; markers are not searched.
+ * several words finds them in a row, across punctuation, as they stand in the text; markers are not searched.
  * @param {Eintrag[]} items
  * @param {string} query
  * @returns {{ from: number, to: number }[]}
  */
 export function searchItems(items, query) {
-	const needle = foldText(query).replace(/\s+/g, ' ').trim();
+	const needle = joinWords(splitWords(foldText(query)));
 	if (!needle) return [];
 	/** @type {number[]} */
 	const owner = []; // item index per character of the haystack
-	let haystack = '';
+	let haystack = '',
+		prev = '';
 	items.forEach((item, i) => {
 		if (item.kind !== 'w') return;
-		if (haystack) {
+		const text = foldText(item.w);
+		if (haystack && spaceBetween(prev, text)) {
 			haystack += ' ';
 			owner.push(i);
 		}
-		const text = foldText(item.w);
+		prev = text;
 		haystack += text;
 		for (let k = 0; k < text.length; k++) owner.push(i);
 	});
