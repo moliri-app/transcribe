@@ -456,8 +456,8 @@ character:
 - The long ones look worse than they are: the reader's introduction and end are not in the book (about 40 words
   too many in the short Greek one), and the books have an old spelling. So the Japanese ones are compared by sound
   (kana, made with pykakasi outside the test); by character the short one has 36.2 % now, 35.7 % with Whisper.
-- Part of Whisper turbo's errors are single characters lost in scripts other than Latin („ραδιάζει“ for
-  „Βραδιάζει“), most likely where sherpa-onnx puts its tokens together: a problem of its own, not of what it hears.
+- Part of Whisper turbo's errors here were not Whisper's: characters were lost and sentences cut short on the way
+  through sherpa-onnx. Since then it does better: next section.
 - What is left of speech without words are stretches under 0.9 s: mostly the reverberation after a sentence and
   words drawn out.
 - Processor time per second of audio: 0.1 to 0.4 s, Whisper turbo 2.2 to 6.4 s, on a computer at full load.
@@ -500,3 +500,56 @@ there is, a German one, Parakeet is the better one.
 
 Not measured: conversations in these languages, only read speech. Phrases of Chinese and Japanese stand
 without spaces between them, told by the characters beside the gap (`model/text.go`), so in older transcripts too.
+
+## Whisper turbo writes whole words in every script (December 2026)
+
+Whisper turbo is left with passages recognised again by hand, languages TinyASR has no model for, and gaps. In
+scripts other than Latin its words lacked characters („ραδιάζει“ for „Βραδιάζει“, „ところでをといで“ for
+„ところで麦を研いで“) and sentences ended in the middle of a word. Both come from sherpa-onnx 1.13.8:
+
+- **Characters lost.** A token of Whisper is a few bytes, and a character can be spread over two or three of them.
+  sherpa-onnx removes from every token on its own what is no whole character (`ApplyInverseTextNormalization` in
+  `Convert`, `offline-recognizer-whisper-impl.h`); the tokens arrive through the C API without these bytes too, so
+  nothing is left to be joined. `sherpa.NewRecognizer` therefore gives it a copy of `tokens.txt` in which every byte
+  is spelled as a character of its own, and puts the bytes together itself (`spelledTokens`, `unspell`).
+- **Sentences cut short.** It stops after six tokens per second of audio. English takes three or four, Greek,
+  Ukrainian, Japanese or Hindi more. A decode that ended for this (`Result.Cut`) is repeated with silence after it,
+  which allows more tokens; a passage that has too many even so is heard in two parts, cut at a pause
+  (`whisperSnippet`). In Greek this was the larger part: with whole characters alone it stayed at 36.9 %, where
+  Japanese went from 17.0 to 12.0 %.
+
+sherpa-onnx 2.0 joins the tokens first ([#3965](https://github.com/k2-fsa/sherpa-onnx/pull/3965)) and lets the
+limit be set from 2.0.2 on ([#4211](https://github.com/k2-fsa/sherpa-onnx/pull/4211)). It is no way out for now: its
+structs are others than those of `sherpa.go`, and an app keeps the library it once downloaded (`EnsureLib`), so an
+update would have to replace it everywhere at once. Going by its source, the spelled tokens give the same text
+there.
+
+`TestLongRecordings`, 12 sentences of FLEURS per language as above, but other ones than there, as that part of the
+set was no longer at hand; errors per word, Japanese and Chinese per character:
+
+| | Whisper turbo before | Whisper turbo now | TinyASR | Speech without words, Whisper now |
+| --- | --- | --- | --- | --- |
+| Greek | 36.9 % | 10.0 % | 7.5 % | 0.0 of 82 s |
+| Japanese | 17.0 % | 9.9 % | 5.1 % | 6.2 of 100 s |
+| Ukrainian | 26.0 % | 25.5 % | 8.3 % | 19.8 of 104 s |
+| Chinese | 27.3 % | 10.9 % | 7.5 % | 0.0 of 77 s |
+| Korean | 50.0 % | 22.8 % | 20.0 % | 0.0 of 93 s |
+| Hindi | 85.3 % | 27.9 % | 11.7 % | 8.3 of 101 s |
+| Turkish | 44.8 % | 14.3 % | 9.0 % | 9.0 of 102 s |
+| Vietnamese | 28.0 % | 12.3 % | 4.4 % | 8.3 of 87 s |
+| Arabic | 32.9 % | 30.3 % | 9.2 % | 14.9 of 119 s |
+| Spanish | 6.9 % | 5.0 % | 7.3 % | 0.0 of 93 s |
+| French | 17.1 % | 16.7 % | 7.5 % | 8.5 of 93 s |
+| English | 31.1 % | 31.1 % | 8.1 % | 14.9 of 75 s |
+| Greek novel, 3:25 min | 36.5 % | 26.8 % | 19.6 % | 3.9 of 161 s |
+| Japanese tale, 4:37 min | 35.9 % | 32.9 % | 36.3 % | 1.1 of 201 s |
+
+- Turkish and Vietnamese are written in Latin letters, but ş, ğ or ạ are two or three bytes: they suffered as well.
+- What is left in Ukrainian is mostly not Whisper's: 34 of its 35 missing words are two quiet sentences that were never
+  given to it, as Silero v4 takes them for silence. English and Arabic have such gaps too („Speech without words“). A
+  passage chosen by hand does not go through the VAD: the longer of the two sentences is then written to its end.
+- The Japanese tale is compared by character here, against its old spelling; by sound was not measured again.
+- A passage that is decoded twice or in parts takes longer, about two to three times the processor time where most are,
+  as in Greek and Hindi (measured roughly, on a computer in use). One that is not cut short is decoded once, as before.
+- `TestWhisperWholeWords` recognises a passage each in Greek, Ukrainian and Japanese again;
+  `TestWhisperCharactersAcrossTokens` in `sherpa` needs no model.
