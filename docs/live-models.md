@@ -217,3 +217,109 @@ headset, on a machine kept busy by other programs):
 - On this machine, kept at full load by other programs, a call of the stream (Kroko's decoding of
   100 ms) took a few seconds now and then, with Parakeet beside it and with Kroko alone; with the
   machine idle that was not measured.
+
+
+## TinyASR: evaluation (December 2026)
+
+[TinyASR](https://github.com/dkaraush/tinyasr) (Telegram; measured at commit `c2e03f2` of 29 December
+2026) is a Rust library with its own int4 Zipformer models: 37 packs of 30 to 40 MB for 75 languages,
+each a true streaming pass for the preview and a second pass over each sentence for the final text, with
+Silero VAD, an end-of-sentence head, word times, punctuation and the user's own words built in. It
+does not run on sherpa-onnx or ONNX Runtime. `cargo rustc --release --features c-api --crate-type cdylib`
+gives a DLL (or `.so`) of 1.6 MB that Go loads through purego without cgo; the test holds a binding.
+The packs and codes are listed at <https://tinyasr.org/languages> (a community page, not Telegram's) and
+in the model card.
+
+**Recommendation:** use it where today's models are weak, not everywhere: in Moliri's browser
+engine instead of Whisper, and in Live for languages other than German when one is chosen. German live
+and whole recordings stay as they are.
+
+### In the app
+
+`TestTinyASR` (`pipeline/tinyasr_windows_test.go`), Intel i9-11950H, kept at full load by other
+programs throughout: the errors do not depend on that, times do, so processor time is given too.
+"Live now" is Kroko with Parakeet for German, Parakeet alone for the others. The German conversation
+is that of `TestLiveBench` (921 words):
+
+| German conversation | WER clean / headset | Processor time per second of audio | A word shows after |
+| --- | --- | --- | --- |
+| Live now | 4.9 % / 5.6 % | 1.6 s / 1.4 s | 0.9 s |
+| TinyASR live | 5.2 % / 6.2 % | 0.5 s | 0.7 s |
+| TinyASR live, greedy (`beam` 1) | 6.1 % / 8.6 % | 0.5 s | 0.6 s |
+| TinyASR, whole recording (`tinyasr_file_*`) | 5.6 % / 6.9 % | 0.1 s | |
+
+Read speech, the first 20 sentences of FLEURS dev that were downloaded per language (370 to 470 words;
+Japanese per character), so differences of a few points say little:
+
+| | Live now | TinyASR | |
+| --- | --- | --- | --- |
+| German | 5.4 % | 5.4 % | |
+| Spanish | 5.1 % | 5.9 % | |
+| French | 12.6 % | 10.1 % | |
+| Ukrainian | 7.8 % | 5.9 % | |
+| English | 15.9 % | 8.1 % | part of the gap is spelling: Parakeet writes numbers as words |
+| Greek | 36.2 % | 7.9 % | Parakeet's vocabulary has no final ς; without counting it 25.4 % |
+| Japanese | 103 % | 7.8 % | Parakeet does not know Japanese and writes invented Latin words |
+
+- German: no gain in accuracy (the difference is three to five words), a word 0.2 s earlier and a third of
+  the processor time. Not worth a second runtime by itself.
+- Other languages: Live has no streaming preview for them. Parakeet decodes the utterance again and
+  again, 3.7 s of computing per second of audio here (English), so the preview falls behind; TinyASR
+  shows a word after 0.5 to 0.6 s. The language picker also offers languages Parakeet does not
+  know (Japanese, Chinese, Korean, Arabic, Turkish …), whose live text is unusable today.
+- After the last sentence the Japanese model often adds „はい。“ in the silence (counted as errors above).
+
+### In the browser (Moliri)
+
+Moliri's in-browser engine is Whisper base through transformers.js, which recognises after the
+recording. Both in Chromium, one thread (Moliri's pages are not cross-origin isolated, so WebAssembly
+has no threads), the first 12 sentences per language, 107 to 155 s; TinyASR's published
+`tinyasr-relaxed.wasm` with the library's default search (`beam` 4) and, in brackets, greedy as its own
+page runs it (the conversation and the times are greedy; the default search was run in Node):
+
+| | Whisper base, processor | TinyASR |
+| --- | --- | --- |
+| German, error rate | 15.9 % (WebGPU 16.3 %) | 5.3 % (6.1 %) |
+| English | 8.3 % | 8.8 % (10.5 %) |
+| Japanese | 31.1 % | 9.7 % (9.5 %) |
+| German conversation clean / headset | 21.1 % / 27.7 % | 6.8 % / 7.6 % |
+| Text after the end of a sentence of 9 to 13 s | 7 to 12 s (WebGPU 2.9 s) | 0.7 to 2 s, and live text before |
+| Download | 80 MB (WebGPU 150 to 210 MB) | 32 to 39 MB per pack, 0.9 MB program, 2 MB VAD |
+
+- Early on two runs of TinyASR crashed the browser tab; none of the later ones did. Not explained.
+
+- **Long speech without a break is a limit in WebAssembly.** The live session puts off its second pass when
+  the machine is slow, and then has it all to do at the end: after 167 s of conversation it took 27 to
+  49 s to finish and up to 1.4 GB of memory, on this busy machine; the slow-device mode (`low_cpu`)
+  did not help (75 to 87 s, up to 1.5 GB, with other checks running beside it). The DLL kept up on the
+  same recording (longest call 3.4 s). Dictation of a few sentences is fine; longer ones need sessions cut
+  at pauses by the caller.
+
+### Language and own words
+
+- A session takes exactly one language; there is no automatic detection in it. TinyLID (3.7 MB, same
+  library, `tinylid_detect`) finds it: among Moliri's seven languages right for 130 of 140 FLEURS
+  sentences from their first 3 s, 137 from 5 s, all 140 from the whole (0.2 to 1 s of computing in
+  WebAssembly). Live with „auto“ would have to start with Parakeet, or hold the first seconds back.
+- Own words (`tinyasr_session_set_context`), eight sentences of Windows' voices: without them „Moliere“,
+  „Ubaya“, „Mullery“; with them at the default strength 1.5 German got „Moliri“ and „Obeya“ right in all
+  three sentences, English „Obeya“ in one of two and „Moliri“ in none of two; at 3 „Moliri“ was right everywhere and
+  „Obeya“ but for once. Ten words that are never said cost next to
+  nothing on the German conversation and none of them was made up (whole recording, WER clean / headset,
+  counted without `toDigits`): 5.4 % / 7.1 % without, 5.4 % / 7.3 % at 1.5, 5.5 % / 7.6 % at 3. A user of
+  the library reports that they do nothing in Italian
+  ([134](https://github.com/dkaraush/tinyasr/issues/134)).
+
+### What speaks against it today
+
+- It is young: public since 9 November 2026, one main author, no releases (the version on crates.io is
+  older and GPL). The licence changed from GPL-3.0 to Apache-2.0 on 29 December 2026; whether
+  the other three contributors agreed is an open question
+  ([issue 143](https://github.com/dkaraush/tinyasr/issues/143)).
+- Open reports of lost speech: long fast stretches with the default beam
+  ([91](https://github.com/dkaraush/tinyasr/issues/91)), speech after a pause in whole recordings
+  ([107](https://github.com/dkaraush/tinyasr/issues/107)), and a live session that grows without limit on
+  sound that is no speech ([127](https://github.com/dkaraush/tinyasr/issues/127)). So it is no
+  replacement for the transcription of whole recordings, however fast it is.
+- It is trained on YouTube audio (YODAS); that the German podcast was among it cannot be ruled out.
+- One conversation, in German only; the other languages are read speech.
