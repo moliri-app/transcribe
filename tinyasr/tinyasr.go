@@ -4,7 +4,8 @@
 
 // Package tinyasr binds TinyASR (https://github.com/dkaraush/tinyasr, Apache-2.0): small speech
 // recognition models of one to a few languages each, made for text while somebody speaks, and
-// TinyLID, which tells the languages apart. Live transcription runs on it (package pipeline).
+// TinyLID, which tells the languages apart. Live transcription and recordings in the languages Parakeet
+// does not know run on it (package pipeline).
 //
 // TinyASR has no builds of its own for the desktop, so its library comes with the program: built by
 // build.sh from the commit pinned there, packed into the program (lib/), written to disk once and

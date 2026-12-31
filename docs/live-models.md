@@ -3,7 +3,8 @@
 ## What Live used before
 
 Since December 2026 Live runs on TinyASR in every language it knows: last section. What follows is how it
-came there, each section as it was written.
+came there, each section as it was written. Whole recordings in the languages Parakeet does not write well are
+TinyASR's too (last section).
 
 `pipeline/live.go`: Silero VAD cuts the arriving audio into utterances (at most 15 s). The
 open utterance is decoded again from its start every 0.4 s of new audio for the preview, and once
@@ -234,8 +235,8 @@ The packs and codes are listed at <https://tinyasr.org/languages> (a community p
 in the model card.
 
 **Result:** Live runs on it in all languages, German too: nearly as good, at well under half the computing (next
-section). Whole recordings stay with Parakeet, which it helps with doubtful words and the language (last
-but one). For Moliri's browser engine it is worth having instead of Whisper.
+section). Whole recordings stay with Parakeet where it knows the language, and TinyASR helps it with doubtful
+words and the language; the other languages are TinyASR's (last two sections). For Moliri's browser engine it is worth having instead of Whisper.
 
 ### In the app
 
@@ -323,8 +324,8 @@ page runs it (the conversation and the times are greedy; the default search was 
 - Open reports of lost speech: long fast stretches with the default beam
   ([91](https://github.com/dkaraush/tinyasr/issues/91)), speech after a pause in whole recordings
   ([107](https://github.com/dkaraush/tinyasr/issues/107)), and a live session that grows without limit on
-  sound that is no speech ([127](https://github.com/dkaraush/tinyasr/issues/127)). So it is no
-  replacement for the transcription of whole recordings, however fast it is.
+  sound that is no speech ([127](https://github.com/dkaraush/tinyasr/issues/127)). So it cannot be given a
+  whole recording as it is; how the app cuts one: last section.
 - It is trained on YouTube audio (YODAS); that the German podcast was among it cannot be ruled out.
 - One conversation, in German only; the other languages are read speech.
 
@@ -381,7 +382,7 @@ Where it was at least 0.8 sure it was never wrong (232 cases). So Whisper base (
 downloaded for languages TinyLID does not know (Galician) and where there is no library.
 
 A whole recording with automatic language whose passages are all beyond doubt in a language Parakeet does
-not know (Japanese, Turkish …) now goes to Whisper turbo, as when that language is chosen; Parakeet
+not know (Japanese, Turkish …) is recognised as if that language had been chosen (last section); Parakeet
 wrote invented words. `TestForeign`: right for each of
 up to 20 sentences in seven languages, for all of a language together, and for the German conversation.
 
@@ -400,7 +401,7 @@ not given:
 | Spanish | 3.4 % | 3.4 % | 5 → 0 |
 | French | 7.4 % | 6.1 % | 4 → 5 |
 | Ukrainian | 8.8 % | 7.8 % | 11 → 9 |
-| Greek | 37.8 % | 31.1 % | 21 → 21 |
+| Greek (now 7.7 %: next section) | 37.8 % | 31.1 % | 21 → 21 |
 
 It costs about a tenth of Parakeet's computing (0.1 s of processor time per second of audio).
 
@@ -420,6 +421,82 @@ It costs about a tenth of Parakeet's computing (0.1 s of processor time per seco
 - The language of a line under 6 s that TinyLID is unsure of is told with the seconds around it.
 - Numbers and the user's own words stay as Parakeet wrote them.
 - The rule was found on the German conversation; the other languages were measured afterwards.
-- Whole recordings with TinyASR alone would be much better than today in Japanese (7.9 instead of 24.1 %, 6
-  sentences) and Greek (6.7 %; Parakeet 37.8 %, Whisper turbo 37.6 %) at a twentieth of Whisper's computing;
-  not built, as it has open reports of lost speech in long files (above).
+
+## Whole recordings in the languages Parakeet does not write well: TinyASR instead of Whisper turbo (December 2026)
+
+`pipeline/tinyfile.go` (`TranscribeTiny`): recordings in a language Parakeet does not know, or with languages
+chosen without German, are TinyASR's. Whisper turbo stays for the languages TinyASR has no model for, for
+speech it finds no words in, for passages recognised again by hand, and where TinyASR's models cannot be had
+(a server without them).
+
+`TestLongRecordings`. Each language is 12 sentences of FLEURS put together into one recording, with noise of 0.1 to
+20 s between them (170 to 570 words or characters each, so a few points say little); the long ones are LibriVox
+readings of books in the public domain, against the text of the book. Errors per word, Japanese and Chinese per
+character:
+
+| | Whisper turbo (before) | TinyASR (now) | Speech without words, before → now |
+| --- | --- | --- | --- |
+| Japanese | 25.0 % | 7.7 % | 11.1 → 3.1 s of 89 s |
+| Greek | 38.1 % | 7.5 % | 0 → 0 s of 81 s |
+| Ukrainian | 27.2 % | 7.4 % | 20.4 → 0 s of 116 s |
+| Chinese | 28.5 % | 7.1 % | 0 → 0 s of 79 s |
+| Korean | 46.6 % | 12.6 % | 0.5 → 0 s of 98 s |
+| Arabic | 27.0 % | 8.6 % | 7.1 → 0 s of 110 s |
+| Turkish | 15.5 % | 7.7 % | 9.0 → 0 s of 93 s |
+| English | 25.9 % | 8.3 % | 13.4 → 0 s of 78 s |
+| French | 20.8 % | 5.7 % | 11.6 → 0 s of 89 s |
+| Spanish | 6.4 % | 3.5 % | 0 → 0 s of 102 s |
+| Vietnamese | 21.9 % | 6.3 % | 7.7 → 0 s of 93 s |
+| Hindi | | 10.3 % | 0.5 s of 99 s |
+| Greek novel, 3:25 min | 37.0 % | 18.9 % | 2.6 → 1.1 s of 162 s |
+| Greek novel, 12:45 min | | 21.5 % | 3.7 s of 631 s |
+| Japanese tale, 4:37 min, by sound | 25.6 % | 12.6 % | 0.5 → 1.5 s of 202 s |
+| Japanese tale, 12:06 min, by sound | | 10.9 % | 0.7 s of 578 s |
+
+- The long ones look worse than they are: the reader's introduction and end are not in the book (about 40 words
+  too many in the short Greek one), and the books have an old spelling. So the Japanese ones are compared by sound
+  (kana, made with pykakasi outside the test); by character the short one has 36.2 % now, 35.7 % with Whisper.
+- Part of Whisper turbo's errors are single characters lost in scripts other than Latin („ραδιάζει“ for
+  „Βραδιάζει“), most likely where sherpa-onnx puts its tokens together: a problem of its own, not of what it hears.
+- What is left of speech without words are stretches under 0.9 s: mostly the reverberation after a sentence and
+  words drawn out.
+- Processor time per second of audio: 0.1 to 0.4 s, Whisper turbo 2.2 to 6.4 s, on a computer at full load.
+- **Word times** fit better than before: against Parakeet's, a word of the Greek novel begins 0.05 s off in the
+  middle case and 0.14 s in nine of ten (Whisper turbo 0.27 and 0.52 s, mostly late), in Ukrainian 0.06 and 0.18 s
+  (0.19 and 0.66 s). Japanese has no word times: a „word“ is a phrase between two pauses or up to the end of a
+  sentence, whose times come from the VAD.
+
+### Why the recording is cut before TinyASR hears it
+
+Given the recording as it is, TinyASR lost 65 of 538 s of speech in the long Japanese tale (32.9 % errors by
+character, 25.8 % now), 47 of 202 s in the short one and 15 of 631 s in the long Greek one, though hardly anything in the
+sentences put together (Japanese 7.6 %, Greek 7.5 %, Ukrainian 6.0 %): the open reports
+([91](https://github.com/dkaraush/tinyasr/issues/91), [107](https://github.com/dkaraush/tinyasr/issues/107)) are right.
+It cuts what goes on for 20 s, and seconds before such a cut are gone; without a quiet start it misses the first
+words; and the default search sometimes gives up on fast speech where the greedy one does not. So:
+
+- The VAD cuts the recording at its pauses into pieces of up to 8 s (18 s where nobody pauses), each heard with
+  0.4 s of silence before and after. 18 and 25 s pieces were no better anywhere and worse in Japanese.
+- The VAD is Silero v5, which comes with TinyASR: sherpa-onnx's v4 missed 3 of 20 quiet Japanese sentences. It
+  hears the recording as it is and with quiet stretches raised, and what it finds in either is speech: on the
+  raised one alone it passed over „during the First World War“.
+- **Speech that got no words is looked for** and heard again on its own, greedily too, then by Whisper turbo from
+  1.2 s on, whose words are marked as unsure. In all the recordings here Whisper turbo was never needed.
+- In Japanese a missing sentence leaves no gap, as TinyASR gives a whole piece one time. There each stretch of
+  speech is heard on its own as well, and that text taken if it has 8 % more characters: 1586 of 1574 sounds
+  instead of 1421, errors by sound 12.6 instead of 18.8 %.
+- The Japanese model adds words in the silence („そうです。“): what begins after the speech, or in less time than
+  anybody could say it, is dropped.
+
+### Greek is TinyASR's too
+
+Parakeet's vocabulary has no final ς, and it makes three to five times TinyASR's errors: 44.4 against 7.5 % here,
+42.2 against 18.9 % on the novel. With automatic language a recording that is Greek beyond doubt goes to TinyASR; one
+where the language is less certain, or where Greek is only a part, still goes through Parakeet, and its Greek lines
+are written anew (`greekLines` in `pipeline/doubt.go`; `TestSecondOpinion`: 37.8 → 7.7 %, with the second opinion on doubtful
+words alone 31.1 %). The other languages Parakeet knows stay with it. TinyASR read sentences better here
+(Ukrainian 7.4 against 12.0 %, English 8.3 against 19.7 %, part of it the spelling of numbers), but in the only conversation
+there is, a German one, Parakeet is the better one.
+
+Not measured: conversations in these languages, only read speech. Chinese and Japanese text is joined with spaces
+between phrases, as with Whisper before.

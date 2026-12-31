@@ -38,8 +38,11 @@ const (
 )
 
 // secondOpinion has TinyASR hear the lines of segs with doubtful words. It changes nothing where
-// TinyASR is not to be had or does not know the language.
+// TinyASR is not to be had or does not know the language. Greek lines are TinyASR's altogether.
 func (e *Engine) secondOpinion(ctx context.Context, segs []tseg, pcm []float32) ([]tseg, error) {
+	if err := e.greekLines(ctx, segs, pcm); err != nil {
+		return nil, err
+	}
 	var lines []int
 	for i, sg := range segs {
 		if slices.ContainsFunc(sg.Words, unsure) {
@@ -77,6 +80,51 @@ func (e *Engine) secondOpinion(ctx context.Context, segs []tseg, pcm []float32) 
 }
 
 func unsure(w model.Word) bool { return w.P < unsureP }
+
+// greekLines has TinyASR write the lines of segs in Greek, which Parakeet cannot (parakeetPoor).
+func (e *Engine) greekLines(ctx context.Context, segs []tseg, pcm []float32) error {
+	if !tinyasr.Supported() || len(e.Spoken) > 0 && !slices.Contains(e.Spoken, parakeetPoor) {
+		return nil
+	}
+	for i := range segs {
+		sg := &segs[i]
+		greek := 0
+		for _, r := range sg.Text {
+			if unicode.Is(unicode.Greek, r) {
+				greek++
+			}
+		}
+		if len(sg.Words) == 0 || 2*greek < lettersIn(sg.Words) {
+			continue
+		}
+		if err := jobs.Hold(ctx); err != nil {
+			return err
+		}
+		before, after := 0.0, float64(len(pcm))/audio.SR
+		if i > 0 {
+			before = segs[i-1].End
+		}
+		if i+1 < len(segs) {
+			after = segs[i+1].Start
+		}
+		for _, beam := range []int{tinyasr.BeamDefault, tinyasr.Greedy} {
+			words, err := e.hearAlone(ctx, pcm, piece{speech: []iv{{sg.Start, sg.End}}, lang: parakeetPoor}, before, after, beam)
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			if err != nil {
+				log.Println("Greek:", err)
+				break
+			}
+			if float64(lettersIn(words)) >= tinySparse*float64(lettersIn(sg.Words)) { // else it missed some
+				sg.Words, sg.Text = words, JoinWords(words)
+				e.helped = true
+				break
+			}
+		}
+	}
+	return nil
+}
 
 // lineLangs are the languages of the lines of segs, by the app's codes: the one chosen for the
 // recording, else what TinyLID hears in the line, for a short one also around it, and where that is
@@ -145,12 +193,12 @@ func (e *Engine) pack(ctx context.Context, lang string) *tinyasr.Model {
 	}
 	e.packs[key] = nil
 	if err := e.M.Ensure(ctx, e.say, tinyNeeds([]string{lang}, lang)...); err != nil {
-		log.Println("second opinion:", err)
+		log.Println("TinyASR:", err)
 		return nil
 	}
 	m, err := newTiny(e.M, key)
 	if err != nil {
-		log.Println("second opinion:", err)
+		log.Println("TinyASR:", err)
 		return nil
 	}
 	e.packs[key] = m.(*tinyasr.Model)
