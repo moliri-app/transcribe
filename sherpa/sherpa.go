@@ -651,7 +651,7 @@ func whisperCut(res Result, n int) bool {
 // (up to 1.13.8) takes the bytes that are no whole character out of each token before it joins them,
 // and with them the letter: „ραδιάζει“ for „Βραδιάζει“. So it is given the tokens with every byte
 // spelled as a character of its own, U+0100 plus the byte, and unspell puts the bytes together.
-// Versions that join the tokens first give the same.
+// Versions that join the tokens first (2.0) should give the same.
 
 // spelledTokens writes a copy of Whisper's tokens.txt (token in base64, its number) with the
 // tokens spelled, for the caller to remove.
