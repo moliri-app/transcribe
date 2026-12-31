@@ -30,6 +30,11 @@ const (
 	likeness = 0.5
 	// at most so many words in a row are replaced
 	doubtWords = 3
+	// seconds heard before and after a line, as its first word may begin a little before it; a word of
+	// the next line in them stands beside no word of this one and is left out
+	doubtPad = 0.3
+	// seconds that tell a language nearly always: 83 of 84 times
+	langSeconds = 6
 )
 
 // secondOpinion has TinyASR hear the lines of segs with doubtful words. It changes nothing where
@@ -57,7 +62,7 @@ func (e *Engine) secondOpinion(ctx context.Context, segs []tseg, pcm []float32) 
 		if mod == nil {
 			continue
 		}
-		heard, err := mod.File(tinyasr.Code(lang), tinyasr.BeamDefault, e.Words, tinyFavor, audio.Slice(pcm, sg.Start, sg.End))
+		heard, err := mod.File(tinyasr.Code(lang), tinyasr.BeamDefault, e.Words, tinyFavor, audio.Slice(pcm, max(0, sg.Start-doubtPad), sg.End+doubtPad))
 		if err != nil {
 			log.Println("second opinion:", err)
 			continue
@@ -74,8 +79,8 @@ func (e *Engine) secondOpinion(ctx context.Context, segs []tseg, pcm []float32) 
 func unsure(w model.Word) bool { return w.P < unsureP }
 
 // lineLangs are the languages of the lines of segs, by the app's codes: the one chosen for the
-// recording, else what TinyLID hears in the line, and where that is not certain, what most of the
-// others are in; "" if none is certain.
+// recording, else what TinyLID hears in the line, for a short one also around it, and where that is
+// not certain, what most of the others are in; "" if none is certain.
 func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []float32) ([]string, error) {
 	out := make([]string, len(lines))
 	if len(e.Spoken) == 1 {
@@ -106,6 +111,9 @@ func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []
 		}
 		sg := segs[i]
 		code, p, ok := lid.Detect(audio.Slice(pcm, sg.Start, sg.End), codes...)
+		if more := (langSeconds - (sg.End - sg.Start)) / 2; more > 0 && (!ok || p < tinySure) {
+			code, p, ok = lid.Detect(audio.Slice(pcm, max(0, sg.Start-more), sg.End+more), codes...)
+		}
 		if !ok || p < tinySure {
 			continue
 		}

@@ -391,10 +391,10 @@ not given:
 
 | | Parakeet alone | With the second opinion | Words marked as unsure |
 | --- | --- | --- | --- |
-| German conversation, clean | 4.9 % | 3.9 % | 49 → 19 |
-| German conversation, headset | 5.5 % | 4.0 % | 76 → 35 |
+| German conversation, clean | 4.9 % | 4.1 % | 49 → 21 |
+| German conversation, headset | 5.5 % | 4.2 % | 76 → 35 |
 | German | 7.2 % | 6.7 % | 6 → 5 |
-| English | 15.7 % | 15.7 % | 7 → 5 |
+| English | 15.7 % | 15.7 % | 7 → 4 |
 | Spanish | 3.4 % | 3.4 % | 5 → 0 |
 | French | 7.4 % | 6.1 % | 4 → 5 |
 | Ukrainian | 8.8 % | 7.8 % | 11 → 9 |
@@ -409,10 +409,13 @@ It costs about a tenth of Parakeet's computing (0.1 s of processor time per seco
 - Taking TinyASR's word everywhere is worse than Parakeet alone (7.7 instead of 7.2 % on the headset
   recording, counted without `toDigits`); asking the German model as a third voice kept most
   errors. The threshold matters little between 0.5 and 0.7. Hearing the line alone was as good as
-  hearing it in the whole recording.
-- It comes before the German check (`deFallback`), whose model makes four times its errors: TinyLID knows
-  short lines as German that Whisper base did not, so that check took over a line („Herr Werbe“ became
-  „Perdeve“) where TinyASR confirms or corrects the words now, and the line is no longer suspicious.
+  hearing it in the whole recording. 0.3 s more on either side cost two words on each conversation
+  (3.9 / 4.0 % without them) but keep the first words of short lines, which were lost without.
+- It comes before the German check (`deFallback`), whose model makes four times its errors: a line whose
+  words TinyASR confirms is no longer suspicious. TinyLID knows short lines as German that Whisper base
+  did not, so that check gets more lines than before. In the test data's interview (a synthetic voice)
+  „Herr Berger“ was „Herr Werbe“ and is „Perdeve“ now: none of the three models hears it.
+- The language of a line under 6 s that TinyLID is unsure of is told with the seconds around it.
 - Numbers and the user's own words stay as Parakeet wrote them.
 - The rule was found on the German conversation; the other languages were measured afterwards.
 - Whole recordings with TinyASR alone would be much better than today in Japanese (7.9 instead of 24.1 %, 6
