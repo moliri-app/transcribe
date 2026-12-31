@@ -7,6 +7,7 @@ package sherpa
 
 import (
 	"cmp"
+	"encoding/base64"
 	"fmt"
 	"math"
 	"os"
@@ -14,6 +15,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"unicode/utf8"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
@@ -293,9 +295,13 @@ type Token struct {
 }
 
 type Result struct {
-	Text   string
-	Lang   string
+	Text string
+	Lang string
+	// Tokens of Whisper are bytes: a character can be spread over two or three of them.
 	Tokens []Token
+	// Cut says that Whisper was stopped before it had written all it heard: there is more in the
+	// samples than one decode may write (whisperRate). Decode them in parts.
+	Cut bool
 }
 
 type RecognizerConfig struct {
@@ -321,8 +327,17 @@ func NewRecognizer(c RecognizerConfig) (*Recognizer, error) {
 	if err := Load(libDir); err != nil {
 		return nil, err
 	}
+	native := c
+	if c.Kind == "whisper" {
+		tokens, err := spelledTokens(c.Tokens)
+		if err != nil {
+			return nil, err
+		}
+		defer os.Remove(tokens)
+		native.Tokens = tokens
+	}
 	var k keeper
-	cfg, cleanup, err := c.native(&k)
+	cfg, cleanup, err := native.native(&k)
 	if err != nil {
 		return nil, err
 	}
@@ -408,6 +423,29 @@ func (r *Recognizer) Decode(samples []float32) Result {
 }
 
 func (r *Recognizer) decode(samples []float32) Result {
+	out := r.decodeOnce(samples)
+	if r.c.Kind != "whisper" {
+		return out
+	}
+	if out.Cut = whisperCut(out, len(samples)); out.Cut && len(samples) < whisperLongest*2/3 {
+		// silence after it lets Whisper write more
+		longer := make([]float32, whisperLongest)
+		copy(longer, samples)
+		more := r.decodeOnce(longer)
+		more.Cut = whisperCut(more, len(longer))
+		// nobody says that much in a few seconds: it repeats itself without end
+		if endless := more.Cut && len(samples) < 6*16000; !endless {
+			out = more
+		}
+	}
+	out.Text = unspell(out.Text)
+	for i := range out.Tokens {
+		out.Tokens[i].Text = unspellBytes(out.Tokens[i].Text)
+	}
+	return out
+}
+
+func (r *Recognizer) decodeOnce(samples []float32) Result {
 	s := createStreamF(r.h)
 	defer destroyStreamF(s)
 	if len(samples) > 0 {
@@ -592,4 +630,73 @@ func tempFile(pattern, content string) (string, error) {
 		return "", err
 	}
 	return f.Name(), nil
+}
+
+// sherpa-onnx stops Whisper after so many tokens per second of audio. English takes three or four;
+// Greek, Ukrainian, Japanese and others, where a token is a letter or two, take more, and their
+// sentences ended in the middle of a word.
+const (
+	whisperRate = 6
+	// whisperLongest is the most audio sherpa-onnx gives Whisper: 29.5 s, and a little less to be safe.
+	whisperLongest = 294 * 16000 / 10
+)
+
+// whisperCut tells whether res, decoded from n samples, ended for its number of tokens.
+func whisperCut(res Result, n int) bool {
+	most := n * whisperRate / 16000
+	return len(res.Tokens) > 0 && len(res.Tokens) >= most-1 // n samples can make a frame less
+}
+
+// Whisper's tokens are bytes, so a character can be spread over two or three of them. sherpa-onnx
+// (up to 1.13.8) takes the bytes that are no whole character out of each token before it joins them,
+// and with them the letter: „ραδιάζει“ for „Βραδιάζει“. So it is given the tokens with every byte
+// spelled as a character of its own, U+0100 plus the byte, and unspell puts the bytes together.
+// Versions that join the tokens first give the same.
+
+// spelledTokens writes a copy of Whisper's tokens.txt (token in base64, its number) with the
+// tokens spelled, for the caller to remove.
+func spelledTokens(tokens string) (string, error) {
+	b, err := os.ReadFile(tokens)
+	if err != nil {
+		return "", err
+	}
+	var out strings.Builder
+	for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+		tok, id, ok := strings.Cut(strings.TrimRight(line, "\r"), " ")
+		if !ok {
+			return "", fmt.Errorf("sherpa: unexpected line in %s: %q", tokens, line)
+		}
+		raw, err := base64.StdEncoding.DecodeString(tok)
+		if err != nil {
+			raw = nil // the last one, „=“, stands for nothing
+		}
+		if len(raw) > 0 {
+			tok = base64.StdEncoding.EncodeToString([]byte(spell(raw)))
+		}
+		fmt.Fprintf(&out, "%s %s\n", tok, id)
+	}
+	return tempFile("tokens-*.txt", out.String())
+}
+
+func spell(token []byte) string {
+	r := make([]rune, len(token))
+	for i, b := range token {
+		r[i] = 0x100 + rune(b)
+	}
+	return string(r)
+}
+
+// unspell is the text of spelled tokens, without a character of which the last bytes are missing.
+func unspell(s string) string { return strings.ToValidUTF8(unspellBytes(s), "") }
+
+func unspellBytes(s string) string {
+	b := make([]byte, 0, len(s)/2)
+	for _, r := range s {
+		if r >= 0x100 && r < 0x200 {
+			b = append(b, byte(r-0x100))
+		} else {
+			b = utf8.AppendRune(b, r)
+		}
+	}
+	return string(b)
 }

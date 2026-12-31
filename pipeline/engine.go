@@ -465,7 +465,21 @@ func (e *Engine) whisperSnippet(ctx context.Context, pcm []float32, a, b float64
 	piece = append(piece, make([]float32, int(pad*audio.SR))...)
 	piece = append(piece, x...)
 	piece = append(piece, make([]float32, int(pad*audio.SR))...)
-	text := strings.TrimSpace(r.DecodeIn(lang, piece).Text)
+	res := r.DecodeIn(lang, piece)
+	if res.Cut && len(x) > 5*audio.SR {
+		// more was said than sherpa-onnx lets Whisper write at once: in two parts
+		cut := SnapToPause(x, float64(len(x))/audio.SR/2, 2)
+		var words []model.Word
+		for _, h := range []iv{{a, a + cut}, {a + cut, a + float64(len(x))/audio.SR}} {
+			ws, err := e.whisperSnippet(ctx, pcm, h.a, h.b, lang)
+			if err != nil {
+				return nil, err
+			}
+			words = append(words, ws...)
+		}
+		return words, nil
+	}
+	text := strings.TrimSpace(res.Text)
 	low := strings.ToLower(text)
 	for _, h := range hallucinations {
 		if strings.Contains(low, h) {
