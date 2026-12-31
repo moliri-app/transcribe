@@ -5,7 +5,7 @@
 // Builds the EXE and starts it on a free port with a fresh copy of the test data, to try the app by hand
 // in the same state the tests see. Ctrl+C stops it and removes the copy.
 //   node start.mjs                 (or: pnpm start)
-//   node start.mjs --missing whisper-base   (leave a model out: the first-run download fails offline)
+//   node start.mjs --missing german   (leave a model out: the first-run download fails offline)
 //   node start.mjs --missing all            (a new installation: the first page asks what to download)
 //   node start.mjs --api                   (and the stand-in for speech recognition services, internal/sttapi/sttapitest)
 //   node start.mjs --home                  (without --data: the data in a user profile of its own, movable in the settings;

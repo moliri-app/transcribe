@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"path/filepath"
 	"slices"
@@ -70,6 +71,9 @@ type Runner struct {
 	// (or a passage of one) is transcribed; nil = nothing. Spoken punctuation counts for live
 	// streams only.
 	Voice func() Voice
+	// Home, when set, is the language (a code like de) live transcription begins in where it is to
+	// tell the language itself and has not heard one yet.
+	Home func() string
 }
 
 func (r *Runner) models() models.Set { return r.Models }
@@ -200,16 +204,29 @@ func (r *Runner) Run(ctx context.Context, audioPath string, o jobs.Options, ann 
 	next("transcribe")
 	eng := NewEngine(m, threads, say)
 	own := r.own()
-	eng.Words = own.Words
+	eng.Words, eng.Spoken = own.Words, langs
 	if len(langs) > 1 {
 		eng.Langs = langs
 	}
 	defer eng.Close()
+	if len(langs) == 0 {
+		// a language Parakeet does not know goes to Whisper as if it had been chosen, unless its
+		// model cannot be had
+		if l := eng.foreign(ctx, pcm); l != "" && annotate.Recognizable(l) {
+			if err := m.Ensure(ctx, say, "whisper-turbo"); err == nil {
+				langs, otherLang = []string{l}, true
+			} else if ctx.Err() != nil {
+				return nil, ctx.Err()
+			} else {
+				log.Printf("the recording is in %s, but Whisper is not there: %v", l, err)
+			}
+		}
+	}
 	var segs []tseg
 	engineUsed := "parakeet-v3@live+cutahc2cs+defbr5"
 	switch {
 	case otherLang:
-		engineUsed = "sherpa-whisper-turbo~" + lang
+		engineUsed = "sherpa-whisper-turbo~" + strings.Join(langs, ",")
 		segs, err = eng.TranscribeWhisper(ctx, pcm, langs)
 	default:
 		if n == 1 {
@@ -220,6 +237,9 @@ func (r *Runner) Run(ctx context.Context, audioPath string, o jobs.Options, ann 
 		segs, err = eng.Transcribe(ctx, pcm, TextOptions{Speakers: spk, Fill: quality == "best" && n != 1, Lang: "de"})
 		if eng.unfilled {
 			engineUsed = strings.TrimSuffix(engineUsed, "+fill6")
+		}
+		if eng.helped {
+			engineUsed += "+tinyasr"
 		}
 	}
 	if err != nil {

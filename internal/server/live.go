@@ -418,7 +418,7 @@ func (s *Server) liveAPI(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 		_, err = prefs.Update(s.cfg.DataDir, func(p *prefs.Prefs) { p.LiveLanguage = strings.TrimPrefix(lang, "auto") })
-		s.Live.Warm() // German has a model of its own
+		s.Live.Warm() // each language has a model of its own
 	case "source":
 		_, err = prefs.Update(s.cfg.DataDir, func(p *prefs.Prefs) { p.LiveSource = live.NormSource(in.Source) })
 		s.Live.InputChanged()

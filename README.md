@@ -218,6 +218,10 @@ dem Beenden schlägt sie einen Namen aus Datum und ersten Worten vor, und wurde 
 startet die vollständige Transkription mit Sprechern von selbst. Alle Live-Aufnahmen und Diktate
 stehen in der Bibliothek, mit Namen, Schlagworten und Papierkorb wie jede andere Aufnahme.
 
+Am besten ist die gesprochene Sprache dort eingestellt; sonst erkennt die App sie nach den ersten
+Sekunden selbst, auch wenn sie zwischendurch wechselt. Das Modell einer Sprache (rund 35 MB) lädt sie
+beim ersten Mal.
+
 Schreibt der Live-Text einen Namen oder Fachbegriff immer wieder falsch, hilft „Meine Stimme“ in den
 **Einstellungen**: Unter „Meine Wörter“ steht, wie er geschrieben wird, unter „Gehört als“, was
 stattdessen ankommt.
@@ -358,6 +362,7 @@ andere Programme importieren können. Moliris Server-Dienst nimmt sie so, fest a
 | `model` | die JSON-Formen (`_machine.json`, `_final.json`, `model.Result`) |
 | `models` | Modelle und Laufzeit finden und laden; `Set.Offline` lädt nie nach |
 | `sherpa` | sherpa-onnx über purego |
+| `tinyasr` | TinyASR über purego: Live-Text und welche Sprache gesprochen wird; die Bibliothek dafür liegt fertig gebaut in `tinyasr/lib` (`tinyasr/build.sh`) |
 | `audio` | Dekodieren mit ffmpeg |
 | `ocr`, `ort` | Texterkennung im Format 1: Tesseract als Programm, PP-OCRv6 und PP-OCRv5 über onnxruntime; Testsatz in `ocr/ocrtest` |
 | `embed` | Vektoren für die Suche nach Bedeutung: EmbeddingGemma über onnxruntime, mit Gemmas Tokenizer in Go |

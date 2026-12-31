@@ -5,6 +5,7 @@
 package setup
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"io/fs"
@@ -14,12 +15,14 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/moliri-app/transcribe/internal/msg"
 	"github.com/moliri-app/transcribe/internal/ocria"
 	"github.com/moliri-app/transcribe/internal/prefs"
 	"github.com/moliri-app/transcribe/models"
+	"github.com/moliri-app/transcribe/tinyasr"
 )
 
 // What the app downloads comes in packages, each for one thing people want to do
@@ -58,7 +61,6 @@ var partSizes = map[string][2]int64{
 	"ffmpeg":             {119_467_219, 220_965_888},
 	"parakeet":           {488_140_948, 671_239_000},
 	"german":             {108_124_747, 136_610_134},
-	"kroko":              {57_565_698, 71_172_912},
 	"whisper-base":       {207_557_382, 453_070_103},
 	"ced":                {101_186_923, 113_123_755},
 	"segmentation":       {6_958_444, 7_566_812},
@@ -71,6 +73,8 @@ var partSizes = map[string][2]int64{
 	"embed":              {329_781_810, 329_781_810},
 	"runtime-cuda":       {478_110_488, 290_000_000},   // the build for CUDA 13; the one for 12 has 595 MB
 	"whisper-turbo":      {563_790_207, 1_037_438_452}, // when needed
+	models.TinyVAD:       {1_936_861, 2_204_103},
+	models.TinyLID:       {3_877_996, 4_443_098},
 }
 
 func (p *Packages) part(name string, have func() bool, fetch func(context.Context) error) part {
@@ -93,11 +97,28 @@ func (p *Packages) parts(id string) []part {
 		}
 		out := []part{lib, ff}
 		s := models.Set{Dir: filepath.Join(dir, "models")}
-		for _, n := range []string{"ced", "segmentation", "campplus", "silero", "parakeet", "german", "whisper-base", "kroko"} {
-			x := p.part(n, func() bool { check, _, _ := s.Locate(n); return exists(check) },
-				func(ctx context.Context) error { return s.Ensure(ctx, nil, n) })
-			x.extra = n == "kroko"
-			out = append(out, x)
+		add := func(n string, size [2]int64, extra bool) {
+			name := n
+			if strings.HasPrefix(n, TinyASR) {
+				name = TinyASR
+			}
+			out = append(out, part{name: name, download: size[0], disk: size[1], extra: extra,
+				have:  func() bool { check, _, _ := s.Locate(n); return exists(check) },
+				fetch: func(ctx context.Context) error { return s.Ensure(ctx, nil, n) }})
+		}
+		names := []string{"ced", "segmentation", "campplus", "silero", "parakeet", "german"}
+		if !tinyasr.Supported() {
+			names = append(names, "whisper-base") // tells the languages apart, as TinyASR does elsewhere
+		}
+		for _, n := range names {
+			add(n, partSizes[n], false)
+		}
+		if tinyasr.Supported() {
+			add(models.TinyVAD, partSizes[models.TinyVAD], false)
+			add(models.TinyLID, partSizes[models.TinyLID], false)
+			for _, x := range livePacks(prefs.Load(dir)) { // the others come when they are spoken
+				add(models.TinyPack(x.Name), [2]int64{x.Size, x.Size * 23 / 20}, true)
+			}
 		}
 		return out
 	case Images:
@@ -157,6 +178,25 @@ func (p *Packages) parts(id string) []part {
 			func(ctx context.Context) error { return s.Ensure(ctx, nil, Turbo) })}
 	}
 	return nil
+}
+
+// TinyASR is the component live transcription runs on: a small model per language or a few.
+const TinyASR = "tinyasr"
+
+// livePacks are the models live transcription will want first: those of the languages chosen for it,
+// or, where it tells the language itself, of the interface's language and English.
+func livePacks(p prefs.Prefs) []tinyasr.Pack {
+	langs := strings.Split(p.LiveLanguage, ",")
+	if p.LiveLanguage == "" || p.LiveLanguage == "auto" {
+		langs = []string{cmp.Or(p.UILocale, "en"), "en"}
+	}
+	var out []tinyasr.Pack
+	for _, l := range langs {
+		if x, ok := tinyasr.PackOf(l); ok && !slices.ContainsFunc(out, func(o tinyasr.Pack) bool { return o.Name == x.Name }) {
+			out = append(out, x)
+		}
+	}
+	return out
 }
 
 func exists(path string) bool {
@@ -620,6 +660,7 @@ func (p *Packages) Loading(id string) bool {
 // the first start's page asks what to download (First).
 func (p *Packages) Begin() (first bool) {
 	go os.RemoveAll(removedDir(p.DataDir)) // what a removal could not delete while it was loaded
+	go os.RemoveAll(krokoDir(p.DataDir))
 	pr := prefs.Load(p.DataDir)
 	if pr.FirstStart || p.isNew(pr) {
 		if !pr.FirstStart {
@@ -711,7 +752,7 @@ func folders(dataDir, id string) []string {
 			_, root, _ := s.Locate(n)
 			out = append(out, root)
 		}
-		return out
+		return append(out, krokoDir(dataDir))
 	case Images:
 		return []string{PPOCRDir(dataDir), TesseractDir(dataDir)}
 	case Summaries:
@@ -778,6 +819,11 @@ func (p *Packages) Remove(id string) error {
 		}
 	}
 	return nil
+}
+
+// krokoDir held the model live transcription of German ran on before TinyASR; nothing reads it now.
+func krokoDir(dataDir string) string {
+	return filepath.Join(dataDir, "models", "sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06")
 }
 
 func removedDir(dataDir string) string { return filepath.Join(dataDir, ".removed") }

@@ -14,13 +14,11 @@
 <div class="sprache">
 	<Sprachenwahl bind:value={live.sprache} label="Languages" onchange={live.spracheWaehlen} />
 	<span class="satz">
-		{live.sprache === 'de'
-			? /* @wc-include */ 'While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence.'
-			: live.sprache === 'auto'
-				? /* @wc-include */ 'Live text detects the language by itself.'
-				: live.sprache.includes(',')
-					? /* @wc-include */ 'Live text detects the language by itself. When fully transcribed, each section gets one of these languages.'
-					: /* @wc-include */ 'Live text detects the language by itself; the choice applies to full transcription.'}
+		{live.sprache === 'auto'
+			? /* @wc-include */ 'Live text detects the language by itself.'
+			: live.sprache.includes(',')
+				? /* @wc-include */ 'Live text and the full transcription detect which of these languages is being spoken.'
+				: /* @wc-include */ 'Live text and the full transcription expect this language.'}
 	</span>
 </div>
 <MeineWoerter />

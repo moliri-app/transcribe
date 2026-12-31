@@ -16,32 +16,29 @@ import (
 
 	"github.com/moliri-app/transcribe/jobs"
 	"github.com/moliri-app/transcribe/model"
+	"github.com/moliri-app/transcribe/models"
 	"github.com/moliri-app/transcribe/sherpa"
 	"github.com/moliri-app/transcribe/stream"
+	"github.com/moliri-app/transcribe/tinyasr"
 )
 
-// Live transcription: Silero VAD cuts the arriving audio into utterances, Parakeet (which tells
+// Live transcription runs on TinyASR (livetiny.go). This file holds what opens a stream and keeps
+// its models loaded, and the stream on Parakeet (liveStream): it transcribes whole recordings
+// (decodeStream), and live where TinyASR has no library or knows none of the languages.
+//
+// In that stream Silero VAD cuts the arriving audio into utterances, and Parakeet (which tells
 // some 25 languages apart itself) decodes the one going on again and again for the preview and
 // once more when it has ended: with the seconds before it as context, from where the line before
 // stopped, so that nothing between two lines is lost, and, when it stopped mid-sentence, once the
 // speaker has not gone on for a moment (liveTuning; each of these was measured with
-// TestLiveBench). German goes to Kroko's streaming model for the preview and to Parakeet for the
-// final text instead (livekroko.go). All live streams of a model share one recognizer, kept a
-// while after the last stream closed so the next one starts at once.
+// TestLiveBench). All live streams of a model share one recognizer, kept a while after the last
+// stream closed so the next one starts at once.
 var (
 	liveMu    sync.Mutex
-	liveRec   = map[string]interface{ Close() }{} // *sherpa.Recognizer, or *sherpa.OnlineRecognizer for kroko
+	liveRec   = map[string]interface{ Close() }{} // *sherpa.Recognizer, *tinyasr.Model or *tinyasr.LangID
 	liveUsers = map[string]int{}
 	liveIdle  = map[string]*time.Timer{}
 )
-
-// liveModel is the model live transcription uses for lang ("auto" or a code like de).
-func liveModel(lang string) string {
-	if lang == "de" {
-		return "kroko"
-	}
-	return "parakeet"
-}
 
 const liveKeep = 5 * time.Minute
 
@@ -62,15 +59,6 @@ func (r *Runner) liveRecognizer(ctx context.Context, key string) (*sherpa.Recogn
 	return rec.(*sherpa.Recognizer), nil
 }
 
-// liveOnline is liveRecognizer for the streaming model (kroko).
-func (r *Runner) liveOnline(ctx context.Context, key string) (*sherpa.OnlineRecognizer, error) {
-	rec, err := r.takeLive(ctx, key)
-	if err != nil {
-		return nil, err
-	}
-	return rec.(*sherpa.OnlineRecognizer), nil
-}
-
 // takeLive gives the recognizer of key, loading it (and downloading its model) if no stream holds
 // it; each call is one user until releaseLiveRecognizer.
 func (r *Runner) takeLive(ctx context.Context, key string) (interface{ Close() }, error) {
@@ -88,9 +76,9 @@ func (r *Runner) takeLive(ctx context.Context, key string) (interface{ Close() }
 		}
 		var rec interface{ Close() }
 		var err error
-		switch name {
-		case "kroko":
-			rec, err = newKroko(m)
+		switch {
+		case strings.HasPrefix(name, models.TinyPack("")):
+			rec, err = newTiny(m, name)
 		default:
 			t := m.Parakeet()
 			if name == "german" {
@@ -153,20 +141,10 @@ func (r *Runner) KeepWarm(lang string) bool {
 	var want []string
 	ok := lang != ""
 	if ok {
-		m := r.models()
-		name := liveModel(lang)
-		words := r.voice().words
-		ok = m.Have("silero", name) && r.libPresent() && r.init(context.Background()) == nil
-		if ok {
-			want = append(want, recKey(name, words))
-			switch {
-			case name == "kroko":
-				if m.Have("parakeet") { // for the final text
-					want = append(want, recKey("parakeet", words))
-				}
-			case germanMayBeSpoken(lang) && m.Have("german"):
-				want = append(want, recKey("german", words))
-			}
+		want = r.liveKeys(lang)
+		ok = len(want) > 0 && r.libPresent() && r.init(context.Background()) == nil
+		if !ok {
+			want = nil
 		}
 	}
 	// the new ones first, so that one held before and now is not closed in between
@@ -186,6 +164,28 @@ func (r *Runner) KeepWarm(lang string) bool {
 	return ok
 }
 
+// liveKeys are the recognizers live transcription of lang begins with, as OpenLive takes them; none
+// if a model has not been downloaded yet.
+func (r *Runner) liveKeys(lang string) []string {
+	m := r.models()
+	if langs := tinyLangs(lang); len(langs) > 0 && tinyasr.Supported() {
+		needs := tinyNeeds(langs, r.tinyFirst(langs))
+		if !m.Have(append(needs, "silero")...) {
+			return nil
+		}
+		return slices.DeleteFunc(needs, func(n string) bool { return n == models.TinyVAD }) // each loads it itself
+	}
+	if !m.Have("silero", "parakeet") {
+		return nil
+	}
+	words := r.voice().words
+	keys := []string{recKey("parakeet", words)}
+	if germanMayBeSpoken(lang) && m.Have("german") {
+		keys = append(keys, recKey("german", words))
+	}
+	return keys
+}
+
 // OpenLive implements stream.Opener: live transcription of lang ("auto" or codes like de or de,en).
 func (r *Runner) OpenLive(ctx context.Context, lang string) (stream.Stream, error) {
 	if err := r.init(ctx); err != nil {
@@ -196,10 +196,14 @@ func (r *Runner) OpenLive(ctx context.Context, lang string) (stream.Stream, erro
 		return nil, err
 	}
 	v := r.voice()
-	name := liveModel(lang)
-	if name == "kroko" {
-		return r.openKroko(ctx, v)
+	if langs := tinyLangs(lang); len(langs) > 0 {
+		s, err := r.openTiny(ctx, langs, v)
+		if err == nil || ctx.Err() != nil {
+			return s, err
+		}
+		log.Println("live: without TinyASR:", err)
 	}
+	name := "parakeet"
 	key := recKey(name, v.words)
 	rec, err := r.liveRecognizer(ctx, key)
 	if err != nil {
@@ -266,7 +270,7 @@ func newLiveStream(rec, de *sherpa.Recognizer, key, vadModel string, tune liveTu
 	if err != nil {
 		return nil, err
 	}
-	s := &liveStream{rec: rec, de: de, key: key, vad: vad, tune: tune, voice: v, spoke: -1}
+	s := &liveStream{rec: rec, de: de, key: key, vad: vad, tune: tune, dictation: dictation{voice: v}, spoke: -1}
 	if de != nil {
 		s.check = de.Decode
 	}
@@ -324,7 +328,7 @@ type liveStream struct {
 	de    *sherpa.Recognizer // the German model for checking doubtful utterances; nil if none
 	key   string             // the recognizer of rec (recKey)
 	deKey string             // and of de
-	// decodes a doubtful utterance again: de, or another German model (livekroko.go); nil if none
+	// decodes a doubtful utterance again: de; nil if none
 	check func([]float32) sherpa.Result
 	vad   *sherpa.VAD
 	tune  liveTuning
@@ -342,11 +346,9 @@ type liveStream struct {
 	held      int       // end of an utterance that stopped mid-sentence and waits; 0 if none
 	heldFrom  int       // where it began
 	last      model.Word
-	voice     voice        // the user's words and spoken punctuation
-	said      []model.Word // the last words given out, as given out
-	after     string       // the mark a command set at the end of the last final
-	closed    bool
-	gave      func(stream.Event, []model.Word) // if set, gets every final with its words (recordings as a whole)
+	dictation
+	closed bool
+	gave   func(stream.Event, []model.Word) // if set, gets every final with its words (recordings as a whole)
 }
 
 func (s *liveStream) end() int { return s.histStart + len(s.hist) }
@@ -505,9 +507,16 @@ func (s *liveStream) event(a, b int, ws []model.Word) (stream.Event, bool) {
 	return ev, true
 }
 
+// dictation is what a stream needs to write what it heard as the user wants it (voice.go).
+type dictation struct {
+	voice voice        // the user's words and spoken punctuation
+	said  []model.Word // the last words given out, as given out
+	after string       // the mark a command set at the end of the last final
+}
+
 // own writes the user's words in ws as they are written and turns their spoken punctuation into
 // marks (voice.go); for a final (not open), what it gave out is the context of the next.
-func (s *liveStream) own(ws []model.Word, open bool) []model.Word {
+func (s *dictation) own(ws []model.Word, open bool) []model.Word {
 	ws = fixWords(ws, s.voice.words, s.voice.heard)
 	if !s.voice.commands {
 		return ws

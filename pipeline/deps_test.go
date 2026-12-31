@@ -13,7 +13,7 @@ import (
 
 // enginePackages are the packages other programs import (Moliri's server/transcribe among them).
 var enginePackages = []string{"annotate", "audio", "embed", "export", "fileutil", "jobs", "model", "models",
-	"ocr", "ocr/ocrtest", "ort", "pipeline", "proc", "sherpa", "stream"}
+	"ocr", "ocr/ocrtest", "ort", "pipeline", "proc", "sherpa", "stream", "tinyasr"}
 
 // The engine depends on nothing of the desktop app (internal/) and builds for Linux without cgo,
 // as the server builds it.

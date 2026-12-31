@@ -6,6 +6,7 @@
 package models
 
 import (
+	"compress/gzip"
 	"context"
 	"fmt"
 	"io"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/moliri-app/transcribe/fileutil"
 	"github.com/moliri-app/transcribe/proc"
+	"github.com/moliri-app/transcribe/tinyasr"
 )
 
 const base = "https://github.com/k2-fsa/sherpa-onnx/releases/download/"
@@ -56,13 +58,6 @@ func (s Set) GermanFastConformer() Transducer {
 	return Transducer{filepath.Join(d, "encoder.int8.onnx"), filepath.Join(d, "decoder.int8.onnx"), filepath.Join(d, "joiner.int8.onnx"), filepath.Join(d, "tokens.txt")}
 }
 
-// Kroko is Banafo's streaming Zipformer for German, which live transcription of German shows
-// while it is spoken.
-func (s Set) Kroko() Transducer {
-	d := s.p("sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06")
-	return Transducer{filepath.Join(d, "encoder.onnx"), filepath.Join(d, "decoder.onnx"), filepath.Join(d, "joiner.onnx"), filepath.Join(d, "tokens.txt")}
-}
-
 type Whisper struct{ Encoder, Decoder, Tokens string }
 
 func (s Set) Whisper(name string) Whisper {
@@ -73,22 +68,51 @@ func (s Set) Whisper(name string) Whisper {
 type item struct {
 	check string // file that must exist
 	url   string
-	dir   bool // tar.bz2 archive, else a single file
+	dir   bool // tar.bz2 archive, else a single file (unpacked on the way if it comes as .gz)
+}
+
+// tinyBase is where TinyASR's models come from, at the revision they were measured at.
+const tinyBase = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/"
+
+// tinyDir holds all of TinyASR's files (package tinyasr).
+const tinyDir = "tinyasr"
+
+// The components of live transcription beside the models of its languages (TinyPack): Silero's VAD as
+// TinyASR reads it, and TinyLID, which tells the languages apart.
+const (
+	TinyVAD = "tinyasr-vad"
+	TinyLID = "tinyasr-lid"
+)
+
+// TinyPack is the name of a model of TinyASR's (tinyasr.Pack) here.
+func TinyPack(pack string) string { return tinyDir + "-" + pack }
+
+// component is the name a model is shown by while it is downloaded: TinyASR's files are one.
+func component(name string) string {
+	if strings.HasPrefix(name, tinyDir+"-") {
+		return tinyDir
+	}
+	return name
 }
 
 func (s Set) catalog() map[string]item {
 	asr := base + "asr-models/"
-	return map[string]item{
+	cat := map[string]item{
 		"silero":        {s.SileroVAD(), asr + "silero_vad.onnx", false},
 		"parakeet":      {s.Parakeet().Encoder, asr + "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2", true},
 		"german":        {s.GermanFastConformer().Encoder, asr + "sherpa-onnx-nemo-transducer-stt_de_fastconformer_hybrid_large_pc-int8.tar.bz2", true},
-		"kroko":         {s.Kroko().Encoder, asr + "sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06.tar.bz2", true},
 		"whisper-base":  {s.Whisper("base").Encoder, asr + "sherpa-onnx-whisper-base.tar.bz2", true},
 		"whisper-turbo": {s.Whisper("turbo").Encoder, asr + "sherpa-onnx-whisper-turbo.tar.bz2", true},
 		"segmentation":  {s.Segmentation(), base + "speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2", true},
 		"campplus":      {s.CampPlus(), base + "speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx", false},
 		"ced":           {s.CEDModel(), base + "audio-tagging-models/sherpa-onnx-ced-small-audio-tagging-2024-04-19.tar.bz2", true},
+		TinyVAD:         {s.p(tinyDir, "silero_vad.onnx"), tinyBase + "silero_vad.onnx.gz", false},
+		TinyLID:         {s.p(tinyDir, "tinylid.bin"), tinyBase + "tinylid.bin.gz", false},
 	}
+	for _, p := range tinyasr.Packs {
+		cat[TinyPack(p.Name)] = item{s.p(tinyDir, p.Name+".tzf"), tinyBase + p.Name + ".tzf.gz", false}
+	}
+	return cat
 }
 
 // Have reports whether the named models have been downloaded. An empty file (the end-to-end
@@ -126,16 +150,16 @@ func (s Set) Ensure(ctx context.Context, progress func(string), names ...string)
 			return fmt.Errorf("model %s is not installed (%s missing)", n, it.check)
 		}
 		if progress != nil {
-			progress("downloading " + n)
+			progress("downloading " + component(n))
 		}
 		if err := os.MkdirAll(s.Dir, 0o755); err != nil {
 			return err
 		}
 		if err := s.fetch(ctx, n, it); err != nil {
-			Track(n, "error", 0, 0, err)
+			Track(component(n), "error", 0, 0, err)
 			return fmt.Errorf("download %s: %w", n, err)
 		}
-		Track(n, "done", 0, 0, nil)
+		Track(component(n), "done", 0, 0, nil)
 		if _, err := os.Stat(it.check); err != nil {
 			return fmt.Errorf("download %s: expected %s after unpacking", n, it.check)
 		}
@@ -154,13 +178,22 @@ func (s Set) fetch(ctx context.Context, name string, it item) error {
 		return fmt.Errorf("%s: %s", it.url, resp.Status)
 	}
 	if !it.dir {
+		if err := os.MkdirAll(filepath.Dir(it.check), 0o755); err != nil {
+			return err
+		}
 		tmp := it.check + ".part"
 		defer os.Remove(tmp)
 		f, err := os.Create(tmp)
 		if err != nil {
 			return err
 		}
-		_, err = io.Copy(f, Counted(name, resp.Body, resp.ContentLength))
+		in := Counted(component(name), resp.Body, resp.ContentLength)
+		if strings.HasSuffix(it.url, ".gz") {
+			in, err = gzip.NewReader(in)
+		}
+		if err == nil {
+			_, err = io.Copy(f, in)
+		}
 		if cerr := f.Close(); err == nil {
 			err = cerr
 		}

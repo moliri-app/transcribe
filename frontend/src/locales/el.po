@@ -1584,21 +1584,18 @@ msgstr "Ισχύει από την επόμενη ηχογράφηση."
 #~ msgid "Already being transcribed."
 #~ msgstr "Απομαγνητοφωνείται ήδη."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
-msgstr "Ενώ μιλάτε, το γρήγορο γερμανικό μοντέλο Kroko δείχνει το κείμενο· έπειτα το ακριβέστερο Parakeet γράφει κάθε πρόταση."
+#~ msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
+#~ msgstr "Ενώ μιλάτε, το γρήγορο γερμανικό μοντέλο Kroko δείχνει το κείμενο· έπειτα το ακριβέστερο Parakeet γράφει κάθε πρόταση."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Live text detects the language by itself."
 msgstr "Το ζωντανό κείμενο αναγνωρίζει μόνο του τη γλώσσα."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Live text detects the language by itself. When fully transcribed, each section gets one of these languages."
-msgstr "Το ζωντανό κείμενο αναγνωρίζει μόνο του τη γλώσσα. Μετά την πλήρη απομαγνητοφώνηση, κάθε ενότητα παίρνει μία από αυτές τις γλώσσες."
+#~ msgid "Live text detects the language by itself. When fully transcribed, each section gets one of these languages."
+#~ msgstr "Το ζωντανό κείμενο αναγνωρίζει μόνο του τη γλώσσα. Μετά την πλήρη απομαγνητοφώνηση, κάθε ενότητα παίρνει μία από αυτές τις γλώσσες."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Live text detects the language by itself; the choice applies to full transcription."
-msgstr "Το ζωντανό κείμενο αναγνωρίζει μόνο του τη γλώσσα· η επιλογή ισχύει για την πλήρη απομαγνητοφώνηση."
+#~ msgid "Live text detects the language by itself; the choice applies to full transcription."
+#~ msgstr "Το ζωντανό κείμενο αναγνωρίζει μόνο του τη γλώσσα· η επιλογή ισχύει για την πλήρη απομαγνητοφώνηση."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Dictate punctuation"
@@ -4359,9 +4356,8 @@ msgstr "Αναγνώριση ομιλίας (Parakeet v3)"
 msgid "German model (FastConformer)"
 msgstr "Μοντέλο γερμανικών (FastConformer)"
 
-#: src/lib/meldungen.js
-msgid "German live (Kroko)"
-msgstr "Γερμανικά ζωντανά (Kroko)"
+#~ msgid "German live (Kroko)"
+#~ msgstr "Γερμανικά ζωντανά (Kroko)"
 
 #: src/lib/meldungen.js
 msgid "Speech recognition (Whisper base)"
@@ -6843,3 +6839,15 @@ msgstr "Τι λέγεται και πώς γράφεται: στο ζωνταν�
 #: src/lib/meldungen.js
 msgid "The file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Nothing was changed, try again in a moment."
 msgstr "Το αρχείο με τα ονόματα και τις λέξεις-κλειδιά (library.json) δεν μπορεί να διαβαστεί αυτή τη στιγμή, πιθανότατα επειδή το χρησιμοποιεί άλλο πρόγραμμα. Δεν άλλαξε τίποτα, δοκιμάστε ξανά σε λίγο."
+
+#: src/lib/meldungen.js
+msgid "Live text and languages (TinyASR)"
+msgstr "Ζωντανό κείμενο και γλώσσες (TinyASR)"
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Live text and the full transcription detect which of these languages is being spoken."
+msgstr "Το ζωντανό κείμενο και η πλήρης απομαγνητοφώνηση αναγνωρίζουν ποια από αυτές τις γλώσσες μιλιέται."
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Live text and the full transcription expect this language."
+msgstr "Το ζωντανό κείμενο και η πλήρης απομαγνητοφώνηση περιμένουν αυτή τη γλώσσα."

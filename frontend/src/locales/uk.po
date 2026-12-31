@@ -1608,21 +1608,18 @@ msgstr "Діятиме з наступного запису."
 #~ msgid "Already being transcribed."
 #~ msgstr "Уже транскрибується."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
-msgstr "Під час мовлення швидка німецька модель Kroko показує текст; потім точніша Parakeet записує кожне речення."
+#~ msgid "While you speak, the fast German model Kroko shows the text; then the more accurate Parakeet writes each sentence."
+#~ msgstr "Під час мовлення швидка німецька модель Kroko показує текст; потім точніша Parakeet записує кожне речення."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Live text detects the language by itself."
 msgstr "Live-текст сам визначає мову."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Live text detects the language by itself. When fully transcribed, each section gets one of these languages."
-msgstr "Live-текст сам визначає мову. Після повної транскрипції кожен розділ отримує одну з цих мов."
+#~ msgid "Live text detects the language by itself. When fully transcribed, each section gets one of these languages."
+#~ msgstr "Live-текст сам визначає мову. Після повної транскрипції кожен розділ отримує одну з цих мов."
 
-#: src/lib/live/StimmeWahl.svelte
-msgid "Live text detects the language by itself; the choice applies to full transcription."
-msgstr "Live-текст сам визначає мову; вибір стосується повної транскрипції."
+#~ msgid "Live text detects the language by itself; the choice applies to full transcription."
+#~ msgstr "Live-текст сам визначає мову; вибір стосується повної транскрипції."
 
 #: src/lib/live/StimmeWahl.svelte
 msgid "Dictate punctuation"
@@ -4385,9 +4382,8 @@ msgstr "Розпізнавання мовлення (Parakeet v3)"
 msgid "German model (FastConformer)"
 msgstr "Модель для німецької (FastConformer)"
 
-#: src/lib/meldungen.js
-msgid "German live (Kroko)"
-msgstr "Німецька наживо (Kroko)"
+#~ msgid "German live (Kroko)"
+#~ msgstr "Німецька наживо (Kroko)"
 
 #: src/lib/meldungen.js
 msgid "Speech recognition (Whisper base)"
@@ -6925,3 +6921,15 @@ msgstr "Що говориться і як це записується: у Live-�
 #: src/lib/meldungen.js
 msgid "The file with the names and tags (library.json) cannot be read right now, probably because another program is using it. Nothing was changed, try again in a moment."
 msgstr "Файл з назвами й мітками (library.json) зараз не вдається прочитати, імовірно, ним користується інша програма. Нічого не змінено, спробуйте ще раз за мить."
+
+#: src/lib/meldungen.js
+msgid "Live text and languages (TinyASR)"
+msgstr "Live-текст і мови (TinyASR)"
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Live text and the full transcription detect which of these languages is being spoken."
+msgstr "Live-текст і повна транскрипція визначають, якою з цих мов говорять."
+
+#: src/lib/live/StimmeWahl.svelte
+msgid "Live text and the full transcription expect this language."
+msgstr "Live-текст і повна транскрипція очікують цю мову."

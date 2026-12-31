@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -22,10 +21,8 @@ import (
 
 // TestLiveBench plays recordings through the live stream as a recording does, in pieces of 100 ms,
 // and measures its finals against a reference transcript: the word error rate, the words missing,
-// how many lines, and how long after its last word began a final comes. For de it measures live
-// transcription as it is for German (krokoStream: Kroko's preview, Parakeet's finals, and Kroko
-// alone; benchKroko). Kroko is taken from TRANSCRIBE_MODELS like the others; without it those lines
-// are left out.
+// how many lines, and how long after its last word began a final comes. It is about the stream on
+// Parakeet, which transcribes whole recordings; TestTinyASR measures the one Live runs on.
 //
 // The bench is a directory (TRANSCRIBE_LIVE_BENCH) holding excerpts of a German podcast, each a
 // reference text and two recordings of it: reference.txt with clean.wav and headset.wav,
@@ -41,7 +38,7 @@ import (
 //
 // SHERPA_LIB and TRANSCRIBE_MODELS name the runtime and the models (the app's data/lib and
 // data/models). Without them the test skips. go test -run LiveBench -v ./pipeline
-// TRANSCRIBE_LIVE_LANGS (de auto), TRANSCRIBE_LIVE_VARIANTS (see benchVariants) and
+// TRANSCRIBE_LIVE_LANGS (auto), TRANSCRIBE_LIVE_VARIANTS (see benchVariants) and
 // TRANSCRIBE_LIVE_TEXT=1 (the text recognised) narrow or widen it. TRANSCRIBE_LIVE_HOTWORDS
 // (comma-separated) and TRANSCRIBE_LIVE_HOTWORDS_SCORE decode with hotwords, to see what they
 // cost and whether they turn words that were said into one of them.
@@ -49,7 +46,7 @@ func TestLiveBench(t *testing.T) {
 	m, excerpts := loadBench(t)
 	langs := strings.Fields(os.Getenv("TRANSCRIBE_LIVE_LANGS"))
 	if len(langs) == 0 {
-		langs = []string{"de", "auto"}
+		langs = []string{"auto"}
 	}
 	variants := benchVariants()
 	if v := os.Getenv("TRANSCRIBE_LIVE_VARIANTS"); v != "" {
@@ -72,19 +69,13 @@ func TestLiveBench(t *testing.T) {
 	}
 	var summary []string
 	for _, lang := range langs {
-		key := liveModel(lang)
+		const key = "parakeet"
 		var de *sherpa.Recognizer
-		if key == "parakeet" && germanMayBeSpoken(lang) {
+		if germanMayBeSpoken(lang) {
 			de = recognizer("german")
 		}
 		for _, kind := range []string{"clean", "headset"} {
-			if key == "kroko" {
-				summary = append(summary, benchKroko(t, m, excerpts, kind, recognizer("parakeet"))...)
-			}
 			for _, v := range variants {
-				if key == "kroko" {
-					break
-				}
 				var sum werResult
 				var lines, whole int
 				var delay, compute float64
@@ -114,103 +105,6 @@ func TestLiveBench(t *testing.T) {
 		}
 	}
 	t.Log("all excerpts:\n" + strings.Join(summary, "\n"))
-}
-
-// benchKroko measures live transcription of German (krokoStream) on the kind of recording: with
-// Parakeet's finals (fin) and with Kroko's alone. Besides the error rate it tells how far the
-// preview trails (from the start of a word to the first preview that shows it, in pieces of
-// 100 ms), the longest call of the stream (what Kroko holds up the recording for; the finals are
-// made beside it), and the computing per second of audio, Parakeet's included.
-func benchKroko(t *testing.T, m models.Set, excerpts []benchExcerpt, kind string, fin *sherpa.Recognizer) []string {
-	if _, err := os.Stat(m.Kroko().Encoder); err != nil {
-		t.Log("no Kroko:", err)
-		return nil
-	}
-	on, err := newKroko(m)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer on.Close()
-	var summary []string
-	for _, v := range []struct {
-		name string
-		fin  *sherpa.Recognizer
-	}{{"kroko+parakeet", fin}, {"kroko alone", nil}} {
-		if pick := os.Getenv("TRANSCRIBE_LIVE_VARIANTS"); pick != "" && !slices.Contains(strings.Split(pick, ","), v.name) {
-			continue
-		}
-		var sum werResult
-		var lines, whole int
-		var lags []float64
-		var longest time.Duration
-		var took, secs float64
-		for _, e := range excerpts {
-			s, err := newKrokoStream(on, v.fin, "", "", m.SileroVAD(), liveTune, voice{})
-			if err != nil {
-				t.Fatal(err)
-			}
-			pcm := e.pcm[kind]
-			var texts []string
-			var all string
-			add := func(evs []stream.Event) {
-				for _, ev := range evs {
-					if ev.Final {
-						lines++
-						if strings.ContainsAny(ev.Text[len(ev.Text)-1:], ".?!…") {
-							whole++
-						}
-						texts = append(texts, ev.Text)
-						all += fmt.Sprintf("  %6.1f-%6.1f  %s\n", ev.Start, ev.End, ev.Text)
-					}
-				}
-			}
-			seen := -1.0
-			t0 := time.Now()
-			const piece = stream.SR / 10
-			for i := 0; i < len(pcm); i += piece {
-				j := min(len(pcm), i+piece)
-				c0 := time.Now()
-				add(s.Accept(pcm[i:j]))
-				a := time.Since(c0)
-				_, shown := s.Preview()
-				if d := time.Since(c0); d > time.Second {
-					t.Logf("  at %.1f s a call took %.2f s (Accept %.2f s)", float64(j)/stream.SR, d.Seconds(), a.Seconds())
-				}
-				longest = max(longest, time.Since(c0))
-				if shown {
-					for _, w := range s.heardWords() {
-						if w.Start > seen {
-							lags = append(lags, float64(j)/stream.SR-w.Start)
-							seen = w.Start
-						}
-					}
-				}
-			}
-			add(s.Flush())
-			took += time.Since(t0).Seconds()
-			secs += float64(len(pcm)) / stream.SR
-			s.Close()
-			w := wordErrors(e.ref, benchWords(strings.Join(texts, " ")))
-			t.Logf("de   %-8s %-21s WER %5.1f %% (%3d of %d words: %2d missing, %2d wrong, %2d extra)", kind+e.name, v.name, 100*w.rate(), w.sub+w.del+w.ins, w.n, w.del, w.sub, w.ins)
-			if os.Getenv("TRANSCRIBE_LIVE_TEXT") != "" {
-				t.Logf("  missing: %s", strings.Join(w.missing, " "))
-				t.Logf("  text:\n%s", all)
-			}
-			sum.n, sum.sub, sum.del, sum.ins = sum.n+w.n, sum.sub+w.sub, sum.del+w.del, sum.ins+w.ins
-		}
-		slices.Sort(lags)
-		var mean float64
-		for _, l := range lags {
-			mean += l / float64(len(lags))
-		}
-		p90 := 0.0
-		if len(lags) > 0 {
-			p90 = lags[len(lags)*9/10]
-		}
-		summary = append(summary, fmt.Sprintf("de   %-8s %-21s WER %5.1f %% (%2d missing, %2d wrong, %2d extra), %2d lines (%2d end a sentence), preview %.2f s after a word began (90 %%: %.2f s), longest call %.2f s, %.2f s computing per second of audio",
-			kind, v.name, 100*sum.rate(), sum.del, sum.sub, sum.ins, lines, whole, mean, p90, longest.Seconds(), took/secs))
-	}
-	return summary
 }
 
 type benchExcerpt struct {

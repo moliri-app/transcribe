@@ -374,8 +374,8 @@ export function komponente(name, sonst = name) {
 			return /* @wc-include */ 'Speech recognition (Parakeet v3)';
 		case 'german':
 			return /* @wc-include */ 'German model (FastConformer)';
-		case 'kroko':
-			return /* @wc-include */ 'German live (Kroko)';
+		case 'tinyasr':
+			return /* @wc-include */ 'Live text and languages (TinyASR)';
 		case 'whisper-base':
 			return /* @wc-include */ 'Speech recognition (Whisper base)';
 		case 'whisper-turbo':

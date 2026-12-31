@@ -11,7 +11,7 @@ shows the address in use). Live transcription is a WebSocket:
 ws://localhost:31765/api/live
 ```
 
-Recognition runs on this computer (Parakeet with Silero VAD); nothing leaves it. While a live
+Recognition runs on this computer (TinyASR, or Parakeet for a language it does not have); nothing leaves it. While a live
 transcription runs (a request here, a recording by hand or dictation), the transcription
 of whole recordings in the library pauses where it is and goes on once the last one has ended, so
 the live text comes first. The background mode
@@ -40,10 +40,12 @@ such as the others in an online meeting), or both mixed. In listen mode it is re
 however many programs listen: each gets what was said from the moment it connected. A recording
 started by hand and programs listening at the same time share it.
 
-The language chosen there applies too: for German the app uses its own German model, otherwise
-Parakeet tells the language apart itself (audio mode always does that), also when several languages
-are chosen. A recording made by hand that saved its sound is transcribed in full in that language, or with
-several only among them.
+The language chosen there applies too, and the text comes in it. With several chosen, or none, the
+app tells the language itself, of those chosen or of 24 European ones (audio mode always does that): it
+goes on in the language heard last, checks it one and a half seconds into each utterance and again
+until it is sure, and hears the utterance again if it was another one. Until then what was said is
+only sent as `partial`. The model of a language comes the first time it is heard. A recording made by
+hand that saved its sound is transcribed in full in that language, or with several only among them.
 
 System audio is what plays on the default output device: on Windows through WASAPI loopback, on
 Linux through the PulseAudio monitor of the default output. On macOS it cannot be recorded yet.
@@ -163,15 +165,8 @@ A recording made by hand saves its sound to `audio/Live <date> <time>.wav` unles
 off. Once it has ended, the app queues it for a full transcription with speakers by itself, like a
 file that was added; its page then leads to the editor.
 
-When German was chosen for the recording, live transcription uses the German model, which keeps
-up easily but makes more errors. Once such a note has ended, its whole audio runs through the
-same recognition again with Parakeet, as fast as the computer allows, and the better words replace
-those of its utterances (about a quarter of the errors on spontaneous speech, see
-`docs/live-models.md`). The audio is kept for that while the note runs, and deleted afterwards
-unless the recording saves it. The socket knows nothing of this: it has ended by then. A program
-reads the note afterwards as plain text, one utterance per line, from
-`GET /api/live/note?id=<note>`. Other languages are not recognised again (live transcription uses
-Parakeet for them already), nor is a dictation or what a service recognised live.
+A program reads a note afterwards as plain text, one utterance per line, from
+`GET /api/live/note?id=<note>`.
 
 For tests and demos without a microphone, `TRANSCRIBE_LIVE_INPUT=<file>` makes the app play that
 file in real time instead of recording the microphone, `TRANSCRIBE_LIVE_SYSTEM_INPUT=<file>` one

@@ -43,7 +43,7 @@ func shelf(t *testing.T) (*Packages, chan error) {
 		lib := file("runtime", "lib/runtime.dll", false)
 		switch id {
 		case Speech:
-			return []part{lib, file("silero", "models/silero_vad.onnx", false), file("kroko", "models/sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06/encoder.onnx", true)}
+			return []part{lib, file("silero", "models/silero_vad.onnx", false), file("tinyasr", "models/tinyasr/fr-de.tzf", true)}
 		case Images:
 			return []part{lib, file("ppocr", "ppocr/det.onnx", false)}
 		}
@@ -252,6 +252,27 @@ func TestPartSizes(t *testing.T) {
 			if x.download <= 0 || x.disk <= 0 {
 				t.Errorf("%s: %s has no size", id, x.name)
 			}
+		}
+	}
+}
+
+// Live transcription's models come for the languages chosen for it, else for the interface's.
+func TestLivePacks(t *testing.T) {
+	for _, c := range []struct {
+		live, ui string
+		want     []string
+	}{
+		{"", "de", []string{"fr-de", "en-ru-uk"}},
+		{"auto", "", []string{"en-ru-uk"}},
+		{"de,fr,ja", "de", []string{"fr-de", "ja"}},
+		{"ca", "es", nil}, // TinyASR has no Catalan
+	} {
+		var got []string
+		for _, x := range livePacks(prefs.Prefs{LiveLanguage: c.live, UILocale: c.ui}) {
+			got = append(got, x.Name)
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%q with the interface in %q: %v, want %v", c.live, c.ui, got, c.want)
 		}
 	}
 }
