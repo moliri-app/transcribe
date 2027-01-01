@@ -53,29 +53,81 @@ const (
 	tinyLoss = 1.2
 )
 
-// tinySpeech finds the speech in pcm, with the VAD that comes with TinyASR: it hears quiet speech
-// that the older one of sherpa-onnx misses, in pauses nothing. Now and then it passes over some words
-// in the one of pcm and loud (levelled) and not in the other, so what it finds in either is speech.
-func (e *Engine) tinySpeech(pcm, loud []float32) ([]iv, error) {
-	vad, _, _ := e.M.Locate(models.TinyVAD)
-	var found [][2]int // samples
-	for _, x := range [][]float32{pcm, loud} {
-		speech, err := sherpa.SegmentSpeech(sherpa.VADConfig{Model: vad, Threshold: 0.35, MinSilence: 0.3, MinSpeech: 0.1, MaxSpeech: 60, Threads: 1}, x)
+// speechVAD is the VAD that tells speech in a recording: Silero v5, which comes with TinyASR and hears
+// quiet speech that the older one of sherpa-onnx misses; that one where v5 cannot be had (a server).
+func (e *Engine) speechVAD(ctx context.Context) (string, error) {
+	if e.vad != "" {
+		return e.vad, nil
+	}
+	err := e.M.Ensure(ctx, e.say, models.TinyVAD)
+	if err == nil {
+		e.vad, _, _ = e.M.Locate(models.TinyVAD)
+		return e.vad, nil
+	}
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
+	log.Println("quiet speech may be missed, as the newer VAD is not there:", err)
+	if err := e.M.Ensure(ctx, e.say, "silero"); err != nil {
+		return "", err
+	}
+	e.vad = e.M.SileroVAD()
+	return e.vad, nil
+}
+
+// hearing says what counts as speech.
+type hearing struct {
+	sure     float32 // how certain the VAD must be, 0 to 1
+	shortest float32 // seconds somebody must speak
+	longest  float64 // seconds of speech without a pause, which is cut there
+	// seconds of a stretch that is taken for a noise (a breath, a cough) if it stands alone, apart
+	// seconds from all others, and is heard only in the recording as it is or only in the raised one:
+	// speech at the usual level is the same in both
+	alone, apart float64
+}
+
+// speechIn finds the speech in pcm. Now and then the VAD passes over some words in the one of pcm and
+// loud (levelled) and not in the other, so what it finds in either is speech.
+func (e *Engine) speechIn(ctx context.Context, pcm, loud []float32, h hearing) ([]iv, error) {
+	vad, err := e.speechVAD(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var found [2][][2]int // samples
+	for i, x := range [][]float32{pcm, loud} {
+		speech, err := sherpa.SegmentSpeech(sherpa.VADConfig{Model: vad, Threshold: h.sure, MinSilence: 0.3, MinSpeech: h.shortest, MaxSpeech: 60, Threads: 1}, x)
 		if err != nil {
 			return nil, err
 		}
 		for _, sp := range speech {
-			found = append(found, [2]int{sp.Start, min(len(pcm), sp.Start+len(sp.Samples))})
+			found[i] = append(found[i], [2]int{sp.Start, min(len(pcm), sp.Start+len(sp.Samples))})
 		}
 	}
 	var out []iv
-	for _, f := range united(found) {
-		for _, sp := range splitLong(sherpa.Speech{Start: f[0], Samples: loud[f[0]:f[1]]}, tinyLongest) {
+	for _, f := range withoutNoises(found[0], found[1], h) {
+		for _, sp := range splitLong(sherpa.Speech{Start: f[0], Samples: loud[f[0]:f[1]]}, h.longest) {
 			a := float64(sp.Start) / audio.SR
 			out = append(out, iv{a, a + float64(len(sp.Samples))/audio.SR})
 		}
 	}
 	return out, nil
+}
+
+// withoutNoises are the stretches found in a or b, without those that are a noise (hearing.alone).
+func withoutNoises(a, b [][2]int, h hearing) (out [][2]int) {
+	all := united(slices.Concat(a, b))
+	for i, f := range all {
+		in := func(xs [][2]int) bool {
+			return slices.ContainsFunc(xs, func(x [2]int) bool { return x[0] < f[1] && x[1] > f[0] })
+		}
+		apart := int(h.apart * audio.SR)
+		alone := (i == 0 || f[0]-all[i-1][1] >= apart) && (i+1 == len(all) || all[i+1][0]-f[1] >= apart)
+		if alone && f[1]-f[0] < int(h.alone*audio.SR) && !(in(a) && in(b)) {
+			continue
+		}
+		out = append(out, f)
+	}
+	return out
 }
 
 // united puts stretches that overlap together, in their order.
@@ -133,11 +185,12 @@ func (p piece) spoken() (s float64) {
 	return s
 }
 
-// pieces groups speech, each stretch in its language, into what is heard at once.
-func pieces(speech []iv, langs []string) []piece {
+// pieces groups speech, each stretch in its language, into what is heard at once: most seconds, without
+// a pause of apart seconds.
+func pieces(speech []iv, langs []string, most, apart float64) []piece {
 	var out []piece
 	for i, sp := range speech {
-		if k := len(out) - 1; k >= 0 && out[k].lang == langs[i] && sp.b-out[k].a() <= tinyPiece && sp.a-out[k].b() < tinyApart {
+		if k := len(out) - 1; k >= 0 && out[k].lang == langs[i] && sp.b-out[k].a() <= most && sp.a-out[k].b() < apart {
 			out[k].speech = append(out[k].speech, sp)
 			continue
 		}
@@ -161,7 +214,7 @@ func (e *Engine) TranscribeTiny(ctx context.Context, pcm []float32, langs []stri
 		return e.TranscribeWhisper(ctx, pcm, langs)
 	}
 	loud := levelled(pcm)
-	speech, err := e.tinySpeech(pcm, loud)
+	speech, err := e.speechIn(ctx, pcm, loud, hearing{sure: 0.35, shortest: 0.1, longest: tinyLongest})
 	if err != nil {
 		return nil, err
 	}
@@ -169,7 +222,7 @@ func (e *Engine) TranscribeTiny(ctx context.Context, pcm []float32, langs []stri
 	if err != nil {
 		return nil, err
 	}
-	ps := pieces(speech, spoken)
+	ps := pieces(speech, spoken, tinyPiece, tinyApart)
 	for i := range ps {
 		if err := jobs.Hold(ctx); err != nil {
 			return nil, err
@@ -187,18 +240,23 @@ func (e *Engine) TranscribeTiny(ctx context.Context, pcm []float32, langs []stri
 	if err := e.hearAgain(ctx, pcm, loud, ps); err != nil {
 		return nil, err
 	}
+	return segments(ps, len(langs) > 1), ctx.Err()
+}
+
+// segments are the pieces something was heard in, with their languages where there is more than one.
+func segments(ps []piece, several bool) []tseg {
 	var segs []tseg
 	for _, p := range ps {
 		if len(p.words) == 0 {
 			continue
 		}
 		sg := tseg{Segment: model.Segment{Start: round(min(p.a(), p.words[0].Start), 3), End: round(max(p.b(), p.words[len(p.words)-1].End), 3), Text: JoinWords(p.words), Words: p.words}}
-		if len(langs) > 1 {
+		if several {
 			sg.Lid = []byte(fmt.Sprintf(`[%q,0,0]`, p.lang))
 		}
 		segs = append(segs, sg)
 	}
-	return segs, ctx.Err()
+	return segs
 }
 
 // tinyKnows reports whether TinyASR has a model for one of langs.

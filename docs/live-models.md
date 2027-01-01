@@ -546,10 +546,56 @@ set was no longer at hand; errors per word, Japanese and Chinese per character:
 
 - Turkish and Vietnamese are written in Latin letters, but ş, ğ or ạ are two or three bytes: they suffered as well.
 - What is left in Ukrainian is mostly not Whisper's: 34 of its 35 missing words are two quiet sentences that were never
-  given to it, as Silero v4 takes them for silence. English and Arabic have such gaps too („Speech without words“). A
-  passage chosen by hand does not go through the VAD: the longer of the two sentences is then written to its end.
+  given to it, as Silero v4 takes them for silence. English and Arabic have such gaps too („Speech without words“); closed since
+  (next section). A passage chosen by hand does not go through the VAD: the longer of the two sentences is then written
+  to its end.
 - The Japanese tale is compared by character here, against its old spelling; by sound was not measured again.
 - A passage that is decoded twice or in parts takes longer, about two to three times the processor time where most are,
   as in Greek and Hindi (measured roughly, on a computer in use). One that is not cut short is decoded once, as before.
 - `TestWhisperWholeWords` recognises a passage each in Greek, Ukrainian and Japanese again;
   `TestWhisperCharactersAcrossTokens` in `sherpa` needs no model.
+
+## Whisper turbo hears quiet sentences too (January 2027)
+
+`Engine.TranscribeWhisper` (`pipeline/run.go`) cut a recording with Silero v4, which takes quiet speech for silence:
+whole sentences never reached Whisper. It now finds speech as TinyASR's part does (`speechIn` in
+`pipeline/tinyfile.go`): with Silero v5, in the recording as it is and with quiet stretches raised. Where v5 cannot
+be had (a server with fixed models) v4 does the same.
+
+`TestLongRecordings`, the sentences of the section above; errors per word:
+
+| | Errors, before → now | Speech without words, before → now |
+| --- | --- | --- |
+| Ukrainian | 26.0 → 9.8 % | 19.8 → 0.0 s of 104 s |
+| English | 31.1 → 5.9 % | 14.9 → 0.0 s of 75 s |
+| Arabic | 31.1 → 18.4 % | 14.9 → 0.0 s of 119 s |
+| Hindi | 27.9 → 18.5 % | 8.3 → 0.0 s of 101 s |
+| Turkish | 14.3 → 4.8 % | 9.0 → 0.0 s of 102 s |
+| French | 16.7 → 6.5 % | 8.5 → 0.0 s of 93 s |
+
+More audio for Whisper can mean more invented words, so the same recordings were measured with noises in the pauses
+(`LONG_NOISE`: twelve recordings of ESC-50, among them breathing, coughing, laughter, typing, rain and wind, half as loud as the
+speech). In the pauses without them (0.1 to 20 s of faint hiss) Whisper invented nothing, before or now. With them:
+
+| | Errors, before → now | Invented in the pauses, before | Now |
+| --- | --- | --- | --- |
+| Ukrainian | 27.9 → 7.8 % | „Дякую за перегляд!“, „Хух!“ | nothing |
+| English | 38.7 → 6.3 % | „\*Sigh\*“, „\*laughter\*“ | „Yeah.“ (laughter) |
+| Arabic | 32.5 → 19.7 % | „ها ها ها“ | nothing |
+
+- **Silero v5 at v4's settings** (threshold 0.5, at least 0.25 s): in the recordings with noises it took a noise for
+  speech in 6 places, v4 in 9, though it found 104 instead of 80 s of speech in Ukrainian. At the settings TinyASR has (0.35, 0.1 s)
+  it found no more speech, but more breaths, coughs and sneezes, and Whisper wrote „Дякую за перегляд!“, „you“ and the name of an Arabic subtitler.
+- **A stretch under a second, alone in a pause**, that the VAD hears only in the recording or only in its raised copy
+  is left out. That was a breath, a cough and a sneeze here, for which Whisper wrote „اشتركوا في القناة“ („subscribe to the channel“).
+- What Whisper writes for a noise („\*cough\*“, „[laughter]“) is no word. Its known inventions („Untertitel …“, now
+  Arabic, Ukrainian and English ones too) delete a text of up to 80 characters only: in a longer one somebody says „copyright“.
+- **Pieces of up to 25 s, cut at pauses from 1.5 s on**, instead of at every pause of 0.3 s: Whisper guessed at the end of half a
+  sentence („Поліція заявила, що вона не вирішилася.“). In Ukrainian 11.3 instead of 13.2 % errors, in English 6.8
+  instead of 6.3 %. The words have their times by their length as before, but only where somebody speaks.
+- **No search for speech that got no words**, unlike TinyASR's part: given the speech, Whisper left none of it out. The pieces
+  with the fewest letters for their time (0.56 of the usual) were slow speakers, heard whole.
+- Without v5 (`LONG_ENGINES=turbo4`): Ukrainian 22.1 % and 15.7 s without words, English 16.2 % and 6.9 s,
+  Arabic 20.6 % and 0.6 s. Better than before, but quiet sentences are still missing: a server needs the file.
+- Measured on a graphics card (`LONG_GPU`), „before“ for Hindi, Turkish and French taken from the section above. Only read speech, no
+  conversation.
