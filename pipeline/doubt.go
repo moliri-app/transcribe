@@ -5,6 +5,7 @@
 package pipeline
 
 import (
+	"cmp"
 	"context"
 	"log"
 	"slices"
@@ -74,7 +75,7 @@ func (e *Engine) secondOpinion(ctx context.Context, segs []tseg, pcm []float32) 
 		if err := jobs.Hold(ctx); err != nil {
 			return nil, err
 		}
-		sg, lang := &segs[i], langs[k]
+		sg, lang := &segs[i], cmp.Or(langs[k], most)
 		if lang == "de" && e.GermanWithoutTiny {
 			continue
 		}
@@ -145,10 +146,9 @@ func (e *Engine) greekLines(ctx context.Context, segs []tseg, pcm []float32) err
 }
 
 // lineLangs are the languages of the lines of segs, by the app's codes: the one chosen for the
-// recording, else which of among (none: any) TinyLID hears in the line, for a short one also around it,
-// and where that is not certain, what most of the others are in; "" if none is certain. The string is
-// that language. What TinyLID is not certain of is no better than a guess: a German line badly heard is
-// Norwegian to it, or Albanian.
+// recording, else which of among (none: any) TinyLID hears in the line, for a short one also around it;
+// "" where it is not certain. The string is what most of them are in, for those. What TinyLID is not
+// certain of is no better than a guess: a German line badly heard is Norwegian to it, or Albanian.
 func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []float32, among []string) ([]string, string, error) {
 	out := make([]string, len(lines))
 	if len(e.Spoken) == 1 {
@@ -183,11 +183,6 @@ func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []
 		seconds[out[k]] += sg.End - sg.Start
 		if seconds[out[k]] > seconds[most] {
 			most = out[k]
-		}
-	}
-	for k := range out {
-		if out[k] == "" {
-			out[k] = most
 		}
 	}
 	return out, most, nil

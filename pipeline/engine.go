@@ -5,7 +5,6 @@
 package pipeline
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 	"log"
@@ -443,9 +442,9 @@ func (e *Engine) deFallback(ctx context.Context, segs []tseg, pcm []float32, lan
 			return nil, err
 		}
 		l, check := langs[i]
-		if check && l != "" && l != lang {
+		if check && l.lang != "" && l.lang != lang {
 			check = false
-			sg.Lid = []byte(fmt.Sprintf(`[%q,0,0]`, l))
+			sg.Lid = []byte(fmt.Sprintf(`[%q,0,0]`, l.lang))
 		}
 		if check {
 			de, err := e.recognizer(ctx, "german")
@@ -453,7 +452,7 @@ func (e *Engine) deFallback(ctx context.Context, segs []tseg, pcm []float32, lan
 				return nil, err
 			}
 			res := de.Decode(audio.Slice(pcm, sg.Start, sg.End))
-			words, drop := germanCheck(JoinWords(sg.parakeet()), sg.parakeet(), tokensToWords(res.Tokens, sg.Start, sg.End))
+			words, drop := germanCheck(JoinWords(sg.parakeet()), sg.parakeet(), tokensToWords(res.Tokens, sg.Start, sg.End), l.sure)
 			if drop {
 				continue // noise the main model turned into a word
 			}
@@ -477,12 +476,19 @@ func suspicious(sg tseg) bool {
 	return (n >= 3 && (englishRatio(text) > 0.15 || conf < 0.7)) || (n < 3 && conf < 0.4)
 }
 
-// suspectLangs are the languages of the suspicious lines of segs, by index; "" where nothing tells it.
-// A line TinyLID is not certain of is taken for what most of the others are in, or the recording is as a
-// whole: its guess at a German line Parakeet wrote in half English kept the German model from it.
-func (e *Engine) suspectLangs(ctx context.Context, segs []tseg, lines []int, pcm []float32) (map[int]string, error) {
+// suspectLang is the language of a suspicious line, "" where nothing tells it; sure: the line itself
+// told it, not the rest of the recording.
+type suspectLang struct {
+	lang string
+	sure bool
+}
+
+// suspectLangs are the languages of the suspicious lines of segs, by index. A line TinyLID is not
+// certain of is taken for what most of the others are in, or the recording is as a whole: its guess at a
+// German line Parakeet wrote in half English kept the German model from it.
+func (e *Engine) suspectLangs(ctx context.Context, segs []tseg, lines []int, pcm []float32) (map[int]suspectLang, error) {
 	e.mostly = ""
-	out := make(map[int]string, len(lines))
+	out := make(map[int]suspectLang, len(lines))
 	if len(lines) == 0 {
 		return out, nil
 	}
@@ -492,7 +498,8 @@ func (e *Engine) suspectLangs(ctx context.Context, segs []tseg, lines []int, pcm
 			if err := jobs.Hold(ctx); err != nil {
 				return nil, err
 			}
-			out[i] = strings.TrimPrefix(e.spokenLanguage(ctx, pcm, segs[i].Start, segs[i].End, 1.0), "?")
+			l := e.spokenLanguage(ctx, pcm, segs[i].Start, segs[i].End, 1.0)
+			out[i] = suspectLang{strings.TrimPrefix(l, "?"), true}
 		}
 		return out, nil
 	}
@@ -502,7 +509,9 @@ func (e *Engine) suspectLangs(ctx context.Context, segs []tseg, lines []int, pcm
 	}
 	e.mostly = most
 	for k, i := range lines {
-		out[i] = cmp.Or(langs[k], e.mainLang(ctx, pcm))
+		if out[i] = (suspectLang{langs[k], true}); langs[k] == "" {
+			out[i] = suspectLang{e.mainLang(ctx, pcm), false}
+		}
 	}
 	return out, nil
 }
@@ -536,12 +545,13 @@ func (e *Engine) tellLang(ctx context.Context, pcm []float32) (lang string, sure
 
 // germanCheck weighs what the German model heard (de) in a suspicious segment against the words
 // of the main model: de's words (numbers as digits) when it is surer and heard about as many, drop
-// when it heard nothing in a short one, else nil to keep the segment as it is.
-func germanCheck(text string, words, de []model.Word) (out []model.Word, drop bool) {
+// when it heard nothing in a short one, else nil to keep the segment as it is. In a line certain to be
+// German (sure) that Parakeet wrote in English it need not be surer; else it may be English.
+func germanCheck(text string, words, de []model.Word, sure bool) (out []model.Word, drop bool) {
 	n := len(strings.Fields(text))
 	conf, _ := meanP(words)
 	rejected := false
-	if len(de) > 0 && englishRatio(text) <= 0.15 {
+	if len(de) > 0 && (!sure || englishRatio(text) <= 0.15) {
 		if pNew, _ := meanP(de); pNew <= conf {
 			de, rejected = nil, true
 		}

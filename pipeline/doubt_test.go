@@ -70,13 +70,13 @@ func TestGermanCheckUnsureLanguage(t *testing.T) {
 		why    string
 		heard  lidStub // of each line
 		spoken []string
-		want   string // the languages of the lines; _ none, so that it is checked
+		want   string // the languages of the lines, ? told by the others; _ none, so that it is checked
 	}{
-		{"nothing is certain", lidStub{heard{"no", 0.35}}, nil, "_"},
-		{"German around it", lidStub{heard{"de", 0.97}, heard{"no", 0.35}, heard{"sq", 0.09}}, nil, "de de de"},
-		{"English around it", lidStub{heard{"en", 0.97}, heard{"de", 0.5}, heard{"en", 0.9}}, nil, "en en en"},
+		{"nothing is certain", lidStub{heard{"no", 0.35}}, nil, "_?"},
+		{"German around it", lidStub{heard{"de", 0.97}, heard{"no", 0.35}, heard{"sq", 0.09}}, nil, "de de? de?"},
+		{"English around it", lidStub{heard{"en", 0.97}, heard{"de", 0.5}, heard{"en", 0.9}}, nil, "en en? en"},
 		{"English in between", lidStub{heard{"de", 0.97}, heard{"de", 0.96}, heard{"en", 0.95}}, nil, "de de en"},
-		{"nobody speaks", lidStub{heard{}}, nil, "_"},
+		{"nobody speaks", lidStub{heard{}}, nil, "_?"},
 		{"German was chosen", lidStub{heard{"en", 0.95}}, []string{"de"}, "de"},
 	} {
 		e := &Engine{tiny: c.heard, Spoken: c.spoken}
@@ -97,10 +97,39 @@ func TestGermanCheckUnsureLanguage(t *testing.T) {
 		}
 		var got []string
 		for _, i := range lines {
-			got = append(got, cmp.Or(langs[i], "_"))
+			l := cmp.Or(langs[i].lang, "_")
+			if !langs[i].sure {
+				l += "?"
+			}
+			got = append(got, l)
 		}
 		if s := strings.Join(got, " "); s != c.want {
 			t.Errorf("%s: %s, not %s", c.why, s, c.want)
+		}
+	}
+}
+
+// A line of English in a German recording that TinyLID is not certain of stays English where Parakeet is
+// surer of it than the German model; half English one is German again.
+func TestGermanCheckEnglish(t *testing.T) {
+	line := func(p float64, s string) (ws []model.Word) {
+		for _, w := range strings.Fields(s) {
+			ws = append(ws, model.Word{W: w, P: p})
+		}
+		return ws
+	}
+	for _, c := range []struct {
+		words, de []model.Word
+		sure      bool
+		taken     bool
+	}{
+		{line(0.94, "Okay, a man comes into a bar and puts his dog on the treason."), line(0.70, "okay a man com stoy Bar and poosis dog on the Treason"), false, false},
+		{line(0.54, "I had me nie trümpers. I was poor."), line(0.69, "Ich hätte mir nie träumen lassen, jeweils Bundesrat zu werden."), false, true},
+		{line(0.94, "This will the end of the chapter."), line(0.80, "Dies wird das Ende des Kapitels."), true, true},
+	} {
+		got, _ := germanCheck(JoinWords(c.words), c.words, c.de, c.sure)
+		if (got != nil) != c.taken {
+			t.Errorf("%s: %v", JoinWords(c.words), got)
 		}
 	}
 }
