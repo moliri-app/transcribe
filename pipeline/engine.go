@@ -465,7 +465,26 @@ func (e *Engine) whisperSnippet(ctx context.Context, pcm []float32, a, b float64
 	piece = append(piece, make([]float32, int(pad*audio.SR))...)
 	piece = append(piece, x...)
 	piece = append(piece, make([]float32, int(pad*audio.SR))...)
-	text := strings.TrimSpace(r.DecodeIn(lang, piece).Text)
+	var speech []sherpa.Speech // in x
+	if err := e.M.Ensure(ctx, e.say, "silero"); err == nil {
+		vad := sherpa.VADConfig{Model: e.M.SileroVAD(), Threshold: 0.5, MinSilence: 0.3, MinSpeech: 0.1, MaxSpeech: 30, Threads: 1}
+		speech, _ = sherpa.SegmentSpeech(vad, x)
+	}
+	res := r.DecodeIn(lang, piece)
+	if res.Cut && len(x) > 5*audio.SR {
+		// more was said than sherpa-onnx lets Whisper write at once: in two parts
+		cut := middlePause(x, speech)
+		var words []model.Word
+		for _, h := range []iv{{a, a + cut}, {a + cut, a + float64(len(x))/audio.SR}} {
+			ws, err := e.whisperSnippet(ctx, pcm, h.a, h.b, lang)
+			if err != nil {
+				return nil, err
+			}
+			words = append(words, ws...)
+		}
+		return words, nil
+	}
+	text := strings.TrimSpace(res.Text)
 	low := strings.ToLower(text)
 	for _, h := range hallucinations {
 		if strings.Contains(low, h) {
@@ -478,13 +497,10 @@ func (e *Engine) whisperSnippet(ctx context.Context, pcm []float32, a, b float64
 	}
 	t0, t1 := a, math.Min(b, a+28)
 	// trim leading/trailing silence so the words sit where the speech is
-	if err := e.M.Ensure(ctx, e.say, "silero"); err == nil {
-		vad := sherpa.VADConfig{Model: e.M.SileroVAD(), Threshold: 0.5, MinSilence: 0.3, MinSpeech: 0.1, MaxSpeech: 30, Threads: 1}
-		if sp, err := sherpa.SegmentSpeech(vad, x); err == nil && len(sp) > 0 {
-			last := sp[len(sp)-1]
-			t0 = a + float64(sp[0].Start)/audio.SR
-			t1 = a + float64(last.Start+len(last.Samples))/audio.SR
-		}
+	if len(speech) > 0 {
+		last := speech[len(speech)-1]
+		t0 = a + float64(speech[0].Start)/audio.SR
+		t1 = a + float64(last.Start+len(last.Samples))/audio.SR
 	}
 	total := 0
 	for _, f := range fields {
@@ -498,6 +514,23 @@ func (e *Engine) whisperSnippet(ctx context.Context, pcm []float32, a, b float64
 		t += d
 	}
 	return words, nil
+}
+
+// middlePause is where to cut x in two: in the longest pause of the middle half, as Whisper passes
+// over the few words between a long pause and the end of what it is given; without one, at a quiet
+// point near the middle.
+func middlePause(x []float32, speech []sherpa.Speech) float64 {
+	cut, longest := -1, 0
+	for i := 1; i < len(speech); i++ {
+		from, to := speech[i-1].Start+len(speech[i-1].Samples), speech[i].Start
+		if mid := (from + to) / 2; to-from > longest && mid >= len(x)/4 && mid <= len(x)*3/4 {
+			cut, longest = mid, to-from
+		}
+	}
+	if cut < 0 {
+		return SnapToPause(x, float64(len(x))/audio.SR/2, 2)
+	}
+	return float64(cut) / audio.SR
 }
 
 type iv struct{ a, b float64 }

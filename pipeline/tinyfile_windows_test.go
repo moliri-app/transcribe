@@ -147,3 +147,41 @@ func withoutWords(t *testing.T, vad string, pcm []float32, ws []model.Word) (spo
 	}
 	return spoken, lost, gaps
 }
+
+// A passage recognised again in a script other than Latin has all its letters and goes on to its
+// end: sherpa-onnx loses characters spread over two of Whisper's tokens and stops after six tokens
+// a second, which gave a third of the Greek words wrong. Opt-in, with the environment of
+// TestLongRecordings, LONG_RECORDINGS aside.
+func TestWhisperWholeWords(t *testing.T) {
+	m, _ := loadBench(t)
+	eng := NewEngine(m, 4, nil)
+	defer eng.Close()
+	for _, rec := range []string{"el_gr", "uk_ua", "ja_jp"} {
+		t.Run(rec, func(t *testing.T) {
+			_, _, words := longRecording(t, rec)
+			var pcm []float32
+			var ref []string
+			for _, u := range loadFleurs(t, rec) {
+				if len(pcm)+len(u.pcm["clean"]) > 25*audio.SR {
+					break
+				}
+				pcm = append(pcm, u.pcm["clean"]...)
+				ref = append(ref, words(u.name)...)
+			}
+			lang, _, _ := strings.Cut(rec, "_")
+			ws, err := eng.whisperSnippet(context.Background(), pcm, 0, float64(len(pcm))/audio.SR, lang)
+			if err != nil {
+				t.Fatal(err)
+			}
+			text := JoinWords(ws)
+			w := wordErrors(ref, words(text))
+			t.Logf("%.0f s, errors %.1f %% (%d: -%d ~%d +%d): %s", float64(len(pcm))/audio.SR, 100*w.rate(), w.n, w.del, w.sub, w.ins, text)
+			if w.rate() > 0.2 {
+				t.Errorf("errors %.1f %%, want at most 20 %%", 100*w.rate())
+			}
+			if float64(w.del) > 0.05*float64(w.n) {
+				t.Errorf("%d of %d missing", w.del, w.n)
+			}
+		})
+	}
+}
