@@ -5,11 +5,44 @@
 package pipeline
 
 import (
+	"context"
 	"strings"
 	"testing"
 
+	"github.com/moliri-app/transcribe/audio"
 	"github.com/moliri-app/transcribe/model"
+	"github.com/moliri-app/transcribe/models"
+	"github.com/moliri-app/transcribe/tinyasr"
 )
+
+// With GermanWithoutTiny, TinyASR's German model is not even asked for and Whisper tells the languages
+// in a German recording; other languages keep their second opinion and TinyLID.
+func TestGermanWithoutTiny(t *testing.T) {
+	if !tinyasr.Supported() {
+		t.Skip("no TinyASR library for this system")
+	}
+	for _, c := range []struct {
+		lang           string
+		without        bool
+		asked, whisper bool
+	}{
+		{"de", false, true, false},
+		{"de", true, false, true},
+		{"uk", true, true, false},
+	} {
+		e := NewEngine(models.Set{Dir: t.TempDir(), Offline: true}, 1, nil)
+		e.Spoken, e.GermanWithoutTiny = []string{c.lang}, c.without
+		words := []model.Word{{W: "Bitz", End: 1, P: 0.4}}
+		segs := []tseg{{Segment: model.Segment{End: 1, Text: "Bitz", Words: words}}}
+		got, err := e.secondOpinion(context.Background(), segs, make([]float32, audio.SR))
+		if err != nil || len(got) != 1 || got[0].Text != "Bitz" {
+			t.Fatalf("%+v: %+v, %v", c, got, err)
+		}
+		if _, asked := e.packs[tinyKey(c.lang)]; asked != c.asked || e.whisperLID != c.whisper {
+			t.Errorf("%+v: TinyASR asked for: %v, languages by Whisper: %v", c, asked, e.whisperLID)
+		}
+	}
+}
 
 func TestSettle(t *testing.T) {
 	// a word followed by ? in ws is one Parakeet was unsure of

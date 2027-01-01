@@ -91,8 +91,10 @@ type Engine struct {
 	Spoken []string
 	// Words are the user's own words, which Parakeet favours (hotwords in voice.go).
 	Words []string
+	// GermanWithoutTiny is the Runner's.
+	GermanWithoutTiny bool
 
-	mu      sync.Mutex
+	mu     sync.Mutex
 	rec     map[string]*sherpa.Recognizer
 	tiny    *tinyasr.LangID           // tells the language of passages
 	noTiny  bool                      // it cannot here: lid does
@@ -105,6 +107,8 @@ type Engine struct {
 	unfilled bool
 	helped   bool // TinyASR heard the recording (TranscribeTiny) or its doubtful lines (secondOpinion)
 	turboed  bool // Whisper turbo heard what TinyASR had no words for (TranscribeTiny)
+	// whisperLID: Whisper tells the language of passages even where TinyLID could
+	whisperLID bool
 }
 
 func NewEngine(m models.Set, threads int, status func(string)) *Engine {
@@ -238,7 +242,7 @@ func (e *Engine) spokenLanguage(ctx context.Context, pcm []float32, a, b, pad fl
 	if len(x) < audio.SR/2 {
 		return "?"
 	}
-	if tiny, err := e.tinyLID(ctx); err == nil && tiny != nil {
+	if tiny, err := e.tinyLID(ctx); err == nil && tiny != nil && !e.whisperLID {
 		var codes []string
 		for _, l := range e.Langs {
 			codes = append(codes, tinyasr.Code(l))

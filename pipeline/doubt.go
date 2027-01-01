@@ -39,6 +39,7 @@ const (
 
 // secondOpinion has TinyASR hear the lines of segs with doubtful words. It changes nothing where
 // TinyASR is not to be had or does not know the language. Greek lines are TinyASR's altogether.
+// With GermanWithoutTiny it leaves a German recording as it is, and the German lines of any other.
 func (e *Engine) secondOpinion(ctx context.Context, segs []tseg, pcm []float32) ([]tseg, error) {
 	if err := e.greekLines(ctx, segs, pcm); err != nil {
 		return nil, err
@@ -49,18 +50,29 @@ func (e *Engine) secondOpinion(ctx context.Context, segs []tseg, pcm []float32) 
 			lines = append(lines, i)
 		}
 	}
+	e.whisperLID = e.GermanWithoutTiny // unless most of the doubtful lines are in another language
 	if len(lines) == 0 || !tinyasr.Supported() {
 		return segs, nil
 	}
-	langs, err := e.lineLangs(ctx, segs, lines, pcm)
+	langs, most, err := e.lineLangs(ctx, segs, lines, pcm)
 	if err != nil {
 		return nil, err
+	}
+	if e.GermanWithoutTiny {
+		if most == "de" {
+			// neither the lines taken for another language: as a rule they are German too, badly heard
+			return segs, nil
+		}
+		e.whisperLID = most == ""
 	}
 	for k, i := range lines {
 		if err := jobs.Hold(ctx); err != nil {
 			return nil, err
 		}
 		sg, lang := &segs[i], langs[k]
+		if lang == "de" && e.GermanWithoutTiny {
+			continue
+		}
 		mod := e.pack(ctx, lang)
 		if mod == nil {
 			continue
@@ -128,18 +140,18 @@ func (e *Engine) greekLines(ctx context.Context, segs []tseg, pcm []float32) err
 
 // lineLangs are the languages of the lines of segs, by the app's codes: the one chosen for the
 // recording, else what TinyLID hears in the line, for a short one also around it, and where that is
-// not certain, what most of the others are in; "" if none is certain.
-func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []float32) ([]string, error) {
+// not certain, what most of the others are in; "" if none is certain. The string is that language.
+func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []float32) ([]string, string, error) {
 	out := make([]string, len(lines))
 	if len(e.Spoken) == 1 {
 		for i := range out {
 			out[i] = e.Spoken[0]
 		}
-		return out, nil
+		return out, e.Spoken[0], nil
 	}
 	lid, err := e.tinyLID(ctx)
 	if err != nil || lid == nil {
-		return out, ctx.Err()
+		return out, "", ctx.Err()
 	}
 	among := e.Spoken
 	if len(among) == 0 {
@@ -155,7 +167,7 @@ func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []
 	most := ""
 	for k, i := range lines {
 		if err := jobs.Hold(ctx); err != nil {
-			return nil, err
+			return nil, "", err
 		}
 		sg := segs[i]
 		code, p, ok := lid.Detect(audio.Slice(pcm, sg.Start, sg.End), codes...)
@@ -176,7 +188,7 @@ func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []
 			out[k] = most
 		}
 	}
-	return out, nil
+	return out, most, nil
 }
 
 // pack is TinyASR's model for lang, nil if it has none or it cannot be had.
