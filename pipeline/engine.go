@@ -5,6 +5,7 @@
 package pipeline
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"log"
@@ -77,6 +78,23 @@ func normWord(w string) string {
 type tseg struct {
 	model.Segment
 	fallback bool
+	// first are the words as Parakeet wrote them, where secondOpinion weighed them
+	first []model.Word
+}
+
+// parakeet are the words of the line as Parakeet wrote them.
+func (sg tseg) parakeet() []model.Word {
+	if sg.first != nil {
+		return sg.first
+	}
+	return sg.Words
+}
+
+// langTeller is TinyLID (tinyasr.LangID), or what stands in for it in tests.
+type langTeller interface {
+	Detect(pcm []float32, candidates ...string) (lang string, p float64, ok bool)
+	Knows(lang string) bool
+	Close()
 }
 
 // Engine lazily loads the sherpa models.
@@ -96,7 +114,7 @@ type Engine struct {
 
 	mu     sync.Mutex
 	rec     map[string]*sherpa.Recognizer
-	tiny    *tinyasr.LangID           // tells the language of passages
+	tiny    langTeller           // tells the language of passages
 	noTiny  bool                      // it cannot here: lid does
 	packs   map[string]*tinyasr.Model // TinyASR's models; nil for one that cannot be had
 	lid     *sherpa.LangID
@@ -109,6 +127,7 @@ type Engine struct {
 	turboed  bool // Whisper turbo heard what TinyASR had no words for (TranscribeTiny)
 	// whisperLID: Whisper tells the language of passages even where TinyLID could
 	whisperLID bool
+	mostly     string // mainLang, "" before it was asked for, "?" if nothing tells it
 }
 
 func NewEngine(m models.Set, threads int, status func(string)) *Engine {
@@ -185,7 +204,7 @@ func (e *Engine) recognizer(ctx context.Context, key string) (*sherpa.Recognizer
 
 // tinyLID is TinyLID, which tells the language of a recording's passages; nil where it cannot: there
 // is no library for this system, or it does not know one of the languages given (Langs).
-func (e *Engine) tinyLID(ctx context.Context) (*tinyasr.LangID, error) {
+func (e *Engine) tinyLID(ctx context.Context) (langTeller, error) {
 	if e.tiny != nil || e.noTiny {
 		return e.tiny, nil
 	}
@@ -408,27 +427,33 @@ func meanP(ws []model.Word) (float64, bool) {
 // deFallback redoes suspicious segments with the German FastConformer (rule en+conf, language ID,
 // only when more confident than the original, number words as digits).
 func (e *Engine) deFallback(ctx context.Context, segs []tseg, pcm []float32, lang string) ([]tseg, error) {
+	var lines []int
+	for i, sg := range segs {
+		if suspicious(sg) {
+			lines = append(lines, i)
+		}
+	}
+	langs, err := e.suspectLangs(ctx, segs, lines, pcm)
+	if err != nil {
+		return nil, err
+	}
 	var out []tseg
-	for _, sg := range segs {
+	for i, sg := range segs {
 		if err := jobs.Hold(ctx); err != nil {
 			return nil, err
 		}
-		n := len(strings.Fields(sg.Text))
-		conf, _ := meanP(sg.Words)
-		suspicious := (n >= 3 && (englishRatio(sg.Text) > 0.15 || conf < 0.7)) || (n < 3 && conf < 0.4)
-		if suspicious {
-			if l := e.spokenLanguage(ctx, pcm, sg.Start, sg.End, 1.0); l != lang && l != "?" {
-				suspicious = false
-				sg.Lid = []byte(fmt.Sprintf(`[%q,0,0]`, l))
-			}
+		l, check := langs[i]
+		if check && l != "" && l != lang {
+			check = false
+			sg.Lid = []byte(fmt.Sprintf(`[%q,0,0]`, l))
 		}
-		if suspicious {
+		if check {
 			de, err := e.recognizer(ctx, "german")
 			if err != nil {
 				return nil, err
 			}
 			res := de.Decode(audio.Slice(pcm, sg.Start, sg.End))
-			words, drop := germanCheck(sg.Text, sg.Words, tokensToWords(res.Tokens, sg.Start, sg.End))
+			words, drop := germanCheck(JoinWords(sg.parakeet()), sg.parakeet(), tokensToWords(res.Tokens, sg.Start, sg.End))
 			if drop {
 				continue // noise the main model turned into a word
 			}
@@ -439,6 +464,74 @@ func (e *Engine) deFallback(ctx context.Context, segs []tseg, pcm []float32, lan
 		out = append(out, sg)
 	}
 	return out, nil
+}
+
+// suspicious: the line looks like one Parakeet misheard, or wrote in English though it was not. Its own
+// confidence tells, not what the second opinion made of it: some words TinyASR heard too say nothing for
+// the others („but I find keine gründlich. Ich gucke in jedem Winkel.“).
+func suspicious(sg tseg) bool {
+	ws := sg.parakeet()
+	text := JoinWords(ws)
+	n := len(strings.Fields(text))
+	conf, _ := meanP(ws)
+	return (n >= 3 && (englishRatio(text) > 0.15 || conf < 0.7)) || (n < 3 && conf < 0.4)
+}
+
+// suspectLangs are the languages of the suspicious lines of segs, by index; "" where nothing tells it.
+// A line TinyLID is not certain of is taken for what most of the others are in, or the recording is as a
+// whole: its guess at a German line Parakeet wrote in half English kept the German model from it.
+func (e *Engine) suspectLangs(ctx context.Context, segs []tseg, lines []int, pcm []float32) (map[int]string, error) {
+	e.mostly = ""
+	out := make(map[int]string, len(lines))
+	if len(lines) == 0 {
+		return out, nil
+	}
+	lid, err := e.tinyLID(ctx)
+	if err != nil || lid == nil || e.whisperLID {
+		for _, i := range lines {
+			if err := jobs.Hold(ctx); err != nil {
+				return nil, err
+			}
+			out[i] = strings.TrimPrefix(e.spokenLanguage(ctx, pcm, segs[i].Start, segs[i].End, 1.0), "?")
+		}
+		return out, nil
+	}
+	langs, most, err := e.lineLangs(ctx, segs, lines, pcm, e.Langs)
+	if err != nil {
+		return nil, err
+	}
+	e.mostly = most
+	for k, i := range lines {
+		out[i] = cmp.Or(langs[k], e.mainLang(ctx, pcm))
+	}
+	return out, nil
+}
+
+// mainLang is the language most of the recording is in, as its suspicious lines or its beginning tell;
+// "" if they do not.
+func (e *Engine) mainLang(ctx context.Context, pcm []float32) string {
+	if e.mostly == "" {
+		e.mostly = "?"
+		if l, sure := e.tellLang(ctx, audio.Slice(pcm, 0, 120)); sure {
+			e.mostly = l
+		}
+	}
+	return strings.TrimPrefix(e.mostly, "?")
+}
+
+// tellLang is which of the languages given (Langs; none: any) TinyLID hears in pcm, and whether it is
+// certain of it.
+func (e *Engine) tellLang(ctx context.Context, pcm []float32) (lang string, sure bool) {
+	lid, err := e.tinyLID(ctx)
+	if err != nil || lid == nil {
+		return "", false
+	}
+	var codes []string
+	for _, l := range e.Langs {
+		codes = append(codes, tinyasr.Code(l))
+	}
+	code, p, ok := lid.Detect(pcm, codes...)
+	return tinyasr.Lang(code), ok && p >= tinySure
 }
 
 // germanCheck weighs what the German model heard (de) in a suspicious segment against the words
@@ -463,6 +556,19 @@ func germanCheck(text string, words, de []model.Word) (out []model.Word, drop bo
 		return nil, true
 	}
 	return nil, false
+}
+
+// gapLang is the language spoken in the gap g and around it, or what most of the recording is in where
+// TinyLID is not certain; "" if nothing tells it.
+func (e *Engine) gapLang(ctx context.Context, pcm []float32, g iv) string {
+	const pad = 3.0
+	if lid, err := e.tinyLID(ctx); err != nil || lid == nil || e.whisperLID {
+		return strings.TrimPrefix(e.spokenLanguage(ctx, pcm, g.a, g.b, pad), "?")
+	}
+	if l, sure := e.tellLang(ctx, audio.Slice(pcm, max(0, g.a-pad), g.b+pad)); sure {
+		return l
+	}
+	return e.mainLang(ctx, pcm)
 }
 
 // whisperSnippet transcribes pcm[a:b] with Whisper turbo forced to lang. sherpa's Whisper gives no
@@ -632,7 +738,7 @@ func (e *Engine) fillGaps(ctx context.Context, segs []tseg, pcm []float32, o Tex
 			return segs, nil
 		}
 		lang := o.Lang
-		if l := e.spokenLanguage(ctx, pcm, g.a, g.b, 3.0); l != "?" && l != o.Lang {
+		if l := e.gapLang(ctx, pcm, g); l != "" {
 			lang = l
 		}
 		ws, err := e.whisperSnippet(ctx, pcm, g.a, g.b, lang)

@@ -54,7 +54,12 @@ func (e *Engine) secondOpinion(ctx context.Context, segs []tseg, pcm []float32) 
 	if len(lines) == 0 || !tinyasr.Supported() {
 		return segs, nil
 	}
-	langs, most, err := e.lineLangs(ctx, segs, lines, pcm)
+	among := e.Spoken
+	if len(among) == 0 {
+		among = strings.Fields(parakeetLangs)
+	}
+	among = slices.DeleteFunc(slices.Clone(among), func(l string) bool { return !tinyKnows([]string{l}) })
+	langs, most, err := e.lineLangs(ctx, segs, lines, pcm, among)
 	if err != nil {
 		return nil, err
 	}
@@ -84,6 +89,7 @@ func (e *Engine) secondOpinion(ctx context.Context, segs []tseg, pcm []float32) 
 		}
 		words := tinyWords(heard)
 		uncut(words)
+		sg.first = sg.Words
 		sg.Words = settle(sg.Words, words, e.Words)
 		sg.Text = JoinWords(sg.Words)
 		e.helped = true
@@ -139,9 +145,11 @@ func (e *Engine) greekLines(ctx context.Context, segs []tseg, pcm []float32) err
 }
 
 // lineLangs are the languages of the lines of segs, by the app's codes: the one chosen for the
-// recording, else what TinyLID hears in the line, for a short one also around it, and where that is
-// not certain, what most of the others are in; "" if none is certain. The string is that language.
-func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []float32) ([]string, string, error) {
+// recording, else which of among (none: any) TinyLID hears in the line, for a short one also around it,
+// and where that is not certain, what most of the others are in; "" if none is certain. The string is
+// that language. What TinyLID is not certain of is no better than a guess: a German line badly heard is
+// Norwegian to it, or Albanian.
+func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []float32, among []string) ([]string, string, error) {
 	out := make([]string, len(lines))
 	if len(e.Spoken) == 1 {
 		for i := range out {
@@ -153,15 +161,9 @@ func (e *Engine) lineLangs(ctx context.Context, segs []tseg, lines []int, pcm []
 	if err != nil || lid == nil {
 		return out, "", ctx.Err()
 	}
-	among := e.Spoken
-	if len(among) == 0 {
-		among = strings.Fields(parakeetLangs)
-	}
 	var codes []string
 	for _, l := range among {
-		if _, ok := tinyasr.PackOf(l); ok {
-			codes = append(codes, tinyasr.Code(l))
-		}
+		codes = append(codes, tinyasr.Code(l))
 	}
 	seconds := map[string]float64{}
 	most := ""

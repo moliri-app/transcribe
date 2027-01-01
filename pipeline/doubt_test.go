@@ -5,6 +5,7 @@
 package pipeline
 
 import (
+	"cmp"
 	"context"
 	"strings"
 	"testing"
@@ -41,6 +42,87 @@ func TestGermanWithoutTiny(t *testing.T) {
 		if _, asked := e.packs[tinyKey(c.lang)]; asked != c.asked || e.whisperLID != c.whisper {
 			t.Errorf("%+v: TinyASR asked for: %v, languages by Whisper: %v", c, asked, e.whisperLID)
 		}
+	}
+}
+
+// lidStub is a TinyLID that says of each line what the line says (the value of its first sample).
+type lidStub []struct {
+	lang string
+	p    float64
+}
+
+func (l lidStub) Detect(pcm []float32, _ ...string) (string, float64, bool) {
+	s := l[int(pcm[len(pcm)/2])]
+	return s.lang, s.p, s.lang != ""
+}
+func (l lidStub) Knows(string) bool { return true }
+func (l lidStub) Close()            {}
+
+// A line Parakeet wrote in half English reaches the German model unless TinyLID is certain that it is in
+// another language, or the rest of the recording is: its guesses at badly heard German („I had me nie
+// trümpers.“ was Norwegian by 0.35, „Forscher the Princeton University“ Albanian by 0.09) kept it away.
+func TestGermanCheckUnsureLanguage(t *testing.T) {
+	type heard = struct {
+		lang string
+		p    float64
+	}
+	for _, c := range []struct {
+		why    string
+		heard  lidStub // of each line
+		spoken []string
+		want   string // the languages of the lines; _ none, so that it is checked
+	}{
+		{"nothing is certain", lidStub{heard{"no", 0.35}}, nil, "_"},
+		{"German around it", lidStub{heard{"de", 0.97}, heard{"no", 0.35}, heard{"sq", 0.09}}, nil, "de de de"},
+		{"English around it", lidStub{heard{"en", 0.97}, heard{"de", 0.5}, heard{"en", 0.9}}, nil, "en en en"},
+		{"English in between", lidStub{heard{"de", 0.97}, heard{"de", 0.96}, heard{"en", 0.95}}, nil, "de de en"},
+		{"nobody speaks", lidStub{heard{}}, nil, "_"},
+		{"German was chosen", lidStub{heard{"en", 0.95}}, []string{"de"}, "de"},
+	} {
+		e := &Engine{tiny: c.heard, Spoken: c.spoken}
+		const secs = 10
+		var segs []tseg
+		var lines []int
+		pcm := make([]float32, len(c.heard)*secs*audio.SR)
+		for i := range pcm {
+			pcm[i] = float32(i / (secs * audio.SR))
+		}
+		for i := range c.heard {
+			segs = append(segs, tseg{Segment: model.Segment{Start: float64(secs * i), End: float64(secs * (i + 1))}})
+			lines = append(lines, i)
+		}
+		langs, err := e.suspectLangs(context.Background(), segs, lines, pcm)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, i := range lines {
+			got = append(got, cmp.Or(langs[i], "_"))
+		}
+		if s := strings.Join(got, " "); s != c.want {
+			t.Errorf("%s: %s, not %s", c.why, s, c.want)
+		}
+	}
+}
+
+// Words TinyASR heard too do not keep a line from the German check whose others are still wrong.
+func TestSuspiciousByParakeet(t *testing.T) {
+	line := func(p float64) (ws []model.Word) {
+		for _, w := range strings.Fields("Ohne Porten bin ich beruflich ruiniert. Also such ich anders, but I find keine gründlich. Ich gucke in jedem Winkel.") {
+			ws = append(ws, model.Word{W: w, P: p})
+		}
+		return ws
+	}
+	sg := tseg{Segment: model.Segment{Words: line(0.5)}}
+	if !suspicious(sg) {
+		t.Error("Parakeet was unsure of the line")
+	}
+	sg.first, sg.Words = sg.Words, line(settled)
+	if !suspicious(sg) {
+		t.Error("the second opinion made it unsuspicious")
+	}
+	if sg = (tseg{Segment: model.Segment{Words: line(0.95)}}); suspicious(sg) {
+		t.Error("Parakeet was sure of the line")
 	}
 }
 
