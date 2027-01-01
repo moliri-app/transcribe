@@ -768,7 +768,23 @@ func keepHistory(rdir string, old []byte) {
 	}
 }
 
+// apply recomputes the transcript (POST); GET says how many passages it would recognise again because
+// an earlier version heard them with letters missing (results.Outdated).
 func (s *Server) apply(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		stem := r.URL.Query().Get("stem")
+		if !validStem(stem) {
+			http.Error(w, "unknown stem", 400)
+			return
+		}
+		n, err := results.Outdated(s.cfg.DataDir, stem)
+		if err != nil {
+			fail(w, 500, err)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"outdated": n})
+		return
+	}
 	stem, ok := s.stemPost(w, r)
 	if !ok {
 		return

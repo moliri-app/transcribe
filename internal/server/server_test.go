@@ -123,6 +123,30 @@ func TestPathTraversal(t *testing.T) {
 	}
 }
 
+// GET /api/apply tells the editor that Recompute has something to do though no correction waits for it.
+func TestOutdatedPassages(t *testing.T) {
+	s, d := newServer(t)
+	ask := func() string { return strings.TrimSpace(do(s, "GET", "/api/apply?stem=talk", "", nil).Body.String()) }
+	if got := ask(); got != `{"outdated":0}` {
+		t.Errorf("without a machine result: %s", got)
+	}
+	for name, content := range map[string]string{
+		"_machine.json":       `{"segments":[{"words":[{"w":"Hallo","start":0,"end":1}]}]}`,
+		"_annotations.json":   `{"spans":[{"start":0,"end":1,"language":"el"}]}`,
+		"_retranscribed.json": `{"v2:0.00-1.00-el":[{"w":"εια","start":0,"end":1}]}`,
+	} {
+		if err := os.WriteFile(filepath.Join(d, "results", "talk", name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := ask(); got != `{"outdated":1}` {
+		t.Errorf("with an old passage: %s", got)
+	}
+	if w := do(s, "GET", "/api/apply?stem=..", "", nil); w.Code != 400 {
+		t.Errorf("stem ..: %d", w.Code)
+	}
+}
+
 func TestOriginCheck(t *testing.T) {
 	s, _ := newServer(t)
 	bad := []map[string]string{{"Origin": "http://evil.example"}, {"Origin": "null"}, {"Origin": ""}}

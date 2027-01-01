@@ -28,6 +28,9 @@ export const merken = {
 	}
 };
 
+/** unter welchem Schlüssel gemerkt ist, dass „Neu berechnen“ ansteht */
+const due = (/** @type {string} */ stem) => 'apply:' + stem;
+
 const resultsPath = (/** @type {string} */ stem) => `/results/${stem.split('/').map(encodeURIComponent).join('/')}`;
 
 /** Fehler einer Anfrage als Satzteil für die Statuszeile */
@@ -62,15 +65,21 @@ async function fetchOk(/** @type {string} */ url) {
  */
 export async function loadRecording(f) {
 	const path = resultsPath(f.stem);
-	const [final, annotations] = await Promise.all([
+	const [final, annotations, outdated] = await Promise.all([
 		fetch(`${path}/_final.json`).then((r) => {
 			if (!r.ok) throw new Error(String(r.status));
 			return r.json();
 		}),
 		fetch(`${path}/_annotations.json`)
 			.then((r) => (r.ok ? r.json() : {}))
-			.catch(() => ({}))
+			.catch(() => ({})),
+		fetch(`/api/apply?stem=${encodeURIComponent(f.stem)}`)
+			.then(async (r) => (r.ok ? (await r.json()).outdated : 0))
+			.catch(() => 0)
 	]);
+	// Passages an earlier version recognised again with letters missing: “Recompute” is due, which
+	// recognises them afresh. Until then their text stays.
+	if (outdated) merken.set(due(f.stem), '1');
 	return { final, annotations, version: 0, isVideo: !!f.video, mediaUrl: `/audio/${encodeURIComponent(f.name)}`, canEdit: true };
 }
 
@@ -149,8 +158,8 @@ export function transcribeStore(stem, onsaved) {
 				}
 			},
 			// je Aufnahme gemerkt, unter demselben Schlüssel wie früher
-			due: () => merken.get('apply:' + stem) === '1',
-			mark: (on) => merken.set('apply:' + stem, on ? '1' : null)
+			due: () => merken.get(due(stem)) === '1',
+			mark: (on) => merken.set(due(stem), on ? '1' : null)
 		}
 	};
 }

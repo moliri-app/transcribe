@@ -167,3 +167,43 @@ test('Sprache suchen: „Platt“ findet Plattdeutsch, das nur vermerkt wird', a
   await expect(dialog(page)).toBeVisible();
   await expect(field).toHaveValue('Plattdeutsch (nds)');
 });
+
+// A passage recognised again by a version that lost letters keeps its text until one recomputes, for
+// which the button is free without a new correction. The stand-in for a recognition service
+// (internal/sttapi/sttapitest) answers the passage with the first sentence of the interview.
+test.describe('Stellen aus einer früheren Version', () => {
+  test.use({ appOptions: { api: true } });
+
+  test('„Neu berechnen“ erkennt sie neu; bis dahin steht ihr alter Text da, Korrekturen bleiben', async ({ page, app }) => {
+    const dir = `results/${INTERVIEW}`;
+    app.writeJSON('settings.json', { ...app.json('settings.json'), recognition: 'both', fileEngine: 'api', liveEngine: 'local', api: { provider: 'custom', url: `${app.apiUrl}/v1`, model: 'whisper-1' } });
+    // „Angefangen hat es im Sommer 1960.“, heard as „uten ag“, and a correction beside it
+    const heard = [{ w: 'uten', start: 10.4, end: 11.9, p: 0.8, lang: 'de', redone: true }, { w: 'ag', start: 11.9, end: 13.4, p: 0.8, lang: 'de', redone: true }];
+    const edit = { start: 27.252, end: 27.732, text: 'schwere' };
+    app.writeJSON(`${dir}/_annotations.json`, { speakers: {}, spans: [{ start: 10.334, end: 13.516, language: 'de' }], edits: [edit], clips: [] });
+    app.writeJSON(`${dir}/_retranscribed.json`, { 'v2:10.33-13.52-de': heard });
+    const final = app.json(`${dir}/_final.json`);
+    for (const s of final.segments)
+      if (s.words[0].w === 'Angefangen') s.words.splice(0, 6, ...heard.map(w => ({ ...w, speaker: 1 })));
+    app.writeJSON(`${dir}/_final.json`, final);
+
+    await openEditor(page);
+    await expect(word(page, 'uten')).toBeVisible();
+    await expect(word(page, 'schwere')).toBeVisible();
+    const recompute = page.getByRole('button', { name: 'Neu berechnen' });
+    await expect(recompute).toBeEnabled();
+    expect(Object.keys(app.json(`${dir}/_retranscribed.json`))).toEqual(['v2:10.33-13.52-de']);
+
+    await recompute.click();
+    await expect(saveState(page)).toHaveText(/^neu berechnet/);
+    await expect(word(page, 'uten')).toHaveCount(0);
+    await expect(word(page, 'ag')).toHaveCount(0);
+    await expect(word(page, 'schwere')).toBeVisible();
+    await expect(recompute).toBeDisabled();
+    expect(Object.keys(app.json(`${dir}/_retranscribed.json`))).toEqual(['v3:10.33-13.52-de']);
+
+    await page.reload();
+    await expect(word(page, 'schwere')).toBeVisible();
+    await expect(recompute).toBeDisabled();
+  });
+});
