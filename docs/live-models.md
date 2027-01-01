@@ -414,9 +414,8 @@ It costs about a tenth of Parakeet's computing (0.1 s of processor time per seco
   errors. The threshold matters little between 0.5 and 0.7. Hearing the line alone was as good as
   hearing it in the whole recording. 0.3 s more on either side cost two words on each conversation
   (3.9 / 4.0 % without them) but keep the first words of short lines, which were lost without.
-- It comes before the German check (`deFallback`), whose model makes four times its errors: a line whose
-  words TinyASR confirms is no longer suspicious. TinyLID knows short lines as German that Whisper base
-  did not, so that check gets more lines than before. In the test data's interview (a synthetic voice)
+- It comes before the German check (`deFallback`), whose model makes four times its errors. That
+  check goes by what Parakeet was sure of, not by what TinyASR has confirmed (next section). In the test data's interview (a synthetic voice)
   „Herr Berger“ was „Herr Werbe“ and is „Perdeve“ now: none of the three models hears it.
 - The language of a line under 6 s that TinyLID is unsure of is told with the seconds around it.
 - Numbers and the user's own words stay as Parakeet wrote them.
@@ -424,9 +423,53 @@ It costs about a tenth of Parakeet's computing (0.1 s of processor time per seco
 - Measured again in January 2027 on German it was not found on, as Moliri's server transcribes (quality
   `best`): 341 → 357 wrong words of 5,303 in 240 sentences of FLEURS, 58 → 56 of 1,754 in a reading; in a
   blind listening test on two conversations the second opinion was better at 11 places and worse at 5 of 30.
-  Some German sentences become half English with it: „Athlet kann der Tiger klettern“ → „Athlete can the
-  Tigger clettern“. Correct words marked as unsure went from 181 to 50. Moliri therefore keeps it out of German
-  (`Runner.GermanWithoutTiny`); the app has it.
+  Correct words marked as unsure went from 181 to 50. Some German sentences became half English with it; that is
+  mended since (next section).
+
+### German sentences in half English (January 2027)
+
+With TinyASR, whole recordings had lines like „I had me nie trümpers. I was poor.“ (said: „Ich hätte mir nie
+träumen lassen, jeweils Bundesrat zu werden“) or „had auf unabhängige studion verwiesen den nailigen that the
+Nepaleshi“ („hatte auf unabhängige Studien verwiesen, die nahelegen, dass das nepalesische …“).
+The second opinion did not write them: **Parakeet does**, where it hears German badly, and the German check after it
+(`deFallback`) has the German model write such lines anew. With TinyASR it no longer got to, for two reasons:
+
+- TinyLID told it the language instead of Whisper, and its answer counted however unsure it was: that line was
+  Norwegian by 0.35, others Albanian by 0.09, Uzbek by 0.15, Polish by 0.18. Only an answer of 0.8
+  or more counts now (`suspectLangs`); below, a line is in the language of
+  the other suspicious ones, else of the recording's beginning, else German. In 192 recordings in English, Spanish,
+  French and Ukrainian nothing changed: what the check looks at there is English by 0.8 and more nearly always.
+- Words TinyASR had heard too raised the confidence of the line, so that the check passed it over although its other
+  words were still wrong („but I find keine gründlich. Ich gucke in jedem Winkel.“). It goes by Parakeet's own
+  confidence now. On 35 such lines the German model's took away 141 errors, TinyASR's whole line 122, the second
+  opinion on single words 34.
+
+Where TinyLID is not sure, the line may be English after all („a man comes into a bar“ in a radio programme, 0.77):
+then the German model's is taken only if that model is surer of it than Parakeet, also of a line that looks English.
+For the gaps Whisper turbo fills, TinyLID's guess goes on counting: what Parakeet had no words for is often in another
+language, and taken for German an Italian sentence of that programme became German.
+
+Wrong words, automatic language; the first two rows were only measured, the rule was made on the others (`TestSecondOpinion`
+with the German check; the columns are `GermanWithoutTiny`, before, now):
+
+| | Words | Without TinyASR | With it, before | With it, now |
+| --- | --- | --- | --- | --- |
+| FLEURS dev, 147 sentences | 3,083 | 215 | 244 | 220 |
+| VoxPopuli, 300 pieces of speeches by 96 members of the European Parliament | 6,060 | 762 | 761 | 759 |
+| FLEURS test, 347 sentences | 7,608 | 602 | 625 | 604 |
+| the same sentences, 515 recordings by others | 11,031 | 755 | 771 | 735 |
+| the conversation, clean and headset | 1,842 | 96 | 76 | 76 |
+| English, Spanish, French, Ukrainian | 4,164 | | 381 | 381 |
+
+In a radio programme of 55 min the German check had lost 13 lines; it has them all again, and a line of an English song
+it used to spoil is left alone.
+
+So German is about as good with TinyASR as without, in read and prepared speech no better: of the single words it
+replaces there, about as many get worse as better (FLEURS test: 22 better, 23 worse). What it gains is the
+conversation, and fewer correct words marked as unsure (FLEURS dev: 80 → 28, the
+speeches: 169 → 78). Moliri keeps it out of German
+(`Runner.GermanWithoutTiny`); nothing speaks against switching it on there any more, but the gain in words is shown
+only on the conversation the rule was found on.
 
 ## Whole recordings in the languages Parakeet does not write well: TinyASR instead of Whisper turbo (December 2026)
 

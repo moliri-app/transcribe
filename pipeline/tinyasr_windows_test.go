@@ -291,7 +291,8 @@ func (s *tinyStream) wordStarts() []float64 {
 
 // TestSecondOpinion measures the text of whole recordings with Parakeet alone and with TinyASR's
 // second opinion on its doubtful words (doubt.go), on what TestTinyASR uses; the language is found,
-// not given. It also counts the words marked as doubtful and how many of them are right.
+// not given; then what the German check (deFallback) leaves of either, as GermanWithoutTiny and the app
+// have it. It also counts the words marked as doubtful and how many of them are right.
 func TestSecondOpinion(t *testing.T) {
 	m, excerpts := loadBench(t)
 	tiny := loadTiny(t)
@@ -303,9 +304,12 @@ func TestSecondOpinion(t *testing.T) {
 		t.Skip(err)
 	}
 	eng.tiny, eng.packs = l.(*tinyasr.LangID), map[string]*tinyasr.Model{}
+	without := NewEngine(m, 3, nil)
+	without.GermanWithoutTiny, without.whisperLID = true, true
+	defer without.Close()
 	measure := func(name string, list []benchExcerpt, kind string, langs ...string) {
-		var before, after tinyRun
-		var marks, right [2]int
+		var runs [4]tinyRun
+		var marks, right [4]int
 		for _, e := range list {
 			for _, l := range langs {
 				if eng.packs[tinyKey(l)], err = tiny.model(l); err != nil {
@@ -326,7 +330,7 @@ func TestSecondOpinion(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			score := func(k int, r *tinyRun, cpu float64) {
+			score := func(k int, lines []tseg, cpu float64) {
 				var text []string
 				for _, sg := range lines {
 					text = append(text, sg.Text)
@@ -342,17 +346,28 @@ func TestSecondOpinion(t *testing.T) {
 				if os.Getenv("TRANSCRIBE_LIVE_TEXT") != "" {
 					t.Logf("  %s", strings.Join(text, " "))
 				}
-				r.add(tinyRun{w: wordErrors(ref, benchWords(strings.Join(text, " "))), cpu: cpu, secs: float64(len(pcm)) / audio.SR})
+				runs[k].add(tinyRun{w: wordErrors(ref, benchWords(strings.Join(text, " "))), cpu: cpu, secs: float64(len(pcm)) / audio.SR})
 			}
-			score(0, &before, cpuTime()-c)
+			score(0, lines, cpuTime()-c)
+			c = cpuTime()
+			checked, err := without.deFallback(ctx, slices.Clone(lines), pcm, "de")
+			if err != nil {
+				t.Fatal(err)
+			}
+			score(1, checked, cpuTime()-c)
 			c = cpuTime()
 			if lines, err = eng.secondOpinion(ctx, lines, pcm); err != nil {
 				t.Fatal(err)
 			}
-			score(1, &after, cpuTime()-c)
+			score(2, lines, cpuTime()-c)
+			if checked, err = eng.deFallback(ctx, lines, pcm, "de"); err != nil {
+				t.Fatal(err)
+			}
+			score(3, checked, cpuTime()-c)
 		}
-		t.Logf("%-13s Parakeet %s, %d words marked, %d of them right", name, before, marks[0], right[0])
-		t.Logf("%-13s + TinyASR %s, %d words marked, %d of them right", name, after, marks[1], right[1])
+		for k, step := range []string{"Parakeet", "+ German check", "+ TinyASR", "+ both"} {
+			t.Logf("%-13s %-14s %s, %d words marked, %d of them right", name, step, runs[k], marks[k], right[k])
+		}
 	}
 	for _, kind := range strings.Fields(os.Getenv("TINYASR_KINDS")) {
 		measure("de "+kind, excerpts, kind, "de")

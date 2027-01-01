@@ -574,7 +574,7 @@ func (s *liveStream) recheck(ws []model.Word, x0, x1, lo, hi int) []model.Word {
 	if s.check == nil {
 		return ws
 	}
-	words, drop := germanCheck(JoinWords(ws), ws, s.words(s.check, x0, x1, lo, hi))
+	words, drop := germanCheck(JoinWords(ws), ws, s.words(s.check, x0, x1, lo, hi), true)
 	switch {
 	case drop:
 		return nil
