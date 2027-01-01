@@ -12,6 +12,7 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -22,14 +23,18 @@ import (
 )
 
 // TestLongRecordings compares how whole recordings are recognised in one language: the errors, the
-// seconds of speech that got no words, the processor time. It needs the environment of TestTinyASR and
+// seconds of speech that got no words, the words in the pauses between the sentences, which nobody
+// said, the processor time. It needs the environment of TestTinyASR and
 //
 //	LONG_RECORDINGS  names, separated by spaces: el_vouna is LONG_DIR/el_vouna.wav, read from
 //	                 el_vouna.txt; el_gr, a folder of TINYASR_FLEURS, its sentences in one recording,
 //	                 with pauses between them of 0.1 to 20 s
 //	LONG_DIR         the folder of the long ones (optional)
+//	LONG_NOISE       a folder of recordings (.wav) of things that are no speech: the pauses are filled
+//	                 with them, one after the other, half as loud as the speech (optional)
 //	LONG_ENGINES     tiny (as the app does it), whole (TinyASR given the recording as it is), turbo
-//	                 (Whisper), parakeet; all but the last if empty
+//	                 (Whisper), turbo4 (Whisper, without Silero v5), parakeet; the first three if empty
+//	LONG_GPU         1 = Whisper on the graphics card, with SHERPA_LIB the CUDA build (optional)
 //	LONG_OUT         a folder for the words with their times, <engine>-<recording>.json (optional)
 //
 // Japanese and Chinese errors are counted per character: a book in old spelling has many.
@@ -40,9 +45,12 @@ func TestLongRecordings(t *testing.T) {
 	}
 	m, _ := loadBench(t)
 	tiny := loadTiny(t)
+	if os.Getenv("LONG_GPU") != "" {
+		sherpa.SetProvider("cuda")
+	}
 	ctx := context.Background()
 	for _, rec := range recs {
-		pcm, ref, words := longRecording(t, rec)
+		pcm, ref, words, pauses := longRecording(t, rec)
 		lang, _, _ := strings.Cut(rec, "_")
 		lang = strings.Replace(lang, "cmn", "zh", 1)
 		for _, engine := range strings.Fields(cmp.Or(os.Getenv("LONG_ENGINES"), "tiny whole turbo")) {
@@ -53,7 +61,10 @@ func TestLongRecordings(t *testing.T) {
 			switch engine {
 			case "tiny":
 				segs, err = eng.TranscribeTiny(ctx, pcm, []string{lang})
-			case "turbo":
+			case "turbo", "turbo4":
+				if engine == "turbo4" {
+					eng.vad = m.SileroVAD()
+				}
 				segs, err = eng.TranscribeWhisper(ctx, pcm, []string{lang})
 			case "parakeet":
 				r, e := eng.recognizer(ctx, "parakeet")
@@ -89,14 +100,20 @@ func TestLongRecordings(t *testing.T) {
 			}
 			w := wordErrors(ref, words(JoinWords(ws)))
 			spoken, lost, gaps := withoutWords(t, tiny.dir.Dir+"/tinyasr/silero_vad.onnx", pcm, ws)
-			t.Logf("%-12s %-8s errors %.1f %% (%d: -%d ~%d +%d); no words in %.1f of %.0f s of speech %s; processor %.2f s per s; Whisper turbo helped: %v",
-				rec, engine, 100*w.rate(), w.n, w.del, w.sub, w.ins, lost, spoken, gaps, cpu, turboed)
+			var invented []string
+			for _, w := range ws {
+				if slices.ContainsFunc(pauses, func(p iv) bool { return p.a <= w.Start && w.End <= p.b }) {
+					invented = append(invented, fmt.Sprintf("%.1f %s", w.Start, w.W))
+				}
+			}
+			t.Logf("%-12s %-8s errors %.1f %% (%d: -%d ~%d +%d); no words in %.1f of %.0f s of speech %s; words in pauses: %q; processor %.2f s per s; Whisper turbo helped: %v",
+				rec, engine, 100*w.rate(), w.n, w.del, w.sub, w.ins, lost, spoken, gaps, invented, cpu, turboed)
 		}
 	}
 }
 
 // longRecording is a recording of LONG_RECORDINGS with what is said in it, cut by words.
-func longRecording(t *testing.T, rec string) (pcm []float32, ref []string, words func(string) []string) {
+func longRecording(t *testing.T, rec string) (pcm []float32, ref []string, words func(string) []string, quiet []iv) {
 	perChar := strings.HasPrefix(rec, "ja_") || strings.HasPrefix(rec, "cmn_")
 	// old books set the accents of Greek otherwise
 	plain := strings.NewReplacer("ά", "α", "έ", "ε", "ή", "η", "ί", "ι", "ό", "ο", "ύ", "υ", "ώ", "ω", "ϊ", "ι", "ϋ", "υ", "ΐ", "ι", "ΰ", "υ")
@@ -116,18 +133,38 @@ func longRecording(t *testing.T, rec string) (pcm []float32, ref []string, words
 		if pcm, err = audio.Decode(context.Background(), long+".wav"); err != nil {
 			t.Fatal(err)
 		}
-		return pcm, words(string(text)), words
+		return pcm, words(string(text)), words, nil
 	}
 	rnd := rand.New(rand.NewSource(1))
+	var noises [][]float32
+	if dir := os.Getenv("LONG_NOISE"); dir != "" {
+		files, _ := filepath.Glob(filepath.Join(dir, "*.wav"))
+		for _, f := range files {
+			x, err := audio.Decode(context.Background(), f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			noises = append(noises, x)
+		}
+	}
 	pauses := []float64{0.2, 0.7, 1.5, 0.4, 3.5, 1, 8, 0.1, 2.5, 20}
 	for i, u := range loadFleurs(t, rec) {
 		pcm = append(pcm, u.pcm["clean"]...)
+		from := len(pcm)
 		for range int(pauses[i%len(pauses)] * audio.SR) {
 			pcm = append(pcm, float32(rnd.NormFloat64())*0.0005)
 		}
+		if len(noises) > 0 {
+			x := noises[i%len(noises)]
+			gain := rms(u.pcm["clean"]) / 2 / max(1e-4, rms(x))
+			for _, s := range x {
+				pcm = append(pcm, float32(max(-1, min(1, float64(s)*gain))))
+			}
+		}
+		quiet = append(quiet, iv{float64(from) / audio.SR, float64(len(pcm)) / audio.SR})
 		ref = append(ref, words(u.name)...)
 	}
-	return pcm, ref, words
+	return pcm, ref, words, quiet
 }
 
 // withoutWords tells how many seconds of the speech in pcm no word of ws covers, and where, counting
@@ -158,7 +195,7 @@ func TestWhisperWholeWords(t *testing.T) {
 	defer eng.Close()
 	for _, rec := range []string{"el_gr", "uk_ua", "ja_jp"} {
 		t.Run(rec, func(t *testing.T) {
-			_, _, words := longRecording(t, rec)
+			_, _, words, _ := longRecording(t, rec)
 			var pcm []float32
 			var ref []string
 			for _, u := range loadFleurs(t, rec) {

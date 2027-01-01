@@ -337,45 +337,38 @@ func TooShort(pcm []float32) error {
 	return nil
 }
 
-// TranscribeWhisper handles languages without German: VAD pieces of at most 25 s through Whisper turbo,
-// forced to the one language, or of several to the one language identification finds for the piece.
+const (
+	// seconds of a piece Whisper hears at once: whole sentences, as it guesses at the end of one cut off
+	whisperPiece = 25
+	// it ends at any pause of this length
+	whisperApart = 1.5
+)
+
+// TranscribeWhisper handles languages without German that TinyASR cannot: pieces of at most 25 s through
+// Whisper turbo, forced to the one language, or of several to the one heard in each stretch of speech.
+// The VAD decides what Whisper hears: speech it misses is missing in the transcript, and where nobody
+// speaks Whisper invents words. So it is less easily convinced than for TinyASR, which has nothing to
+// say to noises.
 func (e *Engine) TranscribeWhisper(ctx context.Context, pcm []float32, langs []string) ([]tseg, error) {
-	if err := e.M.Ensure(ctx, e.say, "silero"); err != nil {
-		return nil, err
-	}
-	vad := sherpa.VADConfig{Model: e.M.SileroVAD(), Threshold: 0.5, MinSilence: 0.3, MinSpeech: 0.25, MaxSpeech: 25, Threads: 1}
-	speech, err := sherpa.SegmentSpeech(vad, pcm)
+	loud := levelled(pcm)
+	speech, err := e.speechIn(ctx, pcm, loud, hearing{sure: 0.5, shortest: 0.25, longest: whisperPiece, alone: 1, apart: whisperApart})
 	if err != nil {
 		return nil, err
 	}
-	var segs []tseg
-	for _, sp0 := range speech {
-		for _, sp := range splitLong(sp0, 25) {
-			if err := jobs.Hold(ctx); err != nil {
-				return nil, err
-			}
-			a := float64(sp.Start) / audio.SR
-			b := a + float64(len(sp.Samples))/audio.SR
-			lang := langs[0]
-			if len(langs) > 1 {
-				if l := e.spokenLanguage(ctx, pcm, a, b, 1.0); slices.Contains(langs, l) {
-					lang = l
-				}
-			}
-			ws, err := e.whisperSnippet(ctx, pcm, a, b, lang)
-			if err != nil {
-				return nil, err
-			}
-			if len(ws) > 0 {
-				sg := tseg{Segment: model.Segment{Start: round(a, 3), End: round(b, 3), Text: JoinWords(ws), Words: ws}}
-				if len(langs) > 1 {
-					sg.Lid = []byte(fmt.Sprintf(`[%q,0,0]`, lang))
-				}
-				segs = append(segs, sg)
-			}
+	spoken, err := e.speechLangs(ctx, loud, speech, langs)
+	if err != nil {
+		return nil, err
+	}
+	ps := pieces(speech, spoken, whisperPiece, whisperApart)
+	for i := range ps {
+		if err := jobs.Hold(ctx); err != nil {
+			return nil, err
+		}
+		if ps[i].words, err = e.turboPiece(ctx, pcm, ps[i]); err != nil {
+			return nil, err
 		}
 	}
-	return segs, nil
+	return segments(ps, len(langs) > 1), ctx.Err()
 }
 
 var (

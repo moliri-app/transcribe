@@ -7,11 +7,14 @@ package pipeline
 import (
 	"fmt"
 	"math"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/moliri-app/transcribe/audio"
 	"github.com/moliri-app/transcribe/model"
+	"github.com/moliri-app/transcribe/models"
 	"github.com/moliri-app/transcribe/tinyasr"
 )
 
@@ -20,7 +23,7 @@ func TestPieces(t *testing.T) {
 	speech := []iv{{0, 2}, {2.4, 5}, {5.5, 7.9}, {8.3, 11}, {11.3, 24}, {26, 27}, {27.3, 28}}
 	langs := []string{"ja", "ja", "ja", "ja", "ja", "ja", "ko"}
 	var got []string
-	for _, p := range pieces(speech, langs) {
+	for _, p := range pieces(speech, langs, tinyPiece, tinyApart) {
 		got = append(got, fmt.Sprintf("%g-%g %s", p.a(), p.b(), p.lang))
 	}
 	if s := strings.Join(got, "|"); s != "0-7.9 ja|8.3-11 ja|11.3-24 ja|26-27 ja|27.3-28 ko" {
@@ -32,6 +35,51 @@ func TestPieces(t *testing.T) {
 func TestUnited(t *testing.T) {
 	if s := fmt.Sprint(united([][2]int{{0, 5}, {9, 12}, {4, 7}, {10, 11}, {20, 21}})); s != "[[0 7] [9 12] [20 21]]" {
 		t.Error(s)
+	}
+}
+
+// Without Silero v5, as on a server that has only the models it was given, the older VAD tells speech.
+func TestSpeechVADFallsBack(t *testing.T) {
+	m := models.Set{Dir: t.TempDir(), Offline: true}
+	if vad, err := NewEngine(m, 1, nil).speechVAD(t.Context()); err == nil {
+		t.Errorf("no VAD there, got %s", vad)
+	}
+	put := func(path string) {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put(m.SileroVAD())
+	if vad, err := NewEngine(m, 1, nil).speechVAD(t.Context()); err != nil || vad != m.SileroVAD() {
+		t.Errorf("got %s, %v", vad, err)
+	}
+	v5, _, _ := m.Locate(models.TinyVAD)
+	put(v5)
+	if vad, err := NewEngine(m, 1, nil).speechVAD(t.Context()); err != nil || vad != v5 {
+		t.Errorf("got %s, %v", vad, err)
+	}
+}
+
+// A short stretch alone in a pause that the VAD hears only in the recording or only in its levelled copy
+// is a noise; a longer one, one beside others and one heard in both are speech.
+func TestWithoutNoises(t *testing.T) {
+	const s = audio.SR
+	raw := [][2]int{{0, 5 * s}, {8 * s, 8*s + s/2}, {12 * s, 12*s + s/2}, {20 * s, 20*s + s/2}, {21 * s, 24 * s}}
+	loud := [][2]int{{0, 5 * s}, {12 * s, 12*s + s/2}, {16 * s, 18 * s}, {21 * s, 24 * s}, {30 * s, 30*s + s/2}}
+	show := func(xs [][2]int) (out string) {
+		for _, x := range xs {
+			out += fmt.Sprintf("%g-%g ", float64(x[0])/s, float64(x[1])/s)
+		}
+		return out
+	}
+	if got := show(withoutNoises(raw, loud, hearing{alone: 1, apart: 1.5})); got != "0-5 12-12.5 16-18 20-20.5 21-24 " {
+		t.Error(got)
+	}
+	if got := show(withoutNoises(raw, loud, hearing{})); got != "0-5 8-8.5 12-12.5 16-18 20-20.5 21-24 30-30.5 " {
+		t.Error("all of it is speech for TinyASR: ", got)
 	}
 }
 

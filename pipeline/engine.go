@@ -10,10 +10,12 @@ import (
 	"log"
 	"math"
 	"os"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"sync"
+	"unicode/utf8"
 
 	"github.com/moliri-app/transcribe/audio"
 	"github.com/moliri-app/transcribe/jobs"
@@ -23,12 +25,18 @@ import (
 	"github.com/moliri-app/transcribe/tinyasr"
 )
 
+// hallucinated is how many characters a text has at most that is one of the hallucinations.
+const hallucinated = 80
+
 var (
 	enWords = map[string]bool{}
 	// hallucinations Whisper produces on silence/music
-	hallucinations = []string{"untertitel", "amara.org", "vielen dank", "copyright", "swr 20", "zdf"}
-	fillHalluc     = []string{"wdr", "ard text", "ard-text", "mediagroup", "im auftrag", "funk.net", "musik",
+	hallucinations = []string{"untertitel", "amara.org", "vielen dank", "copyright", "swr 20", "zdf",
+		"اشتركوا في القناة", "نانسي قنقر", "дякую за перегляд", "thanks for watching"}
+	fillHalluc = []string{"wdr", "ard text", "ard-text", "mediagroup", "im auftrag", "funk.net", "musik",
 		"abonnier", "bis zum nächsten mal", "danke fürs zuschauen"}
+	// what Whisper writes for a noise: *cough*, [laughter]
+	soundNote       = regexp.MustCompile(`\*\p{L}[\p{L} ]*\*|\[\p{L}[\p{L} ]*\]`)
 	subtitleCredits = []string{"titrage", "sous-titre", "st' 501", "subtitles by", "untertitel"}
 )
 
@@ -91,6 +99,7 @@ type Engine struct {
 	packs   map[string]*tinyasr.Model // TinyASR's models; nil for one that cannot be had
 	lid     *sherpa.LangID
 	missing map[string]bool
+	vad     string // the file of the VAD for recordings (speechVAD), once it is known
 
 	// unfilled: gaps were left open, as Whisper turbo is not there and could not be downloaded
 	unfilled bool
@@ -466,9 +475,8 @@ func (e *Engine) whisperSnippet(ctx context.Context, pcm []float32, a, b float64
 	piece = append(piece, x...)
 	piece = append(piece, make([]float32, int(pad*audio.SR))...)
 	var speech []sherpa.Speech // in x
-	if err := e.M.Ensure(ctx, e.say, "silero"); err == nil {
-		vad := sherpa.VADConfig{Model: e.M.SileroVAD(), Threshold: 0.5, MinSilence: 0.3, MinSpeech: 0.1, MaxSpeech: 30, Threads: 1}
-		speech, _ = sherpa.SegmentSpeech(vad, x)
+	if vad, err := e.speechVAD(ctx); err == nil {
+		speech, _ = sherpa.SegmentSpeech(sherpa.VADConfig{Model: vad, Threshold: 0.5, MinSilence: 0.3, MinSpeech: 0.1, MaxSpeech: 30, Threads: 1}, x)
 	}
 	res := r.DecodeIn(lang, piece)
 	if res.Cut && len(x) > 5*audio.SR {
@@ -484,10 +492,11 @@ func (e *Engine) whisperSnippet(ctx context.Context, pcm []float32, a, b float64
 		}
 		return words, nil
 	}
-	text := strings.TrimSpace(res.Text)
+	text := strings.TrimSpace(soundNote.ReplaceAllString(res.Text, " "))
 	low := strings.ToLower(text)
 	for _, h := range hallucinations {
-		if strings.Contains(low, h) {
+		// in a longer text it is something somebody said
+		if strings.Contains(low, h) && utf8.RuneCountInString(text) <= hallucinated {
 			return nil, nil
 		}
 	}
@@ -495,25 +504,40 @@ func (e *Engine) whisperSnippet(ctx context.Context, pcm []float32, a, b float64
 	if len(fields) == 0 {
 		return nil, nil
 	}
-	t0, t1 := a, math.Min(b, a+28)
-	// trim leading/trailing silence so the words sit where the speech is
+	heard := []iv{{a, math.Min(b, a+28)}}
 	if len(speech) > 0 {
-		last := speech[len(speech)-1]
-		t0 = a + float64(speech[0].Start)/audio.SR
-		t1 = a + float64(last.Start+len(last.Samples))/audio.SR
+		heard = heard[:0]
+		for _, sp := range speech {
+			t := a + float64(sp.Start)/audio.SR
+			heard = append(heard, iv{t, t + float64(len(sp.Samples))/audio.SR})
+		}
 	}
+	return spread(fields, heard), nil
+}
+
+// spread gives words, heard in speech, their times by their length: none of them lies in a pause.
+func spread(words []string, speech []iv) []model.Word {
 	total := 0
-	for _, f := range fields {
-		total += len([]rune(f)) + 1
+	for _, w := range words {
+		total += utf8.RuneCountInString(w) + 1
 	}
-	words := make([]model.Word, 0, len(fields))
-	t := t0
-	for _, f := range fields {
-		d := (t1 - t0) * float64(len([]rune(f))+1) / float64(total)
-		words = append(words, model.Word{W: f, Start: round(t, 3), End: round(t+d, 3), P: 0.8})
-		t += d
+	at := voicedClock(speech, speech[0].a, speech[len(speech)-1].b)
+	out := make([]model.Word, 0, len(words))
+	n := 0
+	for _, w := range words {
+		k := utf8.RuneCountInString(w) + 1
+		share := func(x float64) float64 { return at((float64(n) + x*float64(k)) / float64(total)) }
+		from, mid, to := share(0), share(0.5), share(1)
+		// one that would go on over a pause is said on the side its middle is on
+		for _, sp := range speech {
+			if sp.a <= mid && mid <= sp.b {
+				from, to = math.Max(from, sp.a), math.Min(to, sp.b)
+			}
+		}
+		out = append(out, model.Word{W: w, Start: round(from, 3), End: round(to, 3), P: 0.8})
+		n += k
 	}
-	return words, nil
+	return out
 }
 
 // middlePause is where to cut x in two: in the longest pause of the middle half, as Whisper passes
