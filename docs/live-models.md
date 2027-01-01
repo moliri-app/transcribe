@@ -421,6 +421,12 @@ It costs about a tenth of Parakeet's computing (0.1 s of processor time per seco
 - The language of a line under 6 s that TinyLID is unsure of is told with the seconds around it.
 - Numbers and the user's own words stay as Parakeet wrote them.
 - The rule was found on the German conversation; the other languages were measured afterwards.
+- Measured again in January 2027 on German it was not found on, as Moliri's server transcribes (quality
+  `best`): 341 → 357 wrong words of 5,303 in 240 sentences of FLEURS, 58 → 56 of 1,754 in a reading; in a
+  blind listening test on two conversations the second opinion was better at 11 places and worse at 5 of 30.
+  Some German sentences become half English with it: „Athlet kann der Tiger klettern“ → „Athlete can the
+  Tigger clettern“. Correct words marked as unsure went from 181 to 50. Moliri therefore keeps it out of German
+  (`Runner.GermanWithoutTiny`); the app has it.
 
 ## Whole recordings in the languages Parakeet does not write well: TinyASR instead of Whisper turbo (December 2026)
 
