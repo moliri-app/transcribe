@@ -141,3 +141,44 @@ func TestExport(t *testing.T) {
 		t.Errorf("export with a title: %v %q %q", err, body, name)
 	}
 }
+
+// A passage recognised again before Whisper wrote whole words stands there as it was until the next
+// Apply with a retranscriber, and is then heard afresh, once; the file is written although it did not grow.
+func TestApplyHearsOldPassagesAfresh(t *testing.T) {
+	d := setup(t, `{"speakers":{},"spans":[{"start":2.5,"end":5.5,"language":"fr"}],"edits":[]}`)
+	cache := filepath.Join(Dir(d, "talk"), "_retranscribed.json")
+	if n, err := Outdated(d, "talk"); err != nil || n != 0 {
+		t.Errorf("without re-recognitions: %d %v", n, err)
+	}
+	if err := os.WriteFile(cache, []byte(`{"v2:2.50-5.50-fr":[{"w":"onjour","start":3,"end":4.5,"p":0.8}]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := Outdated(d, "talk"); err != nil || n != 1 {
+		t.Errorf("before: %d outdated, %v", n, err)
+	}
+	words, _, err := Words(d, "talk")
+	if err != nil || len(words) != 3 || words[2].W != "onjour" {
+		t.Errorf("before, the old text: %v %v", words, err)
+	}
+	if err := Apply(context.Background(), d, "talk", failRT{}); err == nil {
+		t.Error("retranscriber error swallowed")
+	}
+	if b, _ := os.ReadFile(cache); !strings.Contains(string(b), "onjour") {
+		t.Errorf("a failed recognition took the old one away: %s", b)
+	}
+	rt := &fakeRT{}
+	for range 2 {
+		if err := Apply(context.Background(), d, "talk", rt); err != nil || rt.calls != 1 {
+			t.Fatalf("recompute: %v calls=%d", err, rt.calls)
+		}
+		if f := string(readFinal(t, d)["segments"]); !strings.Contains(f, "Bonjour") || strings.Contains(f, `"onjour`) {
+			t.Errorf("recomputed: %s", f)
+		}
+	}
+	if b, _ := os.ReadFile(cache); !strings.Contains(string(b), "Bonjour") || strings.Contains(string(b), "v2:") {
+		t.Errorf("cache: %s", b)
+	}
+	if n, err := Outdated(d, "talk"); err != nil || n != 0 {
+		t.Errorf("after: %d outdated, %v", n, err)
+	}
+}

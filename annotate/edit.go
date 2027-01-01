@@ -72,6 +72,17 @@ func sortByStart(words []Word) {
 	sort.SliceStable(words, func(i, j int) bool { return Num(words[i], "start") < Num(words[j], "start") })
 }
 
+func applyEditAnn(words []Word, e EditAnn) []Word {
+	if e.Mode == "anchor" {
+		drop := -1.0
+		if e.Drop != nil {
+			drop = *e.Drop
+		}
+		return MoveAnchor(words, e.Start, e.End, drop)
+	}
+	return ApplyEdit(words, e.Start, e.End, e.Text, e.Mode)
+}
+
 // ApplyEdit mode "replace": the words in [a, b] are replaced; the new words share the time of the old words
 // and of the marked range (a range marked over a pause gives inserted words their real time).
 // mode "insert": nothing is removed; a word reaching into [a, b] is shortened to end at a.

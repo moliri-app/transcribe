@@ -9,12 +9,14 @@
 package results
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 
@@ -50,10 +52,10 @@ func loadCache(dataDir, stem string) (map[string]json.RawMessage, error) {
 	return cache, nil
 }
 
-// saveCache writes the re-recognition cache when it grew or was not there yet.
+// saveCache writes the re-recognition cache when it changed or was not there yet.
 func saveCache(dataDir, stem string, old, cache map[string]json.RawMessage) error {
 	path := filepath.Join(Dir(dataDir, stem), "_retranscribed.json")
-	if _, err := os.Stat(path); len(cache) != len(old) || err != nil {
+	if _, err := os.Stat(path); err != nil || !maps.EqualFunc(old, cache, func(a, b json.RawMessage) bool { return bytes.Equal(a, b) }) {
 		return fileutil.WriteJSON(path, cache)
 	}
 	return nil
@@ -93,6 +95,27 @@ func Apply(ctx context.Context, dataDir, stem string, rt annotate.Retranscriber)
 		return err
 	}
 	return fileutil.WriteJSON(filepath.Join(d, "_final.json"), final)
+}
+
+// Outdated counts the passages of a stem that stand there as an earlier version heard them, with letters
+// missing. The next Apply with a retranscriber recognises them again.
+func Outdated(dataDir, stem string) (int, error) {
+	raw, err := os.ReadFile(filepath.Join(Dir(dataDir, stem), "_machine.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
+	} else if err != nil {
+		return 0, err
+	}
+	ann, cache, err := Inputs(dataDir, stem)
+	if err != nil || len(cache) == 0 {
+		return 0, err
+	}
+	final, _, err := annotate.Apply(context.Background(), annotate.Input{Machine: raw, Annotations: ann, Retranscribed: cache}, nil)
+	if err != nil {
+		return 0, err
+	}
+	n, _ := final["languages_outdated"].(int)
+	return n, nil
 }
 
 // Save writes what a recognition run returned: _machine.json, _final.json and the re-recognition

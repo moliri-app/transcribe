@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"math"
 	"sort"
 	"strconv"
 
@@ -20,6 +21,12 @@ import (
 type Retranscriber interface {
 	Retranscribe(ctx context.Context, audioPath string, a, b float64, lang string) ([]model.Word, error)
 }
+
+// keyOf is what a re-recognition is kept under. Those of oldKey come from before Whisper's words were
+// whole (letters missing, sentences cut short): they stay in use until their passage is next
+// recognised again, with rt and Audio, and a new one takes their place.
+func keyOf(r region) string  { return fmt.Sprintf("v3:%.2f-%.2f-%s", r.a, r.b, r.lang) }
+func oldKey(r region) string { return fmt.Sprintf("v2:%.2f-%.2f-%s", r.a, r.b, r.lang) }
 
 type region struct {
 	a, b float64
@@ -44,7 +51,9 @@ type Input struct {
 // Apply returns the final transcript (_final.json): machine result + language re-recognition + text edits +
 // speaker spans + merges + one speaker per sentence, and the updated re-recognition cache. Language regions
 // are recognised again only with rt and Audio set; otherwise only regions already in the cache are applied
-// and final["languages_pending"] counts the ones left out (the caller queues a run with the audio for them).
+// and final["languages_pending"] counts the ones left out (the caller queues a run with the audio for them),
+// final["languages_outdated"] those shown as an earlier version heard them: a run with the audio hears them
+// again, but nobody needs to queue one for that.
 func Apply(ctx context.Context, in Input, rt Retranscriber) (map[string]any, map[string]json.RawMessage, error) {
 	if len(in.Machine) == 0 {
 		return nil, nil, errors.New("no machine result (run the recognition first)")
@@ -103,7 +112,7 @@ func Apply(ctx context.Context, in Input, rt Retranscriber) (map[string]any, map
 		}
 		return x.lang < y.lang
 	})
-	pending := 0
+	pending, outdated := 0, 0
 	for _, r := range regions {
 		// The speaker of the passage as a reader saw it: one speaker per sentence (smoothSentences),
 		// not the raw speaker of each machine word, which may belong to another turn.
@@ -118,12 +127,26 @@ func Apply(ctx context.Context, in Input, rt Retranscriber) (map[string]any, map
 				old = append(old, w)
 			}
 		}
-		key := fmt.Sprintf("v2:%.2f-%.2f-%s", r.a, r.b, r.lang)
-		if _, ok := cache[key]; !ok {
-			if rt == nil {
+		outside := make([]Word, 0, len(words))
+		after := math.Inf(1)
+		for _, w := range words {
+			if !inRange(w, r.a, r.b) {
+				outside = append(outside, w)
+				if Mid(w) > r.b {
+					after = min(after, Num(w, "start"))
+				}
+			}
+		}
+		key := keyOf(r)
+		earlier, hasEarlier := cache[oldKey(r)]
+		if _, ok := cache[key]; !ok && rt == nil {
+			if !hasEarlier {
 				pending++
 				continue
 			}
+			key = oldKey(r)
+			outdated++
+		} else if !ok {
 			got, err := rt.Retranscribe(ctx, in.Audio, r.a, r.b, r.lang)
 			if err != nil {
 				return nil, nil, fmt.Errorf("re-transcribing %.1f-%.1f s as %s: %w", r.a, r.b, r.lang, err)
@@ -135,6 +158,16 @@ func Apply(ctx context.Context, in Input, rt Retranscriber) (map[string]any, map
 			if err != nil {
 				return nil, nil, err
 			}
+			if hasEarlier {
+				var was, now []Word
+				if err := errors.Join(json.Unmarshal(earlier, &was), json.Unmarshal(b, &now)); err != nil {
+					return nil, nil, fmt.Errorf("retranscribed %s: %w", oldKey(r), err)
+				}
+				if b, err = json.Marshal(refresh(was, now, outside, ann.Edits, after)); err != nil {
+					return nil, nil, err
+				}
+				delete(cache, oldKey(r))
+			}
 			cache[key] = b
 		}
 		var fresh []Word
@@ -142,12 +175,7 @@ func Apply(ctx context.Context, in Input, rt Retranscriber) (map[string]any, map
 			return nil, nil, fmt.Errorf("retranscribed %s: %w", key, err)
 		}
 		spk := majoritySpeaker(old)
-		next := make([]Word, 0, len(words)+len(fresh))
-		for _, w := range words {
-			if !inRange(w, r.a, r.b) {
-				next = append(next, w)
-			}
-		}
+		next := outside
 		for _, w := range fresh {
 			if _, has := w["speaker"]; !(Truthy(w["kept"]) && has) {
 				SetSpeaker(w, spk)
@@ -159,15 +187,7 @@ func Apply(ctx context.Context, in Input, rt Retranscriber) (map[string]any, map
 	}
 	// 2. text edits (in the order they were made; a later edit of the same words wins)
 	for _, e := range ann.Edits {
-		if e.Mode == "anchor" {
-			drop := -1.0
-			if e.Drop != nil {
-				drop = *e.Drop
-			}
-			words = MoveAnchor(words, e.Start, e.End, drop)
-			continue
-		}
-		words = ApplyEdit(words, e.Start, e.End, e.Text, e.Mode)
+		words = applyEditAnn(words, e)
 	}
 
 	// 3. speakers
@@ -229,6 +249,7 @@ func Apply(ctx context.Context, in Input, rt Retranscriber) (map[string]any, map
 	final["annotated"] = len(ann.Speakers) > 0 || len(ann.Spans) > 0 || len(ann.Edits) > 0
 	final["edited_words"] = edited
 	final["languages_pending"] = pending
+	final["languages_outdated"] = outdated
 	// the editor puts only the edits made after this run on top of _final.json (an insert must not count twice)
 	final["edits_applied"] = ann.Edits
 	final["segments"] = ToSegments(words)
