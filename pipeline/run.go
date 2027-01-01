@@ -71,6 +71,9 @@ type Runner struct {
 	// (or a passage of one) is transcribed; nil = nothing. Spoken punctuation counts for live
 	// streams only.
 	Voice func() Voice
+	// GermanWithoutTiny keeps TinyASR out of whole recordings in German: no second opinion on their
+	// doubtful words, and Whisper tells the language of their passages. Other languages keep both.
+	GermanWithoutTiny bool
 	// Home, when set, is the language (a code like de) live transcription begins in where it is to
 	// tell the language itself and has not heard one yet.
 	Home func() string
@@ -204,7 +207,7 @@ func (r *Runner) Run(ctx context.Context, audioPath string, o jobs.Options, ann 
 	next("transcribe")
 	eng := NewEngine(m, threads, say)
 	own := r.own()
-	eng.Words, eng.Spoken = own.Words, langs
+	eng.Words, eng.Spoken, eng.GermanWithoutTiny = own.Words, langs, r.GermanWithoutTiny
 	if len(langs) > 1 {
 		eng.Langs = langs
 	}
